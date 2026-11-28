@@ -9,7 +9,7 @@ and chat continue through their existing paths.
 
 Store `ELEVENLABS_API_KEY` as a production Secret on `ember-claude-proxy`.
 The key needs text-to-speech access. The public `ELEVENLABS_VOICE_ID` in
-`proxy/wrangler.toml` selects Talia (Warm Soft Guide). To change the ElevenLabs
+`proxy/wrangler.toml` selects Monique. To change the ElevenLabs
 voice, update that ID and deploy the Worker.
 
 Use the existing main-branch Worker and Pages builds. After both finish, open

@@ -798,7 +798,7 @@ READ ONLY \u2014 never modify files. BLUF answers. Name the doc(s) you pulled fr
       { time: "2:00 PM", title: "Pontoon turnover", detail: "SLIP 3" }
     ]
   };
-  const BUILD_STAMP = "2026-11-25 08:40Z".startsWith("__") ? "dev" : "2026-11-25 08:40Z";
+  const BUILD_STAMP = "2026-11-28 19:29Z".startsWith("__") ? "dev" : "2026-11-28 19:29Z";
   const API_ENDPOINT = typeof window !== "undefined" && window.EMBER_API_PROXY || "/api/messages";
   const STATUS_ENDPOINT = /\/messages$/.test(API_ENDPOINT) ? API_ENDPOINT.replace(/\/messages$/, "/connectors/status") : "/api/connectors/status";
   const OPS_FEEDS = [
@@ -1582,7 +1582,7 @@ Weather rules: answer weather, wind and outdoor-conditions questions only from t
     const [state, setState] = useState({ open: false, conversation: false, phase: "idle", note: "Tap the mouth to talk.", draft: "", answer: "", phrase: "", phraseKey: 0, wake: "off", audioReady: false, partial: false });
     const audioRef = useRef(null), options = useRef(null);
     options.current = { onSend, onDraft, blocked, enabled, spokenVoice };
-    const voiceName = () => options.current.spokenVoice === "elevenlabs" ? "ElevenLabs" : "Aria";
+    const voiceName = () => options.current.spokenVoice === "elevenlabs" ? "Monique" : "Aria";
     function verifySpeechResponse(response) {
       const status = response.status;
       if (response.ok) {
@@ -5502,7 +5502,7 @@ Check Gmail for anything newer.`;
         disabled: !chatReady || thinking || voice.busy || voice.conversation || voice.phase === "playing"
       },
       /* @__PURE__ */ React.createElement("option", { value: EMBER_VOICE }, "Aria"),
-      /* @__PURE__ */ React.createElement("option", { value: "elevenlabs" }, "ElevenLabs")
+      /* @__PURE__ */ React.createElement("option", { value: "elevenlabs" }, "Monique (ElevenLabs)")
     ), spokenVoice === "elevenlabs" && /* @__PURE__ */ React.createElement("small", null, "Spoken reply text goes to ElevenLabs."), /* @__PURE__ */ React.createElement("a", { className: "seg sm voice-lab-link", href: "/work/desktop-voice-probe/", target: "_blank", rel: "noopener noreferrer" }, "VOICE LAB ", /* @__PURE__ */ React.createElement("svg", { "aria-hidden": "true", width: "10", height: "10", viewBox: "0 0 12 12", fill: "none", stroke: "currentColor", strokeWidth: "1.5" }, /* @__PURE__ */ React.createElement("path", { d: "M2 10 10 2M3 2h7v7" }))))), /* @__PURE__ */ React.createElement("div", { className: "conversation-workspace" }, chatMsgs.length > 0 && /* @__PURE__ */ React.createElement(
       "div",
       {

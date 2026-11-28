@@ -1557,7 +1557,7 @@ function useEmberVoice({ onSend, onDraft, blocked, enabled, spokenVoice }) {
   const [state, setState] = useState({ open: false, conversation: false, phase: "idle", note: "Tap the mouth to talk.", draft: "", answer: "", phrase: "", phraseKey: 0, wake: "off", audioReady: false, partial: false });
   const audioRef = useRef(null), options = useRef(null);
   options.current = { onSend, onDraft, blocked, enabled, spokenVoice };
-  const voiceName = () => options.current.spokenVoice === "elevenlabs" ? "ElevenLabs" : "Aria";
+  const voiceName = () => options.current.spokenVoice === "elevenlabs" ? "Monique" : "Aria";
   function verifySpeechResponse(response) {
     const status = response.status;
     if (response.ok) {
@@ -5229,7 +5229,7 @@ Look at the ${photos.length === 1 ? "photo" : "photos"} and write the caption. O
                   <select className="seg sm" aria-label="Spoken voice" title="Choose the service that reads Ember’s replies aloud"
                     value={spokenVoice} onChange={e => setSpokenVoice(e.target.value)}
                     disabled={!chatReady || thinking || voice.busy || voice.conversation || voice.phase === "playing"}>
-                    <option value={EMBER_VOICE}>Aria</option><option value="elevenlabs">ElevenLabs</option>
+                    <option value={EMBER_VOICE}>Aria</option><option value="elevenlabs">Monique (ElevenLabs)</option>
                   </select>
                   {spokenVoice === "elevenlabs" && <small>Spoken reply text goes to ElevenLabs.</small>}
                   <a className="seg sm voice-lab-link" href="/work/desktop-voice-probe/" target="_blank" rel="noopener noreferrer">VOICE LAB <svg aria-hidden="true" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M2 10 10 2M3 2h7v7" /></svg></a>
