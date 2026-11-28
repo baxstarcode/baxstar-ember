@@ -10,7 +10,9 @@ and chat continue through their existing paths.
 Store `ELEVENLABS_API_KEY` as a production Secret on `ember-claude-proxy`.
 The key needs text-to-speech access. The public `ELEVENLABS_VOICE_ID` in
 `proxy/wrangler.toml` selects Monique. To change the ElevenLabs
-voice, update that ID and deploy the Worker.
+voice for the existing Monique option, update that binding and its displayed name together.
+Jessica and Lauren use separate voice IDs in the Worker’s ElevenLabs voice map.
+All three use the same production secret.
 
 Use the existing main-branch Worker and Pages builds. After both finish, open
 `/work/voice-samples/#elevenlabs` on signed-in Ember and play Aria and ElevenLabs

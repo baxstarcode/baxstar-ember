@@ -1,4 +1,4 @@
-const voices = { jenny: 'en-US-JennyNeural', aria: 'en-US-AriaNeural', michelle: 'en-US-MichelleNeural', elevenlabs: 'elevenlabs' };
+const voices = { jenny: 'en-US-JennyNeural', aria: 'en-US-AriaNeural', michelle: 'en-US-MichelleNeural', elevenlabs: 'elevenlabs', jessica: 'elevenlabs-jessica', lauren: 'elevenlabs-lauren' };
 const status = document.querySelector('#status');
 const players = [...document.querySelectorAll('audio')];
 const urls = new Map();
@@ -15,6 +15,7 @@ for (const button of document.querySelectorAll('[data-voice]')) {
     stop();
     const key = button.dataset.voice, turn = epoch;
     const card = document.getElementById(key), player = card.querySelector('audio:not([data-preview])');
+    const isElevenLabs = voices[key].startsWith('elevenlabs');
     const name = button.dataset.name || button.textContent.replace(/^Play /, '');
     status.textContent = `Preparing ${name}…`;
     const controller = new AbortController(); pending = controller;
@@ -28,13 +29,13 @@ for (const button of document.querySelectorAll('[data-voice]')) {
         });
         if (!response.ok) {
           if ([401, 403].includes(response.status)) throw new Error('Open Ember and sign in, then return here.');
-          if (key === 'elevenlabs' && response.headers.get('Content-Type')?.includes('application/json')) {
+          if (isElevenLabs && response.headers.get('Content-Type')?.includes('application/json')) {
             const body = await response.json().catch(() => null);
             if (typeof body?.error === 'string') throw new Error(body.error);
           }
           throw new Error(`Speech service returned HTTP ${response.status}. Try again later.`);
         }
-        if (key === 'elevenlabs' && response.headers.get('X-Ember-TTS-Provider') !== 'elevenlabs') throw new Error('ElevenLabs is unavailable.');
+        if (isElevenLabs && response.headers.get('X-Ember-TTS-Provider') !== 'elevenlabs') throw new Error('ElevenLabs is unavailable.');
         if (!(response.headers.get('content-type') || '').startsWith('audio/')) throw new Error('No audio returned. Open Ember and check your sign-in.');
         const blob = await response.blob();
         if (blob.size < 200 || blob.size > 2 * 1024 * 1024) throw new Error('The voice sample was empty or invalid.');
