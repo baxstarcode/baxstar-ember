@@ -44,7 +44,7 @@ for (const button of document.querySelectorAll('[data-voice]')) {
       if (turn !== epoch) return;
       clearTimeout(timeout); pending = null;
       player.src = urls.get(key); player.hidden = false;
-      const download = card.querySelector('a'); download.href = urls.get(key); download.hidden = false;
+      const download = card.querySelector('a.download'); download.href = urls.get(key); download.hidden = false;
       session('playback');
       try { await player.play(); if (turn === epoch) status.textContent = `Playing ${name}.`; }
       catch { if (turn === epoch) { session('auto'); status.textContent = `${name} is ready. Tap Play on the audio player.`; } }
