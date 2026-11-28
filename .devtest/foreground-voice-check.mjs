@@ -37,7 +37,7 @@ async function fixture({width=1440,height,prefs,preview=false,recognition=true,w
    if((mode==='chatPending'&&u.pathname==='/api/messages')||(mode==='ttsPending'&&u.pathname==='/api/tts'))await new Promise(r=>pending.push(r));
    if(u.pathname==='/api/tts'){
     if(mode==='elevenUnavailable'&&body.voice==='elevenlabs')return route.fulfill({status:503,json:{error:'ElevenLabs unavailable'}});
-    const headers=body.voice==='elevenlabs'?{'X-Ember-TTS-Provider':'elevenlabs'}:{};
+    const headers=body.voice?.startsWith('elevenlabs')?{'X-Ember-TTS-Provider':'elevenlabs'}:{};
     return route.fulfill(mode==='ttsFailure'?{status:502,json:{error:'provider-refused'}}:{contentType:'audio/wav',headers,body:wav}).catch(()=>{});
    }
    const q=body.messages?.at(-1)?.content||'';
@@ -65,15 +65,16 @@ try{
   const speechCalls = () => f.calls.filter(call => call.path === '/api/tts');
   const aria = 'en-US-AriaNeural';
   check(`${width}: Aria is the default spoken voice`, await voice.inputValue() === aria);
-  await voice.selectOption('elevenlabs');
+  const selected = width === 1440 ? 'elevenlabs-jessica' : 'elevenlabs-lauren';
+  await voice.selectOption({label: width === 1440 ? 'Jessica (ElevenLabs)' : 'Lauren (ElevenLabs)'});
   await f.page.reload();
-  await f.page.waitForFunction(() => document.querySelector('select[aria-label="Spoken voice"]')?.value === 'elevenlabs');
+  await f.page.waitForFunction(expected => document.querySelector('select[aria-label="Spoken voice"]')?.value === expected, selected);
   check(`${width}: selecting and restoring ElevenLabs does not synthesize audio`, speechCalls().length === 0);
   await f.start();
   check(`${width}: the voice selection is locked during capture`, await voice.isDisabled());
   await f.ask();
   await f.panel.locator('[data-phase="playing"]').waitFor();
-  check(`${width}: spoken turn uses the saved ElevenLabs selection`, speechCalls().length === 1 && speechCalls()[0].body.voice === 'elevenlabs');
+  check(`${width}: spoken turn uses the saved ElevenLabs selection`, speechCalls().length === 1 && speechCalls()[0].body.voice === selected);
   await f.panel.getByRole('button', { name: 'Stop voice' }).click();
   await voice.selectOption(aria);
   await f.panel.getByRole('button', { name: 'Read reply', exact: true }).click();

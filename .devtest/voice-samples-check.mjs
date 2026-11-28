@@ -18,7 +18,7 @@ try {
     const body=route.request().postDataJSON();
     calls.push({path:u.pathname,body});
     if(mode==='wait')await new Promise(r=>release=r);
-    const headers=body.voice==='elevenlabs'&&mode!=='legacyWorker'?{'X-Ember-TTS-Provider':'elevenlabs'}:{};
+    const headers=body.voice.startsWith('elevenlabs')&&mode!=='legacyWorker'?{'X-Ember-TTS-Provider':'elevenlabs'}:{};
     try { return await route.fulfill(mode==='error'?{status:502,json:{error:'failed'}}:{contentType:'audio/wav',headers,body:wav}); }catch{return}
    }
    const file=path.resolve(root,u.pathname.endsWith('/')?u.pathname.slice(1)+'index.html':u.pathname.slice(1));
@@ -30,8 +30,8 @@ try {
   const library = page.getByRole('link', {name: 'Hear Monique in the ElevenLabs Voice Library'});
   const moniqueId = 'gYGXjks6FzTWwNQ6X7hC';
   check(`${width}: library preview opens the requested voice`, new URL(await library.getAttribute('href')).searchParams.get('voiceId') === moniqueId);
-  for(const [name,voice] of [['Jenny','en-US-JennyNeural'],['Aria','en-US-AriaNeural'],['Michelle','en-US-MichelleNeural'],['Monique','elevenlabs']]){
-   await page.getByRole('button',{name:name==='Monique'?'Play Monique reading Ember’s sample':'Play '+name,exact:true}).click();
+  for(const [name,voice] of [['Jenny','en-US-JennyNeural'],['Aria','en-US-AriaNeural'],['Michelle','en-US-MichelleNeural'],['Monique','elevenlabs'],['Jessica','elevenlabs-jessica'],['Lauren','elevenlabs-lauren']]){
+   await page.getByRole('button',{name:voice.startsWith('elevenlabs')?'Play '+name+' reading Ember’s sample':'Play '+name,exact:true}).click();
    await page.getByRole('link',{name:'Download '+name+' sample'}).waitFor();
    check(`${width}: API voice ID for ${name}`,calls.at(-1).body.voice===voice);
    check(`${width}: ${name} download is playable audio URL`,(await page.getByRole('link',{name:'Download '+name+' sample'}).getAttribute('href')).startsWith('blob:'));

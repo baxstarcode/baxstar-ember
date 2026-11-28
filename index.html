@@ -354,6 +354,11 @@ if ("serviceWorker" in navigator) {
   ];
   const DRIVE_SERVER = { name: "gdrive" };
   const EMBER_VOICE = "en-US-AriaNeural";
+  const ELEVENLABS_VOICES = /* @__PURE__ */ new Map([
+    ["elevenlabs", "Monique"],
+    ["elevenlabs-jessica", "Jessica"],
+    ["elevenlabs-lauren", "Lauren"]
+  ]);
   const DRIVE_URL = "https://drive.google.com/";
   const FAREHARBOR_URL = "https://fareharbor.com/baxstarfishing/dashboard/";
   const HANDOFF_DOC_URL = "https://docs.google.com/document/d/1Gfs1H5KTmj5C7_-wm6AVs1IUO9ET1as8gVibHvdybns/edit";
@@ -798,7 +803,7 @@ READ ONLY \u2014 never modify files. BLUF answers. Name the doc(s) you pulled fr
       { time: "2:00 PM", title: "Pontoon turnover", detail: "SLIP 3" }
     ]
   };
-  const BUILD_STAMP = "2026-11-28 19:29Z".startsWith("__") ? "dev" : "2026-11-28 19:29Z";
+  const BUILD_STAMP = "2026-11-28 22:34Z".startsWith("__") ? "dev" : "2026-11-28 22:34Z";
   const API_ENDPOINT = typeof window !== "undefined" && window.EMBER_API_PROXY || "/api/messages";
   const STATUS_ENDPOINT = /\/messages$/.test(API_ENDPOINT) ? API_ENDPOINT.replace(/\/messages$/, "/connectors/status") : "/api/connectors/status";
   const OPS_FEEDS = [
@@ -1582,17 +1587,17 @@ Weather rules: answer weather, wind and outdoor-conditions questions only from t
     const [state, setState] = useState({ open: false, conversation: false, phase: "idle", note: "Tap the mouth to talk.", draft: "", answer: "", phrase: "", phraseKey: 0, wake: "off", audioReady: false, partial: false });
     const audioRef = useRef(null), options = useRef(null);
     options.current = { onSend, onDraft, blocked, enabled, spokenVoice };
-    const voiceName = () => options.current.spokenVoice === "elevenlabs" ? "Monique" : "Aria";
+    const voiceName = () => ELEVENLABS_VOICES.get(options.current.spokenVoice) || "Aria";
     function verifySpeechResponse(response) {
       const status = response.status;
       if (response.ok) {
-        if (options.current.spokenVoice === "elevenlabs" && response.headers.get("X-Ember-TTS-Provider") !== "elevenlabs") {
+        if (ELEVENLABS_VOICES.has(options.current.spokenVoice) && response.headers.get("X-Ember-TTS-Provider") !== "elevenlabs") {
           throw new Error("ElevenLabs is unavailable. Choose Aria to read your reply.");
         }
         return;
       }
       if (status === 401 || status === 403) throw new Error("Sign in to Ember again to play the reply.");
-      if (status === 503 && options.current.spokenVoice === "elevenlabs") throw new Error("ElevenLabs is unavailable. Choose Aria to read your reply.");
+      if (status === 503 && ELEVENLABS_VOICES.has(options.current.spokenVoice)) throw new Error("ElevenLabs is unavailable. Choose Aria to read your reply.");
       throw new Error(`${voiceName()}\u2019s speech service returned HTTP ${status}. Your reply is saved; retry speech when ready.`);
     }
     const control = useRef({ live: true, conversation: false, partial: false, epoch: 0, audioEpoch: 0, rec: null, mic: "off", phase: "idle", draft: "", answer: "", interrupted: false, request: null, timers: {}, url: "", blob: null, active: false, wake: null, wakeEpoch: 0, phrases: [], phraseIndex: -1, phraseKey: 0, stream: null, ctx: null, web: null, out: null, trace: null, turns: 0, replyEndedAt: 0 });
@@ -2937,7 +2942,7 @@ Weather rules: answer weather, wind and outdoor-conditions questions only from t
             const effort = EFFORT_SUCCESSOR[prefs.chatEffort] || prefs.chatEffort;
             if (Object.hasOwn(EFFORT, effort)) setChatEffort(effort);
           }
-          if (prefs.spokenVoice === "elevenlabs") setSpokenVoice("elevenlabs");
+          if (ELEVENLABS_VOICES.has(prefs.spokenVoice)) setSpokenVoice(prefs.spokenVoice);
           if (typeof prefs.voiceFast === "boolean") setVoiceFast(prefs.voiceFast);
           if (prefs.revToday && typeof prefs.revToday.n === "number" && typeof prefs.revToday.d === "string") setRevToday(prefs.revToday);
           if (prefs.lake) setLake(prefs.lake);
@@ -5502,8 +5507,8 @@ Check Gmail for anything newer.`;
         disabled: !chatReady || thinking || voice.busy || voice.conversation || voice.phase === "playing"
       },
       /* @__PURE__ */ React.createElement("option", { value: EMBER_VOICE }, "Aria"),
-      /* @__PURE__ */ React.createElement("option", { value: "elevenlabs" }, "Monique (ElevenLabs)")
-    ), spokenVoice === "elevenlabs" && /* @__PURE__ */ React.createElement("small", null, "Spoken reply text goes to ElevenLabs."), /* @__PURE__ */ React.createElement("a", { className: "seg sm voice-lab-link", href: "/work/desktop-voice-probe/", target: "_blank", rel: "noopener noreferrer" }, "VOICE LAB ", /* @__PURE__ */ React.createElement("svg", { "aria-hidden": "true", width: "10", height: "10", viewBox: "0 0 12 12", fill: "none", stroke: "currentColor", strokeWidth: "1.5" }, /* @__PURE__ */ React.createElement("path", { d: "M2 10 10 2M3 2h7v7" }))))), /* @__PURE__ */ React.createElement("div", { className: "conversation-workspace" }, chatMsgs.length > 0 && /* @__PURE__ */ React.createElement(
+      Array.from(ELEVENLABS_VOICES, ([key, name]) => /* @__PURE__ */ React.createElement("option", { key, value: key }, name, " (ElevenLabs)"))
+    ), ELEVENLABS_VOICES.has(spokenVoice) && /* @__PURE__ */ React.createElement("small", null, "Spoken reply text goes to ElevenLabs."), /* @__PURE__ */ React.createElement("a", { className: "seg sm voice-lab-link", href: "/work/desktop-voice-probe/", target: "_blank", rel: "noopener noreferrer" }, "VOICE LAB ", /* @__PURE__ */ React.createElement("svg", { "aria-hidden": "true", width: "10", height: "10", viewBox: "0 0 12 12", fill: "none", stroke: "currentColor", strokeWidth: "1.5" }, /* @__PURE__ */ React.createElement("path", { d: "M2 10 10 2M3 2h7v7" }))))), /* @__PURE__ */ React.createElement("div", { className: "conversation-workspace" }, chatMsgs.length > 0 && /* @__PURE__ */ React.createElement(
       "div",
       {
         ref: chatThreadRef,

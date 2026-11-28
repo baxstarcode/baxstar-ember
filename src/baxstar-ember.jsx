@@ -34,6 +34,11 @@ const MCP_SERVERS = [
 const DRIVE_SERVER = { name: "gdrive" };
 // Brady chose Aria after comparing the three voices. It remains the default for every existing preference.
 const EMBER_VOICE = "en-US-AriaNeural";
+const ELEVENLABS_VOICES = new Map([
+  ["elevenlabs", "Monique"],
+  ["elevenlabs-jessica", "Jessica"],
+  ["elevenlabs-lauren", "Lauren"],
+]);
 
 // Dock destinations (2026-10-15). FareHarbor's company dashboard is confirmed by
 // the "Baxstar FareHarbor Pricing — Operator Playbook" (shortname baxstarfishing).
@@ -1557,17 +1562,17 @@ function useEmberVoice({ onSend, onDraft, blocked, enabled, spokenVoice }) {
   const [state, setState] = useState({ open: false, conversation: false, phase: "idle", note: "Tap the mouth to talk.", draft: "", answer: "", phrase: "", phraseKey: 0, wake: "off", audioReady: false, partial: false });
   const audioRef = useRef(null), options = useRef(null);
   options.current = { onSend, onDraft, blocked, enabled, spokenVoice };
-  const voiceName = () => options.current.spokenVoice === "elevenlabs" ? "Monique" : "Aria";
+  const voiceName = () => ELEVENLABS_VOICES.get(options.current.spokenVoice) || "Aria";
   function verifySpeechResponse(response) {
     const status = response.status;
     if (response.ok) {
-      if (options.current.spokenVoice === "elevenlabs" && response.headers.get("X-Ember-TTS-Provider") !== "elevenlabs") {
+      if (ELEVENLABS_VOICES.has(options.current.spokenVoice) && response.headers.get("X-Ember-TTS-Provider") !== "elevenlabs") {
         throw new Error("ElevenLabs is unavailable. Choose Aria to read your reply.");
       }
       return;
     }
     if (status === 401 || status === 403) throw new Error("Sign in to Ember again to play the reply.");
-    if (status === 503 && options.current.spokenVoice === "elevenlabs") throw new Error("ElevenLabs is unavailable. Choose Aria to read your reply.");
+    if (status === 503 && ELEVENLABS_VOICES.has(options.current.spokenVoice)) throw new Error("ElevenLabs is unavailable. Choose Aria to read your reply.");
     throw new Error(`${voiceName()}’s speech service returned HTTP ${status}. Your reply is saved; retry speech when ready.`);
   }
   const control = useRef({ live: true, conversation: false, partial: false, epoch: 0, audioEpoch: 0, rec: null, mic: "off", phase: "idle", draft: "", answer: "", interrupted: false, request: null, timers: {}, url: "", blob: null, active: false, wake: null, wakeEpoch: 0, phrases: [], phraseIndex: -1, phraseKey: 0, stream: null, ctx: null, web: null, out: null, trace: null, turns: 0, replyEndedAt: 0 });
@@ -2510,7 +2515,7 @@ export default function BaxstarEmber() {
           const effort = EFFORT_SUCCESSOR[prefs.chatEffort] || prefs.chatEffort;
           if (Object.hasOwn(EFFORT, effort)) setChatEffort(effort);
         }
-        if (prefs.spokenVoice === "elevenlabs") setSpokenVoice("elevenlabs");
+        if (ELEVENLABS_VOICES.has(prefs.spokenVoice)) setSpokenVoice(prefs.spokenVoice);
         if (typeof prefs.voiceFast === "boolean") setVoiceFast(prefs.voiceFast);
         if (prefs.revToday && typeof prefs.revToday.n === "number" && typeof prefs.revToday.d === "string") setRevToday(prefs.revToday);
         if (prefs.lake) setLake(prefs.lake);
@@ -5229,9 +5234,10 @@ Look at the ${photos.length === 1 ? "photo" : "photos"} and write the caption. O
                   <select className="seg sm" aria-label="Spoken voice" title="Choose the service that reads Ember’s replies aloud"
                     value={spokenVoice} onChange={e => setSpokenVoice(e.target.value)}
                     disabled={!chatReady || thinking || voice.busy || voice.conversation || voice.phase === "playing"}>
-                    <option value={EMBER_VOICE}>Aria</option><option value="elevenlabs">Monique (ElevenLabs)</option>
+                    <option value={EMBER_VOICE}>Aria</option>
+                    {Array.from(ELEVENLABS_VOICES, ([key, name]) => <option key={key} value={key}>{name} (ElevenLabs)</option>)}
                   </select>
-                  {spokenVoice === "elevenlabs" && <small>Spoken reply text goes to ElevenLabs.</small>}
+                  {ELEVENLABS_VOICES.has(spokenVoice) && <small>Spoken reply text goes to ElevenLabs.</small>}
                   <a className="seg sm voice-lab-link" href="/work/desktop-voice-probe/" target="_blank" rel="noopener noreferrer">VOICE LAB <svg aria-hidden="true" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M2 10 10 2M3 2h7v7" /></svg></a>
                 </div>
               </div>

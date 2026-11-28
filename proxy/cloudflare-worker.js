@@ -1431,6 +1431,10 @@ const TTS_VOICES = new Set([
   "en-US-GuyNeural",
   "en-US-ChristopherNeural",
 ]);
+const ELEVENLABS_LIBRARY_VOICES = new Map([
+  ["elevenlabs-jessica", "r1KmysJdVYZjJCm4mL3b"],
+  ["elevenlabs-lauren", "DODLEQrClDo8wCz460ld"],
+]);
 const TTS_DEFAULT_VOICE = "en-US-JennyNeural";
 // Ember speaks at most ~380 chars per reply; anything past this is not Ember.
 const TTS_MAX_CHARS = 1000;
@@ -1484,9 +1488,8 @@ async function elevenLabsSpeechError(response) {
   }
 }
 
-async function elevenLabsTts(text, env, cors, fetchImpl, signal) {
+async function elevenLabsTts(text, voiceId, env, cors, fetchImpl, signal) {
   const key = env.ELEVENLABS_API_KEY?.trim();
-  const voiceId = env.ELEVENLABS_VOICE_ID?.trim();
   if (!key || !voiceId || !/^[A-Za-z0-9_-]+$/.test(voiceId)) {
     return json({ error: "ElevenLabs voice is not configured." }, 503, cors);
   }
@@ -1538,7 +1541,10 @@ async function handleTts(body, env, cors, fetchImpl, now, signal) {
   const text = typeof body.text === "string" ? body.text.trim() : "";
   if (!text) return json({ error: "No text to speak." }, 400, cors);
   if (text.length > TTS_MAX_CHARS) return json({ error: "Text too long." }, 400, cors);
-  if (body.voice === "elevenlabs") return elevenLabsTts(text, env, cors, fetchImpl, signal);
+  if (body.voice === "elevenlabs" || ELEVENLABS_LIBRARY_VOICES.has(body.voice)) {
+    const voiceId = ELEVENLABS_LIBRARY_VOICES.get(body.voice) ?? env.ELEVENLABS_VOICE_ID?.trim();
+    return elevenLabsTts(text, voiceId, env, cors, fetchImpl, signal);
+  }
   const voice = TTS_VOICES.has(body.voice) ? body.voice : TTS_DEFAULT_VOICE;
 
   const connId = crypto.randomUUID().replace(/-/g, "");

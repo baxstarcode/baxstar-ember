@@ -109,6 +109,16 @@ test("workerd: ElevenLabs sends only the configured voice and bounded text, and 
     assert.equal(call.headers.get("accept"), "audio/mpeg");
     assert.deepEqual(call.body, { text: "Fixture reply.", model_id: "eleven_flash_v2_5" });
 
+    for (const [voice, id] of [
+      ["elevenlabs-jessica", "r1KmysJdVYZjJCm4mL3b"],
+      ["elevenlabs-lauren", "DODLEQrClDo8wCz460ld"],
+    ]) {
+      const reply = await speak({ ...body, voice });
+      assert.equal(reply.status, 200);
+      assert.equal(reply.headers.get("x-ember-tts-provider"), "elevenlabs");
+      assert.equal(calls.at(-1).url, `https://api.elevenlabs.io/v1/text-to-speech/${id}?output_format=mp3_44100_128`);
+    }
+
     result = () => Response.json({ detail: { status: "quota_exceeded", message: "private text" } }, { status: 401 });
     const denied = await speak();
     assert.equal(denied.status, 502);
