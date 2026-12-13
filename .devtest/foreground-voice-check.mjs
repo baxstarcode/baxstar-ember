@@ -41,6 +41,19 @@ async function fixture({width=1440,height,prefs,preview=false,recognition=true,w
     return route.fulfill(mode==='ttsFailure'?{status:502,json:{error:'provider-refused'}}:{contentType:'audio/wav',headers,body:wav}).catch(()=>{});
    }
    const q=body.messages?.at(-1)?.content||'';
+   if (mode === 'research' && !/ONLY valid JSON/.test(q)) {
+    const hit = {type:'web_search_result',title:'Lake report',url:'https://example.org/lake',encrypted_content:'UNSAVED'};
+    const events = [
+      ...(q.includes('open today') ? [{type:'content_block_start',content_block:{type:'text',text:'Sure. Let me check.'}}] : []),
+      {type:'content_block_start',content_block:{type:'server_tool_use',name:'web_search',id:'w'}},
+      {type:'content_block_start',content_block:{type:'web_search_tool_result',tool_use_id:'w',content:[hit]}},
+      {type:'content_block_start',content_block:{type:'text',text:''}},
+      {type:'content_block_delta',delta:{type:'text_delta',text:'The lake is open.'}},
+      {type:'content_block_delta',delta:{type:'citations_delta',citation:{...hit,type:'web_search_result_location'}}},
+      {type:'message_stop'}
+    ];
+    return route.fulfill({contentType:'text/event-stream',body:events.map(e=>'data: '+JSON.stringify(e)+'\n\n').join('')});
+   }
    const text=/ONLY valid JSON/.test(q)?'{"voicemails":[],"emails":[],"events":[]}':mode==='long'?'This is the complete long reply. '.repeat(45):mode==='hourly'?'Next 12 hours: 9 AM 32° S 7 mph 0%; 10 AM 35° S 8 mph 0%; 11 AM 37° S 9 mph 0%; 12 PM 39° S 10 mph 0%; 1 PM 41° S 10 mph 0%; 2 PM 42° S 12 mph 5%; 3 PM 41° S 12 mph 5%; 4 PM 40° S 11 mph 5%; 5 PM 37° S 10 mph 5%; 6 PM 35° S 9 mph 5%; 7 PM 33° S 8 mph 10%; 8 PM 30° S 6 mph 10%.':mode==='claim'?"Sarah wanted to move Saturday's charter to 9. She said so in her voicemail. She would like a call back today. She also asked about the pontoon. She sounded happy.":'Your voice is connected. The boat is ready, and your next trip is on the calendar.';
    // A verified lookup: the live-data guard requires a real connector result.
    const tools=/ONLY valid JSON/.test(q)||mode==='noTool'||mode==='claim'?[]:[{type:'mcp_tool_use',id:'t1',name:'list_events',server_name:'calendar'},{type:'mcp_tool_result',tool_use_id:'t1',is_error:false,content:[]}];
@@ -59,6 +72,18 @@ async function fixture({width=1440,height,prefs,preview=false,recognition=true,w
  return {page,context,panel,calls,errors,start,finish,ask,mode:v=>mode=v,resolve:()=>{pending.splice(0).forEach(r=>r())},async end(){await page.locator('audio[aria-label="Ember reply"]').evaluate(a=>a.currentTime=a.duration-.05);await page.locator('.foreground-voice [data-phase="ready"]').waitFor({state:'attached'})}};
 }
 try{
+ for (const prompt of ['Search the web for the lake report.', 'Is the lake open today?']) {
+  const f = await fixture({ width: 390 });
+  f.mode('research');
+  await f.start();
+  await f.ask(prompt);
+  await f.panel.locator('[data-phase="playing"]').waitFor();
+  check('voice chat enables research with the selected model', f.calls.some(c=>c.body.web_research && c.body.stream && c.body.output_config.effort==='low'));
+  await f.page.waitForFunction(()=>document.querySelector('.chat-sources a'));
+  check('voice speaks the answer without citation metadata', f.calls.some(c=>c.path==='/api/tts' && c.body.text==='The lake is open.'));
+  check('voice shows the streamed citation in chat', await f.page.locator('.chat-sources a').getAttribute('href')==='https://example.org/lake');
+  await f.context.close();
+ }
  for (const width of [1440, 390]) {
   const f = await fixture({ width });
   const voice = f.page.getByRole('combobox', { name: 'Spoken voice', exact: true });
@@ -70,6 +95,7 @@ try{
   await f.page.reload();
   await f.page.waitForFunction(expected => document.querySelector('select[aria-label="Spoken voice"]')?.value === expected, selected);
   check(`${width}: selecting and restoring ElevenLabs does not synthesize audio`, speechCalls().length === 0);
+  check(`${width}: no informational sentence beside voice picker`, !(await f.page.getByText('Spoken reply text goes to ElevenLabs.').count()));
   await f.start();
   check(`${width}: the voice selection is locked during capture`, await voice.isDisabled());
   await f.ask();

@@ -1,5 +1,14 @@
 # Deploying Ember
 
+## Public web research · December 13, 2026
+
+Use the existing Git-connected Workers Builds and Pages main deployments.
+No new key, route, scope or binding. Check both deployments independently.
+Old clients omit the research flag. During rollout a missing `x-ember-web`
+header leaves capability checks unconfirmed. Verify Claude Console organization
+permissions for search/fetch if lookups fail. Never expose a key to test them.
+See [acceptance and rollback](RESEARCH-AND-WORKSPACE.md#signed-in-acceptance-and-rollback).
+
 ## Optional ElevenLabs voice
 
 OPS → **Spoken voice** selects the provider on this device. Aria is the default.

@@ -1,12 +1,18 @@
 # Ember — Known Issues and Deliberate Limits
 
-**Current foreground voice boundary:** the main skull now uses the tested lab path
-and Jenny, with an explicit review/Send step and visible wake-lock state. Browser
+**December 13, 2026 · Live web checks pending.** Current provider schemas and
+simulated results cover web research. An org restriction, empty result or
+tool error can still prevent verification. Research can take longer than
+a normal answer. A paused turn needs a narrower request. See
+[research limits and checks](RESEARCH-AND-WORKSPACE.md).
+
+**Current foreground voice boundary:** the main skull uses automatic foreground
+turns with Aria or the selected ElevenLabs voice and visible wake-lock state. Browser
 and regression checks cover the integration; the new physical phone/CarPlay check
 remains provisional. Background listening is not supported or required. The old
 recording-only modal, full Worker activation requirement, and five-turn integration
 hold below are historical; Brady authorized the narrower foreground integration.
-See `docs/VOICE-REBUILD.md`. Jenny's unofficial Edge TTS service remains an existing
+See `docs/VOICE-REBUILD.md`. Aria's unofficial Edge TTS service remains an existing
 availability dependency. Full replies are kept in chat. Since 2026-11-14 a conversation turn
 speaks at most 4 sentences, 3 times of day or 420 characters ("Short version spoken"; "keep going"
 reads on); an explicit Read reply is labeled when the 1000-character endpoint limit is exceeded.

@@ -1,5 +1,11 @@
 # Ember — Sources of Truth & Build Provenance
 
+**December 13, 2026.** Current voice choices are Aria (default) and ElevenLabs
+Monique, Jessica and Lauren, preserved from PRs #72–76. Public web research
+belongs to normal OPS conversation, including voice. The Worker owns tool
+definitions, caps and capability instructions. The client owns safe citation
+display and speech. See [workspace plan](docs/RESEARCH-AND-WORKSPACE.md).
+
 **Voice review repairs — November 22, 2026:** Claude's review-only handoff exposed
 a pre-tool narration regression and two audio cancellation races, reproduced by
 Codex. The first lookup may discard a short acknowledgement without allowing later

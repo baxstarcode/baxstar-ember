@@ -1,5 +1,29 @@
 # Ember — Current State
 
+**December 13, 2026 · Research and voice picker.** Based on verified GitHub
+and production Pages `bbd457a` (PR #76), Worker version `554f9258`. Preserve
+Aria plus Monique, Jessica and Lauren. Removed the extra sentence beside the
+picker. Every regular typed and foreground voice turn requests native Claude
+search and fetch through the existing Worker. It declares current capabilities,
+keeps MCP reads separate from web evidence and reports degraded tools. Links
+appear in conversation history and Copy, outside the spoken response.
+
+See [research, cost and phased architecture](RESEARCH-AND-WORKSPACE.md) for
+provider sources, boundaries, signed-in checks and rollback. Account-level
+web availability, live connector combinations, physical Mac/iPhone and wireless
+CarPlay remain provisional. No new auth route or write scope. The build registry
+Sheet showed HANDOFF_READY with no owner. Registry API access was blocked.
+Use GitHub and Cloudflare for current versions before resuming.
+
+Local verification with system Chromium covered all release suites. The full
+command stopped at the final Signal Log screenshot timeout. The unchanged
+Signal Log suite then passed separately (33 core and 25 browser scenarios).
+The foreground suite passed 186 checks including replay after an earlier
+concurrent-run timeout. The simulated iPhone path passed 61 checks. After
+refining voice handling for an unexpected web lookup, the app was rebuilt
+and chat, dashboard and Docs/research checks also passed separately (29, 143
+and 63). These are simulated providers and browser tests.
+
 **Mac app installation — November 22, 2026:** Chrome installation now launches the
 main Ember screen, with 192px/512px PNG app icons and a 180px Apple touch icon derived
 from the existing artwork. Explicit manifest identity preserves previous caption

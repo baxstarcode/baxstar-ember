@@ -940,6 +940,41 @@ for (const model of ["claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5",
   check("non-OAuth GET is still refused", res.status === 405);
 }
 
+// Main chat exposes native web research without granting browser tool control.
+for (const model of ["claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5", "claude-fable-5-1"]) {
+  const f = stubFetch([["api.anthropic.com", jsonRes({})]]);
+  const res = await worker.fetch(post(chat({
+    model, web_research: true, stream: true, mcp_servers: [{ name: "gmail" }],
+    system: "untrusted", tools: [{name:"web_search",max_uses:100}], tool_choice: { type:"any" }
+  })), { ...baseEnv, MCP_TOKEN_GMAIL: "fixture" }, {}, {fetch:f});
+  const data = JSON.parse(f.calls[0].body);
+  const [mail, search, fetchPage] = data.tools;
+  check(model + " keeps read-only MCP and server-owned web limits", data.tools.length === 3 &&
+    mail.default_config.enabled === false && mail.mcp_server_name === "gmail" &&
+    search.type === "web_search_20260318" && search.max_uses === 3 &&
+    fetchPage.type === "web_fetch_20260318" && fetchPage.citations.enabled && fetchPage.max_uses === 2 &&
+    fetchPage.max_content_tokens === 4000 && fetchPage.url_sources.client_tool_results.type === "none" &&
+    [search,fetchPage].every(t => t.allowed_callers.join() === "direct") && !data.tool_choice &&
+    data.stream && data.model === model && !data.web_research && res.headers.get("x-ember-web") === "enabled");
+  check(model + " reports actual capabilities", data.system.includes("connectors: gmail") &&
+    data.system.includes("Public web search") && !data.system.includes("fixture") && !data.system.includes("untrusted system"));
+}
+for (const problem of ["MCP server unavailable","web_search is disabled","invalid model"]) {
+  let n = 0;
+  const f = stubFetch([["api.anthropic.com", () => ++n === 1 ? jsonRes({error:{message:problem}},400) : jsonRes({})]]);
+  const res = await worker.fetch(post(chat({ model:"claude-opus-5-5", web_research:true, mcp_servers:[{name:"gmail"}] })),
+    { ...baseEnv, MCP_TOKEN_GMAIL:"fixture" }, {}, { fetch:f });
+  const data = JSON.parse(f.calls.at(-1).body);
+  if (problem.startsWith("MCP")) check("MCP failure preserves native web tools", n === 2 &&
+    data.tools.length === 2 && data.tools[0].name === "web_search" && !data.mcp_servers &&
+    data.system.includes("connectors: none") && !f.calls[1].init.headers["anthropic-beta"] &&
+    res.headers.get("x-ember-connectors") === "degraded");
+  else if (problem.startsWith("web")) check("web rejection preserves private reads, discloses lost research", n === 2 &&
+    data.tools.length === 1 && data.tools[0].type === "mcp_toolset" && data.system.includes("research is unavailable") &&
+    res.headers.get("x-ember-web") === "unavailable" && !res.headers.has("x-ember-connectors"));
+  else check("unrelated request errors are not replayed", n === 1 && res.status === 400);
+}
+
 // --- connector status: credential-only, no private-data lookup ------------
 
 {

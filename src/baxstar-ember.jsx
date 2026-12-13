@@ -702,7 +702,56 @@ function responseError(data, fallback) {
   return typeof data?.error === "string" ? data.error : data?.error?.message || data?.message || fallback;
 }
 
-async function callClaude(messages, { useTools = true, model = DEFAULT_MODEL, servers, maxTokens, effort, onDelta, onMeta, onTool, signal } = {}) {
+// Web results are distinct from private connector evidence. Never persist raw
+// pages, queries, cited excerpts or encrypted provider fields in chat history.
+function webSource(item) {
+  if (typeof item?.url !== "string" || item.url.length > 4096) return null;
+  try {
+    const url = new URL(item.url);
+    if (!["https:", "http:"].includes(url.protocol) || url.username || url.password) return null;
+    const title = typeof item.title === "string" ? item.title.trim().slice(0, 160) : "";
+    return { url: url.href, title: title || url.hostname };
+  } catch { return null; }
+}
+
+function webEvidence() {
+  const cited = new Map(), pages = [], hits = new Map();
+  let attempted = false, failed = false;
+  function citation(c) {
+    const source = c?.type === "web_search_result_location" ? webSource(c)
+      : Number.isInteger(c?.document_index) ? pages[c.document_index] : null;
+    if (source) cited.set(source.url, source);
+  }
+  function block(b) {
+    if (b?.type === "server_tool_use" && ["web_search","web_fetch"].includes(b.name)) attempted = true;
+    if (b?.type === "web_search_tool_result") {
+      attempted = true;
+      if (!Array.isArray(b.content)) failed = true;
+      else for (const hit of b.content) {
+        const source = hit?.type === "web_search_result" && webSource(hit);
+        if (source) hits.set(source.url, source);
+      }
+    }
+    if (b?.type === "web_fetch_tool_result") {
+      attempted = true;
+      const result = b.content;
+      if (result?.type === "web_fetch_result" && result.content?.type === "document") {
+        pages.push(webSource({ url: result.url, title: result.content.title }));
+      } else failed = true;
+    }
+    if (b?.type === "text" && Array.isArray(b.citations)) b.citations.forEach(citation);
+  }
+  function summary() {
+    // Preserve the distinction between cited and merely retrieved pages.
+    const opened = new Map(pages.filter(Boolean).map(p => [p.url, p]));
+    const sources = cited.size ? cited : opened.size ? opened : hits;
+    return { attempted, failed, sources: [...sources.values()].slice(0, 32),
+      label: cited.size ? "Sources" : opened.size ? "Pages opened" : "Search results" };
+  }
+  return { block, citation, summary, get attempted() { return attempted; } };
+}
+
+async function callClaude(messages, { research = false, useTools = true, model = DEFAULT_MODEL, servers, maxTokens, effort, onDelta, onMeta, onTool, signal } = {}) {
   // Thinking-capable models (Opus 5) bill their reasoning AND tool round-trips
   // against max_tokens. 1000 ran out before the first word of a tool-using
   // answer was written — reproduced live 2026-08-26: stop_reason max_tokens,
@@ -710,6 +759,7 @@ async function callClaude(messages, { useTools = true, model = DEFAULT_MODEL, se
   // 8000 by default (was 3000): the current models always think first, and
   // Caption Studio and the Drive librarian pass no budget of their own.
   const body = { model, max_tokens: maxTokens || 8000, messages };
+  if (research) body.web_research = true;
   if (useTools) body.mcp_servers = servers || MCP_SERVERS;
   // Real speed dial: pass the picked effort to models that accept it. Calls that
   // pick none get an explicit medium, so the level never depends on a model default.
@@ -731,7 +781,9 @@ async function callClaude(messages, { useTools = true, model = DEFAULT_MODEL, se
     throw new Error("Can't reach Ember's same-origin gateway. Check the hosted deployment and try again.");
   }
   const degraded = res.headers.get("x-ember-connectors") === "degraded";
-  onMeta?.({ degraded });
+  const web = webEvidence();
+  const webUnavailable = research && res.headers.get("x-ember-web") !== "enabled";
+  onMeta?.({ degraded, webUnavailable });
   if (!res.ok) {
     let detail;
     try { detail = await res.json(); } catch {}
@@ -747,7 +799,8 @@ async function callClaude(messages, { useTools = true, model = DEFAULT_MODEL, se
     }
     if (data?.error || data?.type === "error") throw new Error(responseError(data, "The model could not finish this reply."));
     if (!data || typeof data !== "object") throw new Error("Ember received an invalid reply.");
-    return { ...data, _connectorsDegraded: degraded };
+    if (Array.isArray(data.content)) data.content.forEach(web.block);
+    return { ...data, _web: web.summary(), _connectorsDegraded: degraded };
   }
   if (!res.body) throw new Error("The reply stream was empty. Please retry.");
   // SSE frames can cross byte/chunk boundaries and contain multiple data lines.
@@ -756,7 +809,7 @@ async function callClaude(messages, { useTools = true, model = DEFAULT_MODEL, se
   const dec = new TextDecoder();
   let buf = "";
   let text = "";
-  let sawText = false;
+  let sawText = false, afterTool = false;
   let eventName = "", dataLines = [], stopped = false, stopReason = null, servedModel = null;
   // Connector calls and results stream as their own blocks. They are kept (minus
   // their payloads) so a caller can tell a real lookup from an answer from memory.
@@ -772,6 +825,15 @@ async function callClaude(messages, { useTools = true, model = DEFAULT_MODEL, se
     if (name === "error" || ev.type === "error" || ev.error) {
       throw new Error(responseError(ev, "The model reported a streaming error. Please retry."));
     }
+    if (ev.type === "content_block_start") {
+      const block = ev.content_block;
+      web.block(block);
+      if (block?.type?.endsWith("_tool_result")) afterTool = true;
+      if (block?.type === "server_tool_use" && ["web_search","web_fetch"].includes(block.name)) {
+        onTool?.({ type: block.type, name: block.name });
+      }
+    }
+    if (ev.type === "content_block_delta" && ev.delta?.type === "citations_delta") web.citation(ev.delta.citation);
     if (ev.type === "content_block_start" && /^mcp_tool_(use|result)$/.test(ev.content_block?.type || "")) {
       const b = ev.content_block;
       const block = b.type === "mcp_tool_use"
@@ -780,7 +842,8 @@ async function callClaude(messages, { useTools = true, model = DEFAULT_MODEL, se
       toolBlocks.push(block); onTool?.(block);
     }
     if (ev.type === "content_block_start" && ev.content_block?.type === "text") {
-      if (sawText && text && !text.endsWith("\n")) text += "\n";
+      if (sawText && text && (!web.attempted || afterTool) && !text.endsWith("\n")) text += "\n";
+      afterTool = false;
       sawText = true;
       text += ev.content_block.text || "";
       if (text) onDelta?.(text);
@@ -830,7 +893,7 @@ async function callClaude(messages, { useTools = true, model = DEFAULT_MODEL, se
       }
     }
     if (!stopped) throw new Error("The connection ended before the reply finished. The partial reply is shown; retry when ready.");
-    return { content: [...toolBlocks, { type: "text", text }], stop_reason: stopReason, model: servedModel, _streamed: true, _connectorsDegraded: degraded };
+    return { content: [...toolBlocks, { type: "text", text }], stop_reason: stopReason, model: servedModel, _streamed: true, _web: web.summary(), _connectorsDegraded: degraded };
   } finally {
     signal?.removeEventListener("abort", abort);
     void reader.cancel().catch(() => {});
@@ -848,7 +911,13 @@ function validChatMessages(raw) {
       const id = typeof m.id === "string" && m.id && !ids.has(m.id) ? m.id : chatId();
       ids.add(id);
       const model = m.role === "assistant" && typeof m.model === "string" && /^claude-[a-z0-9-]+$/.test(m.model) ? m.model : undefined;
-      return model ? { id, role: m.role, content: m.content, status: "complete", model } : { id, role: m.role, content: m.content, status: "complete" };
+      const saved = { id, role: m.role, content: m.content, status: "complete" };
+      if (model) saved.model = model;
+      if (m.role === "assistant" && Array.isArray(m.sources) && m.sources.length) {
+        saved.sources = m.sources.slice(0, 32).map(webSource).filter(Boolean);
+        saved.sourceLabel = ["Sources", "Pages opened", "Search results"].includes(m.sourceLabel) ? m.sourceLabel : "Sources";
+      }
+      return saved;
     });
 }
 // LIVE-DATA GUARD (2026-11-11). On 11-11 a spoken reply listed calendar events and
@@ -894,6 +963,11 @@ const LIVE_CLAIM = /\b(your (?:calendar|schedule|inbox|email|voicemail|calls?|te
 const HONEST_MISS = /\b(can(?:no|')t|couldn'?t|could not|unable to|not able to|didn'?t|did not)\b[^.]{0,40}\b(see|check|reach|access|look|read|get|pull)\b|\b(unavailable|offline)\b/i;
 // What a made-up lookup sounds like: times, weekdays, "you have…", named items.
 const LIVE_FACT = new RegExp(LIVE_CLAIM.source + "|\\b\\d{1,2}(?::\\d{2})?\\s?(?:am|pm|a\\.m\\.|p\\.m\\.)\\b|\\b(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)\\b|\\byou(?: have|'ve got| got)\\b|\\b(?:charter|trip|event|booking|e-?mail|text|call)s?\\b", "i");
+// Tools are available independently of these patterns. Hold speech for explicit
+// research until we know the provider returned evidence, even on an HTTP 200.
+const WEB_REQUEST = /\b(?:search|check|browse|scan|use|look on) (?:the )?(?:public |live )?(?:web|internet)\b|\b(?:search|check|look it up|look that up|research) online\b|\b(?:web search|latest news|current news|latest headlines)\b|^\s*(?:please )?(?:research|google) (?!docs?\b|drive\b|sheets\b)|https?:\/\/(?!(?:drive|docs|mail|calendar)\.google\.com[\/\s])/i;
+const WEB_CAPABILITY = /^(?:hey |hi )?(?:ember[, ]+)?(?:can|could|do|are) you (?:able to )?(?:still )?(?:access|search|browse|use|have access to) (?:the )?(?:live )?(?:web|internet)(?: now| here| yet| in (?:voice|chat))?[?.!\s]*$/i;
+const WEB_CLAIM = /\bI(?:'ve| have)? (?:just )?(?:searched|checked|browsed) (?:the )?(?:live )?(?:web|internet|online)\b/i;
 const LIVE_SERVER_LABEL = { calendar: "calendar", gmail: "email", quo: "calls and texts", gdrive: "files" };
 const driveToolIds = (resp) => new Set((resp?.content || []).filter(b => b.type === "mcp_tool_use" && b.server_name === "gdrive").map(b => b.id));
 const toolResults = (resp, need) => {
@@ -961,7 +1035,7 @@ function extractText(data) {
   return (data.content || [])
     .filter((b) => b.type === "text")
     .map((b) => b.text)
-    .join("\n")
+    .join(data._web?.attempted ? "" : "\n")
     .trim();
 }
 
@@ -2799,26 +2873,42 @@ export default function BaxstarEmber() {
       // No automatic model retry on errors: connector calls may already have run
       // upstream. The one exception is the live-data guard below, which re-asks only
       // when no connector result came back at all (connectors are read-only).
+      const webQuestion = WEB_CAPABILITY.test(q.trim());
+      const wantsWeb = !webQuestion && WEB_REQUEST.test(q) && !/\b(?:don['’]t|do not|without|no) (?:use |using )?(?:a |the )?(?:web|internet|search|brows)/i.test(q);
       const need = liveDataNeed(q, context);
+      if (wantsWeb) messages[0].content += "\nUse a public web tool this turn. Report an unsuccessful lookup frankly instead of answering from memory.";
       if (need === "files") messages[0].content += "\nGoogle Docs are available through the attached read-only Google Drive tools, subject to the connected account's permissions. Use search_files or get_file_metadata to locate the requested document, then read_file_content before summarizing its contents. A search hit alone is not a document read. Test the requested read before saying access is unavailable; report an actual tool failure honestly. This Ember app has no Zapier chat connector: use Drive directly and never claim you used Zapier. You cannot create, edit or share documents.";
       // answerFrom: where the text after the latest lookup result starts. Narration written
       // before a lookup ("Let me check your calendar.") is not read out or counted.
-      let held = Boolean(voiceSignal && need), latest = "", answerFrom = 0, degraded = false, resp, guard = need ? "ok" : null;
+      let webUnavailable = false, webStarted = false;
+      let held = Boolean(voiceSignal && (need || wantsWeb || webQuestion)), latest = "", answerFrom = 0, degraded = false, resp, guard = need ? "ok" : null;
       // Only when the lookup is slow: a quick result goes straight to the answer.
-      const holdTimer = held ? setTimeout(() => { if (held && isCurrent()) onVoiceHold?.(`One moment, checking your ${need}.`); }, 900) : null;
+      const holdTimer = held ? setTimeout(() => { if (held && isCurrent()) onVoiceHold?.(need ? `One moment, checking your ${need}.` : "One moment, checking that."); }, 900) : null;
       onVoiceMeta?.({ live: need });
       const toolServers = new Map();
       const ask = (msgs) => callClaude(msgs, {
-        useTools: true, model: chatModel, effort: EFFORT[turnEffort]?.api, maxTokens: EFFORT[turnEffort]?.budget,
+        research: true, useTools: true, model: chatModel, effort: EFFORT[turnEffort]?.api, maxTokens: EFFORT[turnEffort]?.budget,
         signal: request.controller.signal,
         onDelta: (content) => { latest = content; patchAssistant({ content }); if (isCurrent() && !held) onVoiceText?.(content, answerFrom); },
-        onMeta: ({ degraded: d }) => { onVoiceMeta?.({ headers: true }); degraded ||= d; if (isCurrent() && d) setChatConnectors(degradedChatNote(connStatusRef.current)); },
+        onMeta: ({ degraded: d, webUnavailable: unavailable }) => {
+          webUnavailable = unavailable;
+          onVoiceMeta?.({ headers: true });
+          degraded ||= d;
+          if (isCurrent() && d) setChatConnectors(degradedChatNote(connStatusRef.current));
+        },
         // Jenny speaks a live-data answer only once a real connector result is in.
         onTool: (block) => {
           if (!isCurrent()) return;
+          if (block.type === "server_tool_use") {
+            if (!webStarted) answerFrom = latest.length;
+            webStarted = true;
+            held = true;
+            if (voiceSignal && !need && !wantsWeb && !latest.trim()) onVoiceHold?.("One moment, checking the web.");
+            return;
+          }
           // A lookup the question patterns did not predict: say so instead of going quiet.
           if (block.type === "mcp_tool_use") { toolServers.set(block.id, block.server_name); if (voiceSignal && !need && !latest.trim()) onVoiceHold?.(`One moment, checking your ${LIVE_SERVER_LABEL[block.server_name] || "records"}.`); return; }
-          if (block.type !== "mcp_tool_result" || block.is_error) return;
+          if (block.type !== "mcp_tool_result" || block.is_error || webStarted || wantsWeb || webQuestion) return;
           if (need === "files" && toolServers.get(block.tool_use_id) !== "gdrive") return;
           onVoiceMeta?.({ tool: true });
           answerFrom = latest.length;
@@ -2829,7 +2919,7 @@ export default function BaxstarEmber() {
       });
       resp = await ask(messages);
       if (!isCurrent()) return null;
-      if (need && !toolResults(resp, need) && resp.stop_reason !== "refusal" &&
+      if (need && !toolResults(resp, need) && !resp._web.attempted && !["refusal","max_tokens","pause_turn"].includes(resp.stop_reason) &&
           (need === "files" ? driveToolIds(resp).size === 0 : !HONEST_MISS.test(extractText(resp))) && !degraded && !resp._connectorsDegraded) {
         guard = "retried"; latest = ""; answerFrom = 0; patchAssistant({ content: "" });
         toolServers.clear();
@@ -2839,6 +2929,13 @@ export default function BaxstarEmber() {
       }
       clearTimeout(holdTimer); held = false;
       let answer = extractText(resp);
+      const { sources, label, attempted, failed } = resp._web;
+      if (sources.length) patchAssistant({ sources, sourceLabel: label });
+      if (resp.stop_reason === "pause_turn") {
+        patchAssistant({ content: answer, status: "error", model: resp.model });
+        setChatError("Research paused before the answer was complete. Retry with a narrower question.");
+        return null;
+      }
       if (need && !toolResults(resp, need) && resp.stop_reason !== "refusal" && resp.stop_reason !== "max_tokens" && (need === "files" || (!HONEST_MISS.test(answer) && LIVE_FACT.test(answer)))) {
         // Still no lookup and the reply states facts: say so instead.
         guard = "refused"; answer = liveMissLine(need);
@@ -2846,6 +2943,17 @@ export default function BaxstarEmber() {
       } else if (!need && !toolResults(resp) && LIVE_CLAIM.test(answer) && !HONEST_MISS.test(answer)) {
         guard = "caveat"; answer += "\n\n" + LIVE_CAVEAT;
         resp = { ...resp, content: [{ type: "text", text: answer }] };
+      }
+      if (!["refusal", "max_tokens"].includes(resp.stop_reason) && guard !== "refused") {
+        if (webQuestion && !attempted) {
+          answer = webUnavailable ? "Web research is unavailable for this turn." :
+            "I can request live web searches and read public pages in typed or voice chat. I’ll show sources here when a lookup succeeds.";
+        } else if (!sources.length && (attempted || wantsWeb || WEB_CLAIM.test(answer))) {
+          answer = webUnavailable ? "Web research is unavailable for this turn." :
+            "I couldn't verify that on the live web this turn. I won't guess.";
+        } else if (failed && sources.length) {
+          answer = "Some web lookups failed. " + answer;
+        }
       }
       onVoiceMeta?.({ guard, tools: toolResults(resp, need) });
       const served = typeof resp.model === "string" ? resp.model : undefined;
@@ -2862,6 +2970,14 @@ export default function BaxstarEmber() {
         return null;
       }
       if (!answer.trim()) throw new Error("Ember returned no readable text. Retry the request when ready.");
+      // A pre-tool acknowledgement may already have reached the voice queue.
+      // Finish that same stream with verified text, skipping the lead-in and
+      // keeping one speech budget across all subsequent lookups.
+      if (webStarted && voiceSignal) {
+        const keepBoundary = answer === latest.trim() && answerFrom < latest.trimEnd().length;
+        if (keepBoundary) onVoiceMeta?.({ tool: true });
+        onVoiceText?.(keepBoundary ? latest : answer, keepBoundary ? answerFrom : 0);
+      }
       patchAssistant({ content: answer, status: "complete", model: served });
       return answer;
     } catch (e) {
@@ -2908,7 +3024,9 @@ export default function BaxstarEmber() {
 
   async function copyChat(message) {
     try {
-      await navigator.clipboard.writeText(message.content);
+      const references = message.sources?.length
+        ? "\n\n" + message.sourceLabel + "\n" + message.sources.map(s => s.title + " — " + s.url).join("\n") : "";
+      await navigator.clipboard.writeText(message.content + references);
       if (!chatMsgsRef.current.some((m) => m.id === message.id)) return;
       setCopiedChatId(message.id);
       setChatFeedback("Reply copied.");
@@ -3850,6 +3968,8 @@ Look at the ${photos.length === 1 ? "photo" : "photos"} and write the caption. O
         .chat-text ul { list-style:disc; }
         .chat-text ol { list-style:decimal; }
         .chat-text li { margin:3px 0; }
+        .chat-sources { margin-top:8px; padding-top:6px; border-top:1px solid var(--line); font-size:13px; }
+        .chat-sources a { display:block; padding:4px 0; overflow-wrap:anywhere; }
         .chat-text a { color:var(--ember-brass-bright); text-decoration:underline; text-underline-offset:3px; }
         .chat-text code { font-family:monospace; font-size:.9em; background:rgba(255,255,255,.06); border-radius:4px; padding:2px 4px; }
         .chat-code { min-width:0; max-width:100%; margin:10px 0; }
@@ -5237,7 +5357,6 @@ Look at the ${photos.length === 1 ? "photo" : "photos"} and write the caption. O
                     <option value={EMBER_VOICE}>Aria</option>
                     {Array.from(ELEVENLABS_VOICES, ([key, name]) => <option key={key} value={key}>{name} (ElevenLabs)</option>)}
                   </select>
-                  {ELEVENLABS_VOICES.has(spokenVoice) && <small>Spoken reply text goes to ElevenLabs.</small>}
                   <a className="seg sm voice-lab-link" href="/work/desktop-voice-probe/" target="_blank" rel="noopener noreferrer">VOICE LAB <svg aria-hidden="true" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M2 10 10 2M3 2h7v7" /></svg></a>
                 </div>
               </div>
@@ -5262,6 +5381,12 @@ Look at the ${photos.length === 1 ? "photo" : "photos"} and write the caption. O
                         style={{ background: "#140d0d", borderColor: "var(--line)", color: "var(--ink)" }}>
                         <span className="font-mono-x mb-1 block text-[8.5px] tracking-[0.25em]" style={{ color: "var(--ember-orange)" }}>EMBER{m.model && <span className="chat-served" title="Model the API reports served this reply"> · {m.model}</span>}</span>
                         {m.content ? <ChatText text={m.content} /> : m.status === "streaming" ? <span>Thinking…</span> : <span>No reply text received.</span>}
+                        {!!m.sources?.length && <div className="chat-text chat-sources">
+                          <strong>{m.sourceLabel}</strong>
+                          {m.sources.map(({ url, title }) => <a key={url} href={url} target="_blank" rel="noopener noreferrer">
+                            {title}{title !== new URL(url).hostname && ` · ${new URL(url).hostname}`}
+                          </a>)}
+                        </div>}
                         <div className="chat-message-actions">
                           {m.status === "complete" ? <button className="chip ghost" aria-label="Copy reply" onClick={() => copyChat(m)}>{copiedChatId === m.id ? "Copied" : "Copy"}</button> :
                             <span className="chat-message-status">{({ streaming: "Replying…", stopped: "Stopped · not saved", truncated: "Incomplete · output limit", error: "Incomplete · not saved" })[m.status]}</span>}

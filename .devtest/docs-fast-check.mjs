@@ -21,6 +21,16 @@ async function fixture(width = 390) {
       const q = body.messages.at(-1)?.content || '';
       if (/ONLY valid JSON/.test(q)) return route.fulfill({json:{content:[{type:'text',text:'{"voicemails":[],"emails":[],"events":[]}'}],stop_reason:'end_turn'}});
       calls.push(body);
+      if (mode.startsWith('web')) {
+        const page = { type:'web_fetch_result', url:'https://example.org/rules', content:{ type:'document', title:'Fishing rules', source:{data:'DO_NOT_SAVE'} } };
+        const failed = { type:'web_fetch_tool_result_error', error_code:'unavailable' };
+        const text = { type:'text', text:'The limit is five.', citations:[{type:'char_location',document_index:0},
+          {type:'web_search_result_location',url:'javascript:alert(1)'},{type:'web_search_result_location',url:'https://user:password@example.org/'}] };
+        const content = mode === 'webOff' || mode === 'webNone' ? [text] :
+          [{type:'web_fetch_tool_result',content:mode === 'webFail' ? failed : page},text];
+        return route.fulfill({headers:{'x-ember-web':mode === 'webOff' ? 'unavailable':'enabled'},
+          json:{ model:body.model, content, stop_reason:mode==='webPause'?'pause_turn':'end_turn' }});
+      }
       const server = mode === 'wrong' ? 'calendar' : 'gdrive';
       const noTool = mode === 'denial' || (mode === 'retry' && !q.includes('[Ember check'));
       const tools = noTool ? [] : [
@@ -49,6 +59,32 @@ async function fixture(width = 390) {
 try {
   for (const width of [390,1440]) {
     const f=await fixture(width);
+    f.mode('web');
+    await f.ask('Read https://example.org/rules');
+    check(width+' typed web research retains Drive', f.calls.at(-1).web_research && f.calls.at(-1).mcp_servers.some(s=>s.name==='gdrive'));
+    const link=f.page.locator('.chat-sources a');
+    check(width+' only safe cited page appears', await link.count()===1 && await link.getAttribute('href')==='https://example.org/rules' && await link.getAttribute('rel')==='noopener noreferrer');
+    await f.page.reload();
+    await link.waitFor();
+    await f.page.getByRole('combobox',{name:'Spoken voice'}).selectOption('elevenlabs-jessica');
+    await f.page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>{window.copied=t;}}}));
+    await f.page.getByRole('button',{name:'Copy reply'}).last().click();
+    check(width+' copied reply carries the source',await f.page.evaluate(()=>window.copied.includes('https://example.org/rules')));
+    await f.page.waitForTimeout(2000); // Let the post-reload instrument and dock reveals finish for inspection.
+    await f.page.screenshot({path:`/tmp/ember-research-${width}.png`});
+    check(width+' source survives reload without page payload', !(await f.page.evaluate(()=>JSON.stringify(localStorage).includes('DO_NOT_SAVE'))));
+    check(width+' web evidence cannot verify a private file', (await f.ask('Read my Google Doc')).includes("couldn't get a live result"));
+    f.mode('webFail');
+    check(width+' failed 200 lookup cannot pass as a fact', (await f.ask('Search the web for lake limits')).includes("couldn't verify"));
+    f.mode('webNone');
+    check(width+' capability report reflects enabled research', (await f.ask('Can you search the web?')).includes('typed or voice'));
+    check(width+' no invented lookup', (await f.ask('Search online for the limits')).includes("couldn't verify"));
+    f.mode('webOff');
+    check(width+' capability report reflects provider rejection', (await f.ask('Can you search the web?')).includes('unavailable'));
+    f.mode('webPause');
+    await f.ask('Search online for lake limits');
+    check(width+' pause is incomplete', (await f.page.locator('.chat-error').innerText()).includes('paused'));
+    f.mode('drive');
     const button=f.page.getByRole('button',{name:'Fast replies: on',exact:true});
     check(`${width}: Fast visible before microphone starts`,await button.isVisible()&&await button.isEnabled());
     await button.click();
