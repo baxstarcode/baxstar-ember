@@ -4,9 +4,9 @@
 
 build: wrote index.html — self-contained, no CDN
   react + react-dom  139.2KB  (inlined, was fetched from unpkg)
-  compiled app       812.0KB  (was 801.2KB of JSX compiled in-browser)
+  compiled app       830.6KB  (was 821.4KB of JSX compiled in-browser)
   tailwind css       12.7KB
-  total              965.9KB
+  total              984.4KB
 PASS — 390x844 OPS stays within the viewport
 PASS — 390x844 touch fixture uses coarse pointer
 PASS — 390x844 navigation opens Caption Studio at its beginning
