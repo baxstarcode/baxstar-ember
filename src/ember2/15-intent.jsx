@@ -149,7 +149,9 @@ const E2_COMMANDS = [
   }],
   [/^(?:note(?: to self)?|take a note|jot down)[:,]? (.+)$/, (m, dry) => { if (dry) return "open"; e2Do.note(e2Cap(m[1])); return "Noted."; }],
   [/^(?:add|remember(?: to)?|remind me(?: to)?|schedule|plan|put|i need to|don't let me forget(?: to)?) (.+?)( (?:to|on) (?:my |the )?(?:(?:to ?do )?list|board|calendar|plan|schedule))?$/, (m, dry) => {
-    const text = m[1], verb = m[0].split(" ")[0], named = Boolean(m[2]), asks = /^(?:remember|remind)/i.test(verb);
+    // "Add a task call Greg" is "call Greg". "Add a step to my goal" goes to the model, which can ask what.
+    const text = m[1].replace(/^(?:an? (?:new )?|new )(?:step|to-?do|to do|task|reminder)(?! (?:to )?(?:my|the|that|this|it|for|about|on|in|list|ladder|stool|light)\b)(?: to|:)? (?=\S)/i, ""), verb = m[0].split(" ")[0], named = Boolean(m[2]), asks = /^(?:remember|remind)/i.test(verb);
+    if (/^(?:an? (?:new )?|new )(?:step|to-?do|to do|task|reminder)(?: (?:to|for|about|on) .*)?$/i.test(text)) return null;
     if (/^\d+(?:\.\d+)? (?:and|plus|\+|to) \d/.test(text) || text.split(" ").length > 24) return null;
     // "Remember when we…", "remind me who called", "I need to know if…" and "…can you draft it" are for the model.
     if (!named && /^(?:about )?(?:when|what|what's|whats|how|who|who's|where|why|which|if|whether|that time|the time)\b/i.test(text)) return null;

@@ -140,6 +140,8 @@ test("questions that look like commands go to the model", () => {
   e.e2Live.host = { chatMsgs: [{ role: "assistant", content: "Here is the caption." }] };
   assert.equal(e.e2Intent("add the lake name"), null, "while an answer is on screen, add means the answer");
   assert.match(e.e2Intent("add salt the steps to my list").reply, /Added: Salt the steps/);
+  for (const [q, want] of [["add a step check the auger to my list", "Check the auger"], ["add a task to call Greg to my list", "Call Greg"], ["add a step ladder to my list", "A step ladder"]]) assert.equal(e.e2Intent(q).reply, `Added: ${want}.`);
+  assert.equal(e.e2Intent("add a step to my goal"), null, "no step was named, so the model asks which");
 });
 
 test("ice is never called safe on a guess", () => {
