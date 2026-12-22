@@ -1204,6 +1204,9 @@ function ChatText({ text }) {
     return part;
   });
   const listItem = (s) => s.match(/^\s*(?:([-*+])|\d+[.)])\s+(.+)$/);
+  const heading = (s) => s.match(/^\s{0,3}(#{1,6})\s+(.+?)\s*#*$/);
+  const cells = (s) => s.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+  const table = (i) => /\|/.test(lines[i]) && /^\s*\|?\s*:?-{2,}:?\s*(?:\|\s*:?-{2,}:?\s*)+\|?\s*$/.test(lines[i + 1] || "") && cells(lines[i]).length === cells(lines[i + 1]).length;
   for (let i = 0; i < lines.length;) {
     if (!lines[i].trim()) { i++; continue; }
     if (/^\s*```/.test(lines[i])) {
@@ -1212,6 +1215,16 @@ function ChatText({ text }) {
       while (i < lines.length && !/^\s*```/.test(lines[i])) code.push(lines[i++]);
       if (i < lines.length) i++;
       blocks.push(<div className="chat-code" key={i}>{label && <span>{label}</span>}<pre><code>{code.join("\n")}</code></pre></div>);
+      continue;
+    }
+    const head = heading(lines[i]);
+    if (head) { blocks.push(<h3 key={i}>{inline(head[2])}</h3>); i++; continue; }
+    if (/^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/.test(lines[i])) { blocks.push(<hr key={i} />); i++; continue; }
+    if (table(i)) {
+      const top = cells(lines[i]), at = i, rows = []; i += 2;
+      while (i < lines.length && /\|/.test(lines[i])) rows.push(cells(lines[i++]));
+      blocks.push(<div className="chat-table" key={at} tabIndex={0} role="region" aria-label="Table"><table><thead><tr>{top.map((c, n) => <th key={n} scope="col">{inline(c)}</th>)}</tr></thead>
+        <tbody>{rows.map((r, n) => <tr key={n}>{top.map((c, k) => <td key={k} data-label={c}>{inline(r[k] || "")}</td>)}</tr>)}</tbody></table></div>);
       continue;
     }
     const item = listItem(lines[i]);
@@ -1226,7 +1239,7 @@ function ChatText({ text }) {
       continue;
     }
     const paragraph = [lines[i++]];
-    while (i < lines.length && lines[i].trim() && !/^\s*```/.test(lines[i]) && !listItem(lines[i])) paragraph.push(lines[i++]);
+    while (i < lines.length && lines[i].trim() && !/^\s*```/.test(lines[i]) && !listItem(lines[i]) && !heading(lines[i]) && !table(i)) paragraph.push(lines[i++]);
     blocks.push(<p key={i}>{inline(paragraph.join("\n"))}</p>);
   }
   return <div className="chat-text">{blocks}</div>;
@@ -2648,13 +2661,13 @@ function useEmberVoice({ onSend, onSpeculate, onDraft, blocked, enabled, spokenV
     audioError: () => { closeEar(); pauseConversation(); session("auto"); releaseWake(); patch({ phase: "ready", phrase: "", note: "Audio could not play. Your reply is saved; try Read reply." }); }
   };
 }
-function ForegroundVoice({ voice, chatBusy }) {
+function ForegroundVoice({ voice, chatBusy, newRoom = false }) {
   // VOICE PANEL (2026-11-11, Brady: the review box and test buttons looked like
   // a reliability test, not Ember). Conversation is the only mode: tap the mouth,
   // talk, Jenny answers, Ember listens again. The panel keeps her status and the
   // few controls a driver needs; unsent words go to the Ask Ember box.
   return <section className="foreground-voice" aria-label="Ember voice controls" hidden={!voice.open} onKeyDown={e => { if (e.key === "Escape") { e.preventDefault(); voice.close(); } }}>
-    <div className="voice-topline"><span role="status" className="voice-status" data-phase={voice.phase}>{voice.note}</span><button className="chip ghost" onClick={voice.close} aria-label="Close voice">✕</button></div>
+    <div className="voice-topline"><span role="status" className="voice-status" data-phase={voice.phase}>{newRoom ? voice.note.replace("the mouth", "the orb") : voice.note}</span><button className="chip ghost" onClick={voice.close} aria-label="Close voice">✕</button></div>
     <div className="voice-actions">
       {["starting", "listening"].includes(voice.phase) ? <button className="chip solid" onClick={voice.finish}>Answer now</button> : !voice.conversation && <button className="chip solid" onClick={voice.start} disabled={!voice.capable || voice.busy || chatBusy}>Talk</button>}
       {voice.phase === "playing" && voice.conversation && <button className="chip solid" onClick={voice.interrupt} aria-keyshortcuts="Space" title="Interrupt and listen (Space)">Interrupt</button>}
@@ -4214,6 +4227,11 @@ Look at the ${photos.length === 1 ? "photo" : "photos"} and write the caption. O
   /* ---------- EMBER 2.0 HOST ----------
      What the rooms in src/ember2/ may read and call. Nothing here is new behavior:
      it is this component's own state and functions, by name. */
+  // The voice panel holds the <audio>, so it is rendered once and its element is moved
+  // into the room on screen. Changing rooms mid-sentence must not cut her off.
+  const voiceHome = useRef(null);
+  if (!voiceHome.current) { voiceHome.current = document.createElement("div"); voiceHome.current.style.display = "contents"; }
+  const voiceSlot = useRef((node) => { if (node) node.appendChild(voiceHome.current); }).current;
   const pastChats = chatArchive.map((item, index) => {
     const asked = item.messages.find((m) => m?.role === "user" && typeof m.content === "string")?.content.replace(/\s+/g, " ").trim() || "Chat";
     return { index, title: asked.length > 60 ? asked.slice(0, 57).replace(/\s+\S*$/, "") + "…" : asked, endedAt: item.endedAt || null, count: item.messages.length };
@@ -4226,7 +4244,7 @@ Look at the ${photos.length === 1 ? "photo" : "photos"} and write the caption. O
     chatMsgs, chatReady, thinking, sendCommand, stopChat, clearChat, newChat, copyChat, copiedChatId, chatError, chatConnectors, chatFeedback, command, setCommand, lastChatUserId, callClaude,
     archive: pastChats, openArchived, deleteArchived,
     // voice
-    voice, models: MODELS, voiceBrains: VOICE_BRAINS, chatModel, setChatModel, chatEffort, setChatEffort, voiceFast, setVoiceFast, voiceBrain, setVoiceBrain, talkOver, setTalkOver, spokenVoice, setSpokenVoice,
+    voice, voiceSlot, models: MODELS, voiceBrains: VOICE_BRAINS, chatModel, setChatModel, chatEffort, setChatEffort, voiceFast, setVoiceFast, voiceBrain, setVoiceBrain, talkOver, setTalkOver, spokenVoice, setSpokenVoice,
     // console tools
     promptRunning, runPrompt, draftReply, setGraphOpen, setSignalOpen, setStudioTool,
   };
@@ -4236,7 +4254,8 @@ Look at the ${photos.length === 1 ? "photo" : "photos"} and write the caption. O
      ============================================================ */
 
   return (
-    <div className="ember-root ember-alt w-full" style={{ background: "var(--bg)", color: "var(--ink)" }}>
+    <div className={`ember-root ember-alt w-full ${e2IsNew(view) ? "e2-on" : ""}`} style={{ background: "var(--bg)", color: "var(--ink)" }}>
+      {ReactDOM.createPortal(<ForegroundVoice voice={voice} chatBusy={thinking || !chatReady} newRoom={e2IsNew(view)} />, voiceHome.current)}
 
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap');
@@ -5602,7 +5621,9 @@ Look at the ${photos.length === 1 ? "photo" : "photos"} and write the caption. O
       `}</style>
       <style>{ALTERNATIVE_CSS}</style>
       <style>{FOUNDRY_CSS}</style>
+      <style>{E2_CSS}</style>
 
+      {e2IsNew(view) ? <E2Shell host={e2Host} /> : <>
       {/* background layer (behind everything) */}
       {bgActive && (
         <div className="fixed inset-0" style={{
@@ -5686,6 +5707,10 @@ Look at the ${photos.length === 1 ? "photo" : "photos"} and write the caption. O
               );
             })}
             <span className="hdr-clock" style={{ color: "var(--ink-faint)" }}>{feedState} · {clock}</span>
+
+            <button onClick={() => setView("today")} title="Back to Today in Ember 2.0"
+              className="header-control rounded-md border px-2 py-1 transition-colors"
+              style={{ borderColor: "var(--line)", color: "var(--ember-orange)" }}>TODAY</button>
 
             <button onClick={() => setBgMenu(!bgMenu)} title="Background"
               className="header-control rounded-md border px-2 py-1 transition-colors"
@@ -5937,7 +5962,7 @@ Look at the ${photos.length === 1 ? "photo" : "photos"} and write the caption. O
                 </div>
               )}
 
-              <ForegroundVoice voice={voice} chatBusy={thinking || !chatReady} />
+              <div ref={voiceSlot} style={{ display: "contents" }} />
 
               {chatConnectors && <div className="chat-connectors" role="status">{chatConnectors}</div>}
               {chatError && <div className="chat-error" role="alert">{chatError}</div>}
@@ -6827,6 +6852,7 @@ Look at the ${photos.length === 1 ? "photo" : "photos"} and write the caption. O
         </div>
         )}
       </div>
+      </>}
       <GraphOverlay open={graphOpen} onClose={closeGraph} />
       <SignalOverlay open={signalOpen} onClose={closeSignal} />
     </div>
