@@ -98,6 +98,13 @@ test("voice trace keeps only allowlisted enums, marks and small integers", () =>
   for (const bad of [null, [], { ...goodTrace, v: 2 }, { ...goodTrace, ua: "Mozilla/5.0" }, { ...goodTrace, outcome: "anything" }]) assert.equal(sanitizeVoiceTrace(bad), null);
   assert.equal(sanitizeVoiceTrace({ ...goodTrace, session: "auto/active; drop" }).session, undefined);
 });
+test("voice trace keeps the Ember 2.0 fields and nothing beside them", () => {
+  const out = sanitizeVoiceTrace({ ...goodTrace, trigger: "talk-over", pauseMs: 800, reply: { ...goodTrace.reply, early: true, lookup: true, words: "call Mike" } });
+  assert.equal(out.trigger, "talk-over"); assert.equal(out.pauseMs, 800);
+  assert.deepEqual(out.reply, { live: "calendar", guard: "retried", tools: 1, tool: true, early: true, lookup: true });
+  const bad = sanitizeVoiceTrace({ ...goodTrace, trigger: "talk", pauseMs: "800", reply: { early: "yes", lookup: 1 } });
+  assert.deepEqual([bad.trigger, bad.pauseMs, bad.reply], [undefined, undefined, undefined]);
+});
 test("voice trace route logs one line through the Worker and answers 204", async () => {
   const lines = []; const realLog = console.log; console.log = (line) => lines.push(line);
   try {

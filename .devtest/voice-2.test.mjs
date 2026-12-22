@@ -1,0 +1,446 @@
+// Ember 2.0 voice, run in plain Node against the real source (see voice-2-harness.mjs).
+//   node --test .devtest/voice-2.test.mjs
+import assert from "node:assert/strict";
+import test from "node:test";
+import { pure, clipEnd, mount, text, tool, wait, MAC_CHROME, LINUX_CHROME, IPHONE } from "./voice-2-harness.mjs";
+
+const servers = (call) => (call.body.mcp_servers || []).map((s) => s.name);
+const plain = (value, headersMs = 5) => async () => ({ headersMs, events: [[5, text(value)]] });
+const prompt = (call) => call.body.messages[0].content;
+const lastWords = (call) => call.body.messages.at(-1).content;
+
+/* ---------- text rules ---------- */
+
+test("the newest models lead, and every older ID lands in its own family", () => {
+  assert.deepEqual(pure.MODELS.map((m) => m.id), ["claude-haiku-5-5", "claude-sonnet-5-6", "claude-opus-5-6", "claude-fable-5-2"]);
+  const newest = new Set(pure.MODELS.map((m) => m.id)), family = (id) => id.split("-")[1];
+  for (const [old, now] of Object.entries(pure.MODEL_SUCCESSOR)) { assert.ok(newest.has(now), old); assert.equal(family(old), family(now)); }
+  for (const [now, old] of Object.entries(pure.MODEL_PREVIOUS)) { assert.equal(pure.MODEL_SUCCESSOR[old], now); assert.ok(pure.EFFORT_MODELS.test(old)); }
+  for (const id of newest) assert.ok(pure.EFFORT_MODELS.test(id), id);
+  assert.equal(pure.EFFORT_MODELS.test("claude-haiku-4-5"), false);
+});
+
+test("the pause fits the words", () => {
+  const cases = {
+    800: ["What's the wind tomorrow", "How far is a marathon", "Is Mike coming?", "Tell me about walleye", "Hey Ember, what does tomorrow look like",
+      "What's the weather like", "Remind me to sharpen the auger", "I am done for today.", "Do I have any trips on Saturday", "okay so who called me today"],
+    1100: ["A finished phrase", "Yes", "Sarah", "I think so", "The blue one on the left", "", "Who am I going fishing with"],
+    1900: ["I need to call Mike and", "What about the", "Remind me to", "Tell Sarah that I'm um", "So", "I want a list of", "Is it going to rain or",
+      "First, we load the boat,", "I was thinking…", "It depends because", "Check my email for the", "and", "What if", "Let me see"],
+  };
+  for (const [ms, lines] of Object.entries(cases)) for (const line of lines) assert.equal(pure.voicePause(line), Number(ms), `${ms}: "${line}"`);
+});
+
+test("her own voice is not him", () => {
+  const spoken = "The pontoon in slip 3 is booked from 10 to 4, and the turnover is set for 2.";
+  for (const heard of ["the pontoon in slip three", "the pontoon in slip 3 is booked", "pontoon in slip free is booked from ten", "booked from 10 to 4", "and the turnover is set for two", "turn over is set", "the", "slip 3", "is booked from ten to for"]) {
+    assert.equal(pure.isEcho(heard, spoken), true, heard);
+    assert.equal(pure.cutsIn(heard, spoken), "", heard);
+  }
+});
+
+test("he is heard, even when he repeats her words", () => {
+  const spoken = "The pontoon in slip 3 is booked from 10 to 4, and the turnover is set for 2.";
+  const cases = {
+    "stop": "stop", "wait": "wait", "Hold on": "Hold on", "no": "no", "Ember": "Ember", "Ember stop": "Ember stop",
+    "what about Sunday": "what about Sunday",
+    "who booked it": "who booked it",
+    "the pontoon in slip three wait what about Sunday": "wait what about Sunday",
+    "booked from 10 to 4 what about the other one": "what about the other one",
+    "wait the pontoon in slip 3": "wait the pontoon in slip 3",
+    "is the weather good on Saturday": "is the weather good on Saturday",
+  };
+  for (const [heard, own] of Object.entries(cases)) { assert.equal(pure.isEcho(heard, spoken), false, heard); assert.equal(pure.cutsIn(heard, spoken), own, heard); }
+  // One stray word is not enough to stop her, and neither is a command she said herself.
+  assert.equal(pure.cutsIn("Sunday", spoken), "");
+  assert.equal(pure.cutsIn("stop", "Your first stop is the marina."), "");
+  assert.equal(pure.cutsIn("", spoken), "");
+});
+
+test("markers and board actions never show, at any point while a reply arrives", () => {
+  const raw = "Added it to today.\n@@step add Check the auger\n@@note x";
+  for (let n = 1; n <= raw.length; n++) { const seen = pure.visibleReply(raw.slice(0, n)); assert.ok(!seen.includes("@"), seen); assert.ok("Added it to today.".startsWith(seen.trim()), seen); }
+  const marker = "[[LOOKUP:calls]]";
+  for (let n = 1; n <= marker.length; n++) assert.equal(pure.visibleReply(marker.slice(0, n)), "", marker.slice(0, n));
+  assert.equal(pure.visibleReply("Mail bob@@example or a@b.com", true), "Mail bob@@example or a@b.com");
+  assert.equal(pure.visibleReply("See [the page](https://example.com)"), "See [the page](https://example.com)");
+  assert.equal(pure.visibleReply("Ends with [", true), "Ends with [");
+  assert.deepEqual(["[[LOOKUP:calendar]]", " [[lookup: email ]]", "[[LOOKUP:calls]]", "[[LOOKUP:files]]", "[[LOOKUP:bank]]", "look up files"].map(pure.lookupNeed), ["calendar", "email", "calls and texts", "files", null, null]);
+});
+
+test("which model speaks", () => {
+  const picked = { model: "claude-opus-5-6", effort: "high" };
+  const pick = (words, brain, fast = true) => { const m = pure.voiceModel(words, { brain, fast, ...picked }); return `${m.model.split("-")[1]}/${m.effort}`; };
+  assert.equal(pick("What's the wind", "auto"), "sonnet/low");
+  for (const words of ["Think hard about this one", "Take your time", "Do a deep dive on walleye"]) assert.equal(pick(words, "auto"), "opus/high", words);
+  assert.equal(pick("What do you think about it", "auto"), "sonnet/low");
+  assert.equal(pick("What's the wind", "same"), "opus/low");
+  assert.equal(pick("What's the wind", "haiku"), "haiku/low");
+  assert.equal(pick("What's the wind", "auto", false), "opus/high");
+  assert.equal(pick("What's the wind", "sonnet", false), "sonnet/high");
+});
+
+test("the first clip may end at a clause once it is 45 characters long", () => {
+  const long = "Tomorrow looks good for the morning trip on Pelican, with a light south wind and no rain expected before";
+  const end = clipEnd(long, 1, true, 45);
+  assert.equal(long.slice(0, end), "Tomorrow looks good for the morning trip on Pelican,");
+  assert.equal(clipEnd(long, 1, true, 0), -1, "only with Fast replies on");
+  assert.equal(clipEnd(long, 160, false, 45), -1, "later clips still wait for a sentence");
+  assert.equal(clipEnd("Yes, it is, and", 1, true, 45), -1, "too short");
+  assert.equal(clipEnd("The total for the three day rental comes out to 1,250 dollars at 10:30 and", 1, true, 45), -1, "numbers and clock times stay whole");
+  const sentence = "It is 41. Then a very long second sentence goes on, and on, and on, without any end in sight";
+  assert.equal(sentence.slice(0, clipEnd(sentence, 1, true, 45)), "It is 41.", "a finished sentence still comes first");
+});
+
+/* ---------- connectors ---------- */
+
+test("a spoken question attaches only the connectors its words need", async () => {
+  const cases = [
+    ["How far is a marathon", []],
+    ["What's on my calendar tomorrow", ["calendar"]],
+    ["Any new email from the marina", ["gmail"]],
+    ["Did anyone call today", ["quo"]],
+    ["Find the handoff log", ["gdrive"]],
+    ["Catch me up", ["quo", "gmail", "calendar"]],
+    ["Check my email and my calendar", ["gmail", "calendar"]],
+  ];
+  for (const [words, want] of cases) {
+    const f = await mount({ provider: async () => ({ headersMs: 2, events: [...(want.length ? [[2, tool(want[0])]] : []), [2, text("All set.")]] }) });
+    await f.ask(words); await f.phase("playing");
+    assert.deepEqual(servers(f.log.calls[0]).sort(), [...want].sort(), words);
+    assert.equal(f.log.calls.length, 1, words);
+    assert.ok(prompt(f.log.calls[0]).includes("[[LOOKUP:calendar]]"), words);
+    await f.close();
+  }
+});
+
+test("typed chat, and voice with Fast replies off, keep every connector", async () => {
+  const f = await mount({ provider: plain("A marathon is 26.2 miles.") });
+  await f.app.sendCommand("How far is a marathon");
+  assert.deepEqual(servers(f.log.calls[0]).sort(), ["calendar", "gdrive", "gmail", "quo"]);
+  assert.equal(f.log.calls[0].body.model, "claude-opus-5-6");
+  assert.equal(f.log.calls[0].body.output_config.effort, "high");
+  assert.ok(prompt(f.log.calls[0]).includes("The first line is the answer in one plain sentence"));
+  assert.ok(prompt(f.log.calls[0]).includes("\nBOARD CONTEXT") && prompt(f.log.calls[0]).includes("\nACTION RULES"));
+  assert.ok(!prompt(f.log.calls[0]).includes("LOOKUP"));
+  await f.close();
+  const slow = await mount({ provider: plain("A marathon is 26.2 miles."), prefs: { voiceFast: false } });
+  await slow.ask("How far is a marathon"); await slow.phase("playing");
+  assert.equal(servers(slow.log.calls[0]).length, 4);
+  assert.equal(slow.log.calls[0].body.model, "claude-opus-5-6");
+  assert.equal(slow.log.calls[0].body.output_config.effort, "high");
+  assert.ok(!prompt(slow.log.calls[0]).includes("LOOKUP") && !prompt(slow.log.calls[0]).includes("The first line is the answer"));
+  await slow.close();
+});
+
+test("a lookup marker is caught, never heard or shown, and asked again once with that connector", async () => {
+  const f = await mount({ provider: async ({ n }) => n === 1
+    ? { headersMs: 5, events: [[5, text("[[LOO")], [5, text("KUP:ema")], [5, text("il]]")], [400, text(" more")]] }
+    : { headersMs: 5, events: [[20, tool("gmail")], [5, text("The marina wrote about slip 3.")]] } });
+  await f.ask("Has the marina answered yet"); await f.phase("playing");
+  await f.until(() => f.said().length > 1);
+  assert.deepEqual(f.log.calls.map(servers), [[], ["gmail"]]);
+  assert.equal(f.log.calls[0].aborted, true, "the first request ends at the marker");
+  assert.ok(lastWords(f.log.calls[1]).startsWith("Has the marina answered yet") && lastWords(f.log.calls[1]).includes("[Ember check"));
+  assert.deepEqual(f.said(), ["One moment, checking your email.", "The marina wrote about slip 3."]);
+  assert.ok(f.log.shown.every((t) => !/LOOK|\[\[/.test(t)));
+  await f.phase("listening");
+  const trace = f.traces().at(-1).reply;
+  assert.deepEqual([trace.lookup, trace.live, trace.guard, trace.tools], [true, "email", "retried", 1]);
+  await f.close();
+});
+
+test("a marker after some words restarts the answer from its own beginning", async () => {
+  const f = await mount({ provider: async ({ n }) => n === 1
+    ? { headersMs: 5, events: [[5, text("Good question. ")], [900, text("[[LOOKUP:calendar]]")]] }
+    : { headersMs: 5, events: [[5, tool("calendar")], [5, text("You are free after two. Nothing else is booked.")]] } });
+  await f.ask("Could Mike stop by"); await f.until(() => f.said().length >= 3, 8000);
+  assert.deepEqual(f.said(), ["Good question.", "You are free after two.", "Nothing else is booked."]);
+  assert.equal(f.app.chatMsgs.at(-1).content, "You are free after two. Nothing else is booked.");
+  await f.close();
+});
+
+test("no lookup after the marker means an honest miss, and no third request", async () => {
+  const f = await mount({ provider: async ({ n }) => n === 1 ? { events: [[5, text("[[LOOKUP:calendar]]")]] } : { events: [[5, text("You have a trip at 6 AM.")]] } });
+  await f.ask("Could Mike stop by"); await f.until(() => f.said().length > 1);
+  assert.equal(f.log.calls.length, 2);
+  assert.match(f.app.chatMsgs.at(-1).content, /couldn't get a live result from your calendar/);
+  assert.ok(!f.said().join(" ").includes("6 AM"));
+  await f.close();
+});
+
+/* ---------- early start ---------- */
+
+test("the answer starts during the pause and the turn takes it over", async () => {
+  const f = await mount({ provider: async () => ({ headersMs: 100, events: [[150, text("It is 26.2 miles.")]] }) });
+  const spoke = await f.ask("How far is a marathon"); await f.phase("playing");
+  assert.equal(f.log.calls.length, 1);
+  const began = f.log.calls[0].at - spoke;
+  assert.ok(began >= 190 && began < 450, `request began ${Math.round(began)} ms after his last word`);
+  assert.equal(f.log.calls[0].aborted, false);
+  assert.deepEqual(f.said(), ["It is 26.2 miles."]);
+  assert.equal(f.app.chatMsgs.filter((m) => m.role === "user").length, 1);
+  await f.phase("listening");
+  assert.equal(f.traces().at(-1).reply.early, true);
+  assert.equal(f.traces().at(-1).pauseMs, 800);
+  await f.close();
+});
+
+test("the guards still hold when a predicted lookup was started early", async () => {
+  const f = await mount({ provider: async ({ n }) => n === 1
+    ? { events: [[5, text("You have an invented party on Friday. ")]] }
+    : { events: [[50, tool("calendar")], [5, text("Your only event is the 6 AM trip.")]] } });
+  await f.ask("What's on my calendar tomorrow"); await f.until(() => f.said().some((t) => t.includes("6 AM")));
+  assert.ok(!f.said().join(" ").includes("invented"));
+  assert.ok(lastWords(f.log.calls[1]).includes("[Ember check"));
+  assert.deepEqual(f.log.calls.map(servers), [["calendar"], ["calendar"]]);
+  await f.close();
+});
+
+test("he keeps talking: the early request is cancelled and the full question is asked", async () => {
+  const f = await mount({ provider: async ({ body }) => ({ headersMs: 50, events: [[50, text(`Answer to ${body.messages.at(-1).content.length}.`)]] }) });
+  await f.tap(); f.mic().hear("How far is a marathon"); await wait(400);
+  assert.equal(f.log.calls.length, 1);
+  f.mic().hear("in", false); await wait(5);
+  assert.equal(f.log.calls[0].aborted, true);
+  assert.equal(f.app.chatMsgs.length, 0, "an early request is not part of the conversation");
+  f.mic().hear("in kilometers"); await f.phase("playing");
+  assert.equal(f.log.calls.length, 2);
+  assert.equal(lastWords(f.log.calls[1]), "How far is a marathon in kilometers");
+  assert.equal(f.said().length, 1);
+  assert.deepEqual(f.app.chatMsgs.map((m) => m.content), ["How far is a marathon in kilometers", "Answer to 35."]);
+  await f.close();
+});
+
+test("at most two early requests are thrown away in one turn", async () => {
+  const f = await mount({ provider: plain("Done.") });
+  await f.tap();
+  for (const part of ["How far is it", "from Fargo", "to Duluth", "by the back roads"]) { f.mic().hear(part); await wait(300); }
+  await f.phase("playing");
+  assert.equal(f.log.calls.filter((c) => c.aborted).length, 2);
+  assert.equal(f.log.calls.length, 3);
+  assert.equal(lastWords(f.log.calls[2]), "How far is it from Fargo to Duluth by the back roads");
+  await f.close();
+});
+
+test("nothing starts early for stop, for more of a reply, for typed chat or with Fast replies off", async () => {
+  const long = "One is here. Two is here. Three is here. Four is here. Five is here. Six is here.";
+  const f = await mount({ provider: plain(long) });
+  await f.ask("Tell me everything"); await f.phase("playing"); await f.phase("listening");
+  f.mic().hear("Keep going."); await f.phase("playing");
+  assert.equal(f.log.calls.length, 1); assert.equal(f.said().at(-1), "Five is here. Six is here.");
+  await f.phase("listening"); f.mic().hear("Stop."); await wait(400);
+  assert.equal(f.log.calls.length, 1); assert.equal(f.voice.conversation, false);
+  await f.close();
+  const off = await mount({ provider: plain("It is 26.2 miles."), prefs: { voiceFast: false } });
+  const spoke = await off.ask("How far is a marathon"); await off.phase("playing");
+  assert.ok(off.log.calls[0].at - spoke >= 1090, "the flat pause, then the request");
+  await off.close();
+});
+
+test("Stop during the pause cancels the early request and nothing is sent", async () => {
+  const f = await mount({ provider: async () => ({ headersMs: 300, events: [[5, text("Late.")]] }) });
+  await f.ask("How far is a marathon"); await wait(350);
+  assert.equal(f.log.calls.length, 1);
+  f.voice.stop(); await wait(500);
+  assert.equal(f.log.calls[0].aborted, true); assert.equal(f.said().length, 0); assert.equal(f.app.chatMsgs.length, 0);
+  await f.close();
+});
+
+test("an early request that fails is simply asked again when the turn is sent", async () => {
+  const f = await mount({ provider: async ({ n }) => n === 1 ? { status: 502, json: { error: "Upstream request failed." } } : { events: [[5, text("It is 26.2 miles.")]] } });
+  await f.ask("How far is a marathon"); await f.phase("playing");
+  assert.equal(f.log.calls.length, 2); assert.equal(f.app.chatError, "");
+  await f.close();
+});
+
+/* ---------- local answers and board actions ---------- */
+
+test("a local command is spoken with no model request, and runs once", async () => {
+  for (const dryRun of [false, true]) {
+    const ran = [];
+    const intent = (q, options) => { if (!/^add a step/i.test(q)) return null; if (!options?.dry) ran.push(q); return { reply: "Added: check the auger." }; };
+    const f = await mount({ provider: plain("never"), intent, dryRun });
+    await f.ask("Add a step check the auger"); await f.phase("playing");
+    assert.deepEqual(ran, ["Add a step check the auger"]);
+    assert.equal(f.log.calls.length, 0);
+    assert.deepEqual(f.said(), ["Added: check the auger."]);
+    const saved = f.app.chatMsgs.at(-1);
+    assert.deepEqual([saved.role, saved.local, saved.model, saved.status], ["assistant", true, undefined, "complete"]);
+    await f.close();
+  }
+});
+
+test("board actions are applied after the answer and never shown or spoken", async () => {
+  const f = await mount({ provider: async () => ({ events: [[5, text("Good plan. I put it on today.\n")], [30, text("@")], [5, text("@step add Check the auger\n@@win Sold two rentals")]] }) });
+  await f.ask("I should check the auger before Saturday"); await f.phase("playing"); await f.phase("listening");
+  assert.ok(!f.said().join(" ").includes("@@") && !f.said().join(" ").includes("step add"));
+  assert.ok(f.log.shown.every((t) => !t.includes("@")));
+  const saved = f.app.chatMsgs.at(-1);
+  assert.equal(saved.content, "Good plan. I put it on today.");
+  assert.deepEqual(saved.actions, ["step add Check the auger", "win Sold two rentals"]);
+  await f.close();
+  const cut = await mount({ provider: async () => ({ stop: "max_tokens", events: [[5, text("Half.\n@@step add Half a st")]] }) });
+  await cut.app.sendCommand("Plan my week");
+  assert.equal(cut.app.chatMsgs.at(-1).actions, undefined, "an unfinished answer changes nothing");
+  assert.equal(cut.app.chatMsgs.at(-1).content, "Half.");
+  await cut.close();
+});
+
+/* ---------- models, deep search ---------- */
+
+test("an unknown model ID falls back once to the same family, then remembers", async () => {
+  const refusal = { 1: { status: 404, json: { type: "error", error: { type: "not_found_error", message: "model: claude-opus-5-6" } } } };
+  const f = await mount({ provider: async ({ n }) => refusal[n] || { events: [[2, text("Hello.")]] } });
+  assert.equal(await f.app.sendCommand("Hi there"), "Hello.");
+  assert.equal(await f.app.sendCommand("Hi again"), "Hello.");
+  assert.deepEqual(f.log.calls.map((c) => c.body.model), ["claude-opus-5-6", "claude-opus-5-5", "claude-opus-5-5"]);
+  await f.close();
+  const old = await mount({ provider: async ({ n }) => n === 1 ? { status: 400, json: { error: "Model not allowed." } } : { events: [[2, text("Hello.")]] } });
+  assert.equal(await old.app.sendCommand("Hi there"), "Hello."); assert.equal(old.log.calls.length, 2);
+  await old.close();
+  for (const [status, message] of [[400, "messages: text content blocks must be non-empty"], [529, "model: claude-opus-5-6 overloaded"], [400, "the model output was blocked"]]) {
+    const no = await mount({ provider: async () => ({ status, json: { error: { message } } }) });
+    assert.equal(await no.app.sendCommand("Hi there"), null); assert.equal(no.log.calls.length, 1, message);
+    await wait(2); assert.equal(no.app.chatError, message);
+    await no.close();
+  }
+});
+
+test("deep search is typed only: larger budget, his model, High effort", async () => {
+  const f = await mount({ provider: plain("Two sources agree."), prefs: { chatModel: "claude-fable-5-2", chatEffort: "low" } });
+  await f.app.sendCommand("Compare the two new augers", { deep: true });
+  const sent = f.log.calls[0].body;
+  assert.deepEqual([sent.web_research, sent.model, sent.output_config.effort, sent.max_tokens], ["deep", "claude-fable-5-2", "high", 16000]);
+  assert.ok(prompt(f.log.calls[0]).includes("Deep search:"));
+  assert.match(f.app.chatMsgs.at(-1).content, /couldn't verify that on the live web/, "an answer without sources is not passed off as research");
+  await f.app.sendCommand("And in plain words?");
+  assert.equal(f.log.calls[1].body.web_research, true); assert.equal(f.log.calls[1].body.output_config.effort, "low");
+  await f.app.sendCommand("Compare the augers", { deep: true, voiceSignal: new AbortController().signal });
+  assert.equal(f.log.calls[2].body.web_research, true, "never in voice");
+  await f.close();
+});
+
+/* ---------- past chats ---------- */
+
+test("past chats can be kept, listed, opened and deleted", async () => {
+  const f = await mount({ provider: plain("Sure.") });
+  await f.app.sendCommand("First chat about ice houses"); f.app.newChat(); await wait(2);
+  await f.app.sendCommand("Second chat about pontoons"); await wait(2);
+  assert.equal(f.app.chatArchive.length, 1);
+  assert.equal(f.app.openArchived(0), true); await wait(2);
+  assert.equal(f.app.chatMsgs[0].content, "First chat about ice houses");
+  assert.deepEqual(f.app.chatArchive.map((c) => c.messages[0].content), ["Second chat about pontoons"], "the open one was put away, the opened one left the list");
+  assert.deepEqual(f.storage.get("ember-chat-archive").map((c) => c.messages[0].content), ["Second chat about pontoons"]);
+  await f.app.sendCommand("More on that"); await wait(2);
+  assert.equal(f.app.chatMsgs[0].content, "First chat about ice houses", "it is not cleared as an old chat at the next question");
+  assert.equal(f.app.openArchived(5), false); assert.equal(f.app.deleteArchived(5), false);
+  assert.equal(f.app.deleteArchived(0), true); await wait(2);
+  assert.equal(f.app.chatArchive.length, 0); assert.deepEqual(f.storage.get("ember-chat-archive"), []);
+  f.app.touch(11 * 60 * 1000); await f.app.sendCommand("A new day"); await wait(2);
+  assert.equal(f.app.chatMsgs[0].content, "A new day"); assert.equal(f.app.chatArchive.length, 1);
+  await f.close();
+});
+
+/* ---------- talking over her ---------- */
+
+const talk = "The pontoon in slip 3 is booked from 10 to 4. The turnover is set for 2. Two calls came in tonight. Nothing needs a reply.";
+const chatty = (extra = {}) => mount({ userAgent: MAC_CHROME, secondsPerChar: 0.02, provider: async ({ n }) => ({ events: [[5, text(n === 1 ? talk : "Sunday is open.")]] }), ...extra });
+const ear = async (f) => { await f.until(() => f.voice.talkOverState === "listening", 3000, "the second microphone"); return f.mic(); };
+
+test("he talks over her: she stops, and his words are the next turn", async () => {
+  const f = await chatty(); assert.equal(f.voice.talkOverState, "ready");
+  await f.ask("Tell me something useful"); await f.phase("playing");
+  const second = await ear(f);
+  assert.ok(second.track, "the second recognizer gets the echo-cancelled track");
+  second.hear("The pontoon in slip three", false); await wait(20);
+  assert.equal(f.voice.phase, "playing", "her own voice does not stop her");
+  second.hear("The pontoon in slip three wait what about", false); await wait(5);
+  assert.equal(f.voice.phase, "listening"); assert.equal(f.audio.paused, true); assert.equal(f.voice.draft, "wait what about");
+  assert.equal(f.log.recs.length, 2, "the same recognizer carries on, so no words are lost");
+  second.hear("The pontoon in slip three wait what about Sunday"); await f.phase("playing");
+  assert.equal(lastWords(f.log.calls.at(-1)), "wait what about Sunday");
+  assert.equal(f.log.tracks[0].readyState, "ended", "the first track is released once his turn is sent");
+  assert.ok(f.traces().some((t) => t.outcome === "interrupted"));
+  await f.phase("listening", 10000);
+  assert.ok(f.log.tracks.every((t) => t.readyState === "ended"), "no track stays open after she finishes");
+  assert.ok(f.traces().some((t) => t.trigger === "talk-over" && t.outcome === "spoke"));
+  await f.close();
+});
+
+test("stop said over her ends the conversation and releases the microphone", async () => {
+  const f = await chatty(); await f.ask("Tell me something useful"); await f.phase("playing");
+  const second = await ear(f); second.hear("stop", false); await wait(5);
+  assert.equal(f.audio.paused, true, "quiet at once");
+  second.hear("Stop."); await wait(30);
+  assert.equal(f.voice.conversation, false); assert.equal(f.voice.phase, "ready"); assert.equal(f.log.calls.length, 1);
+  assert.ok(f.log.recs.every((r) => !r.active) && f.log.tracks.every((t) => t.readyState === "ended"));
+  await f.close();
+});
+
+test("wait alone quiets her and is not sent as a question", async () => {
+  const f = await chatty(); await f.ask("Tell me something useful"); await f.phase("playing");
+  const second = await ear(f); second.hear("wait"); await wait(2300);
+  assert.equal(f.voice.phase, "listening"); assert.equal(f.log.calls.length, 1);
+  second.hear("what about Sunday"); await f.phase("playing");
+  assert.equal(lastWords(f.log.calls.at(-1)), "wait what about Sunday");
+  await f.close();
+});
+
+test("with the setting off, no microphone opens while she speaks", async () => {
+  for (const options of [{ prefs: { talkOver: "off" } }, { userAgent: LINUX_CHROME }, { userAgent: IPHONE }, { userAgent: MAC_CHROME.replace("143", "134") }]) {
+    const f = await chatty(options); assert.equal(f.app.talkOver, "off"); assert.equal(f.voice.talkOverState, "off");
+    await f.ask("Tell me something useful"); await f.phase("playing"); await f.phase("listening", 10000);
+    assert.equal(f.log.tracks.length, 0); assert.equal(f.log.micOpenDuringPlay, 0); assert.equal(f.log.recs.length, 2);
+    await f.close();
+  }
+});
+
+test("a browser that cannot do it falls back to the tap without a word", async () => {
+  for (const options of [{ trackThrows: true }, { getUserMedia: async () => { throw new DOMException("no", "NotAllowedError"); } }]) {
+    const f = await chatty(options); await f.ask("Tell me something useful"); await f.phase("playing");
+    await f.until(() => f.voice.talkOverState === "unsupported");
+    assert.equal(f.voice.phase, "playing", "she keeps talking"); assert.ok(f.log.tracks.every((t) => t.readyState === "ended"));
+    f.voice.interrupt(); await f.phase("listening"); assert.equal(f.audio.paused, true);
+    await f.close();
+  }
+  const phone = await chatty({ userAgent: IPHONE, prefs: { talkOver: "on" } });
+  assert.equal(phone.voice.talkOverState, "unsupported"); await phone.close();
+});
+
+test("her last word closes the second microphone even if it was still opening", async () => {
+  let release; const tracks = [];
+  const f = await chatty({ secondsPerChar: 0.0005, getUserMedia: () => new Promise((resolve) => { release = () => { const t = { stop() { this.ended = true; } }; tracks.push(t); resolve({ getTracks: () => [t], getAudioTracks: () => [t] }); }; }) });
+  await f.ask("Tell me something useful"); await f.phase("playing"); await f.phase("listening");
+  release(); await wait(20);
+  assert.equal(tracks[0].ended, true); assert.equal(f.log.recs.length, 2); assert.equal(f.log.recs[1].track, null);
+  await f.close();
+});
+
+/* ---------- simulated timing ---------- */
+
+test("simulated timing: the levers together, one provider with fixed delays", async () => {
+  // Delays from Workers Logs of 2026-11: connector set-up 1.8 s for four connectors,
+  // model's first words 1.9 s after that, 0.6 s for the first clip. The provider is the
+  // same in both columns; only Fast replies changes. It does not model Sonnet answering
+  // sooner than Opus, or a cached prompt, so neither is claimed here.
+  const SET_UP = 1800, FIRST_WORDS = 1900, CLIP = 600;
+  const provider = async ({ servers: attached, body }) => ({ headersMs: attached.length * SET_UP / 4, events: [
+    [FIRST_WORDS, [...(/calendar/.test(body.messages.at(-1).content) ? tool(attached.at(-1)) : []), text("Tomorrow looks good for the morning trip on Pelican, ")]],
+    [350, text("with a light south wind and no rain before noon.")]] });
+  const rows = [];
+  for (const [question, words] of [["no lookup", "How far is a marathon"], ["calendar", "What's on my calendar tomorrow"]]) {
+    const row = { question };
+    for (const [name, voiceFast] of [["before", false], ["after", true]]) {
+      const f = await mount({ provider, ttsMs: CLIP, prefs: { voiceFast } });
+      const spoke = await f.ask(words);
+      await f.until(() => f.log.plays.some((p) => p.text?.startsWith("Tomorrow")), 15000);
+      row[name + "Ms"] = Math.round(f.log.plays.find((p) => p.text?.startsWith("Tomorrow")).at - spoke);
+      await f.close();
+    }
+    row.savedMs = row.beforeMs - row.afterMs; rows.push(row);
+  }
+  console.log("SIMULATED, not a device measurement: last word to first sound of the answer");
+  console.table(rows);
+  for (const row of rows) assert.ok(row.savedMs > 1000, JSON.stringify(row));
+});

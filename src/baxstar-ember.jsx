@@ -420,28 +420,44 @@ const SNIPPETS = [
   { title: "Private trip exclusivity", text: "This is a private trip — just your group, our gear, and the lake. Nothing shared, nothing rushed." },
 ];
 
-// The newest model in each family Anthropic serves (verified 2026-10-15 against
+// The newest model in each family Anthropic serves (updated 2026-12-22 from
 // Anthropic's model reference). Buttons show the family; the exact ID rides in the
 // tooltip and every reply is stamped with the model the API says actually served it.
 const MODELS = [
   { id: "claude-haiku-5-5",  label: "Haiku",  name: "Haiku 5.5" },
-  { id: "claude-sonnet-5-5", label: "Sonnet", name: "Sonnet 5.5" },
-  { id: "claude-opus-5-5",   label: "Opus",   name: "Opus 5.5" },
-  { id: "claude-fable-5-1",  label: "Fable",  name: "Fable 5.1" },
+  { id: "claude-sonnet-5-6", label: "Sonnet", name: "Sonnet 5.6" },
+  { id: "claude-opus-5-6",   label: "Opus",   name: "Opus 5.6" },
+  { id: "claude-fable-5-2",  label: "Fable",  name: "Fable 5.2" },
 ];
 // Saved choices from older builds land on the same family's newest model.
 const MODEL_SUCCESSOR = {
   "claude-haiku-4-5": "claude-haiku-5-5",
-  "claude-sonnet-4-6": "claude-sonnet-5-5",
-  "claude-opus-4-8": "claude-opus-5-5",
-  "claude-opus-5": "claude-opus-5-5",
-  "claude-fable-5": "claude-fable-5-1",
+  "claude-sonnet-4-6": "claude-sonnet-5-6",
+  "claude-sonnet-5-5": "claude-sonnet-5-6",
+  "claude-opus-4-8": "claude-opus-5-6",
+  "claude-opus-5": "claude-opus-5-6",
+  "claude-opus-5-5": "claude-opus-5-6",
+  "claude-fable-5": "claude-fable-5-2",
+  "claude-fable-5-1": "claude-fable-5-2",
 };
+// The same family's previous ID. Used in two places:
+//  - callClaude asks once more with it when the provider does not know the newest ID.
+//    That refusal comes before anything runs, so no connector can have been used.
+//  - ember-prefs stores it, so the preserved Ember 1.0 page (which knows only these
+//    IDs) keeps the same family. Ember 2.0 maps it forward again when it loads.
+const MODEL_PREVIOUS = {
+  "claude-sonnet-5-6": "claude-sonnet-5-5",
+  "claude-opus-5-6": "claude-opus-5-5",
+  "claude-fable-5-2": "claude-fable-5-1",
+};
+// Newest IDs the provider has refused since the page opened: the next question goes
+// straight to the previous ID instead of paying for a second refusal.
+const modelsRefused = new Set();
 const EFFORT_SUCCESSOR = { standard: "medium" };
 // Preserve Brady's chosen model default. Failed requests require an explicit
 // retry or model change; silently retrying can repeat connector work.
-const DEFAULT_MODEL = "claude-opus-5-5";
-// Opus 5.5 / High is Brady's requested conversation default.
+const DEFAULT_MODEL = "claude-opus-5-6";
+// Opus / High is Brady's requested conversation default.
 const DEFAULT_EFFORT = "high";
 // v5 applies Opus / High once; subsequent explicit selections persist.
 const PREFS_V = 5;
@@ -450,11 +466,11 @@ const PREFS_V = 5;
 // There's a button now that says clear chat, but I want it to automatically do
 // that."). A thread that has been quiet this long is finished: opening Ember, or
 // the next question, starts an empty one. The finished thread is kept in a small
-// on-device archive (no screen for it yet; he may want to pick a past chat later).
+// on-device archive; Ember 2.0 can list it and open one again.
 const CHAT_IDLE_MS = 10 * 60 * 1000, CHAT_ARCHIVE_MAX = 20;
 
 // `api` is the real output_config.effort level. All four current models accept
-// low/medium/high/xhigh, and Opus 5.5 and Haiku 5.5 default to medium when it is
+// low/medium/high/xhigh, and most default to medium when it is
 // omitted — so it is always sent; "Low" must never quietly run at medium.
 // `budget` is max_tokens: these models always think first and the thinking
 // counts against it, so deeper effort needs more room before the first word.
@@ -465,7 +481,7 @@ const EFFORT = {
   xtra:   { label: "Xtra", api: "xhigh",  budget: 16000, note: "\nEffort: EXTRA HIGH — reason exhaustively before answering; check every specific against your tools." },
 };
 // Models whose API accepts output_config.effort (Haiku 4.5 rejected it; 5.5 accepts).
-const EFFORT_MODELS = /^claude-(haiku-5-5|sonnet-5-5|opus-5-5|fable-5-1)$/;
+const EFFORT_MODELS = /^claude-(haiku-5-5|sonnet-5-[56]|opus-5-[56]|fable-5-[12])$/;
 const modelName = (id) => MODELS.find((m) => m.id === id)?.name || id;
 
 // Background presets — CSS scenes modeled on Brady's reference images.
@@ -751,6 +767,13 @@ function webEvidence() {
   return { block, citation, summary, get attempted() { return attempted; } };
 }
 
+// True only for "this model ID does not exist": the provider names the ID it refused,
+// and an older copy of Ember's own Worker answers "Model not allowed."
+function modelUnknown(data, id) {
+  const text = [data?.error?.message, data?.error, data?.message].find((v) => typeof v === "string") || "";
+  return /^model not allowed\.?$/i.test(text.trim()) || (/\bmodel\b/i.test(text) && text.includes(id));
+}
+
 async function callClaude(messages, { research = false, useTools = true, model = DEFAULT_MODEL, servers, maxTokens, effort, onDelta, onMeta, onTool, signal } = {}) {
   // Thinking-capable models (Opus 5) bill their reasoning AND tool round-trips
   // against max_tokens. 1000 ran out before the first word of a tool-using
@@ -758,35 +781,48 @@ async function callClaude(messages, { research = false, useTools = true, model =
   // four successful tool calls, zero text.
   // 8000 by default (was 3000): the current models always think first, and
   // Caption Studio and the Drive librarian pass no budget of their own.
-  const body = { model, max_tokens: maxTokens || 8000, messages };
-  if (research) body.web_research = true;
-  if (useTools) body.mcp_servers = servers || MCP_SERVERS;
+  const body = { model: modelsRefused.has(model) ? MODEL_PREVIOUS[model] : model, max_tokens: maxTokens || 8000, messages };
+  // "deep" asks the Worker for its larger search budget; anything else is the everyday one.
+  if (research) body.web_research = research === "deep" ? "deep" : true;
+  const attached = servers || MCP_SERVERS;
+  if (useTools && attached.length) body.mcp_servers = attached;
   // Real speed dial: pass the picked effort to models that accept it. Calls that
   // pick none get an explicit medium, so the level never depends on a model default.
   if (EFFORT_MODELS.test(model)) body.output_config = { effort: effort || "medium" };
   // Streaming is requested, never assumed: if the server answers with plain
   // JSON anyway (test stubs, older proxy), the JSON path below still works.
   if (onDelta) body.stream = true;
-  let res;
-  try {
-    res = await fetch(API_ENDPOINT, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-      signal,
-    });
-  } catch (e) {
-    if (signal?.aborted || e.name === "AbortError") throw e;
-    // Network-level failure: CORS rejection hosted, or the proxy is down.
-    throw new Error("Can't reach Ember's same-origin gateway. Check the hosted deployment and try again.");
+  const post = async () => {
+    try {
+      return await fetch(API_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+        signal,
+      });
+    } catch (e) {
+      if (signal?.aborted || e.name === "AbortError") throw e;
+      // Network-level failure: CORS rejection hosted, or the proxy is down.
+      throw new Error("Can't reach Ember's same-origin gateway. Check the hosted deployment and try again.");
+    }
+  };
+  let res = await post(), refusal;
+  // The one automatic model change: the ID itself was refused, so nothing ran.
+  if ((res.status === 400 || res.status === 404) && MODEL_PREVIOUS[body.model]) {
+    try { refusal = await res.json(); } catch {}
+    if (modelUnknown(refusal, body.model)) {
+      modelsRefused.add(body.model);
+      body.model = MODEL_PREVIOUS[body.model]; refusal = undefined;
+      res = await post();
+    }
   }
   const degraded = res.headers.get("x-ember-connectors") === "degraded";
   const web = webEvidence();
   const webUnavailable = research && res.headers.get("x-ember-web") !== "enabled";
   onMeta?.({ degraded, webUnavailable });
   if (!res.ok) {
-    let detail;
-    try { detail = await res.json(); } catch {}
+    let detail = refusal;
+    if (!detail) try { detail = await res.json(); } catch {}
     throw new Error(responseError(detail, `Ember request failed (HTTP ${res.status}). Try again when the service is available.`));
   }
   const ctype = (res.headers.get("content-type") || "").toLowerCase();
@@ -917,6 +953,12 @@ function validChatMessages(raw) {
         saved.sources = m.sources.slice(0, 32).map(webSource).filter(Boolean);
         saved.sourceLabel = ["Sources", "Pages opened", "Search results"].includes(m.sourceLabel) ? m.sourceLabel : "Sources";
       }
+      if (m.role === "assistant") {
+        // Answered on the device, with no model; and what the answer changed on the board.
+        if (m.local === true) saved.local = true;
+        const actions = Array.isArray(m.actions) ? m.actions.filter((a) => typeof a === "string" && a.trim()).slice(0, 6).map((a) => a.trim().slice(0, 160)) : [];
+        if (actions.length) saved.actions = actions;
+      }
       return saved;
     });
 }
@@ -956,6 +998,165 @@ function liveDataNeed(text, context = []) {
     }
   }
   return null;
+}
+// CONNECTORS A SPOKEN QUESTION NEEDS (Ember 2.0). Workers Logs: the provider took
+// 2.3 to 2.9 s to start answering with 3 or 4 connectors attached and 0.5 to 1.1 s
+// with none, because it signs in to every attached connector first. With Fast replies
+// on, a spoken turn attaches only what its words ask for, and none for "how far is a
+// marathon". When the words did not show that a lookup is needed, the model says so
+// with a marker ([[LOOKUP:calendar]]) that is never shown or spoken, and the question
+// is asked once more with that connector. Typed chat keeps every connector.
+const NEED_SERVERS = { calendar: ["calendar"], email: ["gmail"], "calls and texts": ["quo"], files: ["gdrive"], messages: ["quo", "gmail", "calendar"] };
+function serversForNeeds(needs) {
+  const names = new Set(needs.flatMap((need) => NEED_SERVERS[need] || []));
+  return MCP_SERVERS.filter((server) => names.has(server.name));
+}
+// Every kind of private data the words ask for ("my email and my calendar"), not only
+// the first one, which is what the live-data guard checks.
+function liveDataNeeds(text, context = []) {
+  const first = liveDataNeed(text, context);
+  if (!first) return [];
+  const plain = WEATHER_Q.test(text) ? text.replace(DAY_WORDS, " ") : text;
+  return [...new Set([first, ...LIVE_DATA.filter(([, re]) => re.test(plain)).map(([label]) => label)])];
+}
+/* VOICE 2.0 TEXT RULES — START (unit tested from source by .devtest/voice-2.test.mjs) */
+const LOOKUP_NEED = { calendar: "calendar", email: "email", calls: "calls and texts", texts: "calls and texts", files: "files" };
+const lookupNeed = (text) => LOOKUP_NEED[/\[\[\s*LOOKUP\s*:\s*(calendar|email|calls|texts|files)\b/i.exec(text)?.[1]?.toLowerCase()] || null;
+// What a reader or listener may have of a reply. Cut from the first line that starts
+// with "@@" (board actions) and from a lookup marker. While the reply is still
+// arriving, the first characters of either one are held back too.
+function visibleReply(raw, final = false) {
+  let text = String(raw);
+  const action = /(^|\n)[ \t]*@@/.exec(text);
+  if (action) text = text.slice(0, action.index);
+  const marker = text.search(/\[\[\s*LOOKUP\b/i);
+  if (marker >= 0) text = text.slice(0, marker);
+  if (final || action || marker >= 0) return text;
+  return text.replace(/(?:^|\n)[ \t]*@$|\[(?:\[\s*(?:L(?:O(?:O(?:K(?:U)?)?)?)?)?)?$/i, "");
+}
+// Which model answers out loud. "auto" is Sonnet at Low, the quick one, unless he asks
+// for more thought; then it is the model and effort picked for typed chat. "same" is his
+// picked model at Low; a family name is that family's newest model at Low. With Fast
+// replies off nothing is hurried: his picked model at his picked effort.
+const VOICE_BRAINS = ["auto", "same", "haiku", "sonnet", "opus", "fable"];
+const THINK_MORE = /\b(?:think (?:it over|hard|harder|carefully|deeply)|take your time|deep dive|dig (?:deep|deeper))\b/i;
+function voiceModel(text, { brain, fast, model, effort }) {
+  const family = MODELS.find((m) => m.label.toLowerCase() === brain);
+  if (!fast) return { model: family?.id || model, effort };
+  if (family) return { model: family.id, effort: "low" };
+  if (brain === "same") return { model, effort: "low" };
+  if (THINK_MORE.test(text)) return { model, effort };
+  return { model: MODELS.find((m) => m.label === "Sonnet").id, effort: "low" };
+}
+// HOW LONG A PAUSE MEANS HE IS DONE. A flat 1.1 s was too long after "what's the wind
+// tomorrow" and too short after "I need to call Mike and". Words that cannot end a
+// sentence wait longer, a finished question or request goes sooner. Recognizers often
+// leave punctuation out, so the words decide first.
+const PAUSE_DONE_MS = 800, PAUSE_MS = 1100, PAUSE_MORE_MS = 1900;
+const OPEN_END = /(?:^|\s)(?:and|but|because|cause|or|so|if|when|while|until|unless|although|though|than|then|plus|also|the|a|an|my|your|our|his|her|their|its|this next|i|i'm|im|we|they|um|umm|uh|uhh|er|erm|hmm|like|well|you know|i mean|kind of|sort of|let me see|let's see)$/;
+const LEAN_END = /(?:^|\s)(?:to|with|for|of|at|from|in|on|into|about|by|as|between|around|near)$/;
+const QUESTION_START = /^(?:what|whats|what's|when|whens|when's|where|wheres|where's|who|whos|who's|whose|why|how|hows|how's|which|is|are|am|was|were|do|does|did|can|could|will|would|should|have|has|had|any|anything|anyone)\b/;
+const REQUEST_START = /^(?:tell|show|check|read|find|look|search|give|get|remind|add|play|open|close|call|text|draft|write|send|start|set|make|mark|log|note|save|put|list|explain|summari[sz]e|compare|plan|brief|catch|help|pick|book|move|cancel|turn)\b/;
+function voicePause(text) {
+  const raw = String(text || "").trim().toLowerCase().replace(/[’]/g, "'");
+  if (!raw) return PAUSE_MS;
+  if (/(?:[,:;…]|\.\.\.|\s?[-–—])$/.test(raw)) return PAUSE_MORE_MS;
+  const words = raw.replace(/[.!?"')\]]+$/, "").trim();
+  const start = words.replace(/^(?:(?:hey|hi|ok|okay|ember|please|alright|all right|and|so|well|um|uh|now)[,\s]+)+/, "");
+  const asks = QUESTION_START.test(start), count = start.split(/\s+/).filter(Boolean).length;
+  if (OPEN_END.test(words)) {
+    // "What's the weather like" and "I think so" are finished.
+    if (!(asks && /\slike$/.test(words)) && !/\b(?:think|hope|guess|say|said|told you) so$/.test(words)) return PAUSE_MORE_MS;
+  }
+  // "Who am I fishing with" may be finished; "I need to talk to" is not.
+  if (LEAN_END.test(words)) return asks && count >= 4 ? PAUSE_MS : PAUSE_MORE_MS;
+  if (raw.endsWith("?")) return PAUSE_DONE_MS;
+  if (count >= 3 && (asks || REQUEST_START.test(start) || /[.!]$/.test(raw))) return PAUSE_DONE_MS;
+  return PAUSE_MS;
+}
+// TALKING OVER HER. The second microphone hears him and, through the speakers, some of
+// her. Browser echo cancellation removes most of that; these rules catch the rest by
+// comparing what was heard with what she is saying right now.
+const CUT_IN = /^(?:(?:hey|ok|okay|no)\s)?(?:stop|wait|hold on|hang on|ember|no)$/;
+// Said alone, these ask her to be quiet; they are not a question to answer.
+const HOLD_ONLY = /^(?:(?:hey|ok|okay|ember|wait|hold on|hang on|one (?:sec|second|moment|minute))[\s,.!]*)+$/i;
+const NUMBER_WORDS = { zero: "0", one: "1", two: "2", three: "3", four: "4", five: "5", six: "6", seven: "7", eight: "8", nine: "9", ten: "10", eleven: "11", twelve: "12" };
+const plainWord = (word) => { const w = word.toLowerCase().replace(/[^\p{L}\p{N}]/gu, ""); return NUMBER_WORDS[w] || w; };
+function sameWord(a, b) {
+  if (a === b) return true;
+  const shorter = Math.min(a.length, b.length), allowed = shorter >= 7 ? 2 : shorter >= 4 ? 1 : 0;
+  if (!allowed || Math.abs(a.length - b.length) > allowed) return false;
+  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    row = next;
+  }
+  return row[b.length] <= allowed;
+}
+// The part of `heard` that is his: everything after the longest opening stretch that
+// matches what she is saying. Letters are compared without spaces, because recognizers
+// split and join words ("turnover", "turn over"), and the stretch must sit in one place
+// in her sentence: "the", "on" and "about" turn up somewhere in any long reply.
+function ownWords(heard, spoken) {
+  const said = String(spoken || "").split(/\s+/).map(plainWord).filter(Boolean), letters = said.join("");
+  const words = String(heard || "").trim().split(/\s+/).filter((w) => plainWord(w));
+  const plain = words.map(plainWord);
+  // "Wait", when she did not say it, is where his words begin, even if he goes on to
+  // repeat hers ("wait, the pontoon in slip 3?").
+  const command = plain.findIndex((w, i) => (/^(?:stop|wait|ember)$/.test(w) || (/^(?:hold|hang)$/.test(w) && plain[i + 1] === "on")) && !said.includes(w));
+  const limit = command < 0 ? plain.length : command;
+  let echo = 0;
+  // One or two words: whole words, side by side. In front of a longer sentence they are
+  // chance, not an echo.
+  if (limit >= 1 && plain.length <= 2 && said.some((w) => sameWord(w, plain[0]))) echo = 1;
+  if (limit >= 2 && plain.length <= 4 && said.some((w, i) => sameWord(w, plain[0]) && sameWord(said[i + 1] || "", plain[1]))) echo = 2;
+  // Longer: the fewest letter changes that turn the opening words into some stretch of
+  // hers, kept per word. Two words in a row that do not fit mean he has started.
+  let row = new Array(letters.length + 1).fill(0), cost = 0, count = 0, misfits = 0;
+  for (let n = 1; n <= limit && misfits < 2; n++) {
+    for (const letter of plain[n - 1]) {
+      const next = [++count];
+      for (let j = 1; j <= letters.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (letter === letters[j - 1] ? 0 : 1));
+      row = next;
+    }
+    const total = Math.min(...row), fits = total - cost <= plain[n - 1].length * 0.4;
+    cost = total; misfits = fits ? 0 : misfits + 1;
+    if (n >= 3 && fits && total <= count * 0.3) echo = n;
+  }
+  return words.slice(echo).join(" ");
+}
+const cutInWord = (text) => CUT_IN.test(text.split(/\s+/).map(plainWord).join(" ").trim());
+// True when nothing in `heard` is clearly his. One leftover word after a stretch of her
+// own is a misheard echo, unless it is a word like "stop".
+function isEcho(heard, spoken) {
+  const own = ownWords(heard, spoken);
+  if (!own) return true;
+  const count = own.split(/\s+/).length, all = String(heard).trim().split(/\s+/).length;
+  return count === 1 && all > 1 && !cutInWord(own);
+}
+// Enough of his own words to stop her: two, or one of the short commands.
+function cutsIn(heard, spoken) {
+  if (isEcho(heard, spoken)) return "";
+  const own = ownWords(heard, spoken);
+  return own.split(/\s+/).length >= 2 || cutInWord(own) ? own : "";
+}
+/* VOICE 2.0 TEXT RULES — END */
+// A model request that may start before anyone is listening to it. Everything it
+// reports is kept in order; attach() replays that to the real handlers at once and
+// then passes the rest through live. Used for a question he has probably finished.
+function bufferedCall(messages, options) {
+  const controller = new AbortController(), kept = [];
+  let sink = null;
+  const pass = (name) => (value) => { if (sink) sink[name]?.(value); else kept.push([name, value]); };
+  const call = { controller, failed: false, at: Date.now(), attach(handlers) {
+    sink = handlers;
+    for (const [name, value] of kept.splice(0)) handlers[name]?.(value);
+    return call.promise;
+  } };
+  call.promise = callClaude(messages, { ...options, signal: controller.signal, onDelta: pass("onDelta"), onMeta: pass("onMeta"), onTool: pass("onTool") });
+  call.promise.catch(() => { call.failed = true; });
+  return call;
 }
 // A reply that talks about Brady's live data without any tool result is flagged,
 // unless it is the honest "I couldn't check" answer.
@@ -1632,10 +1833,32 @@ function voiceUaFamily() {
 }
 // Every iOS browser is WebKit; so is Mac Safari. Chrome on the Mac keeps the player.
 const voiceWebKit = () => /^(ios-|mac-safari)/.test(voiceUaFamily());
-function useEmberVoice({ onSend, onDraft, blocked, enabled, spokenVoice }) {
-  const [state, setState] = useState({ open: false, conversation: false, phase: "idle", note: "Tap the mouth to talk.", draft: "", answer: "", phrase: "", phraseKey: 0, wake: "off", audioReady: false, partial: false });
+// Handing a recognizer one echo-cancelled microphone track works in desktop Chrome and
+// Edge. The browser gives no way to ask, so the version decides: 135 leaves a margin
+// over the first release that had it. iPhone browsers and Safari are WebKit, where an
+// open microphone during playback breaks both; phones on Android do not take a track.
+function talkOverCapable() {
+  const ua = navigator.userAgent || "";
+  const version = Number(/(?:Chrome|Chromium)\/(\d+)/.exec(ua)?.[1] || 0);
+  return !voiceWebKit() && !/Android|Mobile/.test(ua) && version >= 135 && !!navigator.mediaDevices?.getUserMedia;
+}
+const talkOverDefault = () => voiceUaFamily() === "mac-chrome" && talkOverCapable();
+// The face on screen: the console's skull or the Ember 2.0 orb.
+const VOICE_FACE = ".reactor-stage, .scope-bezel, .e2-orb";
+function showVoiceFace() {
+  const face = document.querySelector(VOICE_FACE);
+  if (!face) return;
+  // The orb is often one part of a longer page; if all of it is in view, leave the page alone.
+  if (face.matches(".e2-orb")) {
+    const box = face.getBoundingClientRect();
+    if (box.top >= 0 && box.bottom <= innerHeight) return;
+  }
+  face.scrollIntoView({ block: "center", behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? "instant" : "smooth" });
+}
+function useEmberVoice({ onSend, onSpeculate, onDraft, blocked, enabled, spokenVoice, fast = true, talkOver = false }) {
+  const [state, setState] = useState({ ear: "ready", open: false, conversation: false, phase: "idle", note: "Tap the mouth to talk.", draft: "", answer: "", phrase: "", phraseKey: 0, wake: "off", audioReady: false, partial: false });
   const audioRef = useRef(null), options = useRef(null);
-  options.current = { onSend, onDraft, blocked, enabled, spokenVoice };
+  options.current = { onSend, onSpeculate, onDraft, blocked, enabled, spokenVoice, fast, talkOver };
   const voiceName = () => ELEVENLABS_VOICES.get(options.current.spokenVoice) || "Aria";
   function verifySpeechResponse(response) {
     const status = response.status;
@@ -1649,7 +1872,7 @@ function useEmberVoice({ onSend, onDraft, blocked, enabled, spokenVoice }) {
     if (status === 503 && ELEVENLABS_VOICES.has(options.current.spokenVoice)) throw new Error("ElevenLabs is unavailable. Choose Aria to read your reply.");
     throw new Error(`${voiceName()}’s speech service returned HTTP ${status}. Your reply is saved; retry speech when ready.`);
   }
-  const control = useRef({ live: true, conversation: false, partial: false, epoch: 0, audioEpoch: 0, rec: null, mic: "off", phase: "idle", draft: "", answer: "", interrupted: false, request: null, timers: {}, url: "", blob: null, active: false, wake: null, wakeEpoch: 0, phrases: [], phraseIndex: -1, phraseKey: 0, stream: null, ctx: null, web: null, out: null, trace: null, turns: 0, replyEndedAt: 0 });
+  const control = useRef({ live: true, conversation: false, partial: false, epoch: 0, audioEpoch: 0, rec: null, mic: "off", phase: "idle", draft: "", answer: "", interrupted: false, request: null, timers: {}, url: "", blob: null, active: false, wake: null, wakeEpoch: 0, phrases: [], phraseIndex: -1, phraseKey: 0, stream: null, ctx: null, web: null, out: null, trace: null, turns: 0, replyEndedAt: 0, spec: "", specDropped: 0, ear: null, micStream: null, saying: [] });
   const c = control.current;
   const capable = window.isSecureContext && !!(window.SpeechRecognition || window.webkitSpeechRecognition);
   const production = location.hostname === "ember.baxstarfishing.com";
@@ -1671,7 +1894,7 @@ function useEmberVoice({ onSend, onDraft, blocked, enabled, spokenVoice }) {
     const t = c.trace; if (!t) return; c.trace = null;
     const m = t.marks, words = m["last-result"];
     const body = { v: 1, ua: voiceUaFamily(), engine: webkit ? "webkit" : "other", n: t.n, trigger: t.trigger, outcome, out: t.out || null,
-      sinceReplyEndMs: t.sinceReplyEndMs, session: t.session || null, error: t.error || null, reply: t.reply || null, marks: m,
+      sinceReplyEndMs: t.sinceReplyEndMs, session: t.session || null, error: t.error || null, reply: t.reply || null, pauseMs: t.pauseMs ?? null, marks: m,
       lastWordsToSoundMs: Number.isFinite(words) && Number.isFinite(m["first-sound"]) ? m["first-sound"] - words : null };
     try { (window.emberVoiceTraces ||= []).push(body); if (window.emberVoiceTraces.length > 20) window.emberVoiceTraces.shift(); } catch {}
     if (!production) return;
@@ -1752,12 +1975,30 @@ function useEmberVoice({ onSend, onDraft, blocked, enabled, spokenVoice }) {
     c.url = ""; c.out = null; c.phraseIndex = -1; session("auto");
     patch({ audioReady: false, phrase: "" });
   }
+  // EARLY START. 0.2 s into his pause the question goes to the model in the background;
+  // sending the same words adopts that request (sendCommand). More words, Stop or an
+  // unsent turn cancel it. Two cancelled starts per turn at most.
+  const SPEC_DELAY_MS = 200, SPEC_MAX_DROPPED = 2;
+  function speculate() {
+    const words = c.draft.trim();
+    if (!words || c.partial || c.mic !== "listening" || !production || !options.current.fast || c.specDropped >= SPEC_MAX_DROPPED || VOICE_STOP.test(words) || MORE_Q.test(words)) return;
+    if (options.current.onSpeculate?.(words)) c.spec = words;
+  }
+  function dropSpeculation() {
+    clearTimeout(c.timers.spec);
+    if (!c.spec) return;
+    c.spec = ""; c.specDropped++; options.current.onSpeculate?.(null);
+  }
+  function releaseMicStream() { const stream = c.micStream; c.micStream = null; stopTracks(stream); }
+  function stopTracks(stream) { try { stream?.getTracks().forEach((track) => track.stop()); } catch {} }
   function detach(rec) { rec.onstart = rec.onresult = rec.onerror = rec.onend = rec.onspeechstart = rec.onsoundstart = rec.onaudiostart = null; }
   function pauseConversation() { c.conversation = false; patch({ conversation: false }); }
   function released(rec) {
     if (c.rec !== rec) return;
-    detach(rec); c.rec = null; c.mic = "off"; clearTimers();
+    detach(rec); c.rec = null; c.mic = "off"; clearTimers(); releaseMicStream();
     mark("end");
+    // "Wait" or "Ember" alone cut her off; they are not a question to send.
+    if (c.cutIn && HOLD_ONLY.test(c.draft.trim())) { c.draft = ""; c.interrupted = false; }
     if (c.retryMic) {
       const delay = c.retryDelay || REARM_RETRY_MS, note = c.retryNote || "Reopening the microphone…";
       c.retryMic = false; c.retryDelay = 0; c.retryNote = ""; c.releaseNote = ""; c.conversation = true;
@@ -1769,6 +2010,7 @@ function useEmberVoice({ onSend, onDraft, blocked, enabled, spokenVoice }) {
     c.releaseNote = ""; patch({ phase: "ready", note });
     if (c.conversation && c.draft.trim() && !c.partial && !document.hidden) { send(); }
     else {
+      dropSpeculation();
       const words = c.draft.trim();
       traceEnd(words ? "unfinished" : "no-words");
       if (c.conversation) { pauseConversation(); releaseWake(); if (!words) patch({ note: "I didn’t catch any words. Tap the mouth to resume." }); }
@@ -1790,14 +2032,16 @@ function useEmberVoice({ onSend, onDraft, blocked, enabled, spokenVoice }) {
   function abortMic() {
     pauseConversation();
     const rec = c.rec;
+    dropSpeculation();
     if (!rec || ["releasing", "unconfirmed"].includes(c.mic)) return;
-    c.mic = "releasing"; detach(rec); rec.onend = () => released(rec);
+    c.mic = "releasing"; releaseMicStream(); detach(rec); rec.onend = () => released(rec);
     patch({ phase: "releasing" });
     timer("release", () => { if (c.rec === rec) { c.mic = "unconfirmed"; patch({ phase: "unconfirmed", note: "Mic release was not confirmed. Check the device indicator before continuing." }); } }, 3000);
     try { rec.abort(); } catch {}
   }
   function stop(note = "Stopped. Your words and replies are still here.") {
     traceEnd("stopped");
+    closeEar();
     // A late recognition end must not revive a retry after Stop/close/hidden-page.
     c.retryMic = false; c.retryDelay = 0; c.retryNote = ""; c.nextTrigger = null;
     pauseConversation(); c.epoch++; c.releaseNote = note; c.request?.abort(); c.request = null; clearTimers(); endStream();
@@ -1815,9 +2059,10 @@ function useEmberVoice({ onSend, onDraft, blocked, enabled, spokenVoice }) {
     timer("finish", () => { if (c.rec === rec) abortMic(); }, 3000);
     try { rec.stop(); } catch { abortMic(); }
   }
-  function start(continuing = false) {
+  // `adopted` is the second microphone, already hearing him, after he talked over her.
+  function start(continuing = false, adopted = null) {
     if (continuing === true && !c.conversation) return;
-    if (c.rec || c.request || options.current.blocked || !options.current.enabled || document.hidden) return;
+    if (c.rec || !options.current.enabled || document.hidden || (!adopted && (c.request || options.current.blocked))) return;
     patch({ open: true });
     if (!capable) { patch({ note: "Voice recognition is unavailable in this browser. Use the text box, or try Safari on iPhone or Chrome on Mac." }); return; }
     const rearm = continuing === true;
@@ -1827,6 +2072,7 @@ function useEmberVoice({ onSend, onDraft, blocked, enabled, spokenVoice }) {
     c.nextTrigger = null;
     if (!rearm) { c.retried = false; c.deafRetried = false; }
     stop(); c.conversation = true; c.partial = false; patch({ conversation: true }); c.releaseNote = ""; c.blob = null; c.answer = "";
+    c.spec = ""; c.specDropped = 0; c.cutIn = Boolean(adopted);
     // Inside the tap: open (or wake) Jenny's Web Audio player before any await.
     if (!rearm) ensureContext();
     traceBegin(trigger); mark("start-called");
@@ -1834,10 +2080,11 @@ function useEmberVoice({ onSend, onDraft, blocked, enabled, spokenVoice }) {
     c.draft = prefix; patch({ draft: prefix, answer: "", partial: false });
     const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     let rec;
-    try { rec = new Recognition(); } catch { pauseConversation(); patch({ note: "The browser could not start speech recognition. Try again when ready." }); return; }
+    try { rec = adopted ? adopted.rec : new Recognition(); } catch { pauseConversation(); patch({ note: "The browser could not start speech recognition. Try again when ready." }); return; }
     c.rec = rec; c.mic = "starting"; keepAwake(); session("auto");
+    c.micStream = adopted ? adopted.stream : null;
     rec.lang = "en-US"; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1;
-    let audioSeen = false, wordsSeen = false;
+    let audioSeen = Boolean(adopted), wordsSeen = false;
     rec.onaudiostart = () => { if (c.rec !== rec) return; mark("audiostart"); audioSeen = true; c.audioEvidence = true; if (rearm) c.retried = false; };
     rec.onstart = () => {
       if (c.rec !== rec || c.mic !== "starting") return;
@@ -1860,15 +2107,19 @@ function useEmberVoice({ onSend, onDraft, blocked, enabled, spokenVoice }) {
         }, REARM_WORDS_MS);
       }
     };
-    rec.onsoundstart = () => { if (c.rec === rec) { mark("soundstart"); clearTimeout(c.timers.grace); } };
-    rec.onspeechstart = () => { if (c.rec === rec) { mark("speechstart"); clearTimeout(c.timers.grace); } };
+    rec.onsoundstart = () => { if (c.rec === rec) { mark("soundstart"); clearTimeout(c.timers.grace); clearTimeout(c.timers.spec); } };
+    rec.onspeechstart = () => { if (c.rec === rec) { mark("speechstart"); clearTimeout(c.timers.grace); clearTimeout(c.timers.spec); } };
     rec.onresult = event => {
       if (c.rec !== rec || !["starting", "listening", "stopping"].includes(c.mic)) return;
-      clearTimeout(c.timers.grace); wordsSeen = true; c.deafRetried = false;
+      clearTimeout(c.timers.grace); clearTimeout(c.timers.spec); wordsSeen = true; c.deafRetried = false;
       mark("first-result"); mark("last-result", true);
-      const results = Array.from(event.results), words = results.map(r => r[0]?.transcript || "").join(" ").trim();
+      // After he talked over her, the results from before that moment are her voice, and
+      // the first one after it opened with `skip` words of her sentence.
+      const results = Array.from(event.results).slice(adopted?.from || 0);
+      const said = results.map(r => r[0]?.transcript || "").join(" ").trim();
+      const words = adopted?.skip ? said.split(/\s+/).slice(adopted.skip).join(" ") : said;
       if (results.some(r => r.isFinal)) mark("first-final");
-      const changed = results.slice(Number.isInteger(event.resultIndex) ? event.resultIndex : 0);
+      const changed = results.slice(Number.isInteger(event.resultIndex) ? Math.max(0, event.resultIndex - (adopted?.from || 0)) : 0);
       const complete = results.length > 0 && results.every(r => r.isFinal) && changed.some(r => r.isFinal);
       const wholeStop = complete && VOICE_STOP.test(words);
       const lastStop = complete && VOICE_STOP.test(changed.at(-1)?.[0]?.transcript?.trim() || "");
@@ -1885,7 +2136,13 @@ function useEmberVoice({ onSend, onDraft, blocked, enabled, spokenVoice }) {
       c.draft = [prefix, words].filter(Boolean).join(" ").slice(0, 2000);
       c.partial = results.some(r => !r.isFinal);
       patch({ draft: c.draft, partial: c.partial });
-      if (c.mic === "listening" && words && !results.some(r => !r.isFinal) && changed.some(r => r.isFinal)) timer("grace", finish, 1100);
+      if (c.spec && c.spec !== c.draft.trim()) dropSpeculation();
+      if (c.mic === "listening" && words && !results.some(r => !r.isFinal) && changed.some(r => r.isFinal) && !(adopted && HOLD_ONLY.test(words))) {
+        const pause = options.current.fast ? voicePause(c.draft) : PAUSE_MS;
+        if (c.trace) c.trace.pauseMs = pause;
+        timer("grace", finish, pause);
+        if (options.current.fast && !c.spec) timer("spec", speculate, SPEC_DELAY_MS);
+      }
     };
     rec.onerror = event => {
       if (c.rec !== rec) return;
@@ -1897,6 +2154,12 @@ function useEmberVoice({ onSend, onDraft, blocked, enabled, spokenVoice }) {
       patch({ note: c.releaseNote });
     };
     rec.onend = () => released(rec);
+    if (adopted) {
+      // It is running already, so there is no start to wait for: go straight to his words.
+      rec.onstart(); patch({ note: "Go ahead. I’m listening." });
+      rec.onresult(adopted.event);
+      return;
+    }
     patch({ phase: "starting", note: "Allow the microphone if prompted. Waiting for the browser…" });
     timer("start", () => { if (c.rec === rec) { abortMic(); releaseWake(); patch({ note: "Microphone start timed out. Check permissions before retrying." }); } }, 15000);
     try { rec.start(); } catch { pauseConversation(); released(rec); releaseWake(); patch({ note: "The microphone could not start. Try again when ready." }); }
@@ -1920,6 +2183,68 @@ function useEmberVoice({ onSend, onDraft, blocked, enabled, spokenVoice }) {
       if (!c.rec) { pauseConversation(); patch({ note: "Tap the mouth to talk." }); }
     };
     go();
+  }
+  // TALK OVER HER (Ember 2.0). While she speaks in a conversation, a second recognizer
+  // listens on one echo-cancelled microphone track. Two words that are his, or a short
+  // command such as "wait", stop her at once, and that same recognizer simply becomes
+  // his next turn, so nothing he says is lost to a restart. Only where the browser can
+  // do it and the setting is on; any failure leaves the tap, exactly as before.
+  function closeEar() {
+    const ear = c.ear; c.ear = null;
+    if (!ear) return;
+    clearTimeout(ear.again);
+    if (ear.rec) { detach(ear.rec); try { ear.rec.abort(); } catch {} }
+    stopTracks(ear.stream);
+    if (c.earState === "listening") setEar("ready");
+  }
+  function setEar(value) { c.earState = value; patch({ ear: value }); }
+  async function openEar() {
+    if (c.ear || c.earState === "unsupported" || !options.current.talkOver || !c.conversation || c.rec || c.phase !== "playing" || document.hidden) return;
+    if (!talkOverCapable()) { setEar("unsupported"); return; }
+    const ear = c.ear = { stream: null, rec: null, restarts: 0, again: 0 };
+    const failed = () => { if (c.ear !== ear) return; closeEar(); setEar("unsupported"); };
+    let stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
+    catch { failed(); return; }
+    // She may have finished, or he may have tapped, while the microphone was opening.
+    if (c.ear !== ear || c.phase !== "playing") { stopTracks(stream); if (c.ear === ear) c.ear = null; return; }
+    ear.stream = stream;
+    const track = stream.getAudioTracks()[0];
+    if (!track) { failed(); return; }
+    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const listen = () => {
+      if (c.ear !== ear || c.phase !== "playing") return;
+      let rec;
+      try { rec = new Recognition(); } catch { failed(); return; }
+      ear.rec = rec;
+      rec.lang = "en-US"; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1;
+      rec.onstart = () => { if (c.ear === ear) setEar("listening"); };
+      rec.onresult = (event) => {
+        if (c.ear !== ear || ear.rec !== rec || c.phase !== "playing") return;
+        const from = Number.isInteger(event.resultIndex) ? event.resultIndex : 0;
+        const heard = Array.from(event.results).slice(from).map((r) => r[0]?.transcript || "").join(" ").trim();
+        const own = heard && cutsIn(heard, c.saying.join(" "));
+        if (own) takeOver({ rec, stream: ear.stream, from, skip: heard.split(/\s+/).length - own.split(/\s+/).length, event });
+      };
+      // Silence is normal here. Anything else means this browser cannot do it.
+      rec.onerror = (event) => { if (!["no-speech", "aborted"].includes(event.error)) failed(); };
+      rec.onend = () => {
+        if (c.ear !== ear || ear.rec !== rec) return;
+        detach(rec); ear.rec = null; setEar("ready");
+        if (++ear.restarts <= 5) ear.again = setTimeout(listen, 250); else closeEar();
+      };
+      try { rec.start(track); } catch { failed(); }
+    };
+    listen();
+  }
+  function takeOver(adopted) {
+    traceEnd("interrupted");
+    c.ear = null; setEar("ready");
+    // Silence first; the recognizer and its track now belong to his turn.
+    stop("Go ahead. I’m listening.");
+    c.conversation = true; c.nextTrigger = "talk-over"; c.interrupted = false; c.draft = "";
+    start(true, adopted);
+    if (c.rec !== adopted.rec) { detach(adopted.rec); try { adopted.rec.abort(); } catch {} stopTracks(adopted.stream); }
   }
   function phraseAt(time, duration) {
     if (!c.phrases.length || c.phase !== "playing") return;
@@ -2047,7 +2372,10 @@ function useEmberVoice({ onSend, onDraft, blocked, enabled, spokenVoice }) {
   // Brady's way to hear what the cap left out, without a new model request.
   const MORE_Q = /^(?:(?:ok(?:ay)?|yes|yeah|sure)[,\s]+)?(?:keep going|go on|go ahead|continue|(?:tell me |read me |read |give me )?the rest(?: of it)?|what else|(?:tell me )?more)[.!?\s]*$/i;
   function endStream() { const s = c.stream; c.stream = null; s?.controller.abort(); }
-  function clipEnd(text, min, first) {
+  // The first clip may end at a comma, colon, semicolon or dash once it is long enough to
+  // sound like a phrase, so a long opening sentence does not hold back the first sound.
+  const CLAUSE_MIN = 45;
+  function clipEnd(text, min, first, clause = 0) {
     const re = /[.!?…]["”’)\]]*(?=\s)|\n+/g;
     let end = -1, m;
     while ((m = re.exec(text))) {
@@ -2061,6 +2389,11 @@ function useEmberVoice({ onSend, onDraft, blocked, enabled, spokenVoice }) {
             (/^\d\.$/.test(tok) && (!pre.trim() || /[.!?…]\s*$|\n\s*$/.test(pre)))) continue;
       }
       if (at >= min) { end = at; if (first) break; }
+    }
+    if (first && clause && end < 0) {
+      // A space must follow, so "10:30", "1,000", "10–4" and "6-foot" stay whole.
+      const pause = /[,;:](?=\s)|\s[–—-](?=\s)|—(?=\S)/g;
+      while ((m = pause.exec(text))) if (m.index + m[0].length >= clause) return m.index + m[0].length;
     }
     return end;
   }
@@ -2087,7 +2420,7 @@ function useEmberVoice({ onSend, onDraft, blocked, enabled, spokenVoice }) {
       const rest = view.slice(s.said);
       if (!rest.trim()) { s.said = view.length; break; }
       const first = s.clips.length === (s.lead || 0);
-      let end = clipEnd(rest, first ? FIRST_CLIP_MIN : CLIP_MIN, first);
+      let end = clipEnd(rest, first ? FIRST_CLIP_MIN : CLIP_MIN, first, options.current.fast ? CLAUSE_MIN : 0);
       if (end < 0 && viewFinal) end = rest.length;
       if (end < 0) break;
       let piece = rest.slice(0, end).trim();
@@ -2140,6 +2473,8 @@ function useEmberVoice({ onSend, onDraft, blocked, enabled, spokenVoice }) {
     if (!c.live || c.stream !== s || s.epoch !== c.epoch || c.rec || document.hidden) return;
     const clip = s.clips[index];
     s.playing = index;
+    // The recognizer runs a little behind, so the clip before this one still counts.
+    c.saying = [...c.saying, clip.text].slice(-2);
     c.phrases = emberPhrases(clip.text); c.phraseIndex = -1;
     if (webReady()) {
       const epoch = c.epoch, audioEpoch = c.audioEpoch; keepAwake();
@@ -2180,7 +2515,7 @@ function useEmberVoice({ onSend, onDraft, blocked, enabled, spokenVoice }) {
     c.spokenShort = part ? part.capped : false;
     // Only audio of the whole reply may be reused by Read reply.
     const whole = !part || (!part.capped && full === c.answer);
-    c.phrases = emberPhrases(spoken);
+    c.phrases = emberPhrases(spoken); c.saying = [spoken];
     if (c.blob && c.blobVoice === options.current.spokenVoice && !part) { await playReply(epoch); return; }
     const controller = new AbortController(); c.request = controller;
     patch({ phase: "preparing", note: `Preparing ${voiceName()}’s voice…` });
@@ -2200,7 +2535,9 @@ function useEmberVoice({ onSend, onDraft, blocked, enabled, spokenVoice }) {
     finally { clearTimeout(timeout); if (c.request === controller) c.request = null; }
   }
   async function send() {
-    if (c.rec || c.request || options.current.blocked || !c.draft.trim() || !production || document.hidden) return;
+    if (c.rec || c.request || options.current.blocked || !c.draft.trim() || !production || document.hidden) { dropSpeculation(); return; }
+    // The request for these words, if one is running, is sendCommand's from here on.
+    c.spec = ""; c.saying = [];
     // "Keep going" after a shortened spoken reply: the next part, with no new request.
     if (c.rest && MORE_Q.test(c.draft.trim())) {
       const rest = c.rest; c.rest = ""; mark("send"); endStream(); clearAudio();
@@ -2221,7 +2558,12 @@ function useEmberVoice({ onSend, onDraft, blocked, enabled, spokenVoice }) {
         // A live-data question holds Jenny until a real tool result arrives; this
         // short line keeps the wait from sounding like silence.
         onVoiceHold: (line) => { const s = c.stream; if (s?.epoch === epoch && !s.clips.length) { s.lead = 1; queueClip(s, line); } },
-        onVoiceMeta: ({ headers, ...meta }) => { if (headers) { mark("reply-headers"); return; } if (c.trace) c.trace.reply = { ...(c.trace.reply || {}), ...meta }; if (meta.tool) { mark("tool-result"); if (c.stream?.epoch === epoch) c.stream.lookups = (c.stream.lookups || 0) + 1; } },
+        onVoiceMeta: ({ headers, restart, ...meta }) => {
+          if (headers) { mark("reply-headers"); return; }
+          // The question is being asked again with a connector: nothing of the first try
+          // counts as spoken, and the next text starts at its own beginning.
+          if (restart && c.stream?.epoch === epoch) { Object.assign(c.stream, { said: 0, base: 0, spoken: 0, capped: false, lookups: 0, streamed: false, lead: c.stream.clips.length }); heard = { text: "", base: 0 }; } if (c.trace) c.trace.reply = { ...(c.trace.reply || {}), ...meta }; if (meta.tool) { mark("tool-result"); if (c.stream?.epoch === epoch) c.stream.lookups = (c.stream.lookups || 0) + 1; }
+        },
       });
       if (!c.live || epoch !== c.epoch) return;
       c.request = null;
@@ -2246,9 +2588,10 @@ function useEmberVoice({ onSend, onDraft, blocked, enabled, spokenVoice }) {
     mark("first-sound");
     // Sending from the phone's controls can leave the mouth above the viewport.
     // Bring the speaking face back once; later scrolling stays under user control.
-    if (c.phase !== "playing") document.querySelector('.reactor-stage, .scope-bezel')?.scrollIntoView({ block: "center", behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? "instant" : "smooth" });
+    if (c.phase !== "playing") showVoiceFace();
     session("playback"); keepAwake(); patch({ phase: "playing", note: c.spokenShort ? SHORT_NOTE : c.answer.length > 1000 ? "Speaking the first part only. The full reply is in the conversation below." : `${voiceName()} is speaking. Tap her to interrupt.` });
     if (c.web) phraseAt(0, c.web.duration); else phraseAt(audioRef.current.currentTime, audioRef.current.duration);
+    openEar();
   }
   function ended() {
     const s = c.stream;
@@ -2260,7 +2603,7 @@ function useEmberVoice({ onSend, onDraft, blocked, enabled, spokenVoice }) {
     finishTurn();
   }
   function finishTurn() {
-    c.stream = null;
+    c.stream = null; closeEar();
     session("auto");
     mark("reply-ended"); c.replyEndedAt = performance.now();
     const played = Boolean(c.out);
@@ -2287,17 +2630,22 @@ function useEmberVoice({ onSend, onDraft, blocked, enabled, spokenVoice }) {
       else if (event.key === "Escape" && (c.conversation || c.rec || c.request || c.phase === "playing")) { event.preventDefault(); c.rest = ""; stop("Voice stopped. Tap the mouth to talk again."); }
     };
     window.addEventListener("keydown", keys);
-    return () => { c.live = false; stop(); closeContext(); if (c.rec) { const rec = c.rec; detach(rec); try { rec.abort(); } catch {} c.rec = null; } clearTimers(); document.removeEventListener("visibilitychange", hidden); window.removeEventListener("pagehide", exit); navigator.audioSession?.removeEventListener?.("statechange", audioInterrupted); window.removeEventListener("keydown", keys); };
+    return () => { c.live = false; stop(); closeContext(); if (c.rec) { const rec = c.rec; detach(rec); try { rec.abort(); } catch {} c.rec = null; } releaseMicStream(); clearTimers(); document.removeEventListener("visibilitychange", hidden); window.removeEventListener("pagehide", exit); navigator.audioSession?.removeEventListener?.("statechange", audioInterrupted); window.removeEventListener("keydown", keys); };
   }, []);
+  // Switching the setting applies at once, and turning it on again retries a refusal.
+  useEffect(() => { if (!talkOver) closeEar(); else if (c.earState === "unsupported") setEar("ready"); }, [talkOver]);
   useEffect(() => { if (!enabled) { stop(); closeContext(); patch({ open: false }); } }, [enabled]);
   return { ...state, audioRef, capable, production, busy: ["starting", "listening", "stopping", "releasing", "unconfirmed", "thinking", "preparing"].includes(state.phase), start, finish, send, speak, stop: (note) => { c.rest = ""; stop(note); }, playing, ended, phraseAt,
     interrupt,
+    // "off" (setting off), "ready", "listening" (her voice playing, his microphone open),
+    // or "unsupported" (this browser cannot do it; tap to interrupt still works).
+    talkOverState: !talkOver ? "off" : !capable || !talkOverCapable() ? "unsupported" : state.ear,
     // While Jenny talks, a tap on her interrupts and listens; otherwise the mouth starts or stops the conversation.
     mouth: () => c.phase === "playing" ? interrupt() : c.conversation || c.rec || c.request ? (c.rest = "", stop("Conversation stopped. Tap the mouth to start again.")) : start(),
-    close: () => { c.rest = ""; stop(); closeContext(); patch({ open: false }); document.querySelector('.reactor-stage, .scope-bezel')?.focus(); },
+    close: () => { c.rest = ""; stop(); closeContext(); patch({ open: false }); document.querySelector(VOICE_FACE)?.focus(); },
     confirmReleased: () => { if (c.mic === "unconfirmed" && c.rec) released(c.rec); },
-    paused: () => { if (audioRef.current?.ended && c.stream?.epoch === c.epoch) return; if (c.phase === "playing") { session("auto"); releaseWake(); patch({ phase: "ready", phrase: "", note: "Playback paused. Press Play to continue." }); } },
-    audioError: () => { pauseConversation(); session("auto"); releaseWake(); patch({ phase: "ready", phrase: "", note: "Audio could not play. Your reply is saved; try Read reply." }); }
+    paused: () => { if (audioRef.current?.ended && c.stream?.epoch === c.epoch) return; if (c.phase === "playing") { closeEar(); session("auto"); releaseWake(); patch({ phase: "ready", phrase: "", note: "Playback paused. Press Play to continue." }); } },
+    audioError: () => { closeEar(); pauseConversation(); session("auto"); releaseWake(); patch({ phase: "ready", phrase: "", note: "Audio could not play. Your reply is saved; try Read reply." }); }
   };
 }
 function ForegroundVoice({ voice, chatBusy }) {
@@ -2452,10 +2800,17 @@ export default function BaxstarEmber() {
   // run at Low effort on whichever model he picked; typed chat keeps his Model/Effort
   // choice (Opus 5.5 / High by default). The voice panel's "Fast replies" switch
   // turns this off, and the choice persists.
+  // Ember 2.0: "Fast replies" also covers the other levers in docs/VOICE-2.md: only the
+  // connectors a question needs, starting the answer during his pause, a pause that fits
+  // the words, and speaking from the first clause. voiceBrain picks the speaking model.
   const [spokenVoice, setSpokenVoice] = useState(EMBER_VOICE);
   const [voiceFast, setVoiceFast] = useState(true);
+  const [voiceBrain, setVoiceBrain] = useState("auto");
+  // Talking over her needs a second microphone while she speaks. It starts on only where
+  // Chrome's echo cancellation can take her voice out of it; elsewhere it is his choice.
+  const [talkOver, setTalkOver] = useState(() => talkOverDefault() ? "on" : "off");
   const [chatReady, setChatReady] = useState(false);
-  const voice = useEmberVoice({ spokenVoice, onSend: sendCommand, onDraft: (words) => setCommand((typed) => typed.trim() ? `${typed.trim()} ${words}` : words), blocked: thinking || !chatReady, enabled: view === "ops" });
+  const voice = useEmberVoice({ spokenVoice, onSend: sendCommand, onSpeculate: speculateTurn, onDraft: (words) => setCommand((typed) => typed.trim() ? `${typed.trim()} ${words}` : words), blocked: thinking || !chatReady, enabled: view === "ops" || e2IsNew(view), fast: voiceFast, talkOver: talkOver === "on" });
   const [chatError, setChatError] = useState("");
   const [chatConnectors, setChatConnectors] = useState("");
   const [chatFeedback, setChatFeedback] = useState("");
@@ -2471,21 +2826,30 @@ export default function BaxstarEmber() {
     setChatMsgs(next);
   }
   const chatAtRef = useRef(0), chatArchiveRef = useRef([]);
+  const [chatArchive, setChatArchive] = useState([]);
   function touchChat() { chatAtRef.current = Date.now(); persist("ember-chat-at", { t: chatAtRef.current }); }
+  function setArchive(next) {
+    chatArchiveRef.current = next.slice(-CHAT_ARCHIVE_MAX);
+    setChatArchive(chatArchiveRef.current);
+  }
+  // Puts the thread on screen away with the other past chats. An empty one is not kept.
+  function archiveChat() {
+    const old = validChatMessages(chatMsgsRef.current);
+    if (!old.length) return false;
+    setArchive([...chatArchiveRef.current, { endedAt: chatAtRef.current || null, messages: old }]);
+    persist("ember-chat-archive", chatArchiveRef.current);
+    return true;
+  }
   // True when a quiet thread was put away and an empty one started.
   function freshChatIfIdle() {
     if (activeChatRef.current || !chatMsgsRef.current.length || Date.now() - chatAtRef.current <= CHAT_IDLE_MS) return false;
-    const old = validChatMessages(chatMsgsRef.current);
-    if (old.length) {
-      chatArchiveRef.current = [...chatArchiveRef.current, { endedAt: chatAtRef.current || null, messages: old }].slice(-CHAT_ARCHIVE_MAX);
-      persist("ember-chat-archive", chatArchiveRef.current);
-    }
+    archiveChat();
     updateChat(() => []); saveChat([]);
     setChatError(""); setChatConnectors(""); setCopiedChatId(null);
     setChatFeedback("New conversation. The last one ended more than 10 minutes ago.");
     return true;
   }
-  useEffect(() => () => { activeChatRef.current?.controller.abort(); activeChatRef.current = null; }, []);
+  useEffect(() => () => { activeChatRef.current?.controller.abort(); activeChatRef.current = null; specRef.current?.controller.abort(); specRef.current = null; }, []);
 
   /* Today's revenue is MANUAL — Brady sets it, nothing invents it. The panel
      used to show a hardcoded demo number ("+$1,240 · 2 FareHarbor bookings")
@@ -2591,6 +2955,8 @@ export default function BaxstarEmber() {
         }
         if (ELEVENLABS_VOICES.has(prefs.spokenVoice)) setSpokenVoice(prefs.spokenVoice);
         if (typeof prefs.voiceFast === "boolean") setVoiceFast(prefs.voiceFast);
+        if (VOICE_BRAINS.includes(prefs.voiceBrain)) setVoiceBrain(prefs.voiceBrain);
+        if (["on", "off"].includes(prefs.talkOver)) setTalkOver(prefs.talkOver);
         if (prefs.revToday && typeof prefs.revToday.n === "number" && typeof prefs.revToday.d === "string") setRevToday(prefs.revToday);
         if (prefs.lake) setLake(prefs.lake);
         if (prefs.postWindow) setPostTime(toPostTime(prefs.postWindow));
@@ -2598,7 +2964,7 @@ export default function BaxstarEmber() {
         if (prefs.studioTool) setStudioTool(prefs.studioTool === "chat" ? "captions" : prefs.studioTool);
       }
       chatAtRef.current = Number(chatAt?.t) || 0;
-      if (Array.isArray(chatArchive)) chatArchiveRef.current = chatArchive.slice(-CHAT_ARCHIVE_MAX);
+      if (Array.isArray(chatArchive)) setArchive(chatArchive.filter((item) => validChatMessages(item?.messages).length));
       updateChat(() => validChatMessages(chat));
       // A thread left over from an earlier use does not come back.
       freshChatIfIdle();
@@ -2707,8 +3073,8 @@ export default function BaxstarEmber() {
   useEffect(() => { if (chatReady) saveChat(chatMsgs); }, [chatMsgs, chatReady]);
   useEffect(() => { if (hydrated.current) persist("ember-drive", driveMsgs.slice(-24)); }, [driveMsgs]);
   useEffect(() => {
-    if (hydrated.current) persist("ember-prefs", { v: PREFS_V, surfaces, chatModel, chatEffort, voiceFast, spokenVoice, lake, postWindow: postTime, studioTool, coreMode, revToday });
-  }, [surfaces, chatModel, chatEffort, voiceFast, spokenVoice, lake, postTime, studioTool, coreMode, revToday]);
+    if (hydrated.current) persist("ember-prefs", { v: PREFS_V, surfaces, chatModel: MODEL_PREVIOUS[chatModel] || chatModel, chatEffort, voiceFast, voiceBrain, talkOver, spokenVoice, lake, postWindow: postTime, studioTool, coreMode, revToday });
+  }, [surfaces, chatModel, chatEffort, voiceFast, voiceBrain, talkOver, spokenVoice, lake, postTime, studioTool, coreMode, revToday]);
   async function saveBg(next) {
     setBg(next);
     setBgMenu(false);
@@ -2818,7 +3184,78 @@ export default function BaxstarEmber() {
 
   /* ---------- OPS: COMMAND PIPELINE ---------- */
 
-  async function sendCommand(text, { retryId, voiceSignal, onVoiceText, onVoiceHold, onVoiceMeta } = {}) {
+  // Everything that decides one request, in one place, so a request started during his
+  // pause is the same request the turn itself would have sent.
+  function planTurn(q, { spoken = false, deep = false, before = [], lookup = null } = {}) {
+    const context = chatContext(validChatMessages(before));
+    const ownPart = (part) => part ? "\n" + part : "";
+    const brain = spoken ? voiceModel(q, { brain: voiceBrain, fast: voiceFast, model: chatModel, effort: chatEffort })
+      : { model: chatModel, effort: deep && chatEffort !== "xtra" ? "high" : chatEffort };
+    const webQuestion = !deep && WEB_CAPABILITY.test(q.trim());
+    const wantsWeb = deep || (!webQuestion && WEB_REQUEST.test(q) && !/\b(?:don['’]t|do not|without|no) (?:use |using )?(?:a |the )?(?:web|internet|search|brows)/i.test(q));
+    const need = lookup || (deep ? null : liveDataNeed(q, context));
+    // Only a spoken turn with Fast replies on is trimmed. A lookup asked for by marker
+    // gets exactly that connector.
+    const trimmed = spoken && voiceFast;
+    const servers = !trimmed ? MCP_SERVERS : serversForNeeds(lookup ? [lookup] : liveDataNeeds(q, context));
+    const mayAsk = trimmed && !lookup && !wantsWeb && !webQuestion;
+    const marker = "reply with only one of these markers and nothing else: [[LOOKUP:calendar]], [[LOOKUP:email]], [[LOOKUP:calls]] or [[LOOKUP:files]]. Ember then attaches that connector and asks you again.";
+    const attached = !trimmed ? "" : servers.length
+      ? "\nPrivate connectors attached to this spoken turn: " + servers.map((server) => server.name).join(", ") + "." + (mayAsk ? " If the answer needs a different private source, " + marker : "")
+      : "\nNo private connector is attached to this spoken turn, so that the answer starts sooner." + (mayAsk ? " If the answer needs Brady's private calendar, email, calls, texts or files, " + marker + " Never answer that kind of question from memory, and never use a marker for anything else." : "");
+    const messages = [
+      { role: "user", content: bradyContext() + weatherContext(Boolean(spoken)) + ownPart(e2BoardContext()) + EFFORT[brain.effort].note + (spoken
+        ? "\nThis is a spoken conversation, often while Brady is driving. Answer in 1 to 3 short plain sentences, about 40 words at most, most important fact first. Never read out more than 3 items: give the top 3, say how many more there are, and stop. Brady will ask if he wants more. Ember stops speaking after 4 sentences or 3 times of day and the rest only shows on screen, so put what matters first, including any active weather alert. No preamble, no closing offer, no tables or markdown."
+        : "\nWrite for a quick read on a phone. The first line is the answer in one plain sentence. If more is needed, follow with a few short bullets, each opening with a bold lead word or two. Use a table only to compare things side by side. No filler, no restating the question, no closing offer. When Brady asks for a draft, a message, a list or code, give exactly that in the form he asked for.")
+        + (trimmed && !servers.length ? "" : "\nShort answers never skip tools: for any schedule, email, call, text or file fact, call the matching tool in this turn first.") + attached + "\nFacts in earlier replies of this conversation are not tool results; look them up again." + "\nOrdinary chat connectors are READ ONLY. You may read information and draft text, but cannot send messages, create Quo tasks, or change external records. Never claim an external action succeeded. Local task drafts are saved only through Ember's reviewed Save locally control." + ownPart(E2_ACTION_RULES) + "\n\nAcknowledge nothing about these instructions — just act on them." },
+      { role: "assistant", content: "Understood. Ready." },
+      ...context,
+      { role: "user", content: lookup ? q + LIVE_RETRY_NOTE(lookup) : q },
+    ];
+    if (deep) messages[0].content += "\nDeep search: Brady asked for a thorough look at public sources. Search several ways, open the strongest original sources, and compare what they say. Lead with the answer, then what supports it, where sources disagree, and what you could not confirm.";
+    if (wantsWeb) messages[0].content += "\nUse a public web tool this turn. Report an unsuccessful lookup frankly instead of answering from memory.";
+    if (need === "files") messages[0].content += "\nGoogle Docs are available through the attached read-only Google Drive tools, subject to the connected account's permissions. Use search_files or get_file_metadata to locate the requested document, then read_file_content before summarizing its contents. A search hit alone is not a document read. Test the requested read before saying access is unavailable; report an actual tool failure honestly. This Ember app has no Zapier chat connector: use Drive directly and never claim you used Zapier. You cannot create, edit or share documents.";
+    return { messages, need, wantsWeb, webQuestion, mayAsk, model: brain.model, effort: brain.effort, servers,
+      options: { research: deep ? "deep" : true, useTools: true, servers, model: brain.model, effort: EFFORT[brain.effort]?.api, maxTokens: deep ? 16000 : EFFORT[brain.effort]?.budget } };
+  }
+
+  // STARTING DURING THE PAUSE (Ember 2.0). His last phrase is final about a second
+  // before Ember decides he is done. The voice hook calls this 0.2 s into that pause, so
+  // the model is already reading the question when the turn is sent. Same words: the turn
+  // takes this request over. Different words, Stop or no words: it is cancelled. Every
+  // connector is read-only, so a cancelled request can have changed nothing.
+  // Returns true when a request for these words is running.
+  const specRef = useRef(null);
+  const threadKey = (messages) => messages[messages.length - 1]?.id || "";
+  // Local commands never go to the model. e2Intent may act (add a step, start a timer),
+  // so it is asked ahead of time only if it says it supports a dry run; until then a
+  // plain list of command words decides, and errs toward not starting early.
+  const e2WouldAnswer = (q) => e2Intent.dryRun === true ? Boolean(e2Intent(q, { dry: true }))
+    : /^(?:(?:hey|ok|okay|ember|please)[,\s]+)*(?:add|remind|note|remember|log|mark|done|finish(?:ed)?|check off|cross off|complete|start|begin|stop|pause|resume|reset|set|open|show me|go to|switch|clear|undo|skip|save|capture|what(?:'s| is) (?:next|left|my next))\b/i.test(q);
+  function speculateTurn(words) {
+    const q = String(words || "").trim(), running = specRef.current;
+    if (running && running.q === q && !running.failed) return true;
+    specRef.current = null; running?.controller.abort();
+    if (!q || !voiceFast || !chatReady || activeChatRef.current || e2WouldAnswer(q)) return false;
+    if ((WEATHER_Q.test(q) || BRIEF_Q.test(q)) && weatherAge() > WEATHER_FRESH_MS) { loadWeather(); return false; }
+    // A quiet thread is put away when the question is sent, so it is not context here either.
+    const idle = Date.now() - chatAtRef.current > CHAT_IDLE_MS;
+    const before = idle ? [] : chatMsgsRef.current;
+    const plan = planTurn(q, { spoken: true, before });
+    specRef.current = Object.assign(bufferedCall(plan.messages, plan.options), { q, plan, thread: threadKey(before) });
+    return true;
+  }
+  // The running request for exactly this turn, or null after cancelling one that is not.
+  function takeSpeculation(q, plan, before) {
+    const spec = specRef.current; specRef.current = null;
+    if (!spec) return null;
+    const same = !spec.failed && spec.q === q && spec.thread === threadKey(before) && spec.plan.model === plan.model && spec.plan.effort === plan.effort &&
+      spec.plan.servers.map((server) => server.name).join() === plan.servers.map((server) => server.name).join();
+    if (!same) { spec.controller.abort(); return null; }
+    return spec;
+  }
+
+  async function sendCommand(text, { retryId, deep = false, voiceSignal, onVoiceText, onVoiceHold, onVoiceMeta } = {}) {
     if (!voiceSignal && voice.conversation) voice.stop("Switched to text chat.");
     // Ref guard is synchronous: two clicks in one render cannot launch two requests.
     if (activeChatRef.current || !chatReady || voiceSignal?.aborted) return null;
@@ -2834,6 +3271,20 @@ export default function BaxstarEmber() {
     const before = retryId ? current.slice(0, retryIndex) : current;
     const userMsg = retryId ? current[retryIndex] : { id: chatId(), role: "user", content: q, status: "complete" };
     const assistantId = chatId();
+    // Small jobs Ember can do on the device ("add a step", "what's next") are answered
+    // there: no request, no wait. Voice speaks the same line.
+    const local = retryId ? null : e2Intent(q);
+    if (local?.reply) {
+      takeSpeculation("", null, before);
+      const reply = String(local.reply);
+      chatPinnedRef.current = true;
+      updateChat(() => [...before, userMsg, { id: assistantId, role: "assistant", content: reply, status: "complete", model: undefined, local: true }]);
+      setChatError(""); setChatConnectors(""); setChatFeedback(""); setCopiedChatId(null); setCommand("");
+      return reply;
+    }
+    // Deep search is a typed, on-screen job; a spoken turn stays short.
+    deep = !voiceSignal && Boolean(deep || (retryId && current[retryIndex].deep));
+    if (deep) userMsg.deep = true;
     const request = { controller: new AbortController(), assistantId };
     activeChatRef.current = request;
     const cancelVoice = () => { if (activeChatRef.current === request) stopChat(); };
@@ -2842,7 +3293,6 @@ export default function BaxstarEmber() {
     const patchAssistant = (patch) => {
       if (isCurrent()) updateChat((items) => items.map((m) => m.id === assistantId ? { ...m, ...patch } : m));
     };
-    const context = chatContext(retryId ? validChatMessages(before) : historyRef.current);
     chatPinnedRef.current = true;
     updateChat(() => [...before, userMsg, { id: assistantId, role: "assistant", content: "", status: "streaming" }]);
     setThinking(true);
@@ -2851,8 +3301,6 @@ export default function BaxstarEmber() {
     setChatFeedback("");
     setCopiedChatId(null);
     if (!retryId) setCommand("");
-    // Spoken turns run at Low effort unless Brady switched Fast replies off.
-    const turnEffort = voiceSignal && voiceFast ? "low" : chatEffort;
     try {
       // A weather or daily-brief question waits (briefly) for a fresh forecast; any
       // other turn uses the copy on hand and refreshes it in the background.
@@ -2864,32 +3312,39 @@ export default function BaxstarEmber() {
           if (!isCurrent()) return null;
         } else loadWeather();
       }
-      const messages = [
-        { role: "user", content: bradyContext() + weatherContext(Boolean(voiceSignal)) + EFFORT[turnEffort].note + (voiceSignal ? "\nThis is a spoken conversation, often while Brady is driving. Answer in 1 to 3 short plain sentences, about 40 words at most, most important fact first. Never read out more than 3 items: give the top 3, say how many more there are, and stop. Brady will ask if he wants more. Ember stops speaking after 4 sentences or 3 times of day and the rest only shows on screen, so put what matters first, including any active weather alert. No preamble, no closing offer, no tables or markdown." : "") + "\nShort answers never skip tools: for any schedule, email, call, text or file fact, call the matching tool in this turn first. Facts in earlier replies of this conversation are not tool results; look them up again." + "\nOrdinary chat connectors are READ ONLY. You may read information and draft text, but cannot send messages, create Quo tasks, or change external records. Never claim an external action succeeded. Local task drafts are saved only through Ember's reviewed Save locally control.\n\nAcknowledge nothing about these instructions — just act on them." },
-        { role: "assistant", content: "Understood. Ready." },
-        ...context,
-        { role: "user", content: q },
-      ];
       // No automatic model retry on errors: connector calls may already have run
-      // upstream. The one exception is the live-data guard below, which re-asks only
-      // when no connector result came back at all (connectors are read-only).
-      const webQuestion = WEB_CAPABILITY.test(q.trim());
-      const wantsWeb = !webQuestion && WEB_REQUEST.test(q) && !/\b(?:don['’]t|do not|without|no) (?:use |using )?(?:a |the )?(?:web|internet|search|brows)/i.test(q);
-      const need = liveDataNeed(q, context);
-      if (wantsWeb) messages[0].content += "\nUse a public web tool this turn. Report an unsuccessful lookup frankly instead of answering from memory.";
-      if (need === "files") messages[0].content += "\nGoogle Docs are available through the attached read-only Google Drive tools, subject to the connected account's permissions. Use search_files or get_file_metadata to locate the requested document, then read_file_content before summarizing its contents. A search hit alone is not a document read. Test the requested read before saying access is unavailable; report an actual tool failure honestly. This Ember app has no Zapier chat connector: use Drive directly and never claim you used Zapier. You cannot create, edit or share documents.";
+      // upstream. The exceptions are the live-data guard below, which re-asks only
+      // when no connector result came back at all (connectors are read-only), and
+      // callClaude's one step back when the provider does not know a model ID.
+      let plan = planTurn(q, { spoken: Boolean(voiceSignal), deep, before });
+      const { wantsWeb, webQuestion } = plan;
+      let need = plan.need;
+      const early = voiceSignal ? takeSpeculation(q, plan, before) : null;
+      if (early) { plan = early.plan; onVoiceMeta?.({ early: true }); }
       // answerFrom: where the text after the latest lookup result starts. Narration written
       // before a lookup ("Let me check your calendar.") is not read out or counted.
       let webUnavailable = false, webStarted = false;
       let held = Boolean(voiceSignal && (need || wantsWeb || webQuestion)), latest = "", answerFrom = 0, degraded = false, resp, guard = need ? "ok" : null;
-      // Only when the lookup is slow: a quick result goes straight to the answer.
-      const holdTimer = held ? setTimeout(() => { if (held && isCurrent()) onVoiceHold?.(need ? `One moment, checking your ${need}.` : "One moment, checking that."); }, 900) : null;
+      // Only when the lookup is slow: a quick result goes straight to the answer. A request
+      // that started during the pause has used part of that patience already.
+      const holdTimer = held ? setTimeout(() => { if (held && isCurrent()) onVoiceHold?.(need ? `One moment, checking your ${need}.` : "One moment, checking that."); }, Math.max(0, 900 - (early ? Date.now() - early.at : 0))) : null;
       onVoiceMeta?.({ live: need });
       const toolServers = new Map();
-      const ask = (msgs) => callClaude(msgs, {
-        research: true, useTools: true, model: chatModel, effort: EFFORT[turnEffort]?.api, maxTokens: EFFORT[turnEffort]?.budget,
-        signal: request.controller.signal,
-        onDelta: (content) => { latest = content; patchAssistant({ content }); if (isCurrent() && !held) onVoiceText?.(content, answerFrom); },
+      // Set when a trimmed spoken turn answers with a lookup marker instead of words.
+      let lookup = null;
+      const ask = async (msgs, started) => {
+        const controller = started?.controller || new AbortController();
+        const cancel = () => controller.abort();
+        request.controller.signal.addEventListener("abort", cancel, { once: true });
+        if (request.controller.signal.aborted) cancel();
+        const handlers = {
+        onDelta: (raw) => {
+          if (lookup) return;
+          // The marker is the whole answer, so the rest of this request is not needed.
+          if (plan.mayAsk && (lookup = lookupNeed(raw))) { controller.abort(); return; }
+          const content = visibleReply(raw);
+          latest = content; patchAssistant({ content }); if (content && isCurrent() && !held) onVoiceText?.(content, answerFrom);
+        },
         onMeta: ({ degraded: d, webUnavailable: unavailable }) => {
           webUnavailable = unavailable;
           onVoiceMeta?.({ headers: true });
@@ -2916,19 +3371,42 @@ export default function BaxstarEmber() {
           // Publish the lookup boundary immediately, even for an unpredicted tool.
           if (latest) onVoiceText?.(latest, answerFrom);
         },
-      });
-      resp = await ask(messages);
+        };
+        try {
+          const reply = await (started ? started.attach(handlers) : callClaude(msgs, { ...plan.options, ...handlers, signal: controller.signal }));
+          if (plan.mayAsk) lookup ||= lookupNeed(extractText(reply));
+          return reply;
+        } catch (e) {
+          if (lookup && !request.controller.signal.aborted) return null;
+          throw e;
+        } finally { request.controller.signal.removeEventListener("abort", cancel); }
+      };
+      resp = await ask(plan.messages, early);
       if (!isCurrent()) return null;
-      if (need && !toolResults(resp, need) && !resp._web.attempted && !["refusal","max_tokens","pause_turn"].includes(resp.stop_reason) &&
+      if (lookup) {
+        // The words did not show that this needed private data, and the model said so.
+        // One more request, with that connector and nothing else.
+        clearTimeout(holdTimer);
+        need = lookup; guard = "retried"; held = true; latest = ""; answerFrom = 0; toolServers.clear();
+        patchAssistant({ content: "" });
+        onVoiceMeta?.({ restart: true, live: need, lookup: true });
+        onVoiceHold?.(`One moment, checking your ${need}.`);
+        plan = planTurn(q, { spoken: true, before, lookup: need });
+        resp = await ask(plan.messages);
+        if (!isCurrent()) return null;
+      } else if (need && !toolResults(resp, need) && !resp._web.attempted && !["refusal","max_tokens","pause_turn"].includes(resp.stop_reason) &&
           (need === "files" ? driveToolIds(resp).size === 0 : !HONEST_MISS.test(extractText(resp))) && !degraded && !resp._connectorsDegraded) {
         guard = "retried"; latest = ""; answerFrom = 0; patchAssistant({ content: "" });
         toolServers.clear();
-        const again = messages.slice(0, -1).concat({ role: "user", content: q + LIVE_RETRY_NOTE(need) });
+        const again = plan.messages.slice(0, -1).concat({ role: "user", content: q + LIVE_RETRY_NOTE(need) });
         resp = await ask(again);
         if (!isCurrent()) return null;
       }
       clearTimeout(holdTimer); held = false;
-      let answer = extractText(resp);
+      // `written` is the answer without board actions; the actions run only once the whole
+      // answer has arrived and passed the checks below.
+      const raw = extractText(resp), written = visibleReply(raw, true).trim();
+      let answer = written;
       const { sources, label, attempted, failed } = resp._web;
       if (sources.length) patchAssistant({ sources, sourceLabel: label });
       if (resp.stop_reason === "pause_turn") {
@@ -2940,7 +3418,7 @@ export default function BaxstarEmber() {
         // Still no lookup and the reply states facts: say so instead.
         guard = "refused"; answer = liveMissLine(need);
         resp = { ...resp, content: [{ type: "text", text: answer }] };
-      } else if (!need && !toolResults(resp) && LIVE_CLAIM.test(answer) && !HONEST_MISS.test(answer)) {
+      } else if (!need && !deep && !toolResults(resp) && LIVE_CLAIM.test(answer) && !HONEST_MISS.test(answer)) {
         guard = "caveat"; answer += "\n\n" + LIVE_CAVEAT;
         resp = { ...resp, content: [{ type: "text", text: answer }] };
       }
@@ -2961,13 +3439,22 @@ export default function BaxstarEmber() {
       // Brady's back — he picks the next model and presses Retry himself.
       if (resp.stop_reason === "refusal") {
         patchAssistant({ content: answer, status: "error", model: served });
-        setChatError(`${modelName(served || chatModel)} declined this request. Nothing was sent to another model; pick one and press Retry.`);
+        setChatError(`${modelName(served || plan.model)} declined this request. Nothing was sent to another model; pick one and press Retry.`);
         return null;
       }
       if (resp.stop_reason === "max_tokens") {
         patchAssistant({ content: answer, status: "truncated", model: served });
         setChatError("Reply reached its output limit and is incomplete. Retry with a narrower question or request a shorter answer.");
         return null;
+      }
+      // Board actions. An answer that a check above replaced takes its actions with it.
+      let done = [];
+      if (raw.trim() && (!written || answer.includes(written))) {
+        const took = e2TakeActions(raw, { run: true }) || {};
+        done = Array.isArray(took.done) ? took.done : [];
+        const kept = typeof took.text === "string" ? took.text.trim() : written;
+        answer = written ? answer.replace(written, () => kept) : kept || answer;
+        if (!answer.trim() && done.length) answer = "Done. " + done.join(" ");
       }
       if (!answer.trim()) throw new Error("Ember returned no readable text. Retry the request when ready.");
       // A pre-tool acknowledgement may already have reached the voice queue.
@@ -2978,7 +3465,7 @@ export default function BaxstarEmber() {
         if (keepBoundary) onVoiceMeta?.({ tool: true });
         onVoiceText?.(keepBoundary ? latest : answer, keepBoundary ? answerFrom : 0);
       }
-      patchAssistant({ content: answer, status: "complete", model: served });
+      patchAssistant({ content: answer, status: "complete", model: served, ...(done.length ? { actions: done } : {}) });
       return answer;
     } catch (e) {
       if (!isCurrent()) return null;
@@ -3005,6 +3492,37 @@ export default function BaxstarEmber() {
     updateChat((items) => items.map((m) => m.id === request.assistantId ? { ...m, status: "stopped" } : m));
     setThinking(false);
     setChatFeedback("Reply stopped. Partial text is not saved as conversation context.");
+  }
+
+  /* PAST CHATS (Ember 2.0). The quiet-thread archive, now with a way to look at it. The
+     list a screen gets is newest first; `index` is what these functions take. */
+  function newChat() {
+    if (voice.conversation) voice.stop("New chat.");
+    stopChat();
+    const kept = archiveChat();
+    clearChat();
+    if (kept) setChatFeedback("New chat. The last one is under past chats.");
+  }
+  function openArchived(index) {
+    const item = chatArchiveRef.current[index], messages = validChatMessages(item?.messages);
+    if (!messages.length) return false;
+    if (voice.conversation) voice.stop("Opened a past chat.");
+    stopChat();
+    setArchive(chatArchiveRef.current.filter((other) => other !== item));
+    // Keeps the thread on screen first, then shows the old one with a fresh clock, so
+    // the ten-minute rule does not put it straight back.
+    if (!archiveChat()) persist("ember-chat-archive", chatArchiveRef.current);
+    clearChat();
+    touchChat();
+    updateChat(() => messages);
+    return true;
+  }
+  function deleteArchived(index) {
+    const item = chatArchiveRef.current[index];
+    if (!item) return false;
+    setArchive(chatArchiveRef.current.filter((other) => other !== item));
+    persist("ember-chat-archive", chatArchiveRef.current);
+    return true;
   }
 
   function clearChat() {
@@ -3687,10 +4205,31 @@ Look at the ${photos.length === 1 ? "photo" : "photos"} and write the caption. O
       prompt += `\n\nThe Inbox panel currently shows (from the last live sync):\n${data.emails
         .map((m) => `- ${m.from}${m.time ? ` (${m.time})` : ""}: ${m.subject}`).join("\n")}\nCheck Gmail for anything newer.`;
     }
-    setView("ops");
+    // From an Ember 2.0 room the answer opens in Ask; from the console, on the console.
+    setView(e2IsNew(view) ? "ask" : "ops");
     setPromptRunning(id);
     Promise.resolve(sendCommand(prompt)).finally(() => setPromptRunning(null));
   }
+
+  /* ---------- EMBER 2.0 HOST ----------
+     What the rooms in src/ember2/ may read and call. Nothing here is new behavior:
+     it is this component's own state and functions, by name. */
+  const pastChats = chatArchive.map((item, index) => {
+    const asked = item.messages.find((m) => m?.role === "user" && typeof m.content === "string")?.content.replace(/\s+/g, " ").trim() || "Chat";
+    return { index, title: asked.length > 60 ? asked.slice(0, 57).replace(/\s+\S*$/, "") + "…" : asked, endedAt: item.endedAt || null, count: item.messages.length };
+  }).reverse();
+  const e2Host = {
+    view, setView, now,
+    // live feeds
+    data, feedLive, connStatus, connIssues, freshFeeds, feedState, syncing, syncLive, syncProblems, error, reconnectConnector, reconnecting,
+    // chat
+    chatMsgs, chatReady, thinking, sendCommand, stopChat, clearChat, newChat, copyChat, copiedChatId, chatError, chatConnectors, chatFeedback, command, setCommand, lastChatUserId, callClaude,
+    archive: pastChats, openArchived, deleteArchived,
+    // voice
+    voice, models: MODELS, voiceBrains: VOICE_BRAINS, chatModel, setChatModel, chatEffort, setChatEffort, voiceFast, setVoiceFast, voiceBrain, setVoiceBrain, talkOver, setTalkOver, spokenVoice, setSpokenVoice,
+    // console tools
+    promptRunning, runPrompt, draftReply, setGraphOpen, setSignalOpen, setStudioTool,
+  };
 
   /* ============================================================
      RENDER

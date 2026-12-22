@@ -12,7 +12,7 @@ const MARKS = new Set([
 const ENUMS = {
   ua: /^(ios-safari|ios-chrome|ios-firefox|ios-edge|mac-chrome|mac-safari|chrome|edge|other)$/,
   engine: /^(webkit|other)$/,
-  trigger: /^(tap|auto|retry|deaf-retry|interrupt)$/,
+  trigger: /^(tap|auto|retry|deaf-retry|interrupt|talk-over)$/,
   outcome: /^(spoke|not-spoken|stopped|interrupted|replaced|unfinished|no-words|no-words-retry|no-audio|no-audio-retry|speech-failed|reply-failed)$/,
   out: /^(web|element)$/,
   session: /^(auto|playback|transient|transient-solo|ambient|play-and-record)\/(active|inactive|interrupted|undefined)$/,
@@ -32,6 +32,7 @@ export function sanitizeVoiceTrace(body) {
   if (!out.ua || !out.outcome) return null;
   if (Number.isInteger(body.n) && body.n > 0 && body.n < 10000) out.n = body.n;
   const since = ms(body.sinceReplyEndMs); if (since !== undefined) out.sinceReplyEndMs = since;
+  const pause = ms(body.pauseMs); if (pause !== undefined) out.pauseMs = pause;
   const gap = signedMs(body.lastWordsToSoundMs); if (gap !== undefined) out.lastWordsToSoundMs = gap;
   const marks = {};
   if (body.marks && typeof body.marks === "object" && !Array.isArray(body.marks)) {
@@ -45,6 +46,9 @@ export function sanitizeVoiceTrace(body) {
     if (typeof r.guard === "string" && GUARD.test(r.guard)) reply.guard = r.guard;
     if (Number.isInteger(r.tools) && r.tools >= 0 && r.tools < 100) reply.tools = r.tools;
     if (r.tool === true) reply.tool = true;
+    // Ember 2.0: the answer was started during his pause; the model asked for a connector.
+    if (r.early === true) reply.early = true;
+    if (r.lookup === true) reply.lookup = true;
     if (Object.keys(reply).length) out.reply = reply;
   }
   return out;

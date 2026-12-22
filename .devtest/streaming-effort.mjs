@@ -158,10 +158,10 @@ try {
   check("plain-JSON sync replaces demo panels", liveVoicemail > 0 && liveMail > 0);
   check("auto-sync runs Haiku 5.5 at low effort", syncRequest?.model === "claude-haiku-5-5" && syncRequest?.effort === "low");
   check("reply stamped with the model that served it",
-    /claude-opus-5-5/.test(await page.locator('[data-role="assistant"] .chat-served').first().innerText().catch(() => "")));
+    /claude-opus-5-6/.test(await page.locator('[data-role="assistant"] .chat-served').first().innerText().catch(() => "")));
 
   // Every model × effort pair sends exactly what the buttons say.
-  const MODEL_IDS = { Haiku: "claude-haiku-5-5", Sonnet: "claude-sonnet-5-5", Opus: "claude-opus-5-5", Fable: "claude-fable-5-1" };
+  const MODEL_IDS = { Haiku: "claude-haiku-5-5", Sonnet: "claude-sonnet-5-6", Opus: "claude-opus-5-6", Fable: "claude-fable-5-2" };
   const EFFORTS = { Low: ["low", 4000], Med: ["medium", 8000], High: ["high", 12000], Xtra: ["xhigh", 16000] };
   const mismatches = [];
   for (const [label, id] of Object.entries(MODEL_IDS)) {
