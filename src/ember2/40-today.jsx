@@ -62,7 +62,7 @@ function E2Hero({ host, skin, agenda, now }) {
   const [h, ap] = e2Clock(e2FromMin(e2MinutesNow(+now))).split(" ");
   const talking = host.voice.open || host.voice.conversation;
   return <div className="e2-block e2-hero" data-block="hero">
-    <div className="e2-when"><time className="e2-clock">{h.includes(":") ? h : h + ":00"}<small>{ap}</small></time><span className="e2-date">{now.toLocaleDateString("en-US", { timeZone: E2_TZ, weekday: "long", month: "long", day: "numeric" })}</span></div>
+    <div className="e2-when"><time className="e2-clock">{h.includes(":") ? h : h + ":00"}<small>{ap}</small></time><span className="e2-date"><span>{now.toLocaleDateString("en-US", { timeZone: E2_TZ, weekday: "long" })},</span> <span>{now.toLocaleDateString("en-US", { timeZone: E2_TZ, month: "long", day: "numeric" })}</span></span></div>
     <E2Orb host={host} skin={skin.id} />
     <div className="e2-now" data-talking={talking}>{talking ? <E2Captions host={host} /> : <><strong>{line.big}</strong><span>{line.small}</span></>}</div>
     <div className="e2-asks">

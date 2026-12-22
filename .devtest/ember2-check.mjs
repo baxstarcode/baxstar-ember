@@ -143,7 +143,7 @@ try {
     check("the look survives a reload", await page.locator('.e2[data-skin="chart"]').count() === 1);
     await page.getByRole("button", { name: /Workshop/ }).click(); await page.getByRole("button", { name: /^Console/ }).click(); await page.waitForSelector(".main-grid");
     check("the console is still whole", await page.locator(".reactor-stage, .scope-bezel").count() > 0 && await page.locator(".console-dock").count() === 1);
-    await page.getByRole("button", { name: "TODAY" }).click(); check("and leads back to Today", await page.locator(".e2-hero").count() === 1);
+    await page.getByRole("button", { name: "TODAY", exact: true }).click(); check("and leads back to Today", await page.locator(".e2-hero").count() === 1);
     check("no page errors while using it", errors.length === 0, errors.join(" | "));
     await context.close();
   });
