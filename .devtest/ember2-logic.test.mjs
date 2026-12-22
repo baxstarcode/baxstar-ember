@@ -95,7 +95,7 @@ test("a heavy year of use fits the sync limit", () => {
 test("instant commands do what they say", () => {
   const e = load();
   const say = (q) => e.e2Intent(q)?.reply;
-  assert.equal(say("Add a step check the auger"), "Added: A step check the auger.");
+  assert.equal(say("Add a step check the auger"), "Added: Check the auger.");
   assert.match(say("Remind me to call Greg tomorrow at 3"), /On your board: Call Greg, tomorrow at 3 PM\. I can’t ring your phone/);
   assert.equal(e.e2BlocksOn(e.e2Board.get(), e.e2AddDays(e.e2DayKey(), 1)).length, 1);
   assert.match(say("put grade quizzes in my top 3"), /In your top 3: grade quizzes/);
