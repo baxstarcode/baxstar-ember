@@ -1,0 +1,262 @@
+
+> baxstar-ember@4.1.0 test:voice-probe
+> npm run test:voice-grace && node work/desktop-voice-probe/test.mjs
+
+
+> baxstar-ember@4.1.0 test:voice-grace
+> node --test work/desktop-voice-probe/grace.test.mjs
+
+TAP version 13
+# Subtest: startup is quiet and recognition is continuous only after an explicit Talk
+ok 1 - startup is quiet and recognition is continuous only after an explicit Talk
+  ---
+  duration_ms: 14.240476
+  type: 'test'
+  ...
+# Subtest: no automatic stop at 749 ms; exactly one stop at 750 ms; release gates remain
+ok 2 - no automatic stop at 749 ms; exactly one stop at 750 ms; release gates remain
+  ---
+  duration_ms: 2.226365
+  type: 'test'
+  ...
+# Subtest: onspeechstart cancels pending stop before the next transcript arrives
+ok 3 - onspeechstart cancels pending stop before the next transcript arrives
+  ---
+  duration_ms: 0.923131
+  type: 'test'
+  ...
+# Subtest: onsoundstart cancels pending stop before the next transcript arrives
+ok 4 - onsoundstart cancels pending stop before the next transcript arrives
+  ---
+  duration_ms: 0.768508
+  type: 'test'
+  ...
+# Subtest: cumulative interim speech cancels grace and final continuation gets a full new window
+ok 5 - cumulative interim speech cancels grace and final continuation gets a full new window
+  ---
+  duration_ms: 0.82308
+  type: 'test'
+  ...
+# Subtest: final plus nonempty interim never arms a cutoff
+ok 6 - final plus nonempty interim never arms a cutoff
+  ---
+  duration_ms: 0.707556
+  type: 'test'
+  ...
+# Subtest: final plus empty interim never arms a cutoff
+ok 7 - final plus empty interim never arms a cutoff
+  ---
+  duration_ms: 0.678693
+  type: 'test'
+  ...
+# Subtest: a changed result containing no new final does not finalize old text
+ok 8 - a changed result containing no new final does not finalize old text
+  ---
+  duration_ms: 0.695027
+  type: 'test'
+  ...
+# Subtest: manual Finish is immediate and cannot be doubled by a pending timer or late final
+ok 9 - manual Finish is immediate and cannot be doubled by a pending timer or late final
+  ---
+  duration_ms: 0.985174
+  type: 'test'
+  ...
+# Subtest: Cancel immediately aborts, clears grace, and detaches all speech callbacks
+ok 10 - Cancel immediately aborts, clears grace, and detaches all speech callbacks
+  ---
+  duration_ms: 1.651478
+  type: 'test'
+  ...
+# Subtest: tab hiding clears the pending grace and never restarts recognition
+ok 11 - tab hiding clears the pending grace and never restarts recognition
+  ---
+  duration_ms: 0.868178
+  type: 'test'
+  ...
+# Subtest: pagehide clears grace and immediately requests release
+ok 12 - pagehide clears grace and immediately requests release
+  ---
+  duration_ms: 0.722719
+  type: 'test'
+  ...
+# Subtest: native recognition end during grace is respected; no automatic restart
+ok 13 - native recognition end during grace is respected; no automatic restart
+  ---
+  duration_ms: 0.676149
+  type: 'test'
+  ...
+# Subtest: recognition errors clear grace and allow a new explicit turn after release
+ok 14 - recognition errors clear grace and allow a new explicit turn after release
+  ---
+  duration_ms: 0.807206
+  type: 'test'
+  ...
+# Subtest: cancelled timer callbacks cannot terminate a newer grace window in the same session
+ok 15 - cancelled timer callbacks cannot terminate a newer grace window in the same session
+  ---
+  duration_ms: 0.701958
+  type: 'test'
+  ...
+# Subtest: old recognition callbacks cannot alter the next explicit turn
+ok 16 - old recognition callbacks cannot alter the next explicit turn
+  ---
+  duration_ms: 0.87576
+  type: 'test'
+  ...
+# Subtest: stop timeout, abort timeout, and physical release confirmation remain enforced
+ok 17 - stop timeout, abort timeout, and physical release confirmation remain enforced
+  ---
+  duration_ms: 0.836661
+  type: 'test'
+  ...
+# Subtest: the existing 30-second listening cap is not extended by grace or interim speech
+ok 18 - the existing 30-second listening cap is not extended by grace or interim speech
+  ---
+  duration_ms: 0.725643
+  type: 'test'
+  ...
+# Subtest: mobile remains explicit opt-in; 750 ms applies to a prefixed recognition session
+ok 19 - mobile remains explicit opt-in; 750 ms applies to a prefixed recognition session
+  ---
+  duration_ms: 0.785954
+  type: 'test'
+  ...
+# Subtest: reports include the configured grace but no transcript and remain provisional
+ok 20 - reports include the configured grace but no transcript and remain provisional
+  ---
+  duration_ms: 0.911113
+  type: 'test'
+  ...
+# Subtest: API requests cannot start during the grace period
+ok 21 - API requests cannot start during the grace period
+  ---
+  duration_ms: 1.166618
+  type: 'test'
+  ...
+# Subtest: starting-phase manual Finish cancels permission/start without waiting for grace
+ok 22 - starting-phase manual Finish cancels permission/start without waiting for grace
+  ---
+  duration_ms: 0.680085
+  type: 'test'
+  ...
+# Subtest: longer pause waits for 1600 ms and still stops exactly once
+ok 23 - longer pause waits for 1600 ms and still stops exactly once
+  ---
+  duration_ms: 0.787596
+  type: 'test'
+  ...
+# Subtest: manual finish mode keeps the turn open after a final phrase without restarting it
+ok 24 - manual finish mode keeps the turn open after a final phrase without restarting it
+  ---
+  duration_ms: 0.973376
+  type: 'test'
+  ...
+# Subtest: manual finish mode retains the bounded 30-second turn cap
+ok 25 - manual finish mode retains the bounded 30-second turn cap
+  ---
+  duration_ms: 0.948348
+  type: 'test'
+  ...
+# Subtest: preview can dictate and copy but cannot call protected APIs even directly
+ok 26 - preview can dictate and copy but cannot call protected APIs even directly
+  ---
+  duration_ms: 1.692059
+  type: 'test'
+  ...
+# Subtest: invalid pause choices fall back to the original bounded grace
+ok 27 - invalid pause choices fall back to the original bounded grace
+  ---
+  duration_ms: 0.708087
+  type: 'test'
+  ...
+# Subtest: tab hiding preserves provisional-only words as an unsent draft without fabricating final recognition
+ok 28 - tab hiding preserves provisional-only words as an unsent draft without fabricating final recognition
+  ---
+  duration_ms: 0.833616
+  type: 'test'
+  ...
+# Subtest: continued recording appends to the edited interrupted draft once across cumulative results and another interruption
+ok 29 - continued recording appends to the edited interrupted draft once across cumulative results and another interruption
+  ---
+  duration_ms: 0.888148
+  type: 'test'
+  ...
+# Subtest: interruption before any recognition words explains the empty draft and permits fresh Talk after release
+ok 30 - interruption before any recognition words explains the empty draft and permits fresh Talk after release
+  ---
+  duration_ms: 0.742008
+  type: 'test'
+  ...
+# Subtest: direct pagehide also preserves received words, bounded to the existing transcript limit
+ok 31 - direct pagehide also preserves received words, bounded to the existing transcript limit
+  ---
+  duration_ms: 0.752133
+  type: 'test'
+  ...
+# Subtest: clearing an interrupted draft explicitly starts fresh and explicit Cancel does not promote provisional words
+ok 32 - clearing an interrupted draft explicitly starts fresh and explicit Cancel does not promote provisional words
+  ---
+  duration_ms: 0.83607
+  type: 'test'
+  ...
+1..32
+# tests 32
+# suites 0
+# pass 32
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 106.257877
+PASS 1: load never opens microphone or sends an API request
+PASS 2: interim/final recognition and explicit stop work; no auto-send or restart
+PASS 3: SSE response completes using the app proxy contract; no client keys, tools, or autoplay
+PASS 4: optional /tts request and simulated playback end keep the microphone off
+PASS 5: permission denial recovers; cancellation detaches late recognition callbacks
+PASS 6: ordinary JSON response also works
+PASS 7: explicit non-streaming choice sends stream:false and completes the JSON response
+PASS 8: stream-error is explicit and never marks an incomplete reply playable
+PASS 9: truncated is explicit and never marks an incomplete reply playable
+PASS 10: http is explicit and never marks an incomplete reply playable
+PASS 11: network is explicit and never marks an incomplete reply playable
+PASS 12: an in-flight request can be cancelled without locking the controls
+PASS 13: autoplay rejection leaves visible native controls and an honest error
+PASS 14: TTS failure preserves the text response
+PASS 15: separate speech attempts preserve a blocked playback and later failed HTTP retry in one turn
+PASS 16: fixed-sentence voice check uses Aria without mic, transcript, or AI chat and cannot claim a full voice pass
+PASS 17: tts-refused reports a bounded provider-refused diagnostic without raw provider data or a false playback event
+PASS 18: tts-unreachable reports a bounded provider-unreachable diagnostic without raw provider data or a false playback event
+PASS 19: tts-no-audio reports a bounded provider-no-audio diagnostic without raw provider data or a false playback event
+PASS 20: tts-unknown reports a bounded http-error diagnostic without raw provider data or a false playback event
+PASS 21: tts-malicious reports a bounded http-error diagnostic without raw provider data or a false playback event
+PASS 22: tts-oversized reports a bounded http-error diagnostic without raw provider data or a false playback event
+PASS 23: http reports a bounded http-error diagnostic without raw provider data or a false playback event
+PASS 24: tts-type reports a bounded non-audio diagnostic without raw provider data or a false playback event
+PASS 25: tts-html reports a bounded non-audio diagnostic without raw provider data or a false playback event
+PASS 26: tts-small reports a bounded audio-too-small diagnostic without raw provider data or a false playback event
+PASS 27: network reports a bounded network-error diagnostic without raw provider data or a false playback event
+PASS 28: unknown-length error streams are cancelled at the byte limit without storing or exposing their contents
+PASS 29: explicit cancel and tab hiding record cancelled speech-only requests; retry never starts the microphone
+PASS 30: speech-only timeout is distinct from user cancellation and unlocks a deliberate retry
+PASS 31: unsupported speech API still permits the typed proxy test
+PASS 32: phone stays off until explicit opt-in; enabling it starts no microphone or request
+PASS 33: five prefixed mobile recognition turns require reviewed Send and explicit Play without auto-restart
+PASS 34: report captures per-turn timing and user observations, excludes transcript/reply content, and remains provisional
+PASS 35: hiding and returning during recognition aborts, detaches late results, and requires a new Talk tap
+PASS 36: hidden requests cancel; playback-to-mic handoff pauses old audio before requesting new recognition
+PASS 37: tab hiding keeps an audible reply playing to the end without touching the mic; opting out stops the experiment, and reload never retains opt-in
+PASS 38: iPhone handoff requests playback only after mic release, resets before next Talk, and supports native replay without claiming audibility
+PASS 39: hiding keeps an audible reply's playback session until it ends, releases it afterwards, and never restarts audio or the mic
+PASS 40: optional audio session missing does not block playback or leak exception details
+PASS 41: optional audio session rejected does not block playback or leak exception details
+PASS 42: optional audio session getter-error does not block playback or leak exception details
+PASS 43: blocked playback releases audio mode; a fresh native Play can reacquire it, and Cancel releases it
+PASS 44: desktop interruption preserves provisional words for review and explicit continuation; recovery cannot masquerade as a clean pass
+PASS 45: desktop completed text survives tab changes, replay requires a tap, and a later fresh turn does not inherit the old draft
+PASS 46: phone interruption preserves provisional words for review and explicit continuation; recovery cannot masquerade as a clean pass
+PASS 47: phone completed text survives tab changes, replay requires a tap, and a later fresh turn does not inherit the old draft
+PASS 48: missing mobile recognition is reported honestly; typed-only testing cannot be recorded as a full voice pass
+PASS 49: phone opt-in cannot bypass a missing secure context
+PASS 50: missing recognition end blocks new turns until an explicit physical-indicator confirmation
+
+50/50 offline checks passed. Real Mac/iPhone microphone, service, neural audio, speaker, interruptions and handoff remain PROVISIONAL.
