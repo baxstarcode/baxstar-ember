@@ -179,3 +179,15 @@ PASS an explicit Read reply still reads up to the 1000-character limit
 PASS an explicit Read reply never reuses the shortened audio
 PASS denied permission keeps actionable guidance after mic release
 PASS denied permission never sends text
+PASS blocked autoplay retains native audio controls
+PASS explicit playback starts without another API request
+PASS four complete successive turns never capture over playback
+PASS successive turns use exactly one speech request each
+PASS interim speech cancels the pending phrase cutoff
+PASS final phrase automatically sends and speaks
+PASS late recognition event cannot replace interrupted words
+PASS later unsent words join the Ask Ember box instead of a review step
+PASS closing voice releases capture and wake lock
+PASS closing returns keyboard focus to the mouth
+PASS changing Ember workspace stops voice
+Foreground voice: 188 checks passed.
