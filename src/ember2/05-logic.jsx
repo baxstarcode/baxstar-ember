@@ -111,12 +111,12 @@ const e2OnDay = (b, key) => b.rep ? key >= b.day && b.rep.includes(e2Weekday(key
 
 /* ---------- areas ---------- */
 const E2_AREAS = [
-  { id: "class", name: "Classroom", words: /\b(class(?:room)?|lesson|grad(?:e|es|ing)|quiz|test|student|parent|period|history|geography|government|econ(?:omics)?|unit|gimkit|syllabus|essay|bell ?ringer|field trip)(?:e?s)?\b/i },
+  { id: "class", name: "Class", words: /\b(class(?:room)?|lesson|grad(?:e|es|ing)|quiz|test|student|parent|period|history|geography|government|econ(?:omics)?|unit|gimkit|syllabus|essay|bell ?ringer|field trip)(?:e?s)?\b/i },
   { id: "guide", name: "Guiding", words: /\b(guid(?:e|ed|ing)|trip|charter|boat|rod|reel|bait|tackle|bass|walleye|muskie|fish(?:ing)?|dock|launch|sponsor|vexus|mercury|lure|captain)(?:e?s)?\b/i },
-  { id: "rent", name: "Ice & pontoons", words: /\b(ice|auger|house|castle|heater|propane|pontoon|rental|slip|cruise|trailer|generator|sled|turnover|damage)(?:e?s)?\b/i },
+  { id: "rent", name: "Rentals", words: /\b(ice|auger|house|castle|heater|propane|pontoon|rental|slip|cruise|trailer|generator|sled|turnover|damage)(?:e?s)?\b/i },
   { id: "sim", name: "Golf sim", words: /\b(golf|sim(?:ulator)?|bay|projector|screen|member(?:ship)?|gspro|door|league|tee|club)(?:e?s)?\b/i },
-  { id: "consult", name: "Consulting", words: /\b(consult(?:ing)?|client|proposal|audit|ai|agent|prompt|workflow|outreach|pitch|invoice|demo|automation|repo|app|site|website|deploy)(?:e?s)?\b/i },
-  { id: "home", name: "Home & self", words: /\b(home|house ?work|wife|mom|dad|dog|gym|workout|walk|run|lift|doctor|dentist|groceries|laundry|guitar|read|sleep|bills?|birthday|flowers|family|oil change|truck)(?:e?s)?\b/i },
+  { id: "consult", name: "AI work", words: /\b(consult(?:ing)?|client|proposal|audit|ai|agent|prompt|workflow|outreach|pitch|invoice|demo|automation|repo|app|site|website|deploy)(?:e?s)?\b/i },
+  { id: "home", name: "Home", words: /\b(home|house ?work|wife|mom|dad|dog|gym|workout|walk|run|lift|doctor|dentist|groceries|laundry|guitar|read|sleep|bills?|birthday|flowers|family|oil change|truck)(?:e?s)?\b/i },
 ];
 const e2AreaOf = (text) => {
   // "Ice house" is a rental and "house" alone is home, so the longer match wins.

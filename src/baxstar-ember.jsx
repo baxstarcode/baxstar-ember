@@ -5623,7 +5623,10 @@ Look at the ${photos.length === 1 ? "photo" : "photos"} and write the caption. O
       <style>{FOUNDRY_CSS}</style>
       <style>{E2_CSS}</style>
 
-      {e2IsNew(view) ? <E2Shell host={e2Host} /> : <>
+      {e2IsNew(view) && <E2Shell host={e2Host} />}
+      {/* The original rooms. Once Mission Control has been opened they stay mounted (hidden)
+          behind the new ones, so words typed there are never lost by a change of room. */}
+      {(!e2IsNew(view) || missionVisited) && <div style={{ display: e2IsNew(view) ? "none" : "contents" }}>
       {/* background layer (behind everything) */}
       {bgActive && (
         <div className="fixed inset-0" style={{
@@ -6852,7 +6855,7 @@ Look at the ${photos.length === 1 ? "photo" : "photos"} and write the caption. O
         </div>
         )}
       </div>
-      </>}
+      </div>}
       <GraphOverlay open={graphOpen} onClose={closeGraph} />
       <SignalOverlay open={signalOpen} onClose={closeSignal} />
     </div>

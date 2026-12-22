@@ -101,7 +101,7 @@ function E2Notes({ onClose }) {
   </E2Sheet>;
 }
 
-const E2_TOOLS = [["reply", "Reply helper", "pen"], ["class", "Class kit", "class"], ["ice", "Ice check", "ice"], ["timer", "Focus timer", "timer"], ["notes", "Notes", "copy"]];
+const E2_TOOLS = [["reply", "Reply helper", "pen"], ["class", "Class kit", "class"], ["ice", "Ice check", "ice"], ["timer", "Focus timer", "timer"], ["notes", "Notes", "copy"], ["studio", "Caption Studio", "photo"]];
 function E2KitBlock({ onTool }) {
   return <E2Block name="kit" title="Kit">
     <div className="e2-kit">{E2_TOOLS.map(([id, label, icon]) => <button key={id} type="button" className="e2-tile" onClick={() => onTool(id)}><E2Icon n={icon} size={24} /><span>{label}</span></button>)}</div>

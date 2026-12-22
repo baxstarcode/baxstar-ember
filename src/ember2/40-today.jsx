@@ -140,7 +140,7 @@ function E2StepBox({ goal, host, onSkip }) {
     <div className="e2-step-next"><E2Edit value={goal.next} label="next small step" placeholder="What is the next small step?" onSave={(t) => e2Do.goal({ id: goal.id, next: t })} /></div>
     <div className="e2-acts">
       {goal.next ? <><E2Btn go icon="check" onClick={() => { e2Do.step(goal.id); setWhy("Good. What comes next?"); }}>Did it</E2Btn><E2Btn disabled={job.busy} onClick={() => ask("smaller")}>{job.busy ? "Shrinking…" : "Smaller"}</E2Btn></> : <E2Btn go icon="spark" disabled={job.busy} onClick={() => ask("next")}>{job.busy ? "Thinking…" : "Suggest one"}</E2Btn>}
-      {onSkip && <E2Btn quiet onClick={onSkip}>Another goal</E2Btn>}
+      {onSkip && <E2Btn quiet onClick={onSkip}>Another</E2Btn>}
     </div>
     {(job.error || why) && <p className="e2-fine" role="status">{job.error || why}</p>}
   </div>;
@@ -156,13 +156,13 @@ function E2StepBlock({ host }) {
 }
 
 /* ---------- the day ---------- */
-function E2PlanRow({ x, day, now, onOpen }) {
+function E2PlanRow({ x, day, now, onOpen, tight }) {
   const m = e2MinutesNow(+now), today = day === e2DayKey(+now), at = e2ToMin(x.start), past = today && at != null && (x.end ? e2ToMin(x.end) : at + 45) < m;
   return <li className="e2-plan" data-own={Boolean(x.own)} data-past={past} data-done={Boolean(x.done)} data-area={x.area || "none"}>
     <time>{x.start ? e2Clock(x.start) : "All day"}</time>
     <i className="e2-node" aria-hidden="true" />
     <div>{x.own ? <button type="button" className="e2-edit" onClick={() => onOpen?.(x)}>{x.title}</button> : <span className="e2-plan-title">{x.title}</span>}
-      <small>{[x.end && `to ${e2Clock(x.end)}`, x.own ? x.rep && "repeats" : "Google Calendar", x.detail].filter(Boolean).join(" · ")}</small></div>
+      <small>{[x.end && `to ${e2Clock(x.end)}`, x.own ? x.rep && "repeats" : !tight && "Google Calendar", x.detail].filter(Boolean).join(" · ")}</small></div>
     {x.own ? <E2Check on={Boolean(x.done)} label={`Done: ${x.title}`} onChange={() => e2Do.blockDone(x.id, day)} /> : x.link && <a className="e2-btn only quiet small" href={x.link} target="_blank" rel="noopener noreferrer" aria-label={`Open ${x.title} in Google Calendar`}><E2Icon n="out" size={16} /></a>}
   </li>;
 }
@@ -170,7 +170,7 @@ function E2Plan({ host, feeds, agenda, now }) {
   const b = useE2(e2Board), [edit, setEdit] = useState(null), today = e2DayKey(+now), m = e2MinutesNow(+now);
   const next = e2Agenda(b, feeds.events.list, e2AddDays(today, 1))[0], cut = agenda.findIndex((x) => x.start && e2ToMin(x.start) > m);
   const note = e2FeedNote(feeds.events, host.syncing);
-  return <E2Block name="plan" title="Today" note={note && `calendar ${note}`}>
+  return <E2Block name="plan" title="The day" note={note && `calendar ${note}`}>
     <ol className="e2-course">
       {agenda.map((x, i) => [i === cut && <li key="now" className="e2-nowmark" aria-hidden="true"><span>{e2Clock(e2FromMin(m))}</span></li>, <E2PlanRow key={x.id} x={x} day={today} now={now} onOpen={setEdit} />])}
     </ol>
@@ -182,6 +182,8 @@ function E2Plan({ host, feeds, agenda, now }) {
 }
 
 /* ---------- outside ---------- */
+// "5 h 58 min" with the units small, so the figures can be big.
+function E2Units({ text }) { return String(text).split(/\s+/).map((w, i) => /^\d/.test(w) ? <span key={i}>{w}</span> : <u key={i}>{w}</u>); }
 function useE2Weather(now) {
   const [, bump] = useState(0);
   useEffect(() => { let on = true; if (weatherAge() > WEATHER_FRESH_MS) loadWeather().then(() => on && bump((n) => n + 1)); return () => { on = false; }; }, [Math.floor(+now / 600000)]);
@@ -189,16 +191,16 @@ function useE2Weather(now) {
   return { report: r && weatherAge() < WEATHER_USABLE_MS ? r : null, retry: () => loadWeather().then(() => bump((n) => n + 1)) };
 }
 function E2Outside({ now, onIce }) {
-  const b = useE2(e2Board), w = useE2Weather(now), today = e2DayKey(+now), sun = e2Sun(today), r = w.report, hour = r?.hours?.[0] || r?.periods?.[0];
+  const b = useE2(e2Board), w = useE2Weather(now), today = e2DayKey(+now), sun = e2Sun(today), r = w.report, hour = r?.hours?.[0] || r?.periods?.[0], wind = /\d+(?: to \d+)?/.exec(hour?.wind || "");
   const light = sun && (+now < sun.rise ? ["Sunrise", e2Clock(e2MinutesNow(sun.rise)), `in ${e2Span((sun.rise - now) / 60000)}`] : +now < sun.set ? ["Light left", e2Span((sun.set - now) / 60000), `sunset ${e2Clock(e2MinutesNow(sun.set))}`] : ["Sun is down", e2Clock(e2MinutesNow(sun.set)), `up at ${e2Clock(e2MinutesNow(e2Sun(e2AddDays(today, 1)).rise))}`]);
   const ice = [...b.ice].sort((x, y) => y.t - x.t)[0], iceAge = ice && e2DayDiff(e2DayKey(ice.t), today);
   return <E2Block name="out" title="Outside" note={r ? r.place : E2_PLACE.name}>
     {r?.alerts?.map((a) => <p key={a.event + a.ends} className="e2-alert" role="alert"><strong>{a.event}</strong>{a.ends ? ` until ${chicagoClock(a.ends, true)}` : ""}</p>)}
     <dl className="e2-facts">
-      {hour ? <><div data-fact="temp"><dt>Now</dt><dd>{hour.temp}°</dd><small>{hour.short}</small></div><div data-fact="wind"><dt>Wind</dt><dd>{(/\d+(?: to \d+)?/.exec(hour.wind || "") || ["calm"])[0].replace(" to ", "–")}</dd><small>{hour.wind || "no reading"}{hour.pop ? `, ${hour.pop}% chance of rain or snow` : ""}</small></div></>
+      {hour ? <><div data-fact="temp"><dt>Now</dt><dd>{hour.temp}°</dd><small>{hour.short}</small></div><div data-fact="wind"><dt>Wind</dt><dd>{wind ? <>{wind[0].replace(" to ", "–")}<u>mph</u></> : "Calm"}</dd><small>{[/^[NSEW]{1,3}\b/.exec(hour.wind || "")?.[0], hour.pop ? `${hour.pop}% chance of rain or snow` : ""].filter(Boolean).join(", ")}</small></div></>
         : <div data-fact="none"><dt>Forecast</dt><dd className="words">Not loaded</dd><small><button type="button" className="e2-link" onClick={w.retry}>Try again</button></small></div>}
-      {light && <div data-fact="light"><dt>{light[0]}</dt><dd>{light[1]}</dd><small>{light[2]}</small></div>}
-      <div data-fact="ice"><dt>Ice</dt><dd className={ice ? "" : "words"}>{ice ? `${ice.inches} in` : "No reading"}</dd><small><button type="button" className="e2-link" onClick={onIce}>{ice ? `${ice.lake}, ${iceAge ? `${iceAge} ${iceAge === 1 ? "day" : "days"} ago` : "today"}` : "Log what you measured"}</button></small></div>
+      {light && <div data-fact="light"><dt>{light[0]}</dt><dd><E2Units text={light[1]} /></dd><small>{light[2]}</small></div>}
+      <div data-fact="ice"><dt>Ice</dt><dd className={ice ? "" : "words"}>{ice ? <E2Units text={`${ice.inches} in`} /> : "No reading"}</dd><small><button type="button" className="e2-link" onClick={onIce}>{ice ? `${ice.lake}, ${iceAge ? `${iceAge} ${iceAge === 1 ? "day" : "days"} ago` : "today"}` : "Log what you measured"}</button></small></div>
     </dl>
     {r && <p className="e2-fine">{r.periods[0].name}: {r.periods[0].detail || r.periods[0].short} National Weather Service{r.updatedAt ? `, issued ${chicagoClock(r.updatedAt)}` : ""}.</p>}
   </E2Block>;
@@ -229,10 +231,10 @@ function E2Need({ n, host }) {
         {tel && <a className="e2-btn small" href={`tel:${tel}`}>Call</a>}
         {link && <a className="e2-btn small" href={link} target="_blank" rel="noopener noreferrer">Open</a>}
         <E2Btn small onClick={() => { e2Do.addLine(`${type === "call" ? "Call back" : "Answer"} ${x.from}`); }}>To-do</E2Btn>
-        <E2Btn small quiet icon="check" onClick={() => { e2Cleared.set((c) => ({ ...Object.fromEntries(Object.entries(c).filter(([, t]) => Date.now() - t < 4 * 86400000)), [n.key]: Date.now() })); e2Say("Cleared from Today. It is still in " + (type === "call" ? "Quo." : "Gmail."), false); }}>Clear</E2Btn>
       </div>
       {open && <E2Reply host={host} kind={type === "call" ? "text" : "email"} about={type === "call" ? `From ${x.from} (${x.line || "business"} line): ${x.vm || "They called and left no message."}` : `Email from ${x.from}. Subject: ${x.subject}. (Only the subject line is known.)`} onUse={type === "call" ? <a className="e2-btn small" href="https://app.quo.com" target="_blank" rel="noopener noreferrer">Open Quo</a> : link && <a className="e2-btn small" href={link} target="_blank" rel="noopener noreferrer">Open the email</a>} />}
     </div>
+    <E2Btn quiet icon="check" size={20} label={`Clear ${x.from || "this"}`} onClick={() => { e2Cleared.set((c) => ({ ...Object.fromEntries(Object.entries(c).filter(([, t]) => Date.now() - t < 4 * 86400000)), [n.key]: Date.now() })); e2Say("Cleared from Today. It is still in " + (type === "call" ? "Quo." : "Gmail."), false); }} />
   </li>;
 }
 function E2Needs({ host, feeds }) {
@@ -295,7 +297,7 @@ function E2Line() {
 }
 
 /* ---------- the room ---------- */
-const E2_BLOCKS = [["dump", "Clear your head"], ["top", "Top 3"], ["step", "One small step"], ["plan", "Today’s plan"], ["needs", "Needs you"], ["out", "Outside"], ["mix", "Your mix"], ["counts", "Count it"], ["kit", "Kit"], ["list", "Also today"], ["line", "One line about today"]];
+const E2_BLOCKS = [["dump", "Clear your head"], ["top", "Top 3"], ["step", "One small step"], ["plan", "The day"], ["needs", "Needs you"], ["out", "Outside"], ["mix", "Your mix"], ["counts", "Count it"], ["kit", "Kit"], ["list", "Also today"], ["line", "One line about today"]];
 // Wide, middle or phone: which layout to build. Kept in script so each skin can put
 // blocks in different columns without gaps under the short ones.
 function useE2Span() {

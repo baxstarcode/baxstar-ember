@@ -28,14 +28,14 @@ function E2Shell({ host }) {
       <nav className="e2-tabs" aria-label="Rooms">{E2_ROOMS.map(([id, label]) => <button key={id} type="button" aria-current={host.view === id ? "page" : undefined} onClick={() => host.setView(id)}>{label}</button>)}</nav>
       <div className="e2-tools">
         <button type="button" className="e2-live" data-state={host.syncing ? "busy" : problem ? "issue" : host.freshFeeds.length ? "live" : "none"} onClick={host.syncLive} disabled={host.syncing} title={host.syncProblems.map((p) => p.text).join(". ") || "Sync calls, email and calendar"}><i />{host.syncing ? "Syncing" : host.freshFeeds.length === 3 ? "Live" : host.freshFeeds.length ? `${host.freshFeeds.length} of 3 live` : "Sync"}</button>
-        <E2Btn quiet icon="look" label="Change the look" onClick={() => setSheet("look")} />
-        <E2Btn quiet icon="gear" label="Settings" onClick={() => setSheet("settings")} />
-        <E2Btn quiet icon="bench" label="Workshop: every other room" onClick={() => setSheet("bench")} />
+        <E2Btn quiet icon="look" size={22} label="Change the look" onClick={() => setSheet("look")} />
+        <E2Btn quiet icon="gear" size={22} label="Settings" onClick={() => setSheet("settings")} />
+        <E2Btn quiet icon="bench" size={22} label="Workshop: every other room" onClick={() => setSheet("bench")} />
       </div>
     </header>
     <E2TimerBar host={host} />
     <main id="e2-main" className="e2-main" tabIndex={-1}>
-      {host.view === "today" && <><h1 className="e2-sr">Today</h1><E2Today host={host} skin={skin} now={now} feeds={feeds} onTool={setSheet} /></>}
+      {host.view === "today" && <><h1 className="e2-sr">Today</h1><E2Today host={host} skin={skin} now={now} feeds={feeds} onTool={(id) => { if (id === "studio") { host.setStudioTool("captions"); host.setView("studio"); } else setSheet(id); }} /></>}
       {host.view === "week" && <><h1 className="e2-sr">Week</h1><E2Week host={host} now={now} feeds={feeds} /></>}
       {host.view === "goals" && <><h1 className="e2-sr">Goals</h1><E2Goals host={host} /></>}
       {host.view === "ask" && <><h1 className="e2-sr">Ask</h1><E2Ask host={host} /></>}

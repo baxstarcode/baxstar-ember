@@ -10,8 +10,10 @@ const E2_LINKS = [
   { key: "gmail", label: "Gmail", url: "https://mail.google.com/", icon: "mail" },
   { key: "calendar", label: "Calendar", url: "https://calendar.google.com/", icon: "week" },
   { key: "drive", label: "Google Drive", url: "https://drive.google.com/", icon: "folder" },
-  { key: "classroom", label: "Classroom", url: "https://learn.lakesgolfsim.com", icon: "class" },
+  { key: "classroom", label: "Live class", url: "https://learn.lakesgolfsim.com", icon: "class" },
   { key: "pontoon", label: "Pontoon check-in", url: "https://baxstarcode.github.io/baxstar-pontoon/", icon: "boat" },
+  { key: "wix", label: "Wix", url: "https://manage.wix.com/", icon: "look" },
+  { key: "github", label: "GitHub", url: "https://github.com/baxstarcode", icon: "bench" },
 ];
 
 const E2_PATHS = {
@@ -33,13 +35,13 @@ const E2_PATHS = {
   timer: "M12 7a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM12 10v3.5l2.2 1.5M10 4h4", ice: "M12 4v16M5 8l14 8M19 8 5 16M9.5 5.5 12 8l2.5-2.5M9.5 18.5 12 16l2.5 2.5",
   pen: "M5 19l1-4L16 5l3 3L9 18z", more: "M6 12h.01M12 12h.01M18 12h.01", copy: "M9 9h10v10H9zM5 15V5h10", out: "M9 6H5v13h13v-4M13 5h6v6M19 5l-8.5 8.5",
   down: "M6 9.5l6 6 6-6", back: "M14.5 6l-6 6 6 6", trash: "M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13", spark: "M12 4l1.8 5.2L19 11l-5.2 1.8L12 18l-1.8-5.2L5 11l5.2-1.8z",
-  sun: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4", search: "M10.5 5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11zM15 15l4.5 4.5",
+  sun: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4", photo: "M4 7.5h4L9.5 5h5L16 7.5h4V19H4zM12 10a3 3 0 1 0 0 6 3 3 0 0 0 0-6z", search: "M10.5 5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11zM15 15l4.5 4.5",
 };
 function E2Icon({ n, size = 20 }) {
-  return <svg className="e2-i" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={E2_PATHS[n] || E2_PATHS.more} /></svg>;
+  return <svg className="e2-i" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={n === "more" ? 3.2 : 1.7} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={E2_PATHS[n] || E2_PATHS.more} /></svg>;
 }
-function E2Btn({ go, quiet, small, icon, label, children, className = "", ...rest }) {
-  return <button type="button" className={`e2-btn ${go ? "go" : ""} ${quiet ? "quiet" : ""} ${small ? "small" : ""} ${children ? "" : "only"} ${className}`} aria-label={label} title={label} {...rest}>{icon && <E2Icon n={icon} size={small ? 16 : 18} />}{children && <span>{children}</span>}</button>;
+function E2Btn({ go, quiet, small, icon, label, size, children, className = "", ...rest }) {
+  return <button type="button" className={`e2-btn ${go ? "go" : ""} ${quiet ? "quiet" : ""} ${small ? "small" : ""} ${children ? "" : "only"} ${className}`} aria-label={label} title={label} {...rest}>{icon && <E2Icon n={icon} size={size || (small ? 16 : 18)} />}{children && <span>{children}</span>}</button>;
 }
 const e2AreaIndex = (id) => Math.max(0, E2_AREAS.findIndex((a) => a.id === id));
 const e2AreaName = (id, b = e2Board.get()) => b.areas.find((a) => a.id === id)?.name || "Unsorted";

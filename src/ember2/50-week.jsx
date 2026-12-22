@@ -66,14 +66,14 @@ function E2Week({ host, now, feeds }) {
   const load = days.map((d) => ({ d, rows: rowsFor(d), todo: b.items.filter((x) => !x.done && x.day === d && !x.top), moves: b.moves.filter((m) => e2DayKey(m.t) === d).length }));
   return <div className="e2-weekroom">
     <E2Block name="week-add" title={shift ? `Week of ${e2DayLabel(from, "")}` : "Next 7 days"} note={cal.hit ? `Google Calendar as of ${e2Clock(e2MinutesNow(cal.hit.at))}` : ""} action={<span className="e2-turn"><E2Btn quiet icon="back" label="Earlier week" disabled={shift <= -4} onClick={() => setShift(shift - 1)} />{shift !== 0 && <E2Btn quiet small onClick={() => setShift(0)}>Now</E2Btn>}<E2Btn quiet icon="back" className="flip" label="Later week" disabled={shift >= 12} onClick={() => setShift(shift + 1)} /></span>}>
-      <form className="e2-add big" onSubmit={(e) => { e.preventDefault(); add(); }}><input className="e2-in" value={line} onChange={(e) => setLine(e.target.value)} aria-label="Type a plan" placeholder="swap augers Thursday 7am to 9am" enterKeyHint="done" /><E2Btn go disabled={!seen} type="submit" onClick={(e) => { e.preventDefault(); add(); }}>Add</E2Btn></form>
+      <form className="e2-add tall" onSubmit={(e) => { e.preventDefault(); add(); }}><input className="e2-in" value={line} onChange={(e) => setLine(e.target.value)} aria-label="Type a plan" placeholder="swap augers Thursday 7am to 9am" enterKeyHint="done" /><E2Btn go disabled={!seen} type="submit" onClick={(e) => { e.preventDefault(); add(); }}>Add</E2Btn></form>
       {seen ? <ul className="e2-sorted"><E2SortedLine line={line} /></ul> : <p className="e2-fine">Type it the way you would say it. “Every Tuesday” repeats it.</p>}
-      <div className="e2-acts"><E2Btn icon="sync" className={cal.busy ? "turning" : ""} disabled={cal.busy} onClick={cal.load}>{cal.busy ? "Reading your calendar…" : cal.hit ? "Read Google Calendar again" : "Load these days from Google Calendar"}</E2Btn></div>
+      <div className="e2-acts"><E2Btn icon="sync" className={cal.busy ? "turning" : ""} disabled={cal.busy} onClick={cal.load}>{cal.busy ? "Reading your calendar…" : cal.hit ? "Refresh Google Calendar" : "Load Google Calendar"}</E2Btn></div>
       {cal.error && <p className="e2-fine" role="alert">{cal.error}</p>}
     </E2Block>
     <div className="e2-seven">{load.map(({ d, rows, todo, moves }) => <section key={d} className="e2-block e2-day" data-today={d === today} aria-label={e2DayLabel(d)}>
       <header className="e2-head"><h2>{e2DayDiff(today, d) === 0 ? "Today" : new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short" })}</h2><span className="e2-note">{new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric" })}</span></header>
-      <ol className="e2-course">{rows.map((x) => <E2PlanRow key={x.id} x={x} day={d} now={now} onOpen={(p) => setEdit({ p, d })} />)}</ol>
+      <ol className="e2-course">{rows.map((x) => <E2PlanRow key={x.id} x={x} day={d} now={now} tight onOpen={(p) => setEdit({ p, d })} />)}</ol>
       {todo.length > 0 && <ul className="e2-day-todo">{todo.map((x) => <li key={x.id}><E2Dot area={x.area} />{x.text}</li>)}</ul>}
       {!rows.length && !todo.length && <p className="e2-empty">Open</p>}
       {b.lines[d]?.text && <p className="e2-day-line">{b.lines[d].text}</p>}

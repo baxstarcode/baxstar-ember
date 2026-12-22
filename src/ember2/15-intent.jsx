@@ -93,10 +93,10 @@ const E2_COMMANDS = [
     if (!key || say.split(" ").length > 3) return null; if (dry) return "ok";
     e2SetSkin(key); return `${E2_SKINS.find((s) => s.id === key).name} it is.`;
   }],
-  [/^(?:open|show(?: me)?|go to)(?: my| the)? (today|week|goals?|chat|past chats|caption studio|captions|console|mission control|google drive|drive|fareharbor|quo)$/, (m) => {
+  [/^(?:open|show(?: me)?|go to)(?: my| the)? (today|week|goals?|chat|past chats|caption studio|captions|console|mission control|google drive|drive|fareharbor|quo|wix|github)$/, (m) => {
     const h = e2Live.host, to = m[1];
     if (!h) return null;
-    if (/fareharbor|drive|quo/.test(to)) { const l = E2_LINKS.find((x) => x.key === (to === "google drive" ? "drive" : to)); window.open(l.url, "_blank", "noopener"); return `Opening ${l.label}.`; }
+    if (/fareharbor|drive|quo|wix|github/.test(to)) { const l = E2_LINKS.find((x) => x.key === (to === "google drive" ? "drive" : to)); const tab = window.open(l.url, "_blank"); if (tab) tab.opener = null; return tab ? `Opening ${l.label}.` : `Your browser held the new tab back. ${l.label} is in the Kit on Today.`; }
     if (/caption/.test(to)) { h.setStudioTool("captions"); h.setView("studio"); } else h.setView(to === "console" ? "ops" : to === "mission control" ? "mission" : /chat/.test(to) ? "ask" : /goal/.test(to) ? "goals" : to);
     return `Here is ${to === "goal" ? "goals" : to}.`;
   }],

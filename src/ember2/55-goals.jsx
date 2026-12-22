@@ -15,7 +15,7 @@ function E2Goal({ g, host }) {
     {g.sample && <p className="e2-sample">Example goal. Tap any line to make it yours, or remove it.</p>}
     <header className="e2-goal-top"><h2><E2Edit value={g.name} label="goal" onSave={(name) => name && e2Do.goal({ id: g.id, name })} /></h2><E2Edit className="e2-why" value={g.why} label="why it matters" placeholder="Why does it matter to you?" onSave={(why) => e2Do.goal({ id: g.id, why })} /></header>
     <E2StepBox goal={g} host={host} />
-    <div className="e2-progress"><div className="e2-bar" role="img" aria-label={`${n} steps done, next mark at ${mark}`}><i style={{ width: `${(n - before) / (mark - before) * 100}%` }} /></div><p><strong>{n}</strong> {n === 1 ? "step" : "steps"} done. Next mark: {mark}.{streak > 1 ? ` ${streak} days in a row.` : ""}</p>
+    <div className="e2-progress"><div className="e2-gauge" role="img" aria-label={`${n} steps done, next mark at ${mark}`}><i style={{ width: `${(n - before) / (mark - before) * 100}%` }} /></div><p><strong>{n}</strong> {n === 1 ? "step" : "steps"} done. Next mark: {mark}.{streak > 1 ? ` ${streak} days in a row.` : ""}</p>
       <div className="e2-28" role="img" aria-label={`${[...days].filter((d) => e2DayDiff(d, today) < 28).length} of the last 28 days had a step`}>{Array.from({ length: 28 }, (_, i) => e2AddDays(today, i - 27)).map((d) => <i key={d} className={days.has(d) ? "lit" : ""} />)}</div></div>
     {plan && <div className="e2-plan-pick"><p className="e2-fine">Pick the one to do next. The rest go to Later and someday.</p><ul>{plan.map((p) => <li key={p}><button type="button" className="e2-chip" onClick={() => {
       e2Change((b) => ({ ...e2Put(b, "goals", { id: g.id, next: p, sample: false }), items: [...b.items, ...plan.filter((x) => x !== p).map((x) => e2Stamp({ id: e2Uid(), text: x, area: g.area, day: null, top: false, t: Date.now() }))] }), "Next step set. The others are under Later and someday."); setPlan(null);
@@ -44,7 +44,7 @@ function E2Goals({ host }) {
   const add = () => { const t = e2Clip(name, 120); if (!t) return; e2Do.goal({ name: e2Cap(t), area: e2AreaOf(t) || "home" }, "Goal added. Now the smallest first step."); setName(""); };
   return <div className="e2-goalroom">
     <E2Block name="goal-add" title="What are you building?" note={goals.length > 3 ? "Three at a time goes better" : ""}>
-      <form className="e2-add big" onSubmit={(e) => { e.preventDefault(); add(); }}><input className="e2-in" value={name} onChange={(e) => setName(e.target.value)} aria-label="New goal" placeholder="Something you want to be true by summer" enterKeyHint="done" /><E2Btn go disabled={!name.trim()} type="submit" onClick={(e) => { e.preventDefault(); add(); }}>Add</E2Btn></form>
+      <form className="e2-add tall" onSubmit={(e) => { e.preventDefault(); add(); }}><input className="e2-in" value={name} onChange={(e) => setName(e.target.value)} aria-label="New goal" placeholder="Something you want to be true by summer" enterKeyHint="done" /><E2Btn go disabled={!name.trim()} type="submit" onClick={(e) => { e.preventDefault(); add(); }}>Add</E2Btn></form>
     </E2Block>
     <div className="e2-goals">{[...goals].sort((x, y) => Boolean(x.sample) - Boolean(y.sample) || (y.steps.at(-1)?.t || 0) - (x.steps.at(-1)?.t || 0)).map((g) => <E2Goal key={g.id} g={g} host={host} />)}</div>
     <E2Year />

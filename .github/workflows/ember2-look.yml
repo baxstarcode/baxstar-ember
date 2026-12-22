@@ -19,6 +19,7 @@ jobs:
         with: { node-version: '22', cache: npm }
       - run: npm ci
       - run: npx --no-install playwright install --with-deps chromium
+      - run: node --test .devtest/ember2-logic.test.mjs .devtest/ember2-classic.test.mjs
       - run: EMBER_SHOTS=shots node .devtest/ember2-check.mjs 2>&1 | tee ember2-check.log
         shell: bash
       - name: Keep the pictures on the ember2-shots branch
@@ -29,16 +30,45 @@ jobs:
           mkdir -p shots && cp *.log shots/ || true
           git clone -q --depth 1 --branch ember2-shots "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" pics || { git init -q -b ember2-shots pics; git -C pics remote add origin "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY"; }
           find pics -maxdepth 1 -type f -delete; cp shots/* pics/; cd pics
-          git add -A && git -c user.name=ember-ci -c user.email=ci@users.noreply.github.com commit -qm "Pictures of $GITHUB_SHA" && git push -q origin ember2-shots
+          git add -A && git -c user.name=ember-ci -c user.email=ci@users.noreply.github.com commit -qm "Pictures of $GITHUB_SHA"
+          for try in 1 2 3 4 5 6; do git push -q origin ember2-shots && break; git pull -q --rebase origin ember2-shots; done
 
-  voice:
+  # Every release suite, side by side, each to the end, with its log kept.
+  suites:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        set:
+          - core test:worker test:tokens test:pages test:board test:outbox test:posttime
+          - chat test:chat test:dashboard test:local-state
+          - layout test:mobile test:layout test:ui test:alternative
+          - parts test:streaming test:ecosystem test:caption test:weather test:docs-fast test:voice-samples test:app-install test:signal-log
+          - probe test:voice-probe
+          - voice test:voice-foreground test:voice-webkit test:voice-latency test:voice-2
     steps:
       - uses: actions/checkout@v6
         with: { persist-credentials: false }
       - uses: actions/setup-node@v6
         with: { node-version: '22', cache: npm }
       - run: npm ci
-      - run: npx --no-install playwright install --with-deps chromium
-      - run: node .devtest/voice-2-check.mjs
+      - run: npx --no-install playwright install --with-deps chromium chrome
+      - name: Run them all
+        shell: bash
+        run: |
+          set -- ${{ matrix.set }}; name=$1; shift; fail=0; mkdir -p logs
+          npm run build:pages > logs/$name-build.log 2>&1 || { fail=1; tail -30 logs/$name-build.log; }
+          for t in "$@"; do f=logs/$name-${t#test:}.log; if npm run $t > $f 2>&1; then echo "PASS $t" | tee -a logs/$name-summary.log; else echo "FAIL $t" | tee -a logs/$name-summary.log; tail -60 $f; fail=1; fi; done
+          exit $fail
+      - name: Keep the logs
+        if: always()
+        shell: bash
+        env: { TOKEN: '${{ github.token }}' }
+        run: |
+          set -- ${{ matrix.set }}; name=$1
+          for try in 1 2 3 4 5 6; do
+            rm -rf pics; git clone -q --depth 1 --branch ember2-shots "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" pics || exit 0
+            mkdir -p pics/logs; rm -f pics/logs/$name-*; cp logs/* pics/logs/; echo "$GITHUB_SHA" > pics/logs/$name-commit.txt
+            (cd pics && git add -A && git -c user.name=ember-ci -c user.email=ci@users.noreply.github.com commit -qm "Logs $name" && git push -q origin ember2-shots) && break || sleep $((RANDOM % 6 + 2))
+          done

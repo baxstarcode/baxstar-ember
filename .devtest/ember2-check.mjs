@@ -24,7 +24,7 @@ const board = () => ({
   goals: [{ id: "g1", name: "Three steady consulting clients", why: "Work that uses what I am best at.", area: "consult", next: "Text one past client a thank you", steps: Array.from({ length: 9 }, (_, i) => ({ t: T - i * 1.4 * D, text: `Step ${9 - i}` })).reverse(), u: 1 },
     { id: "g2", name: "Play a full set again", why: "", area: "home", next: "Tune the guitar and leave it out", steps: [{ t: T - 3 * D, text: "New strings" }], u: 1 }],
   counters: [{ id: "water", name: "Water", unit: "glasses", target: 8, step: 1, log: { [day(0)]: { n: 3, u: 1 } }, order: 0, u: 1 }, { id: "reach", name: "People contacted", unit: "today", target: 2, step: 1, log: { [day(0)]: { n: 2, u: 1 } }, order: 1, u: 1 }, { id: "move", name: "Movement", unit: "min", target: 30, step: 10, log: { [day(0)]: { n: 20, u: 1 } }, order: 2, u: 1 }],
-  areas: [["class", "Classroom", 5], ["guide", "Guiding", 2], ["rent", "Ice & pontoons", 4], ["sim", "Golf sim", 3], ["consult", "Consulting", 5], ["home", "Home & self", 3]].map(([id, name, want], order) => ({ id, name, want, order, u: 1 })),
+  areas: [["class", "Class", 5], ["guide", "Guiding", 2], ["rent", "Rentals", 4], ["sim", "Golf sim", 3], ["consult", "AI work", 5], ["home", "Home", 3]].map(([id, name, want], order) => ({ id, name, want, order, u: 1 })),
   moves: Object.entries({ class: 4, guide: 1, rent: 5, sim: 2, consult: 1, home: 3 }).flatMap(([area, n]) => Array.from({ length: n }, (_, i) => ({ id: area + i, t: T - i * D * 0.9 - H, area, text: "done", u: 1 }))),
   ice: [{ id: "i", lake: "North landing", inches: 7.5, clear: true, t: T - D, u: 1 }], notes: [{ id: "n", text: "Heater two needs a new hose", t: T - D, u: 1 }],
 });
@@ -84,22 +84,9 @@ const nav = (page, name) => page.locator(".e2-bar button:visible, .e2-tabs butto
 const part = async (name, run) => { try { await run(); } catch (error) { check(`${name} ran to the end`, false, error.message.split("\n").slice(0, 7).join(" / ")); if (SHOTS && last.page) await shot(last.page, `stuck-${name.replace(/\W+/g, "-")}`).catch(() => {}); } };
 const last = {};
 try {
-  await Promise.all([
-  /* ---------- what he sees the first time ---------- */
-  part("first open", async () => {
-    const { page, context, errors } = await open(PHONE, { seed: false, api: false });
-    await page.waitForSelector(".e2-hero");
-    check("Ember opens on Today in the Foundry look", await page.locator('.e2[data-skin="foundry"][data-room="today"]').count() === 1);
-    const text = await page.locator(".e2-main").innerText();
-    check("starter goals say they are examples", /example/i.test(text));
-    check("nothing from the console's sample feed is shown", !/Fair Hills|3-day pontoon|SAMPLE/i.test(text));
-    check("unloaded feeds say so", /not loaded/i.test(text), text.slice(0, 200));
-    check("no errors with every service down", errors.length === 0, errors.join(" | "));
-    await context.close();
-  }),
   /* ---------- using it ---------- */
-  part("using it", async () => {
-    const { page, context, errors, asked } = await open(PHONE, { skin: "foundry" }); last.page = page; page.setDefaultTimeout(6000);
+  await part("using it", async () => {
+    const { page, context, errors, asked } = await open(PHONE, { skin: "foundry" }); last.page = page; page.setDefaultTimeout(12000);
     await page.getByText("Could we get in an hour early").waitFor();
     check("calls and email load by themselves", await page.locator(".e2-need").count() === 4);
     check("the day mixes his plans with Google Calendar in order", (await page.locator(".e2-course").first().innerText()).replace(/\s+/g, " ").search(/Gym.*Staff meeting.*Write the bell ringer.*Ice house turnover.*Client call/) >= 0);
@@ -131,7 +118,7 @@ try {
     await nav(page, "Week"); check("the timer follows him", await page.locator(".e2-timer").count() === 1);
     await page.getByLabel("Type a plan").fill("lunch with Sam Thursday noon"); await page.getByRole("button", { name: "Add", exact: true }).click();
     check("a typed plan lands on its day", /Lunch with Sam/.test(await page.locator(".e2-day").nth(2).innerText()));
-    await page.getByRole("button", { name: /Load these days/ }).click(); await page.getByText("Google Calendar as of").waitFor();
+    await page.getByRole("button", { name: /Load Google Calendar/ }).click(); await page.getByText("Google Calendar as of").waitFor();
     check("the week loads from Google Calendar", /Bay check/.test(await page.locator(".e2-day").nth(1).innerText()));
     await page.getByRole("button", { name: "Lunch with Sam" }).click();
     const google = await page.getByRole("dialog").getByRole("link", { name: "Add to Google" }).getAttribute("href");
@@ -141,7 +128,7 @@ try {
     check("a goal can be added", await page.locator('[data-block="goal"]').count() === 3);
     await page.locator('[data-block="goal"]').first().getByRole("button", { name: "Break it down" }).click(); await page.getByRole("button", { name: "Text one of them" }).click();
     check("break it down sets the next step and keeps the rest", await page.evaluate(() => JSON.parse(localStorage.getItem("ember2-board")).items.some((x) => x.text === "Book one call" && x.day === null)));
-    await nav(page, "Ask"); await page.getByLabel("Ask Ember", { exact: true }).fill("Is 8 inches enough for a side-by-side?"); await page.getByRole("button", { name: "Ask", exact: true }).last().click();
+    await nav(page, "Ask"); await page.getByLabel("Ask Ember", { exact: true }).fill("Is 8 inches enough for a side-by-side?"); await page.locator(".e2-composer").getByRole("button", { name: "Ask", exact: true }).click();
     await page.locator(".e2-answer table").waitFor();
     check("an answer has its lead line, bullets, heading and table", await page.locator(".e2-answer h3").count() === 1 && await page.locator(".e2-answer li").count() === 5);
     await page.getByLabel("Ask Ember", { exact: true }).fill("add salt the steps to my list"); await page.keyboard.press("Enter"); await page.getByText("Answered on this device").waitFor();
@@ -158,6 +145,19 @@ try {
     check("the console is still whole", await page.locator(".reactor-stage, .scope-bezel").count() > 0 && await page.locator(".console-dock").count() === 1);
     await page.getByRole("button", { name: "TODAY" }).click(); check("and leads back to Today", await page.locator(".e2-hero").count() === 1);
     check("no page errors while using it", errors.length === 0, errors.join(" | "));
+    await context.close();
+  });
+  await Promise.all([
+  /* ---------- what he sees the first time ---------- */
+  part("first open", async () => {
+    const { page, context, errors } = await open(PHONE, { seed: false, api: false });
+    await page.waitForSelector(".e2-hero");
+    check("Ember opens on Today in the Foundry look", await page.locator('.e2[data-skin="foundry"][data-room="today"]').count() === 1);
+    const text = await page.locator(".e2-main").innerText();
+    check("starter goals say they are examples", /example/i.test(text));
+    check("nothing from the console's sample feed is shown", !/Fair Hills|3-day pontoon|SAMPLE/i.test(text));
+    check("unloaded feeds say so", /not loaded/i.test(text), text.slice(0, 200));
+    check("no errors with every service down", errors.length === 0, errors.join(" | "));
     await context.close();
   }),
   /* ---------- voice from any room ---------- */

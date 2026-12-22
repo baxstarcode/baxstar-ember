@@ -66,11 +66,11 @@ function E2OrbArt({ skin }) {
     <rect x="3" y="3" width="214" height="154" rx="10" className="o-case" /><rect x="14" y="14" width="192" height="104" rx="4" className="o-face" />
     <path d="M38 92A92 92 0 0 1 148 56" className="o-arc" /><path d="M148 56A92 92 0 0 1 184 90" className="o-red" />
     <g className="o-ticks">{[-52, -40, -28, -16, -4, 8, 20, 32, 44, 52].map((a, i) => <path key={a} d={`M110 ${i > 5 ? 30 : 33}V42`} className={i > 5 ? "hot" : ""} transform={`rotate(${a} 110 132)`} />)}</g>
-    <text x="110" y="82" textAnchor="middle">VU</text><path d="M110 132V38" className="o-pin" /><rect x="14" y="104" width="192" height="14" className="o-lip" />
+    <text x="110" y="82" textAnchor="middle">VU</text><path d="M110 104V38" className="o-pin" /><rect x="14" y="104" width="192" height="14" className="o-lip" />
     <circle cx="34" cy="137" r="8" className="o-lamp" /><text x="50" y="142" className="o-word">TALK</text><g className="o-screws"><circle cx="190" cy="137" r="6" /><path d="M186 137h8" /></g>
   </svg>;
   if (skin === "noon") return <svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="98" className="o-disc" /><circle cx="100" cy="100" r="82" className="o-sweep" pathLength="100" transform="rotate(-90 100 100)" /><g className="o-bars">{[-44, -22, 0, 22, 44].map((x, i) => <rect key={x} x={94 + x} y="62" width="12" height="76" rx="0" style={{ "--i": i }} />)}</g></svg>;
-  if (skin === "night") return <svg viewBox="0 0 320 170" aria-hidden="true" preserveAspectRatio="xMidYMax slice">
+  if (skin === "night") return <svg viewBox="0 26 320 134" aria-hidden="true">
     <defs><linearGradient id="e2nd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffc53d" /><stop offset=".55" stopColor="#ff6a1f" /><stop offset="1" stopColor="#d4160b" /></linearGradient><clipPath id="e2nc"><rect width="320" height="112" /></clipPath></defs>
     <g clipPath="url(#e2nc)"><circle cx="160" cy="112" r="78" fill="url(#e2nd)" className="o-sun" /><g className="o-cut">{[52, 66, 79, 91, 102].map((y, i) => <rect key={y} x="70" y={y} width="180" height={2 + i * 1.2} />)}</g></g>
     <path d="M0 112H320" className="o-horizon" /><g className="o-road"><path d="M160 112 60 170M160 112 260 170" /><path d="M160 116V170" className="o-dash" /></g>
