@@ -1,0 +1,3 @@
+PASS test:chat
+PASS test:dashboard
+PASS test:local-state

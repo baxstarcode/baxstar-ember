@@ -1,0 +1,176 @@
+
+> baxstar-ember@4.1.0 test:dashboard
+> node .devtest/dashboard-check.mjs
+
+
+===== DESKTOP =====
+PASS — DESKTOP no page/console errors
+PASS — DESKTOP no legacy wake/armed voice controls
+PASS — DESKTOP voice requires the explicit mouth entry
+PASS — DESKTOP no skull ornament
+PASS — DESKTOP core chamber present
+PASS — DESKTOP reactor stays prominent and fits the screen :: 429px
+PASS — DESKTOP core instrument present
+PASS — DESKTOP panels filled from live sync
+PASS — DESKTOP long calendar detail wraps under the title instead of squeezing it :: {"rowW":229.609375,"titleW":187.234375,"titleLines":1,"noteText":"Verify https://baxstaroutdoors.com loads over https, then check the Wix plan renewal and the Google Business profile before noon.","noteWraps":true,"overflow":0,"panelOverflow":8}
+PASS — DESKTOP sync requests connector names only
+PASS — DESKTOP valid-looking JSON without tool results cannot replace live panels
+PASS — DESKTOP revenue panel present
+PASS — DESKTOP inbox row opens the message in Gmail from the returned id
+PASS — DESKTOP a hostile message id renders no link
+PASS — DESKTOP schedule row opens the event in Google Calendar
+PASS — DESKTOP javascript: and off-host calendar links render no link
+PASS — DESKTOP sync asks for the Gmail id and Calendar htmlLink
+PASS — DESKTOP tools rail rendered :: 12 links
+PASS — DESKTOP tool links open in a new tab
+PASS — DESKTOP no sideways scroll :: overflow 0px
+PASS — DESKTOP typed ask answers
+PASS — DESKTOP chat uses same-origin messages POST
+PASS — DESKTOP no voice-mode text in the prompt
+PASS — DESKTOP WHAT'D I MISS plate runs its existing prompt
+PASS — DESKTOP BRIEF MY DAY plate runs its existing prompt
+PASS — DESKTOP Triage Inbox link (with the live inbox it shows) runs its existing prompt
+PASS — DESKTOP dock reads OPS · Caption Studio · Knowledge Graph · Google Drive · FareHarbor · Projects
+PASS — DESKTOP Google Drive tile opens Drive in a new tab
+PASS — DESKTOP FareHarbor tile opens the Baxstar dashboard
+PASS — DESKTOP Caption Studio gear still turns
+PASS — DESKTOP FareHarbor wheel and furnace animate
+
+===== PHONE =====
+PASS — PHONE no page/console errors
+PASS — PHONE no legacy wake/armed voice controls
+PASS — PHONE voice requires the explicit mouth entry
+PASS — PHONE no skull ornament
+PASS — PHONE core chamber present
+PASS — PHONE reactor stays prominent and fits the screen :: 305px
+PASS — PHONE core instrument present
+PASS — PHONE panels filled from live sync
+PASS — PHONE long calendar detail wraps under the title instead of squeezing it :: {"rowW":297,"titleW":210.640625,"titleLines":1,"noteText":"Verify https://baxstaroutdoors.com loads over https, then check the Wix plan renewal and the Google Business profile before noon.","noteWraps":true,"overflow":0,"panelOverflow":8}
+PASS — PHONE sync requests connector names only
+PASS — PHONE valid-looking JSON without tool results cannot replace live panels
+PASS — PHONE revenue panel present
+PASS — PHONE inbox row opens the message in Gmail from the returned id
+PASS — PHONE a hostile message id renders no link
+PASS — PHONE schedule row opens the event in Google Calendar
+PASS — PHONE javascript: and off-host calendar links render no link
+PASS — PHONE sync asks for the Gmail id and Calendar htmlLink
+PASS — PHONE tools rail rendered :: 12 links
+PASS — PHONE tool links open in a new tab
+PASS — PHONE no sideways scroll :: overflow 0px
+PASS — PHONE typed ask answers
+PASS — PHONE chat uses same-origin messages POST
+PASS — PHONE no voice-mode text in the prompt
+PASS — PHONE WHAT'D I MISS plate runs its existing prompt
+PASS — PHONE BRIEF MY DAY plate runs its existing prompt
+PASS — PHONE Triage Inbox link (with the live inbox it shows) runs its existing prompt
+PASS — PHONE dock reads OPS · Caption Studio · Knowledge Graph · Google Drive · FareHarbor · Projects
+PASS — PHONE Google Drive tile opens Drive in a new tab
+PASS — PHONE FareHarbor tile opens the Baxstar dashboard
+PASS — PHONE Caption Studio gear still turns
+PASS — PHONE FareHarbor wheel and furnace animate
+
+===== GRAPH OVERLAY =====
+PASS — overlay makes the dashboard inert
+PASS — Tab stays inside the dialog
+PASS — clicking the backdrop closes it
+PASS — closing restores the dashboard
+
+===== SIGNAL LOG OVERLAY =====
+PASS — ?ask= prefills the composer unsent and leaves the address clean
+PASS — overlay frames the same-origin Signal Log page
+PASS — framed page hides its duplicate top bar
+PASS — overlay makes the dashboard inert
+PASS — full-page link opens in a new tab
+PASS — Ask Ember closes the overlay and hands the card to the composer, unsent
+PASS — the close button closes it
+
+===== 1024x700 =====
+PASS — 1024x700 ENIGMA: controls and tools reachable above the dock :: {"controls":{"faceHeight":198,"controlsIn":true,"controlsReachable":true,"toolsReachable":true,"platesWhole":true,"platesClear":true},"tools":{"faceHeight":198,"controlsIn":true,"controlsReachable":true,"toolsReachable":true,"platesWhole":true,"platesClear":true}}
+PASS — 1024x700 ENIGMA: push-plates whole and clear of the instrument :: {"faceHeight":198,"controlsIn":true,"controlsReachable":true,"toolsReachable":true,"platesWhole":true,"platesClear":true}
+PASS — 1024x700 SCOPE: controls and tools reachable above the dock :: {"controls":{"faceHeight":108.171875,"controlsIn":true,"controlsReachable":true,"toolsReachable":true,"platesWhole":true,"platesClear":true},"tools":{"faceHeight":108.171875,"controlsIn":true,"controlsReachable":true,"toolsReachable":true,"platesWhole":true,"platesClear":true}}
+PASS — 1024x700 SCOPE: push-plates whole and clear of the instrument :: {"faceHeight":108.171875,"controlsIn":true,"controlsReachable":true,"toolsReachable":true,"platesWhole":true,"platesClear":true}
+PASS — 1024x700 typing 30 lines keeps the skull stable and Model/Effort reachable :: {"faceHeight":198,"controlsIn":true,"controlsReachable":true,"toolsReachable":true,"platesWhole":true,"platesClear":true}
+
+===== 1100x640 =====
+PASS — 1100x640 ENIGMA: controls and tools reachable above the dock :: {"controls":{"faceHeight":170,"controlsIn":true,"controlsReachable":true,"toolsReachable":true,"platesWhole":true,"platesClear":true},"tools":{"faceHeight":170,"controlsIn":true,"controlsReachable":true,"toolsReachable":true,"platesWhole":true,"platesClear":true}}
+PASS — 1100x640 ENIGMA: push-plates whole and clear of the instrument :: {"faceHeight":170,"controlsIn":true,"controlsReachable":true,"toolsReachable":true,"platesWhole":true,"platesClear":true}
+PASS — 1100x640 SCOPE: controls and tools reachable above the dock :: {"controls":{"faceHeight":124.890625,"controlsIn":true,"controlsReachable":true,"toolsReachable":true,"platesWhole":true,"platesClear":true},"tools":{"faceHeight":124.890625,"controlsIn":true,"controlsReachable":true,"toolsReachable":true,"platesWhole":true,"platesClear":true}}
+PASS — 1100x640 SCOPE: push-plates whole and clear of the instrument :: {"faceHeight":124.890625,"controlsIn":true,"controlsReachable":true,"toolsReachable":true,"platesWhole":true,"platesClear":true}
+PASS — 1100x640 typing 30 lines keeps the skull stable and Model/Effort reachable :: {"faceHeight":170,"controlsIn":true,"controlsReachable":true,"toolsReachable":true,"platesWhole":true,"platesClear":true}
+
+===== 1280x720 =====
+PASS — 1280x720 ENIGMA: controls and tools reachable above the dock :: {"controls":{"faceHeight":250,"controlsIn":true,"controlsReachable":true,"toolsReachable":true,"platesWhole":true,"platesClear":true},"tools":{"faceHeight":250,"controlsIn":true,"controlsReachable":true,"toolsReachable":true,"platesWhole":true,"platesClear":true}}
+PASS — 1280x720 ENIGMA: push-plates whole and clear of the instrument :: {"faceHeight":250,"controlsIn":true,"controlsReachable":true,"toolsReachable":true,"platesWhole":true,"platesClear":true}
+PASS — 1280x720 SCOPE: controls and tools reachable above the dock :: {"controls":{"faceHeight":164.484375,"controlsIn":true,"controlsReachable":true,"toolsReachable":true,"platesWhole":true,"platesClear":true},"tools":{"faceHeight":164.484375,"controlsIn":true,"controlsReachable":true,"toolsReachable":true,"platesWhole":true,"platesClear":true}}
+PASS — 1280x720 SCOPE: push-plates whole and clear of the instrument :: {"faceHeight":164.484375,"controlsIn":true,"controlsReachable":true,"toolsReachable":true,"platesWhole":true,"platesClear":true}
+PASS — 1280x720 typing 30 lines keeps the skull stable and Model/Effort reachable :: {"faceHeight":250,"controlsIn":true,"controlsReachable":true,"toolsReachable":true,"platesWhole":true,"platesClear":true}
+
+===== 1440x900 =====
+PASS — 1440x900 ENIGMA: controls and tools reachable above the dock :: {"controls":{"faceHeight":382,"controlsIn":true,"controlsReachable":true,"toolsReachable":true,"platesWhole":true,"platesClear":true},"tools":{"faceHeight":382,"controlsIn":true,"controlsReachable":true,"toolsReachable":true,"platesWhole":true,"platesClear":true}}
+PASS — 1440x900 ENIGMA: push-plates whole and clear of the instrument :: {"faceHeight":382,"controlsIn":true,"controlsReachable":true,"toolsReachable":true,"platesWhole":true,"platesClear":true}
+PASS — 1440x900 SCOPE: controls and tools reachable above the dock :: {"controls":{"faceHeight":171.53125,"controlsIn":true,"controlsReachable":true,"toolsReachable":true,"platesWhole":true,"platesClear":true},"tools":{"faceHeight":171.53125,"controlsIn":true,"controlsReachable":true,"toolsReachable":true,"platesWhole":true,"platesClear":true}}
+PASS — 1440x900 SCOPE: push-plates whole and clear of the instrument :: {"faceHeight":171.53125,"controlsIn":true,"controlsReachable":true,"toolsReachable":true,"platesWhole":true,"platesClear":true}
+PASS — 1440x900 typing 30 lines keeps the skull stable and Model/Effort reachable :: {"faceHeight":382,"controlsIn":true,"controlsReachable":true,"toolsReachable":true,"platesWhole":true,"platesClear":true}
+
+===== CALENDAR DAYS =====
+PASS — CALENDAR DAYS upcoming events first, each row names its day :: ["Today 9:00 PM — TonightEvent","Tomorrow 6:00 AM — TomorrowEarly","Tomorrow 8:00 AM — TomorrowMorning","Tomorrow 1:00 PM — TomorrowAfternoon"]
+PASS — CALENDAR DAYS a placeholder subject shows the honest fallback
+PASS — CALENDAR DAYS sync prompt asks for the Subject header verbatim
+PASS — CALENDAR DAYS sync prompt gives Chicago local bounds and the event start
+PASS — CALENDAR DAYS model is told which day tomorrow is
+
+===== SAMPLE DATA =====
+PASS — SAMPLE DATA sample calls are labelled on the row
+PASS — SAMPLE DATA every feed says it is sample data
+PASS — SAMPLE DATA panel counts read SAMPLE, not item totals
+
+===== QUO OFFLINE =====
+PASS — QUO OFFLINE sync asks only for connectors that can authorize :: [{"name":"gmail"},{"name":"calendar"}]
+PASS — QUO OFFLINE sync prompt never asks for Quo
+PASS — QUO OFFLINE Gmail and Calendar panels filled live
+PASS — QUO OFFLINE calls panel shows no sample calls beside a dead connector
+PASS — QUO OFFLINE calls panel names the sign-in problem and its cause :: Quo is offline — needs a new sign-in. Last attempt: the provider refused the saved sign-in.
+
+No calls and voicemail were loaded. Nothing here is current customer activity.
+
+Reconnect Quo
+PASS — QUO OFFLINE live Gmail rows carry no SAMPLE label
+PASS — QUO OFFLINE Reconnect asks the Worker for a Quo sign-in link and opens it :: [{"provider":"quo"}]
+PASS — QUO OFFLINE no red sync error
+PASS — QUO OFFLINE truth line names Quo's sign-in problem :: Live: email, schedule · Calls and voicemail: not loaded (Quo needs a new sign-in — the provider refused the saved sign-in)
+PASS — QUO OFFLINE header Quo light offline
+PASS — QUO OFFLINE header Gmail light live
+PASS — QUO OFFLINE header reads PARTIAL
+PASS — QUO OFFLINE chat warning names Quo, not a blanket claim :: Quo is offline — calls and voicemail not checked in this reply.
+PASS — QUO OFFLINE no page errors
+PASS — 1440 PARTIAL TRUTH initial total failure stays demo
+PASS — 1440 PARTIAL TRUTH verified email renders
+PASS — 1440 PARTIAL TRUTH first partial error acknowledges the update :: Live sync did not verify successful results from Quo and Calendar; those panels were not replaced. Updated email. Demo preview remains for calls and voicemail and schedule.
+PASS — 1440 PARTIAL TRUTH partial success is PARTIAL in the header
+PASS — 1440 PARTIAL TRUTH later failure preserves email and names it as retained
+PASS — 1440 PARTIAL TRUTH failed refresh labels previously live email stale
+PASS — 1440 PARTIAL TRUTH failed refresh removes the green live lamp
+PASS — 1440 PARTIAL TRUTH full recovery clears the sync error
+PASS — 1440 PARTIAL TRUTH all-offline keeps prior live data without claiming demo
+PASS — 1440 PARTIAL TRUTH offline connectors cannot leave the header LIVE
+PASS — 1440 PARTIAL TRUTH distinguishes sign-in, setup, and retry guidance
+PASS — 1440 PARTIAL TRUTH recovery guidance preserves the verified email
+PASS — 1440 PARTIAL TRUTH ignores unrecognized reason text
+PASS — 1440 PARTIAL TRUTH full recovery clears outdated recovery guidance
+PASS — 390 PARTIAL TRUTH initial total failure stays demo
+PASS — 390 PARTIAL TRUTH verified email renders
+PASS — 390 PARTIAL TRUTH first partial error acknowledges the update :: Live sync did not verify successful results from Quo and Calendar; those panels were not replaced. Updated email. Demo preview remains for calls and voicemail and schedule.
+PASS — 390 PARTIAL TRUTH partial success is PARTIAL in the header
+PASS — 390 PARTIAL TRUTH later failure preserves email and names it as retained
+PASS — 390 PARTIAL TRUTH failed refresh labels previously live email stale
+PASS — 390 PARTIAL TRUTH failed refresh removes the green live lamp
+PASS — 390 PARTIAL TRUTH full recovery clears the sync error
+PASS — 390 PARTIAL TRUTH all-offline keeps prior live data without claiming demo
+PASS — 390 PARTIAL TRUTH offline connectors cannot leave the header LIVE
+PASS — 390 PARTIAL TRUTH distinguishes sign-in, setup, and retry guidance
+PASS — 390 PARTIAL TRUTH recovery guidance preserves the verified email
+PASS — 390 PARTIAL TRUTH ignores unrecognized reason text
+PASS — 390 PARTIAL TRUTH full recovery clears outdated recovery guidance
+
+143/143 passed
+DASHBOARD PASS

@@ -1,0 +1,40 @@
+
+> baxstar-ember@4.1.0 test:chat
+> node .devtest/chat-regression.mjs
+
+build: wrote index.html — self-contained, no CDN
+  react + react-dom  139.2KB  (inlined, was fetched from unpkg)
+  compiled app       812.0KB  (was 801.2KB of JSX compiled in-browser)
+  tailwind css       12.7KB
+  total              965.9KB
+PASS — a thread quiet for over 10 minutes does not come back when Ember opens
+PASS — a thread with no saved time is treated as finished
+PASS — the next question after a quiet spell starts a new conversation
+PASS — legacy hydration restores valid request context
+PASS — persisted transient answers are excluded from context
+PASS — chunked CRLF and multiline SSE frames complete correctly
+PASS — structured SSE errors retain partial output and offer retry
+PASS — event-only SSE errors fail visibly
+PASS — premature SSE EOF is an error and retains partial text
+PASS — max_tokens completion is visibly truncated
+PASS — Stop aborts fetch and keeps partial output
+PASS — Enter and quick actions cannot submit overlapping requests
+PASS — clear and late completion cannot corrupt a new answer
+PASS — Stop followed immediately by Send keeps new turn ownership
+PASS — Retry replaces one assistant attempt and preserves user context
+PASS — Copy writes answer and reports clipboard failures truthfully
+PASS — late clipboard completion cannot restore cleared feedback
+PASS — clear removes persisted conversation draft error and context
+PASS — keyboard supports multiline while ignoring IME and key repeats
+PASS — degraded connector header produces a chat-specific warning
+PASS — paragraphs lists and code render safely
+PASS — voicemail task draft saves once locally and preserves Mission Control
+PASS — email task draft prepares local source and discard changes nothing
+PASS — invalid Mission Control data is preserved and keeps the task draft
+PASS — storage failure leaves reviewed task draft available
+PASS — mounted Mission Control refreshes committed local and cross-tab updates
+PASS — phone task draft is reviewable and saves with optional due blank
+PASS — 1440x900 compact chat targets fit without starting voice
+PASS — 390x844 compact chat targets fit without starting voice
+
+Chat regression: 29/29 passed.

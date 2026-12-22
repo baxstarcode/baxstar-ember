@@ -1,0 +1,35 @@
+
+> baxstar-ember@4.1.0 test:local-state
+> node .devtest/local-state-check.mjs
+
+build: wrote index.html — self-contained, no CDN
+  react + react-dom  139.2KB  (inlined, was fetched from unpkg)
+  compiled app       812.0KB  (was 801.2KB of JSX compiled in-browser)
+  tailwind css       12.7KB
+  total              965.9KB
+PASS — 1440: revenue keeps cents, reloads, fits, and clears explicitly
+PASS — 1440: invalid revenue preserves the previous amount and draft
+PASS — 1440: failed board saves retain edits across tools and offer an exact backup
+PASS — 390: revenue keeps cents, reloads, fits, and clears explicitly
+PASS — 390: invalid revenue preserves the previous amount and draft
+PASS — 390: failed board saves retain edits across tools and offer an exact backup
+PASS — opening a saved board never writes and edits preserve unrelated fields
+PASS — a starter board stays unsaved until the first deliberate edit
+PASS — malformed saved records stay byte-for-byte intact and can be downloaded
+PASS — a denied storage read never replaces the existing board
+PASS — denied IndexedDB access preserves the previous copy and offers an explicitly labelled export
+PASS — older records with absent optional lists remain usable without a mount rewrite
+PASS — another tab cannot erase unsaved work; loading its version requires an explicit discard
+PASS — simultaneous edits retain both versions even when localStorage reads stay stale
+PASS — failed recovery reads keep the unsaved version and malformed storage intact
+PASS — OPS task saves share the board lock and retain a queued project edit
+PASS — a storage-clear event refreshes a clean board without recreating deleted data
+PASS — without Web Locks, changed snapshots still block overwrites
+PASS — without Web Locks, transactions protect against a stale-read competing tab
+PASS — an abort after put success never reports a saved board and retry preserves the draft
+PASS — typing during an unfinished commit is retained and saved against the committed revision
+PASS — two OPS task saves without Web Locks append against the latest transaction state
+PASS — older tabs cannot replace the canonical board and their separate edits remain downloadable
+PASS — typing while acknowledging an older-tab copy preserves the new edit without Web Locks
+
+24 passed; 0 failed
