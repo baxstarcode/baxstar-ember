@@ -229,11 +229,11 @@ refresh-token minting is the intended production path.
 ### Matching the board between devices — Ember 2.0
 
 `proxy/wrangler.toml` binds one KV namespace, `EMBER_BOARD` (title `ember-board`).
-It is used only by `proxy/board.mjs` for `GET`/`PUT /api/board`, and only after
-Settings, "Match my phone and computer" is turned on in the app. The copy is kept
-per signed-in email and expires 400 days after the last change. Without the binding
-the route answers 503 and the app keeps everything on the device, so an older
-Worker and a newer page, or the reverse, still work together. Nothing in the token
+It is used only by `proxy/board.mjs` for `POST /api/board` (`get` and `put`), and only after
+Settings, "Match my phone and computer" is turned on in the app. The copy is
+kept under a SHA-256 of the signed-in email, never the address, and has no expiry.
+Without the binding the route answers 503 and the app keeps everything on the
+device, so an older Worker and a newer page, or the reverse, still work together. Nothing in the token
 coordinator reads or writes this namespace.
 
 ### Durable token owner — deployed 2026-10-26
