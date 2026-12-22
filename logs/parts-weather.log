@@ -1,0 +1,30 @@
+
+> baxstar-ember@4.1.0 test:weather
+> node .devtest/weather-check.mjs
+
+PASS a weather question sends exactly one model request (no calendar lookup forced)
+PASS the forecast is fetched before the model is asked
+PASS the request carries the National Weather Service block for Detroit Lakes
+PASS periods carry high/low, wind and precipitation
+PASS hourly wind is included
+PASS a checked, empty alert list reads "none active"
+PASS the block tells Ember how far the forecast reaches and never to invent
+PASS typed chat does not get the spoken-answer weather rule
+PASS the weather request sends no question, place or personal data
+PASS the answer is shown without a "did not check" caveat
+PASS a fresh forecast is reused, not refetched, on the next question
+PASS "how does tomorrow look for wind" is a forecast question, not a calendar one
+PASS weather adds no runtime errors
+PASS a weather question that names a trip still requires the calendar
+PASS an unverified trip claim is still refused
+PASS down: no forecast means Ember is told it is unavailable and not to guess
+PASS down: the question still goes through
+PASS junk: no forecast means Ember is told it is unavailable and not to guess
+PASS junk: the question still goes through
+PASS an active alert is passed with its severity and end time
+PASS a stale forecast is refetched for a weather question
+PASS a failed alert lookup never reads as "none"
+PASS Brief my day asks for a weather line first
+PASS Brief my day carries the forecast and still requires live lookups
+PASS a non-weather question is not delayed and still carries the weather block or its absence
+Weather: 25 checks passed.

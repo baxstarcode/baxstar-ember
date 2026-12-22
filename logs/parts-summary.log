@@ -1,0 +1,8 @@
+PASS test:streaming
+PASS test:ecosystem
+PASS test:caption
+PASS test:weather
+PASS test:docs-fast
+PASS test:voice-samples
+PASS test:app-install
+PASS test:signal-log

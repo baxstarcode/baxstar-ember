@@ -1,0 +1,55 @@
+
+> baxstar-ember@4.1.0 test:ecosystem
+> node .devtest/eco-graph-check.mjs
+
+
+===== DESKTOP =====
+PASS — DESKTOP no console/page errors
+PASS — DESKTOP overlay opens the local Foundry atlas first
+PASS — DESKTOP only the two current graphs are offered
+PASS — DESKTOP backdrop is black at 50% :: rgba(0, 0, 0, 0.5)
+PASS — DESKTOP close button is at least 44px
+PASS — DESKTOP graph panel present
+PASS — DESKTOP every part drew :: 39/39
+PASS — DESKTOP every link drew :: 60/60
+PASS — DESKTOP layout converged, all nodes in frame :: 0 out of bounds
+PASS — DESKTOP nodes not overlapping :: closest pair 55px
+PASS — DESKTOP no duplicate or self links
+PASS — DESKTOP every node is named for screen readers :: 39/39
+PASS — DESKTOP labels do not collide :: 0: 
+PASS — DESKTOP legend has all 6 layers
+PASS — DESKTOP EMBER is the hub :: EMBER
+PASS — DESKTOP tapping a node shows its detail :: EMBER
+This console — the front door to all of it
+15 LINKS
+PI
+PASS — DESKTOP tapping dims unrelated nodes :: 23 dimmed
+PASS — DESKTOP legend isolates a layer :: 33 dimmed
+PASS — DESKTOP reset restores every node :: 0 still dimmed
+PASS — DESKTOP no page-level sideways scroll :: 0px
+
+===== PHONE =====
+PASS — PHONE no console/page errors
+PASS — PHONE overlay opens the local Foundry atlas first
+PASS — PHONE only the two current graphs are offered
+PASS — PHONE backdrop is black at 50% :: rgba(0, 0, 0, 0.5)
+PASS — PHONE close button is at least 44px
+PASS — PHONE graph panel present
+PASS — PHONE every part drew :: 39/39
+PASS — PHONE every link drew :: 60/60
+PASS — PHONE layout converged, all nodes in frame :: 0 out of bounds
+PASS — PHONE nodes not overlapping :: closest pair 55px
+PASS — PHONE no duplicate or self links
+PASS — PHONE every node is named for screen readers :: 39/39
+PASS — PHONE labels do not collide :: 0: 
+PASS — PHONE legend has all 6 layers
+PASS — PHONE EMBER is the hub :: EMBER
+PASS — PHONE tapping a node shows its detail :: Google Business
+Posts and reviews
+2 LINKS
+PASS — PHONE tapping dims unrelated nodes :: 36 dimmed
+PASS — PHONE legend isolates a layer :: 33 dimmed
+PASS — PHONE reset restores every node :: 0 still dimmed
+PASS — PHONE no page-level sideways scroll :: 0px
+
+ECO PASS

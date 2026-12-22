@@ -1,0 +1,21 @@
+
+> baxstar-ember@4.1.0 test:streaming
+> node .devtest/streaming-effort.mjs
+
+PASS — chat request uses exact same-origin POST route
+PASS — chat request carries stream:true
+PASS — chat request carries effort low
+PASS — partial text is visible mid-stream
+PASS — full text lands
+PASS — auto-sync fires without a button press
+PASS — auto-sync uses the fast model
+PASS — plain-JSON sync replaces demo panels
+PASS — auto-sync runs Haiku 5.5 at low effort
+PASS — reply stamped with the model that served it
+PASS — all 16 model x effort pairs send the exact model, effort and budget
+PASS — refusal is reported, not hidden
+PASS — refusal triggers no automatic retry
+PASS — no uncaught page errors
+
+14/14 passed
+STREAMING-EFFORT PASS

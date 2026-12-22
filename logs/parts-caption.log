@@ -1,0 +1,52 @@
+
+> baxstar-ember@4.1.0 test:caption
+> node .devtest/caption-e2e.mjs
+
+PASS  deep-link ?tool=captions opens Caption Studio
+PASS  legacy browser outbox destination is deleted during hydration
+PASS  outbox destination cannot be edited in the browser
+PASS  two files load as a 2-slide carousel
+PASS  vision scan was ONE call for the whole set
+PASS  species came back from the scan
+PASS  detected sponsors are pre-armed
+PASS  undetected sponsors stay off
+PASS  all ten sponsor chips render
+PASS  caption call sent both slides
+PASS  model calls use exact same-origin /api/messages POSTs
+PASS  hashtag cap enforced and the trim is reported
+PASS  copied text carries exactly 5 hashtags
+PASS  copied text ends with the locked tag block and the handles
+PASS  the trimmed hashtags really are gone
+PASS  tall slide trips the feed-aspect gate before anything is sent
+PASS  the gate names the offending slide
+PASS  gateway failure is shown honestly, never as Sent
+PASS  failed gateway handoff keeps the caption draft
+PASS  publish reached the fixed same-origin outbox route
+PASS  publish uses a JSON POST through the gateway
+PASS  retry required a second confirmed gateway request
+PASS  browser payload contains no destination or credential fields
+PASS  browser sends only the canonical image array
+PASS  publish sent BOTH slides
+PASS  publish images are explicit JPEG data URLs
+PASS  auto-post caption excludes @handles
+PASS  captionWithHandles keeps them
+PASS  published caption is capped at 5 hashtags
+PASS  sponsors travel as the tag list, canonical Vexus handle
+PASS  lake is a plain name, not an ID
+PASS  postAt is an ISO instant a Delay-Until step can consume
+PASS  payloadVersion is 2
+PASS  two slides declare a carousel
+PASS  surfaces carry the tapped set, feed + story
+PASS  video-only surfaces cannot leak into the payload
+PASS  story renders exist, one per slide
+PASS  story renders are explicit JPEG data URLs
+PASS  story render is a decodable 1080x1920 JPEG
+PASS  slide 1 publish render is capped at 1440 on its long edge
+PASS  a photo already under the ceiling is not upscaled (width survives the 4:5 fit)
+PASS  the fitted slide publishes at exactly 4:5
+PASS  the render sent to the model is the smaller 1280 one
+PASS  publish bytes are larger than vision bytes (higher quality render)
+PASS  a published post clears the draft
+PASS  no uncaught page errors
+
+46/46 passed
