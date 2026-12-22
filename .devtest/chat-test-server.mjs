@@ -1,7 +1,7 @@
 // Isolated production build for offline browser regression tests. No generated
 // repository surface is changed; build.mjs runs against its own /tmp snapshot.
 import { createServer } from 'node:http';
-import { copyFile, mkdir, mkdtemp, readFile, rm, stat, symlink } from 'node:fs/promises';
+import { copyFile, cp, mkdtemp, readFile, rm, stat, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -16,9 +16,8 @@ export async function createChatTestServer() {
   const buildRoot = await mkdtemp(join(tmpdir(), 'ember-chat-regression-'));
   let server;
   try {
-    await mkdir(join(buildRoot, 'src'));
     await copyFile(join(root, 'build.mjs'), join(buildRoot, 'build.mjs'));
-    await copyFile(join(root, 'src/baxstar-ember.jsx'), join(buildRoot, 'src/baxstar-ember.jsx'));
+    await cp(join(root, 'src'), join(buildRoot, 'src'), { recursive: true });
     await symlink(join(root, 'node_modules'), join(buildRoot, 'node_modules'), 'dir');
     const built = await execFileAsync(process.execPath, [join(buildRoot, 'build.mjs')], {
       cwd: buildRoot,

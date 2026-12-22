@@ -88,6 +88,9 @@ ReactDOM.createRoot(document.getElementById("root")).render(
 
 def browser_source() -> str:
     source = SOURCE.read_text(encoding="utf-8")
+    # Ember 2.0 modules share the app's single scope and go first, as in build.mjs.
+    modules = "\n".join(p.read_text(encoding="utf-8") for p in sorted((ROOT / "src" / "ember2").glob("*.jsx")))
+    source = source.replace(IMPORT_LINE, IMPORT_LINE + "\n" + modules, 1)
     if IMPORT_LINE not in source:
         raise SystemExit(f"sync: expected import line not found in {SOURCE}\n  {IMPORT_LINE}")
     if EXPORT_LINE not in source:

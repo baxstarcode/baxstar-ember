@@ -13,7 +13,7 @@ import { dirname, extname, isAbsolute, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 async function loadPlaywright() {
-  const moduleName = process.env.PLAYWRIGHT_MODULE || 'playwright';
+  const moduleName = process.env.PLAYWRIGHT_MODULE || new URL('./console-browser.mjs', import.meta.url).href;
   try { return await import(isAbsolute(moduleName) ? pathToFileURL(moduleName).href : moduleName); }
   catch (error) {
     const bundled = resolve(dirname(dirname(process.execPath)), 'node_modules', 'playwright', 'index.mjs');

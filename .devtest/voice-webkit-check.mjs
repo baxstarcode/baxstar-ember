@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { chromium } from 'playwright';
+import { chromium } from './console-browser.mjs';
 
 const root = path.resolve(new URL('..', import.meta.url).pathname);
 const PREINSTALLED = '/opt/pw-browsers/chromium';

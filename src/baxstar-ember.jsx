@@ -2322,7 +2322,7 @@ function ForegroundVoice({ voice, chatBusy }) {
 }
 
 export default function BaxstarEmber() {
-  const [view, setView] = useState("ops");
+  const [view, setView] = useState(e2StartView);
   const [missionVisited, setMissionVisited] = useState(false);
   useEffect(() => { if (view === "mission") setMissionVisited(true); }, [view]);
   const [studioTool, setStudioTool] = useState("captions");

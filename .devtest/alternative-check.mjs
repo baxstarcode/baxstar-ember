@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
-import { chromium } from 'playwright';
+import { chromium } from './console-browser.mjs';
 const root = path.resolve(new URL('..', import.meta.url).pathname);
 const server = http.createServer((req, res) => {
   const file = path.join(root, (req.url || '/').split('?')[0] === '/' ? 'index.html' : (req.url || '/').split('?')[0]);

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import http from 'node:http';
 import path from 'node:path';
-import { chromium } from 'playwright';
+import { chromium } from './console-browser.mjs';
 
 const root = path.resolve(new URL('../dist/', import.meta.url).pathname);
 let manifestCookie = false, revision = 1;
