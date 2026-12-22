@@ -48,9 +48,14 @@ voice panel holds the only `<audio>`, so its element is moved between rooms, nev
 - The new rooms never show the console's sample feed. A feed is live, or the last real sync
   with its time, or "not loaded".
 - Weather comes from the National Weather Service route. Ice figures are the Minnesota DNR's
-  for new, clear ice; there is no figure for cars or trucks because the DNR page gives none.
+  for new, clear ice. A reading is never called enough until he says clear or white, and
+  cars, trucks and wheelhouses are left to the DNR's own chart, which goes by weight.
+- A command runs on the device only if the words are plainly one. "Check my email" is a
+  question; "check off email Cam" is a command. When in doubt it goes to the model.
+  `.devtest/ember2-logic.test.mjs` lists the phrases that must never be taken.
 - The model may only add to the board (`@@add`, `@@block`, `@@step`, `@@note`), at most six
-  lines, from the end of its own reply. It cannot edit, delete or send.
+  lines, from the end of its own reply, and only when his message asked for something to be
+  kept. The same characters quoted higher up are just text. It cannot edit, delete or send.
 - Ember cannot ring his phone and says so. "Add to Google" opens a filled-in event for him
   to save.
 - The steampunk design law in `CLAUDE.md` covers the console and the Foundry look. The other
@@ -67,7 +72,10 @@ voice panel holds the only `<audio>`, so its element is moved between rooms, nev
 
 "Match my phone and computer" is off until he turns it on. It then keeps one copy in Workers
 KV (`EMBER_BOARD`, namespace `ember-board`) through `/api/board`, behind the same Access
-sign-in. The newest copy of each record wins, and both devices keep working offline.
+sign-in, and refuses a request with no signed-in person. The newest copy of each record
+wins, except that goal steps from both devices are kept. A counter tapped on two devices
+before they match keeps the newer count, not the sum. Both devices keep working offline.
+Undo takes back one change and leaves everything else alone, the other device's work too.
 
 ## Checks
 

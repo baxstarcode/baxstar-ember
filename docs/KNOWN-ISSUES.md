@@ -1,5 +1,17 @@
 # Ember — Known Issues and Deliberate Limits
 
+**December 22, 2026 · Ember 2.0.** Not proven on a device yet: voice speed on the iPhone,
+talking over her on the Mac, two devices matching boards, and the new model IDs. The exact
+checks are at the end of [VOICE-2.md](VOICE-2.md). Known limits, on purpose:
+
+- Ember cannot ring a phone, so "remind me" saves a plan and offers Add to Google.
+- Plans repeat by day of the week only. "Every month" is kept once and says so.
+- The focus timer's sound plays only while Ember is open on screen.
+- A counter tapped on two devices before they match keeps the newer count.
+- Asked in unusual words, a private question costs one extra request before the lookup.
+- The board is saved in the browser. Clearing site data clears it unless matching is on or
+  a copy was saved from Settings.
+
 **December 13, 2026 · Live web checks pending.** Current provider schemas and
 simulated results cover web research. An org restriction, empty result or
 tool error can still prevent verification. Research can take longer than

@@ -1,6 +1,6 @@
 # Voice and answers in Ember 2.0
 
-What changed on branch `ember-2-voice`, how each part works, what was measured, what was
+What changed in Ember 2.0 (December 22, 2026), how each part works, what was measured, what was
 only simulated, and the checks that still need Brady's own phone and Mac. Everything a
 device has not confirmed is marked PROVISIONAL.
 
@@ -23,9 +23,10 @@ and 0.5 to 1.1 s with none.
 | Lever | Where | What it does |
 | --- | --- | --- |
 | Only the connectors needed | `serversForNeeds`, `planTurn` | "What's on my calendar" attaches Calendar. "How far is a marathon" attaches none. |
-| Lookup marker | `lookupNeed`, `visibleReply`, `sendCommand` | If the words did not show a lookup was needed, the model answers `[[LOOKUP:email]]`. Ember never shows or speaks it, says "One moment, checking your email." and asks once more with that connector. |
+| Likely connectors | `likelyNeeds` | "Who am I fishing with tomorrow" or "has Dan written back" does not name an account, so it attaches the likely one without making it a rule. If she then says there is nothing and never looked, she adds that she didn't check. |
+| Lookup marker | `lookupNeed`, `visibleReply`, `sendCommand` | If the words did not show a lookup was needed, the model answers `[[LOOKUP:email]]`. Ember never shows or speaks it, says "One moment, checking your email." and asks once more with that connector added. |
 | Early start | `speculateTurn`, `bufferedCall`, `takeSpeculation` | The request starts 0.2 s into his pause. Same words: the turn takes it over, and everything it already said is replayed through the same guards, hold line and spoken cap. More words or Stop: cancelled. Two thrown away per turn at most. |
-| Pause that fits the words | `voicePause` | 0.8 s after a finished question or request, 1.1 s normally, 1.9 s after "and", "the", "um", "to". |
+| Pause that fits the words | `voicePause` | 0.8 s after a finished question or request, 1.1 s normally, 1.9 s after "and", "the", "um", "to". Words that would be saved as they are ("remind me to call Mike") get 1.5 s, in case "tomorrow at 3" is coming. |
 | First clip at a clause | `clipEnd` | With no sentence end yet, the first clip may stop at a comma, colon, semicolon or dash after 45 characters. Later clips and the 4-sentence cap are unchanged. |
 | Quicker model for speech | `voiceModel`, setting `voiceBrain` | `auto`: Sonnet 5.6 at Low. "Think hard", "take your time" or "deep dive" uses his picked model and effort. `same`: his picked model at Low. Or a family by name. |
 | Cached rules | `conversationSystem` in the Worker | Connector tool lists and fixed rules come first and carry one cache mark, so a repeated question does not re-read them. |
@@ -75,14 +76,16 @@ conversation. "Wait" alone just quiets her.
 ## Saved settings
 
 `ember-prefs` keeps version 5. `voiceBrain` and `talkOver` are new and the Ember 1.0 page
-ignores them (it drops them if it saves its own settings). `chatModel` is saved as the
+ignores them. It would drop them when it saves its own settings, so they are also kept
+under `ember2-voice`. `chatModel` is saved as the
 previous ID of the same family, because that is the one Ember 1.0 knows.
 
 ## Board sync
 
 `POST /api/board` (`proxy/board.mjs`) stores one board per signed-in person in Workers KV
-with a revision number. It is off until someone creates a KV namespace and fills in the
-commented block in `proxy/wrangler.toml`; until then it answers 503 `not_configured`.
+with a revision number. The namespace is `ember-board`, bound as `EMBER_BOARD` in
+`proxy/wrangler.toml`; without that binding it answers 503 `not_configured`. The person
+comes from the headers Cloudflare Access adds; a request without them gets 401.
 KV can take up to a minute to show a write in another place, so it suits one person moving
 between devices, not two people editing at once.
 
@@ -112,8 +115,8 @@ is not in this table.
    `lastWordsToSoundMs`, `pauseMs` and `reply.early`. Compare with 6300 ms.
 2. **iPhone:** pause in the middle of a sentence after "and". She should wait about two
    seconds, not cut in.
-3. **iPhone:** ask something private in words that do not say so ("Has the marina
-   answered yet"). She should say "One moment, checking your email." and then answer.
+3. **iPhone:** ask something private in words that do not say so ("Is the marina good
+   with slip three"). She should say "One moment, checking your email." and then answer.
 4. **Mac, Chrome, speakers on, no headphones:** ask for something long. Stay silent: she
    must finish without stopping herself. Then talk over her: she must stop within about
    half a second and answer what you said.
@@ -123,3 +126,6 @@ is not in this table.
    panel, the second reply's `message_start` should show `cache_read_input_tokens` above 0.
 7. **New models:** each reply is stamped with the model that served it. If a stamp shows a
    5.5 or 5.1 ID, the provider refused the new one and the fallback ran.
+8. **Board on two devices:** turn on "Match my phone and computer" in Settings on both,
+   add a to-do on one, and open the other within a minute or so. This is the first real
+   proof that the Access header and the KV binding work together in production.
