@@ -41,6 +41,13 @@ ELEVENLABS_VOICE_ID = "gYGXjks6FzTWwNQ6X7hC"
 [ai]
 binding = "EMBER_VOICE_AI"
 
+# Ember 2.0 board sync (proxy/board.mjs): steps, wins and notes shared between his own
+# devices. Off until a KV namespace exists; without it /api/board answers 503
+# {"error":"not_configured"} and each device keeps its own board.
+# [[kv_namespaces]]
+# binding = "EMBER_BOARD"
+# id = "FILL_IN_THE_NAMESPACE_ID"
+
 # Secrets are NOT set here — they would end up in git.
 # Set them with: npx wrangler secret put <NAME>
 #   ANTHROPIC_API_KEY     (required)

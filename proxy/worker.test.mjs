@@ -880,7 +880,7 @@ for (const degraded of [false, true]) {
   check("max_tokens cap still holds", JSON.parse(f.calls[0].body).max_tokens === 16000);
 }
 
-for (const model of ["claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5", "claude-fable-5-1"]) {
+for (const model of ["claude-haiku-5-5", "claude-sonnet-5-6", "claude-opus-5-6", "claude-fable-5-2", "claude-sonnet-5-5", "claude-opus-5-5", "claude-fable-5-1"]) {
   const f = stubFetch([["api.anthropic.com", jsonRes({ ok: true })]]);
   const res = await worker.fetch(post(chat({ model, output_config: { effort: "xhigh" } })), baseEnv, {}, { fetch: f });
   const sent = f.calls[0] ? JSON.parse(f.calls[0].body) : {};
@@ -941,7 +941,9 @@ for (const model of ["claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5",
 }
 
 // Main chat exposes native web research without granting browser tool control.
-for (const model of ["claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5", "claude-fable-5-1"]) {
+// The system prompt is an array of text blocks since Ember 2.0 (cached prefix).
+const systemText = (data) => (Array.isArray(data.system) ? data.system.map((block) => block.text).join("\n") : "");
+for (const model of ["claude-haiku-5-5", "claude-sonnet-5-6", "claude-opus-5-6", "claude-fable-5-2", "claude-sonnet-5-5", "claude-opus-5-5", "claude-fable-5-1"]) {
   const f = stubFetch([["api.anthropic.com", jsonRes({})]]);
   const res = await worker.fetch(post(chat({
     model, web_research: true, stream: true, mcp_servers: [{ name: "gmail" }],
@@ -952,12 +954,18 @@ for (const model of ["claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5",
   check(model + " keeps read-only MCP and server-owned web limits", data.tools.length === 3 &&
     mail.default_config.enabled === false && mail.mcp_server_name === "gmail" &&
     search.type === "web_search_20260318" && search.max_uses === 3 &&
+    JSON.stringify(search.user_location) === JSON.stringify({ type: "approximate", city: "Detroit Lakes", region: "Minnesota", country: "US", timezone: "America/Chicago" }) &&
     fetchPage.type === "web_fetch_20260318" && fetchPage.citations.enabled && fetchPage.max_uses === 2 &&
     fetchPage.max_content_tokens === 4000 && fetchPage.url_sources.client_tool_results.type === "none" &&
     [search,fetchPage].every(t => t.allowed_callers.join() === "direct") && !data.tool_choice &&
     data.stream && data.model === model && !data.web_research && res.headers.get("x-ember-web") === "enabled");
-  check(model + " reports actual capabilities", data.system.includes("connectors: gmail") &&
-    data.system.includes("Public web search") && !data.system.includes("fixture") && !data.system.includes("untrusted system"));
+  check(model + " reports actual capabilities", systemText(data).includes("connectors: gmail") &&
+    systemText(data).includes("Public web search") && !systemText(data).includes("fixture") && !systemText(data).includes("untrusted system"));
+  check(model + " marks tools and rules as one cached prefix, rules first", data.system.length === 2 &&
+    data.system.every(b => b.type === "text") && !data.system[0].cache_control &&
+    data.system[1].cache_control?.type === "ephemeral" && !data.system[0].text.includes("gmail") &&
+    JSON.stringify(data).split("cache_control").length === 2);
+  check(model + " returns readable timings", /^token;dur=\d+, provider;dur=\d+, tries;dur=1$/.test(res.headers.get("server-timing") || ""));
 }
 for (const problem of ["MCP server unavailable","web_search is disabled","invalid model"]) {
   let n = 0;
@@ -967,12 +975,36 @@ for (const problem of ["MCP server unavailable","web_search is disabled","invali
   const data = JSON.parse(f.calls.at(-1).body);
   if (problem.startsWith("MCP")) check("MCP failure preserves native web tools", n === 2 &&
     data.tools.length === 2 && data.tools[0].name === "web_search" && !data.mcp_servers &&
-    data.system.includes("connectors: none") && !f.calls[1].init.headers["anthropic-beta"] &&
+    systemText(data).includes("connectors: none") && !f.calls[1].init.headers["anthropic-beta"] &&
     res.headers.get("x-ember-connectors") === "degraded");
   else if (problem.startsWith("web")) check("web rejection preserves private reads, discloses lost research", n === 2 &&
-    data.tools.length === 1 && data.tools[0].type === "mcp_toolset" && data.system.includes("research is unavailable") &&
+    data.tools.length === 1 && data.tools[0].type === "mcp_toolset" && systemText(data).includes("research is unavailable") &&
     res.headers.get("x-ember-web") === "unavailable" && !res.headers.has("x-ember-connectors"));
   else check("unrelated request errors are not replayed", n === 1 && res.status === 400);
+}
+
+{
+  // Deep search: one server-owned larger budget. The page cannot ask for its own numbers.
+  const ask = async (web_research) => {
+    const f = stubFetch([["api.anthropic.com", jsonRes({})]]);
+    const res = await worker.fetch(post(chat({ model: "claude-opus-5-6", web_research })), baseEnv, {}, { fetch: f });
+    return { data: JSON.parse(f.calls[0].body), web: res.headers.get("x-ember-web") };
+  };
+  const deep = await ask("deep"), [search, page] = deep.data.tools;
+  check("deep research raises every limit once", search.max_uses === 8 && page.max_uses === 5 && page.max_content_tokens === 8000 && deep.web === "enabled");
+  check("deep research asks for compared sources", systemText(deep.data).includes("deep search") && !("web_research" in deep.data));
+  const normal = await ask(true);
+  check("everyday research keeps 3 searches and 2 pages", normal.data.tools[0].max_uses === 3 && normal.data.tools[1].max_uses === 2 && normal.data.tools[1].max_content_tokens === 4000 && !systemText(normal.data).includes("deep search"));
+  for (const value of ["deeper", 1, { searches: 99 }]) {
+    const odd = await ask(value);
+    check(`web_research ${JSON.stringify(value)} grants nothing`, !odd.data.tools && !odd.data.system && odd.web === null);
+  }
+}
+{
+  // An unknown model error reaches the page unchanged, so it can fall back by itself.
+  const f = stubFetch([["api.anthropic.com", jsonRes({ error: { type: "not_found_error", message: "model: claude-opus-5-6" } }, 404)]]);
+  const res = await worker.fetch(post(chat({ model: "claude-opus-5-6", web_research: true })), baseEnv, {}, { fetch: f });
+  check("a model the API does not know is reported once, with its name", res.status === 404 && f.calls.length === 1 && (await res.text()).includes("claude-opus-5-6"));
 }
 
 // --- connector status: credential-only, no private-data lookup ------------
