@@ -77,7 +77,7 @@ const fits = (page) => page.evaluate(() => {
   }
   return { wide, out: [...new Set(out)].slice(0, 6), tiny: [...new Set(tiny)].slice(0, 6), small: [...new Set(small)].slice(0, 6) };
 });
-const shot = async (page, name, fullPage = false) => { if (!SHOTS) return; mkdirSync(SHOTS, { recursive: true }); await settle(page); await page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage }); };
+const shot = async (page, name, fullPage = false) => { if (!SHOTS) return; mkdirSync(SHOTS, { recursive: true }); await settle(page); await page.screenshot({ path: `${SHOTS}/${name}.jpg`, type: "jpeg", quality: 74, fullPage }); };
 const nav = (page, name) => page.locator(".e2-bar button:visible, .e2-tabs button:visible").filter({ hasText: new RegExp(`^${name}$`) }).first().click();
 
 try {

@@ -41,7 +41,7 @@
     "test:voice-foreground": "node .devtest/foreground-voice-check.mjs",
     "test:voice-webkit": "node .devtest/voice-webkit-check.mjs",
     "test:app-install": "node .devtest/app-install-check.mjs",
-    "test:ember2": "node --test .devtest/ember2-logic.test.mjs && node .devtest/ember2-check.mjs"
+    "test:ember2": "node --test .devtest/ember2-logic.test.mjs .devtest/ember2-classic.test.mjs && node .devtest/ember2-check.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.24.2",

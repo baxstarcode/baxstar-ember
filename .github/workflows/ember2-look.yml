@@ -4,7 +4,7 @@ on:
   push:
     branches: [ember-2]
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: ember2-look
   cancel-in-progress: true
@@ -23,6 +23,12 @@ jobs:
         shell: bash
       - run: node .devtest/voice-2-check.mjs 2>&1 | tail -60 | tee voice-2-check.log
         if: always()
-      - uses: actions/upload-artifact@v4
+      - name: Keep the pictures on the ember2-shots branch
         if: always()
-        with: { name: look, retention-days: 3, path: "shots\n*.log" }
+        shell: bash
+        env: { TOKEN: '${{ github.token }}' }
+        run: |
+          mkdir -p shots && cp *.log shots/ || true
+          git clone -q --depth 1 --branch ember2-shots "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" pics || { git init -q -b ember2-shots pics; git -C pics remote add origin "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY"; }
+          find pics -maxdepth 1 -type f -delete; cp shots/* pics/; cd pics
+          git add -A && git -c user.name=ember-ci -c user.email=ci@users.noreply.github.com commit -qm "Pictures of $GITHUB_SHA" && git push -q origin ember2-shots

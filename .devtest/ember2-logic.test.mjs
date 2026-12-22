@@ -153,3 +153,16 @@ test("Google Calendar link and phone numbers", () => {
   assert.equal(new URL(e2GCal({ title: "x", day: T, start: "23:30" })).searchParams.get("dates"), "20261222T233000/20261223T003000");
   assert.equal(e2Phone("(218) 555-0142"), "+12185550142"); assert.equal(e2Phone("911"), null);
 });
+
+test("every look keeps its words readable", () => {
+  const css = readFileSync(new URL("92-css-skins.jsx", dir), "utf8");
+  const lum = (h) => { const n = h.length === 4 ? [...h.slice(1)].map((c) => c + c) : h.slice(1).match(/../g); const [r, g, b] = n.map((x) => parseInt(x, 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+  const first = (v) => /#[0-9a-f]{3,6}/i.exec(v || "")?.[0];
+  for (const skin of ["foundry", "chart", "board", "noon", "night"]) {
+    const block = css.slice(css.indexOf(`html[data-e2="${skin}"] {`)).split("}")[0];
+    const t = (name) => first(new RegExp(`--e-${name}:([^;]+);`).exec(block)?.[1]);
+    const card = t("card"), pairs = [["ink", card, 7], ["soft", card, 4.5], ["hot-text", card, 4.5], ["ink", t("bg"), 7], ["soft", t("bg"), 4.5], ["hot-ink", t("hot"), 4.5], ["ink", t("key"), 4.5], ["soft", t("in"), 4.5], ["ink", t("mine"), skin === "noon" ? 0 : 4.5], ["alert-ink", t("alert"), 4.5], ["ok-text", card, 4.5]];
+    for (const [fg, bg, least] of pairs) if (t(fg) && bg) assert.ok(ratio(t(fg), bg) >= least, `${skin} ${fg} on ${bg}: ${ratio(t(fg), bg).toFixed(2)}`);
+  }
+});
