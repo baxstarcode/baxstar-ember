@@ -43,8 +43,8 @@ voice panel holds the only `<audio>`, so its element is moved between rooms, nev
 
 ## Rules that are easy to break
 
-- **This repository is public.** Starter content is generic and labeled as an example. No
-  health, money, family, customer or school matter goes in code, tests or pictures.
+- **This repository is public.** Starter content is generic and labeled as an example. Nothing
+  private about a person goes in code, tests or pictures.
 - The new rooms never show the console's sample feed. A feed is live, or the last real sync
   with its time, or "not loaded".
 - Weather comes from the National Weather Service route. Ice figures are the Minnesota DNR's
