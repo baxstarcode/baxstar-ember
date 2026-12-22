@@ -80,9 +80,13 @@ const fits = (page) => page.evaluate(() => {
 const shot = async (page, name, fullPage = false) => { if (!SHOTS) return; mkdirSync(SHOTS, { recursive: true }); await settle(page); await page.screenshot({ path: `${SHOTS}/${name}.jpg`, type: "jpeg", quality: 74, fullPage }); };
 const nav = (page, name) => page.locator(".e2-bar button:visible, .e2-tabs button:visible").filter({ hasText: new RegExp(`^${name}$`) }).first().click();
 
+// Each part runs in its own page and reports for itself, so one failure never hides the rest.
+const part = async (name, run) => { try { await run(); } catch (error) { check(`${name} ran to the end`, false, error.message.split("\n").slice(0, 7).join(" / ")); if (SHOTS && last.page) await shot(last.page, `stuck-${name.replace(/\W+/g, "-")}`).catch(() => {}); } };
+const last = {};
 try {
+  await Promise.all([
   /* ---------- what he sees the first time ---------- */
-  {
+  part("first open", async () => {
     const { page, context, errors } = await open(PHONE, { seed: false, api: false });
     await page.waitForSelector(".e2-hero");
     check("Ember opens on Today in the Foundry look", await page.locator('.e2[data-skin="foundry"][data-room="today"]').count() === 1);
@@ -92,10 +96,10 @@ try {
     check("unloaded feeds say so", /not loaded/i.test(text), text.slice(0, 200));
     check("no errors with every service down", errors.length === 0, errors.join(" | "));
     await context.close();
-  }
+  }),
   /* ---------- using it ---------- */
-  {
-    const { page, context, errors, asked } = await open(PHONE, { skin: "foundry" });
+  part("using it", async () => {
+    const { page, context, errors, asked } = await open(PHONE, { skin: "foundry" }); last.page = page; page.setDefaultTimeout(6000);
     await page.getByText("Could we get in an hour early").waitFor();
     check("calls and email load by themselves", await page.locator(".e2-need").count() === 4);
     check("the day mixes his plans with Google Calendar in order", (await page.locator(".e2-course").first().innerText()).replace(/\s+/g, " ").search(/Gym.*Staff meeting.*Write the bell ringer.*Ice house turnover.*Client call/) >= 0);
@@ -155,9 +159,9 @@ try {
     await page.getByRole("button", { name: "TODAY" }).click(); check("and leads back to Today", await page.locator(".e2-hero").count() === 1);
     check("no page errors while using it", errors.length === 0, errors.join(" | "));
     await context.close();
-  }
+  }),
   /* ---------- voice from any room ---------- */
-  {
+  part("voice", async () => {
     const { page, context, errors } = await open(PHONE, { skin: "night" });
     await page.addInitScript(() => { window.webkitSpeechRecognition = window.SpeechRecognition = class { start() { setTimeout(() => this.onstart?.(), 5); } stop() { setTimeout(() => this.onend?.(), 5); } abort() { this.stop(); } }; });
     await page.reload(); await page.waitForSelector(".e2-hero");
@@ -170,10 +174,10 @@ try {
     await shot(page, "night-phone-voice");
     check("no page errors in voice", errors.length === 0, errors.join(" | "));
     await context.close();
-  }
+  })]);
   /* ---------- every look, both sizes ---------- */
-  for (const skin of SKINS) for (const [size, options] of [["phone", PHONE], ["desktop", DESK]]) {
-    const { page, context, errors } = await open(options, { skin });
+  for (const [size, options] of [["phone", PHONE], ["desktop", DESK]]) await Promise.all(SKINS.map((skin) => part(`${skin} ${size}`, async () => {
+    const { page, context, errors } = await open(options, { skin }); page.setDefaultTimeout(9000);
     await page.getByText("Could we get in an hour early").first().waitFor(); await settle(page);
     const seen = async (room) => { const f = await fits(page); check(`${skin} ${size} ${room}: nothing runs off the side`, f.wide <= 1 && !f.out.length, JSON.stringify([f.wide, f.out])); check(`${skin} ${size} ${room}: text and targets are big enough`, !f.tiny.length && !f.small.length, JSON.stringify([f.tiny, f.small])); };
     await seen("today"); await shot(page, `${skin}-${size}-today`); await shot(page, `${skin}-${size}-today-full`, true);
@@ -186,7 +190,7 @@ try {
     if (skin === "foundry" || skin === "chart") { await page.getByRole("button", { name: "Settings", exact: true }).click(); await seen("settings"); await shot(page, `${skin}-${size}-settings`); await page.keyboard.press("Escape"); await nav(page, "Today"); for (const t of ["Reply helper", "Class kit", "Ice check", "Focus timer"]) { await page.locator('[data-block="kit"]').getByRole("button", { name: t }).click(); await seen(t); if (size === "phone") await shot(page, `${skin}-${size}-${t.toLowerCase().replace(" ", "-")}`); await page.keyboard.press("Escape"); } }
     check(`${skin} ${size}: no page errors`, errors.length === 0, errors.join(" | "));
     await context.close();
-  }
+  })));
 } catch (error) { check("the run finished", false, error.message.split("\n").slice(0, 6).join(" / ")); }
 finally { await browser.close(); await app.close(); }
 console.log(`\n${count - failures.length}/${count} checks passed`);
