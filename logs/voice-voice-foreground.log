@@ -166,16 +166,16 @@ PASS wake denial does not block capture
 PASS late wake grant after Stop is released
 PASS failed TTS has no speaking animation
 PASS speech retry never resends chat
-node:internal/modules/run_main:123
-    triggerUncaughtException(
-    ^
-
-locator.waitFor: Timeout 30000ms exceeded.
-Call log:
-  - waiting for getByRole('region', { name: 'Ember voice controls' }).locator('[data-phase="thinking"]') to be visible
-
-    at /home/runner/work/baxstar-ember/baxstar-ember/.devtest/foreground-voice-check.mjs:409:157 {
-  name: 'TimeoutError'
-}
-
-Node.js v22.23.5
+PASS chatPending: cancelled response cannot start audio
+PASS ttsPending: cancelled response cannot start audio
+PASS unconfirmed mic sends nothing
+PASS physical confirmation releases gate
+PASS long spoken reply says it spoke the short version
+PASS long reply retained in full
+PASS a spoken turn stops after 4 sentences
+PASS a spoken turn never exceeds 420 characters
+PASS reduced motion disables branding transform
+PASS an explicit Read reply still reads up to the 1000-character limit
+PASS an explicit Read reply never reuses the shortened audio
+PASS denied permission keeps actionable guidance after mic release
+PASS denied permission never sends text
