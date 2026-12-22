@@ -39,7 +39,13 @@ function e2ValidBoard(b) {
   out.counters = out.counters.map((c) => ({ ...c, name: String(c.name || "Count"), log: c.log && typeof c.log === "object" ? c.log : {}, target: e2Clamp(c.target, 0, 9999), step: e2Clamp(c.step, 1, 999) }));
   out.items = out.items.map((x) => ({ ...x, text: String(x.text || "") })).filter((x) => x.text);
   out.blocks = out.blocks.map((x) => ({ ...x, title: String(x.title || "") })).filter((x) => x.title && /^\d{4}-\d\d-\d\d$/.test(x.day));
-  out.moves = out.moves.filter((m) => Number.isFinite(m.t));
+  // Old moves keep only their day and area (the year lights need no more), and old
+  // delete marks go, so a full year still fits the sync limit.
+  const old = Date.now() - 45 * 86400000;
+  out.moves = out.moves.filter((m) => Number.isFinite(m.t)).map((m) => (m.t < old && m.text ? { id: m.id, t: m.t, area: m.area, u: m.u } : m));
+  for (const x of out.items) if (x.done && x.done < old) out.gone[x.id] = Date.now();
+  out.items = out.items.filter((x) => !(x.done && x.done < old));
+  out.gone = Object.fromEntries(Object.entries(out.gone).filter(([, t]) => t > Date.now() - 120 * 86400000));
   return out;
 }
 

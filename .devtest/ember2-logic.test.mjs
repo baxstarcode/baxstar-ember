@@ -83,6 +83,13 @@ test("a damaged saved board still opens", () => {
   assert.equal(e.e2Board.get().items[0].text, "kept");
 });
 
+test("a heavy year of use fits the sync limit", () => {
+  const { e2ValidBoard, e2Starter } = load(), b = e2Starter(), now = Date.now();
+  b.moves = Array.from({ length: 1500 }, (_, i) => ({ id: "mfxyzabc" + i, t: now - i * 5 * 36e5, area: "consult", text: "x".repeat(110), kind: "task", ref: "mfxyzabc" + i, u: now }));
+  b.items = Array.from({ length: 200 }, (_, i) => ({ id: "i" + i, text: "y".repeat(100), t: now, u: now }));
+  assert.ok(JSON.stringify(e2ValidBoard(b)).length < 200 * 1024, String(JSON.stringify(e2ValidBoard(b)).length));
+});
+
 test("instant commands do what they say", () => {
   const e = load();
   const say = (q) => e.e2Intent(q)?.reply;
