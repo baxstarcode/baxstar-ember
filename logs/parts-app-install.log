@@ -1,6 +1,0 @@
-
-> baxstar-ember@4.1.0 test:app-install
-> node .devtest/app-install-check.mjs
-
-PASS Chromium installability; credentialed manifest; main-screen launch; stable app identity; PNG icons
-PASS next launch receives the updated network document

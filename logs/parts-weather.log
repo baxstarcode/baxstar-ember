@@ -19,12 +19,3 @@ PASS a weather question that names a trip still requires the calendar
 PASS an unverified trip claim is still refused
 PASS down: no forecast means Ember is told it is unavailable and not to guess
 PASS down: the question still goes through
-PASS junk: no forecast means Ember is told it is unavailable and not to guess
-PASS junk: the question still goes through
-PASS an active alert is passed with its severity and end time
-PASS a stale forecast is refetched for a weather question
-PASS a failed alert lookup never reads as "none"
-PASS Brief my day asks for a weather line first
-PASS Brief my day carries the forecast and still requires live lookups
-PASS a non-weather question is not delayed and still carries the weather block or its absence
-Weather: 25 checks passed.
