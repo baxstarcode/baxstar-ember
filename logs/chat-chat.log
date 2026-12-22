@@ -4,9 +4,9 @@
 
 build: wrote index.html — self-contained, no CDN
   react + react-dom  139.2KB  (inlined, was fetched from unpkg)
-  compiled app       812.0KB  (was 801.2KB of JSX compiled in-browser)
+  compiled app       830.6KB  (was 821.4KB of JSX compiled in-browser)
   tailwind css       12.7KB
-  total              965.9KB
+  total              984.4KB
 PASS — a thread quiet for over 10 minutes does not come back when Ember opens
 PASS — a thread with no saved time is treated as finished
 PASS — the next question after a quiet spell starts a new conversation
