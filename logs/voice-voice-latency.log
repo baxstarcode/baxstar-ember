@@ -1,0 +1,26 @@
+
+> baxstar-ember@4.1.0 test:voice-latency
+> EMBER_STREAM_CHECKS=1 EMBER_LATENCY_BUDGET_MS=5500 node .devtest/voice-latency-check.mjs
+
+REVIEW intro: Sure. You have three proposals in Drive. The newest is the Sallie dock plan. It was edited Tuesday. Mike left two comments.
+REVIEW tinytools: One moment, checking your files. Yes. No. Maybe. Certainly.
+REVIEW symbol: Take a short walk to clear your head. Drink some water. Rest your eyes. Then come back.
+PASS stalled short-opening fixture (1800 ms pause after Yes.): 3083ms to first sound, before full text at 4512ms; not a general speedup measurement. Abbreviation kept intact; failed clip silences playback.
+build: /home/runner/work/baxstar-ember/baxstar-ember
+simulated: first token 2500ms, 280 chars/s, TTS 350ms + 2.5ms/char, reply 420 chars
+┌─────────┬─────┬──────┬────────────┬────────────┬───────────┬─────────────────┬───────────────┬────────────┬─────────────┬──────────┐
+│ (index) │ run │ sent │ toolResult │ firstToken │ lastToken │ firstTtsRequest │ firstTtsReply │ firstAudio │ answerAudio │ ttsCalls │
+├─────────┼─────┼──────┼────────────┼────────────┼───────────┼─────────────────┼───────────────┼────────────┼─────────────┼──────────┤
+│ 0       │ 1   │ 211  │ 2014       │ 2715       │ null      │ 1110            │ 1548          │ 1561       │ 3040        │ 2        │
+│ 1       │ 2   │ 213  │ 2014       │ 2714       │ null      │ 1112            │ 1549          │ 1562       │ 2992        │ 2        │
+│ 2       │ 3   │ 214  │ 2015       │ 2715       │ null      │ 1113            │ 1550          │ 1561       │ 3001        │ 2        │
+└─────────┴─────┴──────┴────────────┴────────────┴───────────┴─────────────────┴───────────────┴────────────┴─────────────┴──────────┘
+median end-of-speech → first answer audio (after the calendar lookup): 3001ms
+median end-of-speech → first audio: 1561ms (send 213ms, first token 2715ms, first TTS request 1112ms, first TTS reply 1549ms)
+PASS all 3 streamed clips used elevenlabs
+REVIEW intro: Sure. You have three proposals in Drive. The newest is the Sallie dock plan. It was edited Tuesday. Mike left two comments.
+PASS streamed reply: 4 clips (35/72/202/98 chars) played in order, capped at 4 sentences; mic re-armed once
+PASS narration before a lookup skipped: 4 clips, answer spoken from its first sentence
+PASS streamed unverified claim: capped, warning spoken last (3 clips)
+PASS two lookups in one turn: one cap across both answers (3 clips)
+PASS Stop during the first clip: playback stopped, 1 clip played, mic stayed off

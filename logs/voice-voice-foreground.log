@@ -1,0 +1,181 @@
+
+> baxstar-ember@4.1.0 test:voice-foreground
+> node .devtest/foreground-voice-check.mjs
+
+PASS voice chat enables research with the selected model
+PASS voice speaks the answer without citation metadata
+PASS voice shows the streamed citation in chat
+PASS voice chat enables research with the selected model
+PASS voice speaks the answer without citation metadata
+PASS voice shows the streamed citation in chat
+PASS 1440: Aria is the default spoken voice
+PASS 1440: selecting and restoring ElevenLabs does not synthesize audio
+PASS 1440: no informational sentence beside voice picker
+PASS 1440: the voice selection is locked during capture
+PASS 1440: spoken turn uses the saved ElevenLabs selection
+PASS 1440: replaying the same reply after switching to Aria requests fresh Aria audio
+PASS 390: Aria is the default spoken voice
+PASS 390: selecting and restoring ElevenLabs does not synthesize audio
+PASS 390: no informational sentence beside voice picker
+PASS 390: the voice selection is locked during capture
+PASS 390: spoken turn uses the saved ElevenLabs selection
+PASS 390: replaying the same reply after switching to Aria requests fresh Aria audio
+PASS after ElevenLabs is unavailable, Aria can read the existing answer
+PASS stop during a delayed microphone retry never reopens capture
+PASS hide during a delayed microphone retry never reopens capture
+PASS voice keyboard shortcuts leave text editing alone
+PASS held keys and modified shortcuts do not interrupt voice
+PASS Space cuts off the reply and opens one listening turn
+PASS Escape stops voice from the focused mouth without restarting
+PASS 1440 Stop.: releases mic and never rearms
+PASS 1440 Stop.: no model or speech request
+PASS 1440 Stop.: command and stale result stay out of chat/draft
+PASS 1440 Stop.: visibly stopped
+PASS 1440 Stop.: a new explicit tap still works
+PASS 1440 Stop.: no runtime errors
+PASS 390 STOP LISTENING!: releases mic and never rearms
+PASS 390 STOP LISTENING!: no model or speech request
+PASS 390 STOP LISTENING!: command and stale result stay out of chat/draft
+PASS 390 STOP LISTENING!: visibly stopped
+PASS 390 STOP LISTENING!: a new explicit tap still works
+PASS 390 STOP LISTENING!: no runtime errors
+PASS 390 Ember, stop.: releases mic and never rearms
+PASS 390 Ember, stop.: no model or speech request
+PASS 390 Ember, stop.: command and stale result stay out of chat/draft
+PASS 390 Ember, stop.: visibly stopped
+PASS 390 Ember, stop.: a new explicit tap still works
+PASS 390 Ember, stop.: no runtime errors
+PASS provisional Stop does not cut off a continuing sentence
+PASS a normal sentence containing stop is sent normally
+PASS typed stop remains a normal text message
+PASS standalone stop after dictation cancels its pending send
+PASS preceding dictation stays editable without the command
+PASS spoken stop preserves the unconfirmed mic release gate
+PASS late mic release after spoken stop never auto-sends
+PASS preferences v4: requested migration or later override persists
+PASS preferences v5: requested migration or later override persists
+PASS unfinished natural recognition end never auto-sends
+PASS Stop during automatic answer prevents speech and rearming
+PASS late ended event after Stop cannot restart the microphone
+PASS 1440: automatic turn 1 speaks without Send
+PASS 1440: no listening over Aria
+PASS 1440: automatic turn 2 speaks without Send
+PASS 1440: no listening over Aria
+PASS 1440: automatic turn 3 speaks without Send
+PASS 1440: no listening over Aria
+PASS 1440: one mouth tap supports three conversation turns
+PASS 1440: typed chat stops the conversation and stays text-only
+PASS 390: automatic turn 1 speaks without Send
+PASS 390: no listening over Aria
+PASS 390: automatic turn 2 speaks without Send
+PASS 390: no listening over Aria
+PASS 390: automatic turn 3 speaks without Send
+PASS 390: no listening over Aria
+PASS 390: one mouth tap supports three conversation turns
+PASS 390: typed chat stops the conversation and stays text-only
+PASS 1024 desktop fits without page scrolling
+PASS 1024 voice controls fit and skull stays stable
+PASS 1100 desktop fits without page scrolling
+PASS 1100 voice controls fit and skull stays stable
+PASS 1280 desktop fits without page scrolling
+PASS 1280 voice controls fit and skull stays stable
+PASS 1440 desktop fits without page scrolling
+PASS 1440 voice controls fit and skull stays stable
+PASS 1920 desktop fits without page scrolling
+PASS 1920 voice controls fit and skull stays stable
+PASS 1440: mic never starts on load
+PASS 1440: explicit mouth tap starts one session
+PASS 1440: capture ends before Aria speaks
+PASS 1440: the panel has no review box, Send or Type instead
+PASS 1440: with Fast replies, a spoken turn runs on Sonnet at Low (voiceBrain auto)
+PASS 1440: Aria uses tested endpoint
+PASS 1440: default Aria turn uses no alternate voice endpoint
+PASS 1440: reply reaches persistent normal conversation
+PASS 1440: skull does not shrink after reply
+PASS 1440: transcript remains bounded
+PASS 1440: playback requests iPhone playback session
+PASS 1440: playback brings the whole skull above the dock
+PASS 1440: decorative brand doesn't intercept controls
+PASS 1440: playback releases screen lock
+PASS 1440: speech replay uses cached audio
+PASS 1440: stop clears audio but preserves words
+PASS 1440: interruption puts received words in the Ask Ember box
+PASS 1440: return never rearms mic
+PASS 1440: dock unchanged
+PASS 1440: no runtime errors
+PASS 390: mic never starts on load
+PASS 390: explicit mouth tap starts one session
+PASS 390: capture ends before Aria speaks
+PASS 390: the panel has no review box, Send or Type instead
+PASS 390: with Fast replies, a spoken turn runs on Sonnet at Low (voiceBrain auto)
+PASS 390: Aria uses tested endpoint
+PASS 390: default Aria turn uses no alternate voice endpoint
+PASS 390: reply reaches persistent normal conversation
+PASS 390: skull does not shrink after reply
+PASS 390: transcript remains bounded
+PASS 390: playback requests iPhone playback session
+PASS 390: playback brings the whole skull above the dock
+PASS 390: decorative brand doesn't intercept controls
+PASS 390: playback releases screen lock
+PASS 390: speech replay uses cached audio
+PASS 390: stop clears audio but preserves words
+PASS 390: interruption puts received words in the Ask Ember box
+PASS 390: return never rearms mic
+PASS 390: dock unchanged
+PASS 390: no runtime errors
+PASS typed chat keeps selected Opus/High while Fast replies is on
+PASS Fast replies is visible and enabled before opening voice
+PASS Fast replies defaults on
+PASS Fast replies cannot change mid-capture
+PASS Fast replies toggles off
+PASS Fast replies choice persists
+PASS Fast replies off: spoken turn uses the selected Opus/High
+PASS Fast replies toggle adds no runtime errors
+PASS voiceBrain same: a spoken turn uses the picked model at Low
+PASS saved choices stay readable by the Ember 1.0 page (same version, previous model ID)
+PASS saved Fast replies off is restored
+PASS dead re-armed mic gets one quiet retry
+PASS second dead re-arm pauses with a tap-the-mouth note
+PASS dead re-arm never shows LISTENING
+PASS dead re-arm sends nothing
+PASS dead re-arm releases the screen lock
+PASS a tap after the pause starts a normal turn
+PASS second-turn check adds no runtime errors
+PASS a successful retry carries the conversation to the next reply
+PASS a re-armed mic that opens keeps listening past the audio check
+PASS a silent re-armed turn gets one fresh recognizer after a gap
+PASS the fresh retry is reported as a deaf retry
+PASS a second silent turn pauses instead of listening for 30 s
+PASS the pause is reported with its trigger
+PASS traces reach the self-report route on production
+PASS a spoken weather question carries the forecast
+PASS a spoken weather question carries the voice-only weather rule
+PASS the spoken prompt describes the reply limit
+PASS "keep going" sends no new model request
+PASS "keep going" speaks the next 4 sentences
+PASS "keep going" adds no runtime errors
+PASS after Stop, "keep going" is a new question, not an old leftover
+PASS a capped unverified reply still speaks the "didn't check" warning
+PASS the warning follows the kept part of the answer
+PASS a one-sentence 12-hour list is spoken only to its 3rd hour
+PASS the panel says a short version was spoken
+PASS preview sends nothing and keeps the words in the Ask Ember box
+PASS preview makes no TTS calls
+PASS unsupported recognition has readable fallback
+PASS wake denial does not block capture
+PASS late wake grant after Stop is released
+PASS failed TTS has no speaking animation
+PASS speech retry never resends chat
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+locator.waitFor: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByRole('region', { name: 'Ember voice controls' }).locator('[data-phase="thinking"]') to be visible
+
+    at /home/runner/work/baxstar-ember/baxstar-ember/.devtest/foreground-voice-check.mjs:409:157 {
+  name: 'TimeoutError'
+}
+
+Node.js v22.23.5

@@ -1,0 +1,32 @@
+
+> baxstar-ember@4.1.0 test:voice-webkit
+> node .devtest/voice-webkit-check.mjs
+
+RACE decode: {
+  starts: 0,
+  note: 'Aria’s speech service returned HTTP 502. Your reply is saved; retry speech when ready.'
+}
+PASS decode: late audio work cannot revive playback after failure
+PASS decode: late audio work cannot replace the failure note
+PASS decode: completed text remains available
+RACE play: {
+  starts: 0,
+  note: 'Aria’s speech service returned HTTP 502. Your reply is saved; retry speech when ready.'
+}
+PASS play: late audio work cannot revive playback after failure
+PASS play: late audio work cannot replace the failure note
+PASS play: completed text remains available
+PASS symbol-only reply stays on screen without a speech request
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+locator.waitFor: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('[data-voice-phase="playing"]') to be visible
+
+    at /home/runner/work/baxstar-ember/baxstar-ember/.devtest/voice-webkit-check.mjs:119:60 {
+  name: 'TimeoutError'
+}
+
+Node.js v22.23.5
