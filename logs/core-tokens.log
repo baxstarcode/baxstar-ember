@@ -8,176 +8,176 @@ TAP version 13
 # Subtest: workerd: two caller Workers serialize rotation and SQLite survives a full restart
 ok 1 - workerd: two caller Workers serialize rotation and SQLite survives a full restart
   ---
-  duration_ms: 1778.329381
+  duration_ms: 1813.632503
   type: 'test'
   ...
 # {"ember":"token-owner","provider":"quo","mode":"seed","trigger":"request","outcome":"deferred","failure":"bad_reply","httpStatus":200,"attempts":1}
-# {"ember":"connector-status","down":{"quo":{"reason":"temporarily_unavailable","failure":"bad_reply","failedAt":"2026-12-22T10:51:38.745Z","retryAt":"2026-12-22T10:52:38.745Z"}}}
-# {"ember":"connector-status","down":{"quo":{"reason":"temporarily_unavailable","failure":"bad_reply","failedAt":"2026-12-22T10:51:38.745Z","retryAt":"2026-12-22T10:52:38.745Z"}}}
+# {"ember":"connector-status","down":{"quo":{"reason":"temporarily_unavailable","failure":"bad_reply","failedAt":"2026-12-22T10:55:59.721Z","retryAt":"2026-12-22T10:56:59.721Z"}}}
+# {"ember":"connector-status","down":{"quo":{"reason":"temporarily_unavailable","failure":"bad_reply","failedAt":"2026-12-22T10:55:59.721Z","retryAt":"2026-12-22T10:56:59.721Z"}}}
 # {"ember":"token-owner","provider":"quo","mode":"seed","trigger":"request","outcome":"renewed","rotated":true,"renewals":1}
 # Subtest: workerd: an ambiguous renewal waits for its retry slot across restart; fresh consent gets a new owner
 ok 2 - workerd: an ambiguous renewal waits for its retry slot across restart; fresh consent gets a new owner
   ---
-  duration_ms: 519.785773
+  duration_ms: 536.720641
   type: 'test'
   ...
 # {"ember":"token-owner","provider":"google","mode":"seed","trigger":"request","outcome":"renewed","rotated":true,"renewals":1}
 # Subtest: workerd: Gmail, Calendar and Drive share one Google grant across caller Workers
 ok 3 - workerd: Gmail, Calendar and Drive share one Google grant across caller Workers
   ---
-  duration_ms: 200.792551
+  duration_ms: 209.479157
   type: 'test'
   ...
 # {"ember":"token-owner","provider":"quo","mode":"seed","trigger":"request","outcome":"stopped","failure":"provider_rejected","httpStatus":400,"oauthError":"invalid_grant"}
-# {"ember":"connector-status","down":{"quo":{"reason":"reconnect_required","failure":"provider_rejected","failedAt":"2026-12-22T10:51:39.453Z"}}}
+# {"ember":"connector-status","down":{"quo":{"reason":"reconnect_required","failure":"provider_rejected","failedAt":"2026-12-22T10:56:00.458Z"}}}
 # {"ember":"token-owner","provider":"quo","mode":"app","trigger":"install","outcome":"installed"}
 # {"ember":"token-owner","provider":"quo","mode":"app","trigger":"request","outcome":"renewed","rotated":true,"renewals":1}
 # Subtest: workerd: in-app reconnect saves a fresh grant that survives restart and keeps rotating
 ok 4 - workerd: in-app reconnect saves a fresh grant that survives restart and keeps rotating
   ---
-  duration_ms: 1329.905918
+  duration_ms: 1332.354583
   type: 'test'
   ...
 # Subtest: concurrent callers share one refresh; expiry uses the replacement
 ok 5 - concurrent callers share one refresh; expiry uses the replacement
   ---
-  duration_ms: 39.761939
+  duration_ms: 47.346747
   type: 'test'
   ...
 # Subtest: all Google connectors use the same durable grant and client-secret changes keep it
 ok 6 - all Google connectors use the same durable grant and client-secret changes keep it
   ---
-  duration_ms: 10.462663
+  duration_ms: 9.988086
   type: 'test'
   ...
 # Subtest: owner restart retains access and refresh tokens
 ok 7 - owner restart retains access and refresh tokens
   ---
-  duration_ms: 3.083783
+  duration_ms: 3.230491
   type: 'test'
   ...
 # Subtest: storage read failure and failed intent write never contact the provider
 ok 8 - storage read failure and failed intent write never contact the provider
   ---
-  duration_ms: 5.268269
+  duration_ms: 4.439999
   type: 'test'
   ...
 # Subtest: failed final persistence retries the save without refreshing again
 ok 9 - failed final persistence retries the save without refreshing again
   ---
-  duration_ms: 3.274438
+  duration_ms: 3.456847
   type: 'test'
   ...
 # Subtest: a crash after a failed final save retries the held token on the schedule, never at once
 ok 10 - a crash after a failed final save retries the held token on the schedule, never at once
   ---
-  duration_ms: 6.589891
+  duration_ms: 8.248799
   type: 'test'
   ...
 # Subtest: a strict provider refusing the replayed token ends the grant: recorded, no loop
 ok 11 - a strict provider refusing the replayed token ends the grant: recorded, no loop
   ---
-  duration_ms: 7.979149
+  duration_ms: 5.0661
   type: 'test'
   ...
 # Subtest: lost reply: the held token is kept and retried on the schedule, across restarts
 ok 12 - lost reply: the held token is kept and retried on the schedule, across restarts
   ---
-  duration_ms: 2.784715
+  duration_ms: 2.952863
   type: 'test'
   ...
 # Subtest: server error: the held token is kept and retried on the schedule, across restarts
 ok 13 - server error: the held token is kept and retried on the schedule, across restarts
   ---
-  duration_ms: 6.600537
+  duration_ms: 4.886316
   type: 'test'
   ...
 # Subtest: provider timeout: the held token is kept and retried on the schedule, across restarts
 ok 14 - provider timeout: the held token is kept and retried on the schedule, across restarts
   ---
-  duration_ms: 8.035094
+  duration_ms: 4.854468
   type: 'test'
   ...
 # Subtest: malformed JSON: the held token is kept and retried on the schedule, across restarts
 ok 15 - malformed JSON: the held token is kept and retried on the schedule, across restarts
   ---
-  duration_ms: 4.695002
+  duration_ms: 5.260052
   type: 'test'
   ...
 # Subtest: null payload: the held token is kept and retried on the schedule, across restarts
 ok 16 - null payload: the held token is kept and retried on the schedule, across restarts
   ---
-  duration_ms: 1.726955
+  duration_ms: 2.5777
   type: 'test'
   ...
 # Subtest: invalid token: the held token is kept and retried on the schedule, across restarts
 ok 17 - invalid token: the held token is kept and retried on the schedule, across restarts
   ---
-  duration_ms: 2.328986
+  duration_ms: 2.816618
   type: 'test'
   ...
 # Subtest: invalid expiry: the held token is kept and retried on the schedule, across restarts
 ok 18 - invalid expiry: the held token is kept and retried on the schedule, across restarts
   ---
-  duration_ms: 6.984979
+  duration_ms: 4.399283
   type: 'test'
   ...
 # Subtest: a provider that never answers ends the grant once the retry schedule runs out
 ok 19 - a provider that never answers ends the grant once the retry schedule runs out
   ---
-  duration_ms: 7.568534
+  duration_ms: 9.119718
   type: 'test'
   ...
 # Subtest: discovery failure is retryable because no refresh intent was committed
 ok 20 - discovery failure is retryable because no refresh intent was committed
   ---
-  duration_ms: 1.709111
+  duration_ms: 1.812427
   type: 'test'
   ...
 # Subtest: new consent recovers without overwriting the previous grant
 ok 21 - new consent recovers without overwriting the previous grant
   ---
-  duration_ms: 2.254676
+  duration_ms: 2.023992
   type: 'test'
   ...
 # {"ember":"connector-status","down":{"quo":{"reason":"setup_required"}}}
 # Subtest: missing-binding: Worker stays offline without legacy refresh or token leakage
 ok 22 - missing-binding: Worker stays offline without legacy refresh or token leakage
   ---
-  duration_ms: 1.977994
+  duration_ms: 1.810483
   type: 'test'
   ...
 # {"ember":"connector-status","down":{"quo":{"reason":"setup_required"}}}
 # Subtest: missing-seed: Worker stays offline without legacy refresh or token leakage
 ok 23 - missing-seed: Worker stays offline without legacy refresh or token leakage
   ---
-  duration_ms: 2.044622
+  duration_ms: 2.078064
   type: 'test'
   ...
 # {"ember":"connector-status","down":{"quo":{"reason":"temporarily_unavailable"}}}
 # Subtest: binding-failure: Worker stays offline without legacy refresh or token leakage
 ok 24 - binding-failure: Worker stays offline without legacy refresh or token leakage
   ---
-  duration_ms: 3.19753
+  duration_ms: 4.887398
   type: 'test'
   ...
-# {"event":"messages-timing","stream":false,"model":"claude-opus-5","effort":"default","servers":1,"web":false,"deep":false,"tokenMs":3,"headersMs":1,"attempt":1,"attemptMs":1,"status":200}
+# {"event":"messages-timing","stream":false,"model":"claude-opus-5","effort":"default","servers":1,"web":false,"deep":false,"tokenMs":1,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
 # Subtest: status exposes only connection states; chat receives the token server-side
 ok 25 - status exposes only connection states; chat receives the token server-side
   ---
-  duration_ms: 7.651204
+  duration_ms: 5.591297
   type: 'test'
   ...
 # Subtest: wrong object identity and mismatched grant requests cannot create a second owner
 ok 26 - wrong object identity and mismatched grant requests cannot create a second owner
   ---
-  duration_ms: 1.505072
+  duration_ms: 1.995429
   type: 'test'
   ...
 # Subtest: malformed persisted state fails closed
 ok 27 - malformed persisted state fails closed
   ---
-  duration_ms: 1.209943
+  duration_ms: 1.17931
   type: 'test'
   ...
 # {"ember":"connector-status","down":{"quo":{"reason":"temporarily_unavailable"}}}
@@ -187,27 +187,27 @@ ok 27 - malformed persisted state fails closed
 # Subtest: status distinguishes storage trouble, an ambiguous renewal and a refused grant
 ok 28 - status distinguishes storage trouble, an ambiguous renewal and a refused grant
   ---
-  duration_ms: 5.416456
+  duration_ms: 8.812803
   type: 'test'
   ...
 # Subtest: status answers 207 with one fixed log line while a connector is down; 200 and silence when all are up
 ok 29 - status answers 207 with one fixed log line while a connector is down; 200 and silence when all are up
   ---
-  duration_ms: 5.413878
+  duration_ms: 7.546901
   type: 'test'
   ...
 # {"ember":"connector-status","down":{"quo":{"reason":"temporarily_unavailable"}}}
 # Subtest: unknown coordinator error text cannot leak through status
 ok 30 - unknown coordinator error text cannot leak through status
   ---
-  duration_ms: 2.694952
+  duration_ms: 4.071599
   type: 'test'
   ...
 # {"ember":"connector-status","down":{"quo":{"reason":"temporarily_unavailable"}}}
 # Subtest: a successful reconnect or explicit static fallback clears the issue
 ok 31 - a successful reconnect or explicit static fallback clears the issue
   ---
-  duration_ms: 5.056103
+  duration_ms: 7.864065
   type: 'test'
   ...
 # {"ember":"connector-status","down":{"quo":{"reason":"reconnect_required","failure":"provider_rejected","failedAt":"1970-01-01T00:16:40.000Z"}}}
@@ -215,91 +215,91 @@ ok 31 - a successful reconnect or explicit static fallback clears the issue
 # Subtest: a provider rejection is a finished grant: recorded, logged, never retried
 ok 32 - a provider rejection is a finished grant: recorded, logged, never retried
   ---
-  duration_ms: 2.939591
+  duration_ms: 4.459236
   type: 'test'
   ...
 # {"ember":"connector-status","down":{"quo":{"reason":"temporarily_unavailable","failure":"rate_limited","failedAt":"1970-01-01T00:16:40.000Z","retryAt":"1970-01-01T00:18:40.000Z"}}}
 # Subtest: HTTP 429: an unprocessed exchange keeps the same token and retries after the wait
 ok 33 - HTTP 429: an unprocessed exchange keeps the same token and retries after the wait
   ---
-  duration_ms: 7.341723
+  duration_ms: 8.0376
   type: 'test'
   ...
 # {"ember":"connector-status","down":{"quo":{"reason":"temporarily_unavailable","failure":"rate_limited","failedAt":"1970-01-01T00:16:40.000Z","retryAt":"1970-01-01T00:21:40.000Z"}}}
 # Subtest: temporarily_unavailable: an unprocessed exchange keeps the same token and retries after the wait
 ok 34 - temporarily_unavailable: an unprocessed exchange keeps the same token and retries after the wait
   ---
-  duration_ms: 4.196768
+  duration_ms: 3.90615
   type: 'test'
   ...
 # {"ember":"connector-status","down":{"quo":{"reason":"temporarily_unavailable"}}}
 # Subtest: an untrusted discovered token endpoint never receives the refresh token
 ok 35 - an untrusted discovered token endpoint never receives the refresh token
   ---
-  duration_ms: 1.843759
+  duration_ms: 1.617711
   type: 'test'
   ...
 # Subtest: health shows renewals and rotations accumulating, never token text
 ok 36 - health shows renewals and rotations accumulating, never token text
   ---
-  duration_ms: 3.406379
+  duration_ms: 2.965586
   type: 'test'
   ...
 # {"ember":"connector-status","down":{"quo":{"reason":"reconnect_required","failure":"interrupted"}}}
 # Subtest: a legacy in-flight marker reports an interrupted refresh
 ok 37 - a legacy in-flight marker reports an interrupted refresh
   ---
-  duration_ms: 2.548685
+  duration_ms: 1.587855
   type: 'test'
   ...
 # {"ember":"connector-status","down":{"quo":{"reason":"reconnect_required","failure":"provider_rejected","failedAt":"1970-01-01T00:16:40.000Z"}}}
 # Subtest: an in-app install replaces a stopped seed grant without presenting the seed
 ok 38 - an in-app install replaces a stopped seed grant without presenting the seed
   ---
-  duration_ms: 5.053429
+  duration_ms: 5.279693
   type: 'test'
   ...
 # Subtest: a second install supersedes the first app grant; its token is never presented
 ok 39 - a second install supersedes the first app grant; its token is never presented
   ---
-  duration_ms: 2.427893
+  duration_ms: 2.391622
   type: 'test'
   ...
 # Subtest: a stopped app grant falls back to a working seed grant
 ok 40 - a stopped app grant falls back to a working seed grant
   ---
-  duration_ms: 5.928095
+  duration_ms: 3.812985
   type: 'test'
   ...
 # Subtest: install rejects malformed grants and unknown owners
 ok 41 - install rejects malformed grants and unknown owners
   ---
-  duration_ms: 1.052516
+  duration_ms: 1.431391
   type: 'test'
   ...
 # Subtest: keep-alive: a renewal arms a 12-hour alarm that renews with the rotated token
 ok 42 - keep-alive: a renewal arms a 12-hour alarm that renews with the rotated token
   ---
-  duration_ms: 3.753038
+  duration_ms: 4.183389
   type: 'test'
   ...
 # Subtest: keep-alive re-arms after a rate limit or a lost reply and leaves a refused grant stopped
 ok 43 - keep-alive re-arms after a rate limit or a lost reply and leaves a refused grant stopped
   ---
-  duration_ms: 1.859821
+  duration_ms: 2.565868
   type: 'test'
   ...
 # {"ember":"connector-status","down":{"quo":{"reason":"reconnect_required","failure":"provider_rejected","failedAt":"1970-01-01T00:16:40.000Z"}}}
 # Subtest: reconnect flow: signed-in ticket → provider consent → grant saved, token never shown
 ok 44 - reconnect flow: signed-in ticket → provider consent → grant saved, token never shown
   ---
-  duration_ms: 6.362476
+  duration_ms: 8.135594
   type: 'test'
   ...
 # Subtest: reconnect tickets expire, cannot be forged, and the manual route still only displays
 ok 45 - reconnect tickets expire, cannot be forged, and the manual route still only displays
   ---
-  duration_ms: 2.944708
+  duration_ms: 3.697067
   type: 'test'
   ...
 1..45
@@ -310,4 +310,4 @@ ok 45 - reconnect tickets expire, cannot be forged, and the manual route still o
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 4296.773055
+# duration_ms 4403.525816

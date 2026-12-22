@@ -6,80 +6,80 @@ TAP version 13
 # Subtest: v2 tokens match the independent Python reference across 38 timestamps
 ok 1 - v2 tokens match the independent Python reference across 38 timestamps
   ---
-  duration_ms: 15.132934
+  duration_ms: 22.1489
   type: 'test'
   ...
 # Subtest: five-minute boundary changes the token; within-bucket milliseconds do not
 ok 2 - five-minute boundary changes the token; within-bucket milliseconds do not
   ---
-  duration_ms: 1.045765
+  duration_ms: 1.059165
   type: 'test'
   ...
 # Subtest: single-entry cache permits time moving backwards without reusing another bucket
 ok 3 - single-entry cache permits time moving backwards without reusing another bucket
   ---
-  duration_ms: 9.214131
+  duration_ms: 14.080459
   type: 'test'
   ...
 # Subtest: invalid clocks fail before generating a connection token
 ok 4 - invalid clocks fail before generating a connection token
   ---
-  duration_ms: 6.804696
+  duration_ms: 0.722844
   type: 'test'
   ...
 # {"event":"messages-timing","stream":false,"model":"claude-sonnet-4-6","effort":"default","servers":0,"web":false,"deep":false,"tokenMs":0,"headersMs":2,"attempt":1,"attemptMs":2,"status":200}
 # Subtest: workerd: v2 upgrade produces the same MP3 response while chat and host gates remain intact
 ok 5 - workerd: v2 upgrade produces the same MP3 response while chat and host gates remain intact
   ---
-  duration_ms: 331.322554
+  duration_ms: 303.381015
   type: 'test'
   ...
 # Subtest: workerd: ElevenLabs sends only the configured voice and bounded text, and returns MP3 or a safe error
 ok 6 - workerd: ElevenLabs sends only the configured voice and bounded text, and returns MP3 or a safe error
   ---
-  duration_ms: 164.793785
+  duration_ms: 184.632371
   type: 'test'
   ...
 # Subtest: a report carries periods, hours and a checked, empty alert list
 ok 7 - a report carries periods, hours and a checked, empty alert list
   ---
-  duration_ms: 33.931039
+  duration_ms: 37.967222
   type: 'test'
   ...
 # Subtest: reports are cached for 10 minutes and the grid for a day
 ok 8 - reports are cached for 10 minutes and the grid for a day
   ---
-  duration_ms: 4.377776
+  duration_ms: 3.790022
   type: 'test'
   ...
 # Subtest: active alerts are bounded, cleaned and cancelled ones dropped
 ok 9 - active alerts are bounded, cleaned and cancelled ones dropped
   ---
-  duration_ms: 1.335691
+  duration_ms: 1.613103
   type: 'test'
   ...
 # Subtest: a failed alert or hourly lookup never claims 'no alerts' and never fails the forecast
 ok 10 - a failed alert or hourly lookup never claims 'no alerts' and never fails the forecast
   ---
-  duration_ms: 0.782576
+  duration_ms: 0.970127
   type: 'test'
   ...
 # Subtest: an NWS outage serves the last report as stale for 3 hours, then fails
 ok 11 - an NWS outage serves the last report as stale for 3 hours, then fails
   ---
-  duration_ms: 2.020044
+  duration_ms: 2.661276
   type: 'test'
   ...
 # Subtest: a grid URL that leaves api.weather.gov is refused
 ok 12 - a grid URL that leaves api.weather.gov is refused
   ---
-  duration_ms: 0.417566
+  duration_ms: 0.405149
   type: 'test'
   ...
 # Subtest: the Worker route answers a signed-in page and nothing else
 ok 13 - the Worker route answers a signed-in page and nothing else
   ---
-  duration_ms: 7.358249
+  duration_ms: 8.157425
   type: 'test'
   ...
 1..13
@@ -90,31 +90,31 @@ ok 13 - the Worker route answers a signed-in page and nothing else
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 974.148068
+# duration_ms 993.785423
 {"event":"messages-timing","stream":false,"model":"claude-opus-5","effort":"default","servers":1,"web":false,"deep":false,"tokenMs":1,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
 {"event":"messages-timing","stream":false,"model":"claude-opus-5","effort":"default","servers":1,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
 {"event":"messages-timing","stream":false,"model":"claude-opus-5","effort":"default","servers":0,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
-{"event":"messages-timing","stream":false,"model":"claude-opus-5","effort":"default","servers":1,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
+{"event":"messages-timing","stream":false,"model":"claude-opus-5","effort":"default","servers":1,"web":false,"deep":false,"tokenMs":1,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
 {"event":"messages-timing","stream":false,"model":"claude-opus-5","effort":"default","servers":1,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":429}
 {"event":"messages-timing","stream":false,"model":"claude-opus-5","effort":"default","servers":1,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
-{"event":"messages-timing","stream":false,"model":"claude-opus-5","effort":"default","servers":1,"web":false,"deep":false,"tokenMs":1,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
-{"event":"messages-timing","stream":false,"model":"claude-opus-5","effort":"default","servers":1,"web":false,"deep":false,"tokenMs":1,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
 {"event":"messages-timing","stream":false,"model":"claude-opus-5","effort":"default","servers":1,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
-{"event":"messages-timing","stream":false,"model":"claude-opus-5","effort":"default","servers":0,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
-{"ember":"connector-status","down":{"quo":{"reason":"offline"}}}
-{"ember":"connector-status","down":{"quo":{"reason":"offline"}}}
-{"event":"messages-timing","stream":false,"model":"claude-opus-5","effort":"low","servers":4,"web":false,"deep":false,"tokenMs":1,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
-{"event":"messages-timing","stream":false,"model":"claude-opus-5","effort":"default","servers":0,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
-{"event":"messages-timing","stream":false,"model":"claude-opus-5","effort":"default","servers":0,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
+{"event":"messages-timing","stream":false,"model":"claude-opus-5","effort":"default","servers":1,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
+{"event":"messages-timing","stream":false,"model":"claude-opus-5","effort":"default","servers":1,"web":false,"deep":false,"tokenMs":1,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
 {"event":"messages-timing","stream":false,"model":"claude-opus-5","effort":"default","servers":0,"web":false,"deep":false,"tokenMs":1,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
+{"ember":"connector-status","down":{"quo":{"reason":"offline"}}}
+{"ember":"connector-status","down":{"quo":{"reason":"offline"}}}
+{"event":"messages-timing","stream":false,"model":"claude-opus-5","effort":"low","servers":4,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
 {"event":"messages-timing","stream":false,"model":"claude-opus-5","effort":"default","servers":0,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
 {"event":"messages-timing","stream":false,"model":"claude-opus-5","effort":"default","servers":0,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
+{"event":"messages-timing","stream":false,"model":"claude-opus-5","effort":"default","servers":0,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
+{"event":"messages-timing","stream":false,"model":"claude-opus-5","effort":"default","servers":0,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
+{"event":"messages-timing","stream":false,"model":"claude-opus-5","effort":"default","servers":0,"web":false,"deep":false,"tokenMs":0,"headersMs":1,"attempt":1,"attemptMs":1,"status":200}
 {"event":"messages-timing","stream":false,"model":"claude-opus-5","effort":"default","servers":0,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
 {"event":"messages-timing","stream":false,"model":"claude-opus-5","effort":"low","servers":0,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
 {"event":"messages-timing","stream":false,"model":"claude-opus-5","effort":"default","servers":0,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
 {"event":"messages-timing","stream":true,"model":"claude-opus-5","effort":"default","servers":0,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
 {"event":"messages-timing","stream":true,"model":"claude-opus-5","effort":"default","servers":1,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":400}
-{"event":"messages-timing","stream":true,"model":"claude-opus-5","effort":"default","servers":0,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":2,"attemptMs":0,"status":200}
+{"event":"messages-timing","stream":true,"model":"claude-opus-5","effort":"default","servers":0,"web":false,"deep":false,"tokenMs":0,"headersMs":1,"attempt":2,"attemptMs":0,"status":200}
 {"event":"messages-timing","stream":false,"model":"claude-opus-5","effort":"default","servers":0,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
 {"event":"messages-timing","stream":false,"model":"claude-haiku-5-5","effort":"xhigh","servers":0,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
 {"event":"messages-timing","stream":false,"model":"claude-sonnet-5-6","effort":"xhigh","servers":0,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
@@ -126,7 +126,7 @@ ok 13 - the Worker route answers a signed-in page and nothing else
 {"event":"messages-timing","stream":false,"model":"claude-opus-5","effort":"default","servers":1,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":400}
 {"event":"messages-timing","stream":false,"model":"claude-opus-5","effort":"default","servers":0,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":2,"attemptMs":0,"status":200}
 {"event":"messages-timing","stream":false,"model":"claude-opus-5","effort":"default","servers":1,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":400}
-{"event":"messages-timing","stream":false,"model":"claude-opus-5","effort":"default","servers":0,"web":false,"deep":false,"tokenMs":0,"headersMs":1,"attempt":2,"attemptMs":1,"status":200}
+{"event":"messages-timing","stream":false,"model":"claude-opus-5","effort":"default","servers":0,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":2,"attemptMs":0,"status":200}
 {"event":"messages-timing","stream":true,"model":"claude-haiku-5-5","effort":"default","servers":1,"web":true,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
 {"event":"messages-timing","stream":true,"model":"claude-sonnet-5-6","effort":"default","servers":1,"web":true,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
 {"event":"messages-timing","stream":true,"model":"claude-opus-5-6","effort":"default","servers":1,"web":true,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
@@ -135,9 +135,9 @@ ok 13 - the Worker route answers a signed-in page and nothing else
 {"event":"messages-timing","stream":true,"model":"claude-opus-5-5","effort":"default","servers":1,"web":true,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
 {"event":"messages-timing","stream":true,"model":"claude-fable-5-1","effort":"default","servers":1,"web":true,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
 {"event":"messages-timing","stream":false,"model":"claude-opus-5-5","effort":"default","servers":1,"web":true,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":400}
-{"event":"messages-timing","stream":false,"model":"claude-opus-5-5","effort":"default","servers":0,"web":true,"deep":false,"tokenMs":0,"headersMs":0,"attempt":2,"attemptMs":0,"status":200}
+{"event":"messages-timing","stream":false,"model":"claude-opus-5-5","effort":"default","servers":0,"web":true,"deep":false,"tokenMs":0,"headersMs":1,"attempt":2,"attemptMs":0,"status":200}
 {"event":"messages-timing","stream":false,"model":"claude-opus-5-5","effort":"default","servers":1,"web":true,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":400}
-{"event":"messages-timing","stream":false,"model":"claude-opus-5-5","effort":"default","servers":1,"web":false,"deep":false,"tokenMs":0,"headersMs":1,"attempt":2,"attemptMs":1,"status":200}
+{"event":"messages-timing","stream":false,"model":"claude-opus-5-5","effort":"default","servers":1,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":2,"attemptMs":0,"status":200}
 {"event":"messages-timing","stream":false,"model":"claude-opus-5-5","effort":"default","servers":1,"web":true,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":400}
 {"event":"messages-timing","stream":false,"model":"claude-opus-5-6","effort":"default","servers":0,"web":true,"deep":true,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
 {"event":"messages-timing","stream":false,"model":"claude-opus-5-6","effort":"default","servers":0,"web":true,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
