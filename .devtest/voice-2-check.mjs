@@ -127,7 +127,7 @@ try {
     check("typed chat keeps every connector and the picked model", await f.page.evaluate(() => calls[0].names.length === 4 && calls[0].model === "claude-opus-5-6" && calls[0].effort === "high")); await f.context.close();
   }
   {
-    const f = await open({ scenario: "marker" }); await f.tap(); await f.hear("Has the marina answered yet");
+    const f = await open({ scenario: "marker" }); await f.tap(); await f.hear("Is the marina good with slip three");
     await f.page.waitForFunction(() => tts.some((t) => t.startsWith("Tomorrow")), null, { timeout: 15000 });
     const s = await f.state();
     check("a lookup marker re-asks once with that connector", s.calls.length === 2 && s.calls[0].names.length === 0 && s.calls[1].names.join() === "gmail" && s.calls[0].aborted, JSON.stringify(s.calls));

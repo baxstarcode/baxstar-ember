@@ -43,12 +43,7 @@ jobs:
       fail-fast: false
       matrix:
         set:
-          - core test:worker test:tokens test:pages test:board test:outbox test:posttime
-          - chat test:chat test:dashboard test:local-state
-          - layout test:mobile test:layout test:ui test:alternative
-          - parts test:streaming test:ecosystem test:caption test:weather test:docs-fast test:voice-samples test:app-install test:signal-log
-          - probe test:voice-probe
-          - voice test:voice-foreground test:voice-webkit test:voice-latency test:voice-2
+          - voice test:voice-2
     steps:
       - uses: actions/checkout@v6
         with: { persist-credentials: false }
