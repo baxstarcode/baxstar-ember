@@ -1,4 +1,1 @@
-PASS test:voice-foreground
-PASS test:voice-webkit
-PASS test:voice-latency
-FAIL test:voice-2
+PASS test:voice-2
