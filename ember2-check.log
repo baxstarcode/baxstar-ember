@@ -1,0 +1,35 @@
+build: wrote index.html — self-contained, no CDN
+  react + react-dom  139.2KB  (inlined, was fetched from unpkg)
+  compiled app       809.3KB  (was 798.4KB of JSX compiled in-browser)
+  tailwind css       12.7KB
+  total              963.1KB
+PASS Ember opens on Today in the Foundry look
+PASS starter goals say they are examples
+PASS nothing from the console's sample feed is shown
+PASS unloaded feeds say so
+PASS no errors with every service down
+PASS calls and email load by themselves
+PASS the day mixes his plans with Google Calendar in order
+PASS the top line is the next thing
+PASS the brain dump previews how it will sort
+PASS sorting empties the box and says what it did
+PASS the board survives a reload
+PASS the last sync shows while the new one loads
+PASS ticking a to-do lights its channel
+PASS undo brings it back
+PASS a small step counts toward the goal
+PASS a reply is drafted in place and nothing is sent
+PASS clearing a call takes it off Today
+PASS the focus timer shows on every room
+PASS the timer follows him
+PASS a typed plan lands on its day
+PASS the week loads from Google Calendar
+PASS Add to Google opens a filled-in event
+PASS Escape closes a sheet
+PASS a goal can be added
+PASS break it down sets the next step and keeps the rest
+FAIL the run finished :: locator.waitFor: Timeout 30000ms exceeded. / Call log: /   - waiting for locator('.e2-answer table') to be visible / 
+
+25/26 checks passed
+FAILED:
+- the run finished
