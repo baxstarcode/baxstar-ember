@@ -8,7 +8,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { chromium } from "playwright";
+import { chromium } from './console-browser.mjs';
 
 const root = path.resolve(process.env.EMBER_ROOT || new URL("..", import.meta.url).pathname);
 const MODEL = { firstTokenMs: 2500, charsPerSecond: 280 };   // assumed reply stream

@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFile, mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { chromium } from 'playwright';
+import { chromium } from './console-browser.mjs';
 import { createChatTestServer } from './chat-test-server.mjs';
 
 const server = await createChatTestServer();

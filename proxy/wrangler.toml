@@ -41,6 +41,14 @@ ELEVENLABS_VOICE_ID = "gYGXjks6FzTWwNQ6X7hC"
 [ai]
 binding = "EMBER_VOICE_AI"
 
+# Ember 2.0 board sync (proxy/board.mjs): steps, wins and notes shared between his own
+# devices, only after he turns on "Match my phone and computer" in Settings. Namespace
+# "ember-board" was created 2026-12-22. Without this binding /api/board answers 503
+# {"error":"not_configured"} and each device keeps its own board.
+[[kv_namespaces]]
+binding = "EMBER_BOARD"
+id = "888b4d193c394ff58eb304f74a81e61f"
+
 # Secrets are NOT set here — they would end up in git.
 # Set them with: npx wrangler secret put <NAME>
 #   ANTHROPIC_API_KEY     (required)

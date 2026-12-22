@@ -1,5 +1,13 @@
 # Ember — Sources of Truth & Build Provenance
 
+**December 22, 2026 · Ember 2.0.** The app opens on Today. `src/ember2/*.jsx` own the new
+rooms (Today, Week, Goals, Ask), the kit, the five looks and the board;
+`src/baxstar-ember.jsx` still owns the console, voice and chat. The build joins them. The
+original is branch `snapshot/ember-1.0-original` and the page `/classic/`. Voice rules that
+changed (spoken turns on Sonnet at Low unless he picks otherwise, connectors by need, early
+start, pause by words) are in [VOICE-2.md](docs/VOICE-2.md) and supersede the older notes on
+those points below. Rooms, saved data and limits: [EMBER-2.md](docs/EMBER-2.md).
+
 **December 13, 2026.** Current voice choices are Aria (default) and ElevenLabs
 Monique, Jessica and Lauren, preserved from PRs #72–76. Public web research
 belongs to normal OPS conversation, including voice. The Worker owns tool

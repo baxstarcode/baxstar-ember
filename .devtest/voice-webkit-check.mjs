@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { chromium } from 'playwright';
+import { chromium } from './console-browser.mjs';
 
 const root = path.resolve(new URL('..', import.meta.url).pathname);
 const PREINSTALLED = '/opt/pw-browsers/chromium';
@@ -24,6 +24,9 @@ function wav(seconds) {
   return b;
 }
 const clip = wav(0.35);
+// A clip lasts a third of a second and locator.waitFor looks every half second, so ask the
+// page itself on every frame.
+const playing = (page) => page.waitForFunction(() => document.querySelector('[data-voice-phase="playing"]'), null, { timeout: 30000 });
 
 async function fixture({ ua = IPHONE, width = 390, decodeFails = false, clipSeconds = 0.35, delayDecode = false, delayPlay = false } = {}) {
   const audio = clipSeconds === 0.35 ? clip : wav(clipSeconds);
@@ -116,7 +119,7 @@ try {
     await f.tap();
     for (let n = 1; n <= 5; n++) {
       await f.page.evaluate((n) => say(`Tell me fact number ${n}`), n);
-      await f.page.locator('[data-voice-phase="playing"]').waitFor();
+      await playing(f.page);
       check(`turn ${n}: Aria plays through Web Audio, not the page player`, await f.page.evaluate(() => !document.querySelector('audio[aria-label="Ember reply"]').getAttribute('src') && document.querySelector('audio[aria-label="Ember reply"]').hidden));
       await f.page.locator('[data-voice-phase="listening"]').waitFor({ timeout: 8000 });
     }
@@ -146,11 +149,11 @@ try {
     // WebKit fires audiostart whether or not sound will arrive, so it is not held to it.
     const f = await fixture();
     await f.page.evaluate(() => { window.deadAudio = 1; });
-    await f.tap(); await f.page.evaluate(() => say('First question')); await f.page.locator('[data-voice-phase="playing"]').waitFor();
+    await f.tap(); await f.page.evaluate(() => say('First question')); await playing(f.page);
     await f.page.waitForFunction(() => recs.length === 2 && recs[1].active, null, { timeout: 8000 });
     await f.page.waitForTimeout(3200);
     check('WebKit skips the audio-start check (no early "didn\'t reopen")', await f.page.evaluate(() => recs.length === 2 && recs[1].active) && await f.page.getByText(/Reopening the microphone/).count() === 0);
-    await f.page.evaluate(() => say('Second question')); await f.page.locator('[data-voice-phase="playing"]').waitFor();
+    await f.page.evaluate(() => say('Second question')); await playing(f.page);
     check('words on the restarted mic carry the conversation on', f.chats().some((c) => c.body.messages.at(-1).content === 'Second question'));
     await f.context.close();
   }
@@ -172,7 +175,7 @@ try {
   {
     // Chrome on the Mac keeps the page player (no change there).
     const f = await fixture({ ua: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36', width: 1440 });
-    await f.tap(); await f.page.evaluate(() => say('Tell me a fact')); await f.page.locator('[data-voice-phase="playing"]').waitFor();
+    await f.tap(); await f.page.evaluate(() => say('Tell me a fact')); await playing(f.page);
     check('Mac Chrome plays Aria through the page player and opens no AudioContext', await f.page.evaluate(() => !!document.querySelector('audio[aria-label="Ember reply"]').getAttribute('src') && ctxMade === 0));
     await f.context.close();
   }
@@ -180,18 +183,18 @@ try {
   {
     // One tap on her while she talks: Aria stops and Ember listens, no second tap.
     const f = await fixture({ clipSeconds: 6 });
-    await f.tap(); await f.page.evaluate(() => say('Tell me a long story')); await f.page.locator('[data-voice-phase="playing"]').waitFor();
+    await f.tap(); await f.page.evaluate(() => say('Tell me a long story')); await playing(f.page);
     check('while Aria talks the panel offers Interrupt and says how', await f.panel.getByRole('button', { name: 'Interrupt' }).isVisible() && (await f.panel.innerText()).includes('Tap her to interrupt'));
     await f.page.getByRole('button', { name: 'Talk to Ember', exact: true }).click();
     await f.page.locator('[data-voice-phase="listening"]').waitFor({ timeout: 4000 });
     check('a tap on her stops Aria and opens the mic at once', await f.page.evaluate(() => recs.length === 2 && recs[1].active && micDuringPlay === 0));
     const t = await f.page.evaluate(() => emberVoiceTraces.at(-1));
     check('the cut-off turn is reported as interrupted', t.outcome === 'interrupted' && t.marks['first-sound'] > 0);
-    await f.page.evaluate(() => say('Actually, a different question')); await f.page.locator('[data-voice-phase="playing"]').waitFor();
+    await f.page.evaluate(() => say('Actually, a different question')); await playing(f.page);
     check('the conversation carries on from the interruption', f.chats().some((c) => c.body.messages.at(-1).content === 'Actually, a different question') && await f.page.evaluate(() => emberVoiceTraces.length >= 1));
     await f.panel.getByRole('button', { name: 'Interrupt' }).click(); await f.page.locator('[data-voice-phase="listening"]').waitFor({ timeout: 4000 });
     check('the Interrupt button does the same', await f.page.evaluate(() => recs.length === 3 && recs[2].active));
-    await f.page.evaluate(() => say('Third question')); await f.page.locator('[data-voice-phase="playing"]').waitFor();
+    await f.page.evaluate(() => say('Third question')); await playing(f.page);
     check('the turn after an interruption reports its trigger', await f.page.evaluate(() => emberVoiceTraces.some((x) => x.trigger === 'interrupt')) );
     check('spoken turns ask for 1 to 3 short sentences', f.chats().every((c) => c.body.messages[0].content.includes('1 to 3 short plain sentences') && c.body.messages[0].content.includes('Never read out more than 3 items')));
     check('interrupting adds no runtime errors', f.errors.length === 0);
@@ -204,12 +207,12 @@ try {
     const f = await fixture();
     f.state.mode = 'long';
     await f.tap(); await f.page.evaluate(() => say('Tell me everything'));
-    await f.page.locator('[data-voice-phase="playing"]').waitFor();
+    await playing(f.page);
     await f.page.locator('[data-voice-phase="listening"]').waitFor({ timeout: 8000 });
     const said = f.calls.filter((c) => c.path === '/api/tts').map((c) => c.body.text);
     check('iPhone: a long reply is spoken only to its 4th sentence', said.length === 1 && said[0] === 'Sentence one is here. Sentence two is here. Sentence three is here. Sentence four is here.');
     check('iPhone: the mic reopens after a shortened reply with no tap', await f.page.evaluate(() => recs.length === 2 && recs[1].active));
-    await f.page.evaluate(() => say('Keep going')); await f.page.locator('[data-voice-phase="playing"]').waitFor();
+    await f.page.evaluate(() => say('Keep going')); await playing(f.page);
     await f.page.locator('[data-voice-phase="listening"]').waitFor({ timeout: 8000 });
     const next = f.calls.filter((c) => c.path === '/api/tts').map((c) => c.body.text);
     check('iPhone: "keep going" speaks the rest with no new model request', next.length === 2 && next[1] === 'Sentence five is here. Sentence six is here.' && f.chats().length === 1);

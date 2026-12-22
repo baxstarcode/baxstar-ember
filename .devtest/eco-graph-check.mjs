@@ -9,7 +9,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 async function loadPlaywright() {
-  try { return await import('playwright'); }
+  try { return await import('./console-browser.mjs'); }
   catch (error) {
     const bundled = path.join(path.dirname(path.dirname(process.execPath)), 'node_modules', 'playwright', 'index.mjs');
     if (!fs.existsSync(bundled)) throw error;

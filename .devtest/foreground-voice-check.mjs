@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { chromium } from 'playwright';
+import { chromium } from './console-browser.mjs';
 const root=path.resolve(new URL('..',import.meta.url).pathname);
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/chromium'});
 let checks=0;
@@ -250,7 +250,7 @@ try{
   await f.panel.locator('[data-wake="held"]').waitFor();await f.ask();await f.panel.locator('[data-phase="playing"]').waitFor();
   check(`${width}: capture ends before Aria speaks`,await f.page.evaluate(()=>recs.every(r=>!r.active)));
   check(`${width}: the panel has no review box, Send or Type instead`,await f.panel.locator('textarea').count()===0&&await f.panel.getByRole('button',{name:/^(Send|Type instead)$/}).count()===0);
-  check(`${width}: spoken turn keeps the selected Opus model at Fast-replies Low effort`,f.calls.some(c=>c.path==='/api/messages'&&c.body.model==='claude-opus-5-5'&&c.body.output_config?.effort==='low'&&c.body.max_tokens===4000&&c.body.messages[0]?.content.includes('Effort: LOW')&&!c.body.messages[0]?.content.includes('Effort: HIGH')&&c.body.messages.at(-1)?.content==='Check my next trip.'));
+  check(`${width}: with Fast replies, a spoken turn runs on Sonnet at Low (voiceBrain auto)`,f.calls.some(c=>c.path==='/api/messages'&&c.body.model==='claude-sonnet-5-6'&&c.body.output_config?.effort==='low'&&c.body.max_tokens===4000&&c.body.messages[0]?.content.includes('Effort: LOW')&&!c.body.messages[0]?.content.includes('Effort: HIGH')&&c.body.messages.at(-1)?.content==='Check my next trip.'));
   check(`${width}: Aria uses tested endpoint`,f.calls.some(c=>c.path==='/api/tts'&&c.body.voice==='en-US-AriaNeural'));
   check(`${width}: default Aria turn uses no alternate voice endpoint`,!f.calls.some(c=>c.path.includes('/voice/')&&c.path!=='/api/voice/trace'));
   check(`${width}: reply reaches persistent normal conversation`,await f.page.locator('.home-thread [data-role="assistant"]').innerText().then(t=>t.includes('Your voice is connected')));
@@ -281,7 +281,7 @@ try{
   const f=await fixture({prefs:{v:5,chatModel:'claude-opus-5-5',chatEffort:'high'}});
   await f.page.getByRole('textbox',{name:'Ask Ember'}).fill('Typed question');await f.page.getByRole('textbox',{name:'Ask Ember'}).press('Enter');
   await f.page.waitForFunction(()=>document.querySelector('.home-thread [data-role="assistant"]')?.innerText.includes('Your voice is connected'));
-  check('typed chat keeps selected Opus/High while Fast replies is on',f.calls.some(c=>c.path==='/api/messages'&&c.body.output_config?.effort==='high'&&c.body.max_tokens===12000&&c.body.messages.at(-1)?.content==='Typed question'));
+  check('typed chat keeps selected Opus/High while Fast replies is on',f.calls.some(c=>c.path==='/api/messages'&&c.body.model==='claude-opus-5-6'&&c.body.output_config?.effort==='high'&&c.body.max_tokens===12000&&c.body.messages.at(-1)?.content==='Typed question'));
   const toggle=f.page.getByRole('button',{name:/Fast replies/});
   check('Fast replies is visible and enabled before opening voice',await toggle.isVisible()&&await toggle.isEnabled());
   check('Fast replies defaults on',await toggle.getAttribute('aria-pressed')==='true');
@@ -291,8 +291,16 @@ try{
   check('Fast replies toggles off',await toggle.getAttribute('aria-pressed')==='false');
   await f.page.waitForFunction(()=>JSON.parse(localStorage.getItem('ember-prefs')||'{}').voiceFast===false);check('Fast replies choice persists',true);
   await f.start();await f.ask();await f.panel.locator('[data-phase="playing"]').waitFor();
-  check('Fast replies off: spoken turn uses the selected Opus/High',f.calls.some(c=>c.path==='/api/messages'&&c.body.model==='claude-opus-5-5'&&c.body.output_config?.effort==='high'&&c.body.messages.at(-1)?.content==='Check my next trip.'));
+  check('Fast replies off: spoken turn uses the selected Opus/High',f.calls.some(c=>c.path==='/api/messages'&&c.body.model==='claude-opus-5-6'&&c.body.output_config?.effort==='high'&&c.body.messages.at(-1)?.content==='Check my next trip.'));
   check('Fast replies toggle adds no runtime errors',f.errors.length===0);await f.context.close();
+ }
+ {
+  // voiceBrain "same" keeps the model picked for typed chat, still at Low effort.
+  const f=await fixture({prefs:{v:5,chatModel:'claude-fable-5-1',chatEffort:'high',voiceBrain:'same'}});
+  await f.start();await f.ask();await f.panel.locator('[data-phase="playing"]').waitFor();
+  check('voiceBrain same: a spoken turn uses the picked model at Low',f.calls.some(c=>c.path==='/api/messages'&&c.body.model==='claude-fable-5-2'&&c.body.output_config?.effort==='low'&&c.body.messages.at(-1)?.content==='Check my next trip.'));
+  await f.page.waitForFunction(()=>{const p=JSON.parse(localStorage.getItem('ember-prefs')||'{}');return typeof p.talkOver==='string'&&p.voiceBrain==='same'&&p.v===5&&p.chatModel==='claude-fable-5-1'});
+  check('saved choices stay readable by the Ember 1.0 page (same version, previous model ID)',true);await f.context.close();
  }
  {
   const f=await fixture({prefs:{v:5,chatModel:'claude-sonnet-5-5',chatEffort:'medium',voiceFast:false}});
@@ -398,7 +406,7 @@ try{
   const chats=f.calls.filter(c=>c.path==='/api/messages').length;f.mode('normal');await f.panel.getByRole('button',{name:'Read reply',exact:true}).click();await f.panel.locator('[data-phase="playing"]').waitFor();check('speech retry never resends chat',f.calls.filter(c=>c.path==='/api/messages').length===chats);await f.context.close();
  }
  for(const mode of ['chatPending','ttsPending']){
-  const f=await fixture();await f.start();f.mode(mode);await f.ask();await f.panel.locator(`[data-phase="${mode==='chatPending'?'thinking':'preparing'}"]`).waitFor();await f.panel.getByRole('button',{name:'Stop voice'}).click();f.resolve();await f.page.waitForTimeout(150);
+  const f=await fixture();await f.start();f.mode(mode);/* no account in the question, so no “One moment, checking…” clip */await f.ask('Tell me about walleye.');await f.panel.locator(`[data-phase="${mode==='chatPending'?'thinking':'preparing'}"]`).waitFor();await f.panel.getByRole('button',{name:'Stop voice'}).click();f.resolve();await f.page.waitForTimeout(150);
   check(`${mode}: cancelled response cannot start audio`,await f.panel.locator('audio').getAttribute('src')===null&&await f.page.locator('.brand-phrase').count()===0);await f.context.close();
  }
  {

@@ -7,6 +7,7 @@ const ALLOWED_PATHS = new Set([
   "/api/voice/speak",
   "/api/voice/trace",
   "/api/weather",
+  "/api/board",
   "/api/connectors/status",
   "/api/connectors/reconnect",
   "/api/outbox",

@@ -1,5 +1,33 @@
 # Ember — Current State
 
+**December 22, 2026 · Ember 2.0.** Built on `ea2f518` (Pages `9f393b3f`, Worker
+`57f2eeed`). Deployment ids for this version are in the Ember Handoff Log. Brady
+asked for more function and power, voice kept and made faster, easier results, useful
+tools on load, small steps toward larger goals and a picker for several looks, with
+the original preserved.
+
+- **Rooms.** Today, Week, Goals and Ask replace the dashboard as the first screen. The
+  old rooms (console, Caption Studio, Projects, Signal Log, Mission Control) are under
+  Workshop, unchanged. Ember opens on Today unless Settings says otherwise.
+- **Looks.** Foundry, Lake Chart, Soundboard, High Noon and Night Drive, each with its
+  own layout, plus "Original Ember 1.0", which opens the untouched page at `/classic/`.
+- **Voice.** Same voices, controls and recovery. She starts on the answer while the
+  pause is still being confirmed, opens only the accounts a question needs, and speaks
+  the first sentence as soon as it is written. In a simulation with fixed delays the
+  first sound moved from 5.8 s to 2.7 s, or 3.2 s with a calendar lookup. The last real
+  measurement is 6.3 s on Brady's iPhone on November 11, before this change.
+- **Data.** Steps, plans, goals, counters and notes are saved on the device
+  (`ember2-board`). Matching between devices is off until it is turned on in Settings;
+  it uses the KV namespace `ember-board` through `/api/board`. A new board starts with
+  two goals marked as samples and three counters at zero, all of which can be edited.
+- **Rollback.** Branch `snapshot/ember-1.0-original` at `ea2f518`, Pages deployment
+  `9f393b3f` and Worker version `57f2eeed`. Reverting the merge is safe: the old page
+  ignores the new keys and nothing it saved was changed.
+
+**PROVISIONAL.** Voice speed on a real iPhone. "Talk over her" on a Mac in Chrome. The
+board matching between two signed-in devices. Live answers from the current model ids.
+See [Ember 2.0](EMBER-2.md) and [Voice 2](VOICE-2.md) for the exact check for each.
+
 **December 13, 2026 · Research and voice picker.** Based on verified GitHub
 and production Pages `bbd457a` (PR #76), Worker version `554f9258`. Preserve
 Aria plus Monique, Jessica and Lauren. Removed the extra sentence beside the

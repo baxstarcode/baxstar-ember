@@ -31,7 +31,7 @@ const check = (name, ok, detail) => results.push([name, !!ok, detail || ""]);
 
 async function loadPlaywright() {
   try {
-    return await import("playwright");
+    return await import('./console-browser.mjs');
   } catch (error) {
     const bundled = path.join(path.dirname(path.dirname(process.execPath)), "node_modules", "playwright", "index.mjs");
     if (!fs.existsSync(bundled)) throw error;

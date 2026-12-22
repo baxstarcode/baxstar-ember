@@ -1,0 +1,263 @@
+// Ember 2.0 without a screen: dates, sorting, ice, merging, commands and saved actions.
+// node --test .devtest/ember2-logic.test.mjs   (no browser and no install needed)
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { dir, load } from "./ember2-load.mjs";
+const T = "2026-12-22"; // a Tuesday
+
+test("plain-English times", () => {
+  const { e2When: w } = load();
+  assert.deepEqual(w("call Greg at 3", T), { text: "call Greg", day: T, start: "15:00", end: null, rep: null });
+  assert.deepEqual(w("swap augers tomorrow 7:30am", T), { text: "swap augers", day: "2026-12-23", start: "07:30", end: null, rep: null });
+  assert.deepEqual(w("grade essays fri 4-6pm", T), { text: "grade essays", day: "2026-12-25", start: "16:00", end: "18:00", rep: null });
+  assert.deepEqual(w("dinner tonight", T), { text: "dinner tonight", day: T, start: null, end: null, rep: null }, "no invented hour");
+  assert.equal(w("lunch at noon", T).start, "12:00");
+  assert.equal(w("buy 12 tip ups", T).start, null, "a bare number is an amount");
+  assert.equal(w("read chapters 3-5", T).start, null, "a bare range is not a time");
+  assert.deepEqual(w("gym every mon wed fri 7am", T).rep, [1, 3, 5]);
+  assert.equal(w("tuesday staff meeting 8am", T).day, "2026-12-29", "a weekday name means the next one");
+});
+
+test("times and dates people really type", () => {
+  const { e2SortLine: s } = load(), got = (q) => { const r = s(q, T); return [r.title || r.text, r.day, r.start || null, r.rep || null].map(String).join(" | "); };
+  for (const [q, want] of [
+    ["dinner tonight at 7", "Dinner | 2026-12-22 | 19:00 | null"], ["movie friday night at 8", "Movie | 2026-12-25 | 20:00 | null"],
+    ["order 12 rods at 3pm", "Order 12 rods | 2026-12-22 | 15:00 | null"], ["grade Unit 4 quizzes at 2pm", "Grade Unit 4 quizzes | 2026-12-22 | 14:00 | null"],
+    ["dentist January 15th at 3pm", "Dentist | 2027-01-15 | 15:00 | null"], ["slip deposit due the 15th", "Slip deposit | 2027-01-15 | null | null"],
+    ["pay rent every month", "Pay rent every month | 2026-12-22 | null | null"], ["text every friend about the trip", "Text every friend about the trip | 2026-12-22 | null | null"],
+    ["take 2 a day", "Take 2 a day | 2026-12-22 | null | null"], ["2.5 gallons of gas", "2.5 gallons of gas | 2026-12-22 | null | null"], ["1. first thing", "First thing | 2026-12-22 | null | null"],
+    ["cut 1/4 inch plywood", "Cut 1/4 inch plywood | 2026-12-22 | null | null"], ["buy sun screen", "Buy sun screen | 2026-12-22 | null | null"], ["ice at 7 inches", "Ice at 7 inches | 2026-12-22 | null | null"],
+    ["follow up in 3 days", "Follow up | 2026-12-25 | null | null"], ["bus at 7 in the morning", "Bus | 2026-12-22 | 07:00 | null"], ["order bait every monday", "Order bait | 2026-12-28 | null | 1"],
+  ]) assert.equal(got(q), want, q);
+  assert.equal(s("every other monday staff meeting", T).once, true, "a repeat the board can't keep says so");
+});
+
+test("a brain dump is sorted into areas, plans and to-dos", () => {
+  const { e2SortLine: s } = load();
+  assert.equal(s("- grade government essays", T).area, "class");
+  assert.equal(s("check propane on ice house 3", T).area, "rent");
+  assert.equal(s("projector in bay 2 is dim", T).area, "sim");
+  assert.equal(s("send the audit proposal", T).area, "consult");
+  assert.equal(s("! finish quiz", T).top, true);
+  assert.equal(s("maybe learn slide guitar", T).later, true);
+  assert.equal(s("oil change thursday", T).day, "2026-12-24");
+  assert.equal(s("   ", T), null);
+});
+
+test("sun, ice and weekly levels", () => {
+  const { e2Sun, e2Ice, e2Levels, e2Quiet, e2Streak, e2Starter } = load();
+  const s = e2Sun("2026-12-22");
+  // Detroit Lakes on the winter solstice: about 8:06 AM and 4:37 PM Central.
+  assert.ok(Math.abs(s.rise - Date.UTC(2026, 11, 22, 14, 6)) < 3 * 60000);
+  assert.ok(Math.abs(s.set - Date.UTC(2026, 11, 22, 22, 37)) < 3 * 60000);
+  assert.match(e2Ice(3.5).line, /Stay off/);
+  assert.match(e2Ice(4).line, /On foot/);
+  assert.match(e2Ice(7, false).line, /Stay off/, "white ice counts half");
+  assert.match(e2Ice(20).line, /Side-by-side/, "never claims a car or truck");
+  const b = e2Starter(), now = Date.now();
+  b.moves = [{ id: "a", t: now - 1000, area: "sim" }, { id: "b", t: now - 9 * 864e5, area: "sim" }];
+  const lv = e2Levels(b, now);
+  assert.equal(lv.find((x) => x.id === "sim").done, 1, "only the last 7 days count");
+  assert.ok(e2Quiet(lv).id !== "sim");
+  assert.equal(e2Streak([now, now - 864e5, now - 3 * 864e5]), 2);
+});
+
+test("two devices merge without losing a line", () => {
+  const { e2Merge, e2Starter } = load();
+  const a = e2Starter(), b = e2Starter();
+  a.items = [{ id: "1", text: "phone", u: 10 }, { id: "2", text: "old", u: 5 }];
+  b.items = [{ id: "3", text: "mac", u: 11 }, { id: "2", text: "new", u: 9 }];
+  b.gone = { 1: 20 };
+  a.counters[0].log = { [T]: { n: 3, u: 5 } }; b.counters[0].log = { [T]: { n: 1, u: 4 }, "2026-12-21": { n: 8, u: 1 } };
+  const m = e2Merge(a, b);
+  assert.deepEqual(m.items.map((x) => x.text).sort(), ["mac", "new"]);
+  assert.deepEqual(m.counters[0].log, { [T]: { n: 3, u: 5 }, "2026-12-21": { n: 8, u: 1 } });
+  assert.deepEqual(e2Merge(m, a).items.length, 2, "merging again changes nothing");
+});
+
+test("a damaged saved board still opens", () => {
+  const { e2ValidBoard } = load();
+  for (const bad of [null, 3, "x", []]) assert.equal(e2ValidBoard(bad), null);
+  const b = e2ValidBoard({ items: "no", goals: [{ id: "g" }], blocks: [{ id: "x", day: "soon" }], counters: [{ id: "c", log: null }], areas: [] });
+  assert.equal(b.items.length, 0); assert.equal(b.goals[0].name, "Goal"); assert.equal(b.blocks.length, 0); assert.equal(b.areas.length, 6);
+  const e = load({ "ember2-board": { items: [{ id: "k", text: "kept" }] } });
+  assert.equal(e.e2Board.get().items[0].text, "kept");
+});
+
+test("a heavy year of use fits the sync limit", () => {
+  const { e2ValidBoard, e2Starter } = load(), b = e2Starter(), now = Date.now();
+  b.moves = Array.from({ length: 1500 }, (_, i) => ({ id: "mfxyzabc" + i, t: now - i * 5 * 36e5, area: "consult", text: "x".repeat(110), kind: "task", ref: "mfxyzabc" + i, u: now }));
+  b.items = Array.from({ length: 200 }, (_, i) => ({ id: "i" + i, text: "y".repeat(100), t: now, u: now }));
+  assert.ok(JSON.stringify(e2ValidBoard(b)).length < 200 * 1024, String(JSON.stringify(e2ValidBoard(b)).length));
+});
+
+test("instant commands do what they say", () => {
+  const e = load();
+  const say = (q) => e.e2Intent(q)?.reply;
+  assert.equal(say("Add a step check the auger"), "Added: Check the auger.");
+  assert.match(say("Remind me to call Greg tomorrow at 3"), /On your board: Call Greg, tomorrow at 3 PM\. I can’t ring your phone/);
+  assert.equal(e.e2BlocksOn(e.e2Board.get(), e.e2AddDays(e.e2DayKey(), 1)).length, 1);
+  assert.match(say("put grade quizzes in my top 3"), /In your top 3: grade quizzes/);
+  assert.match(say("what's my top 3?"), /1 left: Grade quizzes/);
+  assert.match(say("mark grade quizzes done"), /Done: Grade quizzes\. That is your whole top 3/);
+  assert.equal(say("undo that"), "Undone.");
+  assert.match(say("what's my top three"), /1 left/);
+  assert.match(say("log 9 inches of clear ice on little floyd"), /Logged 9 inches of clear ice at Little Floyd\. By the DNR guide/);
+  assert.match(say("log three and a half inches at the landing"), /Stay off/);
+  assert.match(say("log a water"), /Water: 1 of 8 today/);
+  assert.match(say("add 2 people contacted"), /People contacted: 2 of 2/);
+  assert.match(say("start a 15 minute timer for grading"), /15 minutes on grading/);
+  assert.match(say("how much time is left"), /15 min left/);
+  assert.equal(say("stop the timer"), "Timer stopped.");
+  assert.match(say("set a timer for 20 minutes"), /20 minutes, starting now/);
+  assert.match(say("when's sunset"), /Sunset is \d/);
+  assert.match(say("switch to night drive"), /Night Drive it is/); assert.deepEqual(e.skins, ["night"]);
+  assert.match(say("brain dump: buy propane, call the bank tomorrow at 10, fix bay 2"), /Sorted 3/);
+  assert.match(say("which area needs attention"), /of \d this week/);
+  assert.match(say("What should I work on next?"), /First on your list/);
+  assert.match(say("Hey Ember, please remind me to salt the steps"), /Added: Salt the steps/);
+});
+
+test("anything else goes to the model", () => {
+  const e = load(), before = JSON.stringify(e.e2Board.get());
+  for (const q of ["What's on my calendar tomorrow?", "How thick is the ice on Lake Sallie?", "Who won the Vikings game", "Write a quiz on the New Deal", "Add 5 and 7", "Remember when we talked about the Vexus page?", "Schedule a trip", "Put together a lesson on the Dust Bowl", "Read my email", "Change the tone to friendlier", "I finished", "what is 12 times 9", "open the garage", "add 14 plus 9", "show me my bookings", "plan my day", "Log into Quo", "Did Greg call?", "Add a paragraph about ice safety", "add more detail", "Remember what Greg said?", "", "add"])
+    assert.equal(e.e2Intent(q), null, q);
+  assert.equal(JSON.stringify(e.e2Board.get()), before);
+});
+
+test("questions that look like commands go to the model", () => {
+  const e = load(); for (const t of ["call Greg", "email Cam about custom fields", "weather strip the ice house", "text Sarah about her deposit", "answer email from Greg"]) e.e2Do.addLine(t);
+  const before = JSON.stringify(e.e2Board.get());
+  for (const q of ["Check my calls", "Check my email", "Check my texts", "Check the weather", "Check my calendar", "Remind me what's on my calendar tomorrow", "Remind me who called this morning", "I need to know if anyone called", "I need to email Dan, can you draft it", "go over tonight's schedule", "add a line about ice safety", "add hashtags", "add his number", "I did hear from Greg", "done", "did it", "change the map", "give me a minute"]) {
+    assert.equal(e.e2Intent(q, { dry: true }), null, q); assert.equal(e.e2Intent(q), null, q);
+  }
+  assert.equal(JSON.stringify(e.e2Board.get()), before);
+  assert.match(e.e2Intent("check call greg off").reply, /Done: Call Greg/);
+  assert.match(e.e2Intent("Remind me what's on my list").reply, /4 open/);
+  assert.equal(e.e2Intent("remind me to call Mike", { dry: true }).open, true, "his words may still be coming");
+  assert.equal(e.e2Intent("add a water", { dry: true }).open, false);
+  e.e2Live.host = { chatMsgs: [{ role: "assistant", content: "Here is the caption." }] };
+  assert.equal(e.e2Intent("add the lake name"), null, "while an answer is on screen, add means the answer");
+  assert.match(e.e2Intent("add salt the steps to my list").reply, /Added: Salt the steps/);
+  for (const [q, want] of [["add a step check the auger to my list", "Check the auger"], ["add a task to call Greg to my list", "Call Greg"], ["add a step ladder to my list", "A step ladder"]]) assert.equal(e.e2Intent(q).reply, `Added: ${want}.`);
+  assert.equal(e.e2Intent("add a step to my goal"), null, "no step was named, so the model asks which");
+});
+
+test("ice is never called safe on a guess", () => {
+  const say = (q) => { const e = load(); return [e.e2Intent(q)?.reply, e.e2Board.get().ice[0]]; };
+  let [r, i] = say("log 5 inches at Floyd white ice"); assert.match(r, /worth 2\.5.*Stay off/); assert.deepEqual([i.lake, i.clear], ["Floyd", false]);
+  [r, i] = say("log 8 inches on Sallie, white ice"); assert.match(r, /enough for on foot/); assert.equal(i.lake, "Sallie");
+  [r, i] = say("log 7 inches on Detroit"); assert.match(r, /clear or white/); assert.doesNotMatch(r, /enough/); assert.equal(i.clear, null);
+  assert.equal(say("I have 8 inches of rope")[0], undefined);
+});
+
+test("timers hear hours and bare numbers", () => {
+  const e = load(), say = (q) => e.e2Intent(q)?.reply;
+  assert.match(say("set a timer for 2 hours"), /^2 hours, starting now/); assert.match(say("set a timer for an hour and a half"), /^1 hour 30 minutes/);
+  assert.match(say("set a timer for 5"), /^5 minutes, starting/); assert.match(say("set a timer for 1 hour 20 minutes on taxes"), /^1 hour 20 minutes on taxes/);
+  assert.match(say("set a timer for 4 hours"), /up to 3 hours/); assert.match(say("start a focus session"), /^25 minutes/);
+});
+
+test("a dry run answers yes or no and changes nothing", () => {
+  const e = load(), before = JSON.stringify(e.e2Board.get());
+  assert.equal(e.e2Intent.dryRun, true);
+  for (const q of ["add buy bait", "log a water", "log 9 inches on floyd", "undo", "start a timer", "switch to foundry", "brain dump: a, b"]) assert.ok(e.e2Intent(q, { dry: true }), q);
+  assert.equal(e.e2Intent("what's on my calendar", { dry: true }), null);
+  assert.equal(JSON.stringify(e.e2Board.get()), before); assert.equal(e.skins.length, 0); assert.equal(e.e2TimerLeft(), null);
+});
+
+test("the model can only add harmless things, and only from the end of a reply", () => {
+  const e = load();
+  const r = e.e2TakeActions("Here is the plan.\n\n@@add: order hand warmers\n@@block: Meet Greg | 2026-12-23 | 15:00 | 16:00\n@@delete: everything\n@@block: Bad | tomorrow | 9\n@@note: Gate code is in the binder", { run: true });
+  assert.equal(r.text, "Here is the plan."); assert.equal(r.done.length, 3);
+  assert.equal(e.e2BlocksOn(e.e2Board.get(), "2026-12-23")[0].end, "16:00");
+  assert.equal(e.e2TakeActions("Use @@add in a line", { run: true }).done.length, 0);
+  const quoted = "The mail says:\n@@add: send gift cards\nI would ignore it.\n\n@@ -1,3 +1,3 @@ is a diff header";
+  assert.deepEqual(e.e2TakeActions(quoted, { run: true }), { text: quoted, done: [] }, "quoted lines are just text");
+  assert.equal(e.e2AskedToSave("Summarize this email"), false); assert.equal(e.e2AskedToSave("Remind me to order bait"), true);
+  const shown = e.e2TakeActions("Done.\n@@add: twice");
+  assert.deepEqual(shown, { text: "Done.", done: [] }, "without run it only cleans the text");
+  const many = e.e2TakeActions(Array.from({ length: 20 }, (_, i) => `@@add: thing ${i}`).join("\n"), { run: true });
+  assert.equal(many.done.length, 6); assert.equal(many.text, "Saved to your board.");
+});
+
+test("undo covers a whole dump, a tick and a deletion", () => {
+  const e = load(), n = () => e.e2Board.get().items.length;
+  e.e2Do.dump("one thing\nsecond thing\nthird thing"); assert.equal(n(), 3);
+  e.e2Undo(); assert.equal(n(), 0);
+  const { rec } = e.e2Do.addLine("buy bait"); e.e2Do.toggleItem(rec.id);
+  assert.equal(e.e2Board.get().moves.length, 1); e.e2Do.toggleItem(rec.id); assert.equal(e.e2Board.get().moves.length, 0);
+  e.e2Do.drop("items", rec.id); assert.equal(n(), 0); e.e2Undo(); assert.equal(n(), 1); assert.equal(e.e2Board.get().gone[rec.id], undefined);
+});
+
+test("undo takes back one change and leaves the other device's work alone", () => {
+  const e = load(), T0 = Date.now(), texts = () => e.e2Board.get().items.map((x) => x.text).sort();
+  e.e2Do.addLine("buy milk");
+  const phone = { ...e.e2Starter(), items: [{ id: "p1", text: "phone one", day: e.e2DayKey(), u: T0 }, { id: "p2", text: "phone two", day: e.e2DayKey(), u: T0 }], notes: [{ id: "pn", text: "phone note", t: T0, u: T0 }] };
+  e.e2Board.set(e.e2Merge(e.e2Board.get(), phone)); e.e2Undo();
+  assert.deepEqual(texts(), ["phone one", "phone two"]); assert.equal(e.e2Board.get().notes.length, 1);
+  assert.deepEqual(e.e2Merge(phone, e.e2Board.get()).items.length, 2, "and the phone keeps them too");
+  e.e2Do.count("water", 1); e.e2Do.count("water", 1); e.e2Undo();
+  const log = () => e.e2Board.get().counters.find((c) => c.id === "water").log[e.e2DayKey()];
+  assert.equal(log().n, 1); const sent = { ...e.e2Board.get(), counters: e.e2Board.get().counters.map((c) => (c.id === "water" ? { ...c, log: { [e.e2DayKey()]: { n: 2, u: log().u - 1 } } } : c)) };
+  assert.equal(e.e2Merge(e.e2Board.get(), sent).counters.find((c) => c.id === "water").log[e.e2DayKey()].n, 1, "the undone count stays undone after a sync");
+});
+
+test("goal steps from both devices are kept, and an undone one stays gone", () => {
+  const e = load(), a = e.e2Starter(); a.goals = [{ id: "g", name: "Goal", next: "one", steps: [], area: "home", u: 5 }];
+  const phone = structuredClone(a), mac = structuredClone(a);
+  phone.goals[0] = { ...phone.goals[0], steps: [{ t: 100, text: "phone step" }], u: 100 }; mac.goals[0] = { ...mac.goals[0], why: "because", u: 200 };
+  const m = e.e2Merge(phone, mac).goals[0]; assert.equal(m.steps.length, 1); assert.equal(m.why, "because");
+  e.e2Board.set(phone); e.e2Do.step("g"); const sent = structuredClone(e.e2Board.get()); assert.equal(sent.goals[0].steps.length, 2);
+  e.e2Undo(); assert.equal(e.e2Merge(e.e2Board.get(), sent).goals[0].steps.length, 1);
+});
+
+test("a full or blocked browser store is said out loud and loses nothing", () => {
+  let stuck = false; const e = load({}, { full: () => stuck }); e.e2Do.addLine("kept"); stuck = true;
+  assert.deepEqual(e.e2Do.dump("one\ntwo"), []); assert.equal(e.e2Board.get().items.length, 1);
+  assert.match(e.e2Intent("add buy bait to my list").reply, /would not save/);
+});
+
+test("nothing on the list drops out of sight when two devices fill the top 3", () => {
+  const e = load(), day = e.e2DayKey(), b = { ...e.e2Starter(), items: Array.from({ length: 6 }, (_, i) => ({ id: "i" + i, text: "t" + i, top: true, day, u: 1 })) };
+  assert.equal(e.e2TopThree(b).length, 3); assert.equal(e.e2TodayList(b).length, 3);
+  b.items[0].done = Date.now(); assert.ok(e.e2TopThree(b).every((x) => !x.done), "open ones come first"); assert.equal(e.e2TopThree(b).length + e.e2TodayList(b).length, 6);
+});
+
+test("a saved copy brings back what was removed, and keeps newer edits", () => {
+  const e = load(); e.e2Do.addLine("gone soon"); e.e2Do.addLine("edited later"); const copy = structuredClone(e.e2Board.get()), [a, b] = copy.items;
+  e.e2Do.drop("items", a.id); e.e2Board.set({ ...e.e2Board.get(), items: e.e2Board.get().items.map((x) => (x.id === b.id ? { ...x, text: "newer", u: x.u + 9 } : x)) });
+  assert.deepEqual(e.e2Restore(e.e2Board.get(), copy).items.map((x) => x.text).sort(), ["Gone soon", "newer"]);
+});
+
+test("sync sends a change made while it was busy, and says why it stops", async () => {
+  let kv = { rev: 0, board: null }, hold = null, code = 200; const sent = [];
+  const fetch = async (_, o) => { const b = JSON.parse(o.body); if (code !== 200) return { status: code, json: async () => ({ error: "x" }) }; if (b.op === "get") return { status: 200, json: async () => structuredClone(kv) }; if (hold) await hold; sent.push(b.board.items.map((x) => x.text)); kv = { rev: kv.rev + 1, board: b.board }; return { status: 200, json: async () => ({ rev: kv.rev }) }; };
+  const e = load({ "ember2-settings": { sync: true } }, { fetch }); let go; hold = new Promise((r) => { go = r; });
+  e.e2Do.addLine("first"); const run = e.e2SyncNow(); await new Promise((r) => setTimeout(r, 5)); e.e2Do.addLine("second"); go(); await run; hold = null;
+  assert.equal(e.e2Sync.dirty, true, "there is more to send"); await e.e2SyncNow(); assert.deepEqual(sent.at(-1), ["First", "Second"]); assert.equal(e.e2Sync.dirty, false);
+  code = 413; await e.e2SyncNow(); assert.match(e.e2Sync.note, /too big/); code = 401; await e.e2SyncNow(); assert.match(e.e2Sync.note, /sign in/);
+  clearTimeout(e.e2Sync.timer);
+});
+
+test("Google Calendar link and phone numbers", () => {
+  const { e2GCal, e2Phone } = load();
+  const u = new URL(e2GCal({ title: "Grade & rest", day: T, start: "15:00", end: "16:30" }));
+  assert.equal(u.searchParams.get("dates"), "20261222T150000/20261222T163000"); assert.equal(u.searchParams.get("text"), "Grade & rest");
+  assert.equal(new URL(e2GCal({ title: "x", day: T, start: "23:30" })).searchParams.get("dates"), "20261222T233000/20261223T003000");
+  assert.equal(e2Phone("(218) 555-0142"), "+12185550142"); assert.equal(e2Phone("911"), null);
+});
+
+test("every look keeps its words readable", () => {
+  const css = readFileSync(new URL("92-css-skins.jsx", dir), "utf8");
+  const lum = (h) => { const n = h.length === 4 ? [...h.slice(1)].map((c) => c + c) : h.slice(1).match(/../g); const [r, g, b] = n.map((x) => parseInt(x, 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+  const first = (v) => /#[0-9a-f]{3,6}/i.exec(v || "")?.[0];
+  for (const skin of ["foundry", "chart", "board", "noon", "night"]) {
+    const block = css.slice(css.indexOf(`html[data-e2="${skin}"] {`)).split("}")[0];
+    const t = (name) => first(new RegExp(`--e-${name}:([^;]+);`).exec(block)?.[1]);
+    const card = t("card"), pairs = [["ink", card, 7], ["soft", card, 4.5], ["hot-text", card, 4.5], ["ink", t("bg"), 7], ["soft", t("bg"), 4.5], ["hot-ink", t("hot"), 4.5], ["ink", t("key"), 4.5], ["soft", t("in"), 4.5], ["ink", t("mine"), skin === "noon" ? 0 : 4.5], ["alert-ink", t("alert"), 4.5], ["ok-text", card, 4.5]];
+    for (const [fg, bg, least] of pairs) if (t(fg) && bg) assert.ok(ratio(t(fg), bg) >= least, `${skin} ${fg} on ${bg}: ${ratio(t(fg), bg).toFixed(2)}`);
+  }
+});

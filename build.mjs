@@ -42,7 +42,14 @@ const die = (msg) => { console.error("build: " + msg); process.exit(1); };
 
 /* ---------- 1. source → plain JS ---------- */
 
-const raw = fs.readFileSync(SRC, "utf8");
+// Ember 2.0 lives in src/ember2/*.jsx. The files share the app's single scope (no
+// imports), and are placed ahead of the canonical file in name order.
+const E2_DIR = path.join(ROOT, "src", "ember2");
+const modules = fs.existsSync(E2_DIR)
+  ? fs.readdirSync(E2_DIR).filter((f) => f.endsWith(".jsx")).sort().map((f) => fs.readFileSync(path.join(E2_DIR, f), "utf8")).join("\n")
+  : "";
+const canonical = fs.readFileSync(SRC, "utf8");
+const raw = canonical.replace('import { useState, useEffect, useRef } from "react";', (line) => `${line}\n${modules}`);
 
 const IMPORT_LINE = 'import { useState, useEffect, useRef } from "react";';
 if (!raw.includes(IMPORT_LINE)) die(`expected import line not found in ${SRC}\n  looked for: ${IMPORT_LINE}`);

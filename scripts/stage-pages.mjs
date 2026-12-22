@@ -16,6 +16,7 @@ const DIST = path.join(ROOT, "dist");
 
 const files = [
   "index.html",
+  "classic/index.html",
   "signal-log/index.html",
   "signal-log/style.css",
   "signal-log/app.mjs",

@@ -37,6 +37,7 @@ test("forwards only the nine exact API paths on the production hostname", async 
     "/api/voice/speak",
     "/api/voice/trace",
     "/api/weather",
+    "/api/board",
     "/api/connectors/status",
     "/api/connectors/reconnect",
     "/api/outbox",

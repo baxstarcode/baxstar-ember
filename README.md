@@ -1,5 +1,10 @@
 # Baxstar Ember
 
+**Ember 2.0 (December 22, 2026):** opens on Today, a page of the day's plan, top 3, one
+small step, calls and email that need an answer, a mixer for the parts of the week and a kit
+of quick tools. Five looks to choose from, faster voice, and the original kept whole at
+`/classic/`. Start with [docs/EMBER-2.md](docs/EMBER-2.md).
+
 Brady Baxter's desktop-first AI command center for Baxstar Fishing and Lakes Golf
 Simulator. Ember combines daily operating feeds, a high-functioning Claude thread,
 Mission Control, Caption Studio, project status, and direct links to the rest of the
