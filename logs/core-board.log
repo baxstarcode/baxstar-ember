@@ -6,69 +6,75 @@ TAP version 13
 # Subtest: without the KV binding the page is told plainly
 ok 1 - without the KV binding the page is told plainly
   ---
-  duration_ms: 26.245321
+  duration_ms: 25.684671
   type: 'test'
   ...
 # Subtest: an empty board reads as revision 0
 ok 2 - an empty board reads as revision 0
   ---
-  duration_ms: 1.219029
+  duration_ms: 5.025951
   type: 'test'
   ...
 # Subtest: put then get round-trips and moves the revision
 ok 3 - put then get round-trips and moves the revision
   ---
-  duration_ms: 3.043737
+  duration_ms: 3.991509
   type: 'test'
   ...
 # Subtest: a stale revision is refused and returns what is stored
 ok 4 - a stale revision is refused and returns what is stored
   ---
-  duration_ms: 2.215665
+  duration_ms: 3.045872
   type: 'test'
   ...
 # Subtest: each signed-in person has a separate board, keyed by a hash of the address
 ok 5 - each signed-in person has a separate board, keyed by a hash of the address
   ---
-  duration_ms: 10.500299
+  duration_ms: 3.919829
+  type: 'test'
+  ...
+# Subtest: nobody signed in means nobody's board
+ok 6 - nobody signed in means nobody's board
+  ---
+  duration_ms: 2.24627
   type: 'test'
   ...
 # Subtest: malformed requests are refused before storage is touched
-ok 6 - malformed requests are refused before storage is touched
+ok 7 - malformed requests are refused before storage is touched
   ---
-  duration_ms: 4.070779
+  duration_ms: 3.023514
   type: 'test'
   ...
 # Subtest: 256 KB is the limit, measured in bytes
-ok 7 - 256 KB is the limit, measured in bytes
+ok 8 - 256 KB is the limit, measured in bytes
   ---
-  duration_ms: 12.363788
+  duration_ms: 12.300492
   type: 'test'
   ...
 # Subtest: unreadable stored data is treated as empty, not as a crash
-ok 8 - unreadable stored data is treated as empty, not as a crash
+ok 9 - unreadable stored data is treated as empty, not as a crash
   ---
-  duration_ms: 1.686589
+  duration_ms: 2.719145
   type: 'test'
   ...
 # Subtest: a storage failure is an honest 502 with no detail
-ok 9 - a storage failure is an honest 502 with no detail
+ok 10 - a storage failure is an honest 502 with no detail
   ---
-  duration_ms: 0.758823
+  duration_ms: 1.505046
   type: 'test'
   ...
 # Subtest: the route keeps the Worker's own gates
-ok 10 - the route keeps the Worker's own gates
+ok 11 - the route keeps the Worker's own gates
   ---
-  duration_ms: 1.223558
+  duration_ms: 0.686059
   type: 'test'
   ...
-1..10
-# tests 10
+1..11
+# tests 11
 # suites 0
-# pass 10
+# pass 11
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 134.416808
+# duration_ms 130.552608
