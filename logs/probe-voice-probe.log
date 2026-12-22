@@ -10,193 +10,193 @@ TAP version 13
 # Subtest: startup is quiet and recognition is continuous only after an explicit Talk
 ok 1 - startup is quiet and recognition is continuous only after an explicit Talk
   ---
-  duration_ms: 12.272721
+  duration_ms: 28.601701
   type: 'test'
   ...
 # Subtest: no automatic stop at 749 ms; exactly one stop at 750 ms; release gates remain
 ok 2 - no automatic stop at 749 ms; exactly one stop at 750 ms; release gates remain
   ---
-  duration_ms: 2.055527
+  duration_ms: 2.69291
   type: 'test'
   ...
 # Subtest: onspeechstart cancels pending stop before the next transcript arrives
 ok 3 - onspeechstart cancels pending stop before the next transcript arrives
   ---
-  duration_ms: 0.823296
+  duration_ms: 1.09259
   type: 'test'
   ...
 # Subtest: onsoundstart cancels pending stop before the next transcript arrives
 ok 4 - onsoundstart cancels pending stop before the next transcript arrives
   ---
-  duration_ms: 0.670042
+  duration_ms: 0.889952
   type: 'test'
   ...
 # Subtest: cumulative interim speech cancels grace and final continuation gets a full new window
 ok 5 - cumulative interim speech cancels grace and final continuation gets a full new window
   ---
-  duration_ms: 0.772027
+  duration_ms: 0.974296
   type: 'test'
   ...
 # Subtest: final plus nonempty interim never arms a cutoff
 ok 6 - final plus nonempty interim never arms a cutoff
   ---
-  duration_ms: 0.694305
+  duration_ms: 0.83414
   type: 'test'
   ...
 # Subtest: final plus empty interim never arms a cutoff
 ok 7 - final plus empty interim never arms a cutoff
   ---
-  duration_ms: 0.631394
+  duration_ms: 0.803935
   type: 'test'
   ...
 # Subtest: a changed result containing no new final does not finalize old text
 ok 8 - a changed result containing no new final does not finalize old text
   ---
-  duration_ms: 0.625247
+  duration_ms: 0.780691
   type: 'test'
   ...
 # Subtest: manual Finish is immediate and cannot be doubled by a pending timer or late final
 ok 9 - manual Finish is immediate and cannot be doubled by a pending timer or late final
   ---
-  duration_ms: 0.922805
+  duration_ms: 1.118769
   type: 'test'
   ...
 # Subtest: Cancel immediately aborts, clears grace, and detaches all speech callbacks
 ok 10 - Cancel immediately aborts, clears grace, and detaches all speech callbacks
   ---
-  duration_ms: 1.638482
+  duration_ms: 2.017945
   type: 'test'
   ...
 # Subtest: tab hiding clears the pending grace and never restarts recognition
 ok 11 - tab hiding clears the pending grace and never restarts recognition
   ---
-  duration_ms: 0.833245
+  duration_ms: 0.996769
   type: 'test'
   ...
 # Subtest: pagehide clears grace and immediately requests release
 ok 12 - pagehide clears grace and immediately requests release
   ---
-  duration_ms: 0.660841
+  duration_ms: 0.803214
   type: 'test'
   ...
 # Subtest: native recognition end during grace is respected; no automatic restart
 ok 13 - native recognition end during grace is respected; no automatic restart
   ---
-  duration_ms: 0.627564
+  duration_ms: 0.778728
   type: 'test'
   ...
 # Subtest: recognition errors clear grace and allow a new explicit turn after release
 ok 14 - recognition errors clear grace and allow a new explicit turn after release
   ---
-  duration_ms: 0.750562
+  duration_ms: 0.92872
   type: 'test'
   ...
 # Subtest: cancelled timer callbacks cannot terminate a newer grace window in the same session
 ok 15 - cancelled timer callbacks cannot terminate a newer grace window in the same session
   ---
-  duration_ms: 0.714894
+  duration_ms: 0.801932
   type: 'test'
   ...
 # Subtest: old recognition callbacks cannot alter the next explicit turn
 ok 16 - old recognition callbacks cannot alter the next explicit turn
   ---
-  duration_ms: 0.831232
+  duration_ms: 0.986364
   type: 'test'
   ...
 # Subtest: stop timeout, abort timeout, and physical release confirmation remain enforced
 ok 17 - stop timeout, abort timeout, and physical release confirmation remain enforced
   ---
-  duration_ms: 0.735329
+  duration_ms: 0.917122
   type: 'test'
   ...
 # Subtest: the existing 30-second listening cap is not extended by grace or interim speech
 ok 18 - the existing 30-second listening cap is not extended by grace or interim speech
   ---
-  duration_ms: 0.688993
+  duration_ms: 0.817505
   type: 'test'
   ...
 # Subtest: mobile remains explicit opt-in; 750 ms applies to a prefixed recognition session
 ok 19 - mobile remains explicit opt-in; 750 ms applies to a prefixed recognition session
   ---
-  duration_ms: 0.693851
+  duration_ms: 0.858535
   type: 'test'
   ...
 # Subtest: reports include the configured grace but no transcript and remain provisional
 ok 20 - reports include the configured grace but no transcript and remain provisional
   ---
-  duration_ms: 0.874238
+  duration_ms: 1.115264
   type: 'test'
   ...
 # Subtest: API requests cannot start during the grace period
 ok 21 - API requests cannot start during the grace period
   ---
-  duration_ms: 1.071957
+  duration_ms: 1.360726
   type: 'test'
   ...
 # Subtest: starting-phase manual Finish cancels permission/start without waiting for grace
 ok 22 - starting-phase manual Finish cancels permission/start without waiting for grace
   ---
-  duration_ms: 0.626709
+  duration_ms: 0.784666
   type: 'test'
   ...
 # Subtest: longer pause waits for 1600 ms and still stops exactly once
 ok 23 - longer pause waits for 1600 ms and still stops exactly once
   ---
-  duration_ms: 0.725135
+  duration_ms: 0.869041
   type: 'test'
   ...
 # Subtest: manual finish mode keeps the turn open after a final phrase without restarting it
 ok 24 - manual finish mode keeps the turn open after a final phrase without restarting it
   ---
-  duration_ms: 0.865815
+  duration_ms: 1.084298
   type: 'test'
   ...
 # Subtest: manual finish mode retains the bounded 30-second turn cap
 ok 25 - manual finish mode retains the bounded 30-second turn cap
   ---
-  duration_ms: 0.671616
+  duration_ms: 0.755274
   type: 'test'
   ...
 # Subtest: preview can dictate and copy but cannot call protected APIs even directly
 ok 26 - preview can dictate and copy but cannot call protected APIs even directly
   ---
-  duration_ms: 1.601551
+  duration_ms: 1.983214
   type: 'test'
   ...
 # Subtest: invalid pause choices fall back to the original bounded grace
 ok 27 - invalid pause choices fall back to the original bounded grace
   ---
-  duration_ms: 0.647558
+  duration_ms: 0.80092
   type: 'test'
   ...
 # Subtest: tab hiding preserves provisional-only words as an unsent draft without fabricating final recognition
 ok 28 - tab hiding preserves provisional-only words as an unsent draft without fabricating final recognition
   ---
-  duration_ms: 0.773223
+  duration_ms: 1.001596
   type: 'test'
   ...
 # Subtest: continued recording appends to the edited interrupted draft once across cumulative results and another interruption
 ok 29 - continued recording appends to the edited interrupted draft once across cumulative results and another interruption
   ---
-  duration_ms: 0.809444
+  duration_ms: 1.0307
   type: 'test'
   ...
 # Subtest: interruption before any recognition words explains the empty draft and permits fresh Talk after release
 ok 30 - interruption before any recognition words explains the empty draft and permits fresh Talk after release
   ---
-  duration_ms: 0.677828
+  duration_ms: 0.842922
   type: 'test'
   ...
 # Subtest: direct pagehide also preserves received words, bounded to the existing transcript limit
 ok 31 - direct pagehide also preserves received words, bounded to the existing transcript limit
   ---
-  duration_ms: 0.717118
+  duration_ms: 0.863503
   type: 'test'
   ...
 # Subtest: clearing an interrupted draft explicitly starts fresh and explicit Cancel does not promote provisional words
 ok 32 - clearing an interrupted draft explicitly starts fresh and explicit Cancel does not promote provisional words
   ---
-  duration_ms: 0.762344
+  duration_ms: 0.957361
   type: 'test'
   ...
 1..32
@@ -207,7 +207,7 @@ ok 32 - clearing an interrupted draft explicitly starts fresh and explicit Cance
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 92.876541
+# duration_ms 136.31394
 PASS 1: load never opens microphone or sends an API request
 PASS 2: interim/final recognition and explicit stop work; no auto-send or restart
 PASS 3: SSE response completes using the app proxy contract; no client keys, tools, or autoplay
