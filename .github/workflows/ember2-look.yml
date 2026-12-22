@@ -29,6 +29,7 @@ jobs:
         run: |
           mkdir -p shots && cp *.log shots/ || true
           git clone -q --depth 1 --branch ember2-shots "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" pics || { git init -q -b ember2-shots pics; git -C pics remote add origin "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY"; }
+          git -C pics config user.name ember-ci; git -C pics config user.email ci@users.noreply.github.com
           find pics -maxdepth 1 -type f -delete; cp shots/* pics/; cd pics
           git add -A && git -c user.name=ember-ci -c user.email=ci@users.noreply.github.com commit -qm "Pictures of $GITHUB_SHA"
           for try in 1 2 3 4 5 6; do git push -q origin ember2-shots && break; git pull -q --rebase origin ember2-shots; done

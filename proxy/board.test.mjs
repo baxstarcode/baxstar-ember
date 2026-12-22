@@ -15,9 +15,10 @@ function fakeKv(overrides = {}) {
 }
 const env = (kv) => ({ ALLOWED_ORIGINS: ORIGIN, ...(kv ? { EMBER_BOARD: kv } : {}) });
 const noFetch = async () => { throw new Error("the board must never call a provider"); };
-async function call(body, { kv, email, method = "POST", origin = ORIGIN, host = ORIGIN } = {}) {
+async function call(body, { kv, email = EMAIL, jwt, method = "POST", origin = ORIGIN, host = ORIGIN } = {}) {
   const headers = { Origin: origin, "Content-Type": "application/json" };
   if (email) headers["cf-access-authenticated-user-email"] = email;
+  if (jwt) headers["cf-access-jwt-assertion"] = jwt;
   const res = await worker.fetch(new Request(`${host}/api/board`, { method, headers, ...(method === "POST" ? { body: typeof body === "string" ? body : JSON.stringify(body) } : {}) }), env(kv), {}, { fetch: noFetch });
   const text = await res.text();
   let data; try { data = JSON.parse(text); } catch { data = null; }
@@ -66,11 +67,21 @@ test("a stale revision is refused and returns what is stored", async () => {
 test("each signed-in person has a separate board, keyed by a hash of the address", async () => {
   const kv = fakeKv();
   await call({ op: "put", rev: 0, board: { who: "signed in" } }, { kv, email: EMAIL });
-  await call({ op: "put", rev: 0, board: { who: "default" } }, { kv });
+  await call({ op: "put", rev: 0, board: { who: "someone else" } }, { kv, email: "other@example.com" });
   const hash = createHash("sha256").update(EMAIL.toLowerCase()).digest("hex");
-  assert.deepEqual([...kv.store.keys()].sort(), ["board:" + hash, "board:default"].sort());
+  assert.equal(kv.store.size, 2); assert.ok(kv.store.has("board:" + hash));
   assert.equal([...kv.store.entries()].flat().some((v) => v.toLowerCase().includes("example.com")), false);
   assert.deepEqual((await call({ op: "get" }, { kv, email: EMAIL.toLowerCase() })).data.board, { who: "signed in" });
+});
+
+test("nobody signed in means nobody's board", async () => {
+  const kv = fakeKv();
+  for (const op of [{ op: "get" }, { op: "put", rev: 0, board: { a: 1 } }]) assert.equal((await call(op, { kv, email: null })).status, 401);
+  assert.equal(kv.store.size, 0);
+  const jwt = ["x", Buffer.from(JSON.stringify({ email: EMAIL })).toString("base64url"), "y"].join(".");
+  assert.equal((await call({ op: "put", rev: 0, board: { from: "token" } }, { kv, email: null, jwt })).status, 200);
+  assert.deepEqual((await call({ op: "get" }, { kv })).data.board, { from: "token" }, "either Access header names the same person");
+  assert.equal((await call({ op: "get" }, { kv, email: null, jwt: "junk" })).status, 401);
 });
 
 test("malformed requests are refused before storage is touched", async () => {
@@ -93,7 +104,7 @@ test("256 KB is the limit, measured in bytes", async () => {
 
 test("unreadable stored data is treated as empty, not as a crash", async () => {
   for (const raw of ["{broken", "[]", '{"rev":0,"board":{}}', '{"rev":2,"board":[]}']) {
-    const kv = fakeKv(); kv.store.set("board:default", raw);
+    const kv = fakeKv(); kv.store.set("board:" + createHash("sha256").update(EMAIL.toLowerCase()).digest("hex"), raw);
     assert.deepEqual((await call({ op: "get" }, { kv })).data, { rev: 0, board: null, at: null });
   }
 });

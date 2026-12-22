@@ -7,19 +7,37 @@
 
 const e2Live = { host: null };   // set by the 2.0 shell on every render
 
-const E2_SKIN_NAMES = { foundry: /foundry|steampunk|brass/, chart: /chart|map/, board: /sound ?board|mixer|mixing/, noon: /high noon|noon|sunlight|bright/, night: /night ?drive|night|dark/ };
+const E2_SKIN_NAMES = { foundry: /^(?:foundry|steampunk|brass)$/, chart: /^(?:lake )?chart$/, board: /^(?:sound ?board|mixing board)$/, noon: /^(?:high )?noon$|^sunlight$|^bright$/, night: /^night(?: ?drive)?$|^dark$/ };
+const E2_SKIN_WORDS = "foundry|steampunk|brass|lake chart|chart|sound ?board|mixing board|high noon|noon|sunlight|bright|night ?drive|night|dark";
 const E2_NUM = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, fifteen: 15, twenty: 20, "twenty five": 25, thirty: 30, "forty five": 45, sixty: 60 };
 const e2Num = (s) => { const t = String(s || "").toLowerCase().replace("-", " ").trim(); return /^\d+(?:\.\d+)?$/.test(t) ? +t : E2_NUM[t] ?? null; };
 const e2List = (xs) => (xs.length < 2 ? xs.join("") : xs.slice(0, -1).join(", ") + " and " + xs.at(-1));
 const E2_NUMWORD = "\\d+(?:\\.\\d+)?|an?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty(?:[ -]five)?|thirty|forty[ -]five|sixty";
 
+/* How long, and what is left of the words: "2 hours", "an hour and a half", "25 min on grading". */
+function e2Dur(text) {
+  const m = new RegExp(`^(?:for |of )?(?:(half an hour)|(${E2_NUMWORD})(?:[ -]?(hours?|hrs?)(?: and a (half)| (?:and )?(\\d+)(?: ?min(?:ute)?s?)?)?|[ -]?(?:min(?:ute)?s?|m\\b)( and a half)?)?)(?= |$)\\s*(.*)$`).exec(String(text || "").trim());
+  if (!m) return null;
+  const n = e2Num(m[2]);
+  if (!m[1] && n == null) return null;
+  const mins = m[1] ? 30 : m[3] ? n * 60 + (m[4] ? 30 : +(m[5] || 0)) : n, rest = m[7].replace(/^(?:for|on|to|of) /, "");
+  // A bare number has to stand alone or be followed by "on …": "for 5", "20 on grading".
+  if (!m[1] && !m[3] && !/min|\dm\b/.test(m[0].slice(0, m[0].length - m[7].length)) && m[7] && !/^(?:for|on|to|of) /.test(m[7])) return null;
+  return { mins: Math.round(mins), rest };
+}
+
 /* [pattern, what to do]. The function returns the reply; it only runs for real. */
 const E2_COMMANDS = [
   // Timer
-  [new RegExp(`^(?:start|set|run|give me)(?: me)? (?:a |an |the )?(?:(${E2_NUMWORD})[ -]?min(?:ute)?s? )?(?:focus )?(?:timer|focus(?: session)?)(?: (?:for|of) (${E2_NUMWORD})[ -]?min(?:ute)?s?)?(?: (?:for|on|to) (.+))?$`), (m) => {
-    const mins = e2Num(m[1]) || e2Num(m[2]) || 25, label = m[3] || "";
+  [/^(?:start|set|run|give me)(?: me)?(?: up)?(?: (?:a|an|the|my|another))? ?(.*?) ?(?:focus )?(?:timer|focus(?: session)?)(?: (.+))?$/, (m, dry) => {
+    const before = m[1] ? e2Dur(m[1]) : null, after = m[2] ? e2Dur(m[2]) : null;
+    if (m[1] && (!before || before.rest)) return null;
+    const mins = (before || after)?.mins || 25, label = (after ? after.rest : (m[2] || "").replace(/^(?:for|on|to|of) /, "")).trim();
+    if (/^\d/.test(label)) return null;
+    if (mins > 180) return "The timer goes up to 3 hours.";
+    if (dry) return "ok";
     e2StartTimer(mins, e2Cap(label), e2AreaOf(label));
-    return `${mins} minutes${label ? " on " + label : ""}, starting now.`;
+    return `${e2Span(mins).replace(/ h\b/, mins < 120 ? " hour" : " hours").replace(/ min$/, mins === 1 ? " minute" : " minutes")}${label ? " on " + label : ""}, starting now.`;
   }],
   [/^(?:stop|end|cancel|finish)(?: the| my)? (?:timer|focus(?: session)?)$/, () => {
     if (e2TimerLeft() == null) return "No timer is running.";
@@ -31,11 +49,18 @@ const E2_COMMANDS = [
   // Undo
   [/^undo(?: that| it)?$/, () => (e2Undo() ? "Undone." : "There is nothing to undo.")],
   // Ice reading
-  [new RegExp(`^(?:log|record|add|save|i (?:got|have|measured)) (${E2_NUMWORD})(?: and a half| point (\\d))? ?(?:inches|inch|in)(?: of)?(?: (clear|white|snow))?(?: ice)?(?: (?:on|at) (.+))?$`), (m) => {
-    const n = e2Num(m[1]) + (/and a half/.test(m[0]) ? 0.5 : m[2] ? +m[2] / 10 : 0), clear = !/white|snow/.test(m[3] || "");
-    e2Do.ice(e2Title(m[4] || "Unnamed spot"), n, clear);
-    const r = e2Ice(n, clear);
-    return `Logged ${n} inches of ${clear ? "clear" : "white"} ice${m[4] ? " at " + e2Title(m[4]) : ""}. ${r.ok.length ? "By the DNR guide that is enough for " + r.ok.at(-1).label.toLowerCase() + ", if it is that thick everywhere you go. Keep checking as you travel." : "That is under the DNR's 4 inch minimum for walking. Stay off."}`;
+  [new RegExp(`^(log|record|add|save|i (?:got|have|measured)|measured) (${E2_NUMWORD})( and a half| point (\\d))? ?(?:inches|inch|in)\\b(.*)$`), (m, dry) => {
+    const all = m[5] || "", said = /\b(?:ice|clear|white|snow|slush)\b/.test(all.toLowerCase()), where = / (?:on|at) (.+)$/i.exec(all);
+    // "Add 3 inches to the shelf" is not about ice.
+    if (!said && !(where && /^(?:log|record|i measured|measured)$/i.test(m[1]))) return null;
+    const n = e2Num(m[2]) + (/half/.test(m[3] || "") ? 0.5 : m[4] ? +m[4] / 10 : 0);
+    const clear = /\b(?:white|snow|slush|cloudy|milky|rotten)/i.test(all) ? false : /\b(?:clear|black|blue|new)\b/i.test(all) ? true : null;
+    const lake = e2Title((where?.[1] || "").replace(/,? *(?:(?:of|and|it'?s|it is|was|all|but) )*(?:(?:good|solid|new|clear|black|blue|white|snow|snowy|slush|slushy|cloudy|milky|rotten)[, ]*)+(?:ice)?$/i, "").replace(/,? *ice$/i, "").trim());
+    if (dry) return "ok";
+    e2Do.ice(lake || "Unnamed spot", n, clear);
+    const r = e2Ice(n, clear), got = `Logged ${n} inches of ${clear == null ? "" : clear ? "clear " : "white "}ice${lake ? " at " + lake : ""}.`;
+    if (r.unknown) return `${got} ${n < 4 ? "That is under the DNR's 4 inch minimum for walking. Stay off." : "Was it clear or white? White ice counts for half, so I won't call it until you know."}`;
+    return `${got} ${clear ? "" : `White ice counts for half, so that is worth ${Math.round(r.worth * 10) / 10}. `}${r.ok.length ? "By the DNR guide that is enough for " + r.ok.at(-1).label.toLowerCase().replace("atv", "ATV") + ", if it is that thick everywhere you go. Keep checking as you travel." : "That is under the DNR's 4 inch minimum for walking. Stay off."}`;
   }],
   // Counters: "add a water", "log two people contacted", "log 20 minutes of movement"
   [new RegExp(`^(?:log|count|add|plus) (?:(${E2_NUMWORD}) )?(?:more )?(?:glass(?:es)? of |minutes? of |mins? of )?(.+)$`), (m, dry) => {
@@ -48,18 +73,22 @@ const E2_COMMANDS = [
     return `${c.name}: ${n}${c.target ? " of " + c.target : ""} today.`;
   }],
   // Goals and steps
-  [/^(?:what(?:'s| is)|tell me|give me) (?:my |the |one )?(?:next )?(?:small |tiny )?step$|^what should i (?:do|work on)(?: next| now)?$|^what(?:'s| is) next$/, () => {
-    const b = e2Board.get(), top = e2TopThree(b).find((x) => !x.done), now = e2MinutesNow();
-    const plan = e2BlocksOn(b, e2DayKey()).find((x) => x.start && e2ToMin(x.start) > now && e2ToMin(x.start) - now <= 45);
+  [/^(?:what(?:'s| is)|tell me|give me) (?:my |the |one )?(?:next )?(?:small |tiny )?step$|^what should i (?:do|work on)(?: next| now)?$|^what(?:'s| is) next$/, (m) => {
+    const b = e2Board.get(), top = e2TopThree(b).find((x) => !x.done), now = e2MinutesNow(), asksNext = /next$/.test(m[0]) && /^what(?:'s| is) next$/.test(m[0]);
+    // His own plans and the last calendar sync, so "what's next" is really what is next.
+    const kept = typeof e2FeedCache === "undefined" ? null : e2FeedCache.get().events, fresh = kept && Date.now() - kept.at < E2_FEED_KEEP_MS && Array.isArray(kept.list);
+    const day = fresh ? e2Agenda(b, kept.list.filter(Boolean), e2DayKey()) : e2BlocksOn(b, e2DayKey());
+    const plan = day.find((x) => x.start && !x.done && e2ToMin(x.start) > now && (asksNext || e2ToMin(x.start) - now <= 45));
     const g = e2PickGoal(b), parts = [];
     if (plan) parts.push(`${plan.title} is at ${e2Clock(plan.start)}, in ${e2Span(e2ToMin(plan.start) - now)}.`);
+    else if (asksNext) parts.push(fresh ? "Nothing else on the clock today." : "Nothing else timed on your board today. Your calendar isn’t loaded, so sync to be sure.");
     if (top) parts.push(`First on your list: ${top.text}.`);
     if (g?.next && !g.sample) parts.push(`Your next small step on ${g.name}: ${g.next}.`);
     return parts.length ? parts.slice(0, 2).join(" ") : "Your top 3 is empty. Tell me one thing that would make today count.";
   }],
-  [/^(?:i )?(?:did|finished|completed)(?: it| that|(?: my| the)? step)$|^(?:step )?done$|^mark (?:my |the )?step done$/, () => {
+  [/^(?:i )?(?:did|finished|completed|took)(?: my| the| that)?(?: small| next)? step$|^(?:mark )?(?:my |the )?step (?:is )?done$/, (m, dry) => {
     const g = e2PickGoal(e2Board.get());
-    if (!g?.next || g.sample) return null;
+    if (!g?.next || g.sample) return null; if (dry) return "ok";
     const n = e2Do.step(g.id); return `Nice. That is step ${n} on ${g.name}. What is the next small one?`;
   }],
   [/^(?:my |the )?next step (?:on |for )(.+?) is (?:to )?(.+)$|^set (?:my |the )?next step (?:on |for )(.+?) to (.+)$/, (m, dry) => {
@@ -68,11 +97,11 @@ const E2_COMMANDS = [
     e2Do.goal({ id: g.id, next: e2Cap(m[2] || m[4]) }, "Next step set."); return `Got it. Next on ${g.name}: ${m[2] || m[4]}.`;
   }],
   // Reading the board back
-  [/^(?:what(?:'s| is| are)|read(?: me)?)(?: on)? (?:my |the )?top (?:3|three)(?: things)?$/, () => {
+  [/^(?:remind me |tell me )?(?:what(?:'s| is| are)|read(?: me)?)(?: on| in)? (?:my |the )?top (?:3|three)(?: things)?$/, () => {
     const t = e2TopThree(e2Board.get()); const open = t.filter((x) => !x.done);
     return !t.length ? "Your top 3 is empty." : !open.length ? "All of your top 3 is done." : `${open.length} left: ${e2List(open.map((x) => x.text))}.`;
   }],
-  [/^(?:what(?:'s| is)|read(?: me)?)(?: on)? (?:my )?(?:to ?do )?list(?: today| for today)?$/, () => {
+  [/^(?:remind me |tell me )?(?:what(?:'s| is)|read(?: me)?)(?: on)? (?:my )?(?:to ?do )?list(?: today| for today)?$/, () => {
     const b = e2Board.get(), all = [...e2TopThree(b), ...e2TodayList(b)].filter((x) => !x.done);
     return all.length ? `${all.length} open. ${e2List(all.slice(0, 3).map((x) => x.text))}${all.length > 3 ? ", and more on screen" : ""}.` : "Nothing open on today’s list.";
   }],
@@ -88,10 +117,10 @@ const E2_COMMANDS = [
     return /rise|come up/.test(m[0]) ? `Sunrise${tomorrow ? " tomorrow" : ""} is ${at(s.rise)}.` : `Sunset${tomorrow ? " tomorrow" : ""} is ${at(s.set)}.`;
   }],
   // Looks and rooms
-  [/^(?:switch|change|go|turn)(?: the)?(?: skin| look| theme)?(?: to| into)?(?: the)? (.+?)(?: skin| look| theme| mode)?$|^use (?:the )?(.+?) (?:skin|look|theme)$/, (m, dry) => {
-    const say = m[1] || m[2] || "", key = Object.keys(E2_SKIN_NAMES).find((k) => E2_SKIN_NAMES[k].test(say));
-    if (!key || say.split(" ").length > 3) return null; if (dry) return "ok";
-    e2SetSkin(key); return `${E2_SKINS.find((s) => s.id === key).name} it is.`;
+  [new RegExp(`^(?:(?:switch|change)(?: the| my)?(?: skin| look| theme)? (?:to|into)|go(?: to| into)?|turn(?: to| on)?|try)(?: the)? (${E2_SKIN_WORDS})(?: (?:skin|look|theme|mode))?$|^use (?:the )?(${E2_SKIN_WORDS}) (?:skin|look|theme|mode)$`), (m, dry) => {
+    const say = (m[1] || m[2] || "").toLowerCase(), key = Object.keys(E2_SKIN_NAMES).find((k) => E2_SKIN_NAMES[k].test(say));
+    if (!key) return null; if (dry) return "ok";
+    e2SetSkin(key); return `${E2_SKINS.find((x) => x.id === key).name} it is.`;
   }],
   [/^(?:open|show(?: me)?|go to)(?: my| the)? (today|week|goals?|chat|past chats|caption studio|captions|console|mission control|google drive|drive|fareharbor|quo|wix|github)$/, (m) => {
     const h = e2Live.host, to = m[1];
@@ -101,36 +130,48 @@ const E2_COMMANDS = [
     return `Here is ${to === "goal" ? "goals" : to}.`;
   }],
   // Finishing something on the list
-  [/^(?:mark|check(?: off)?|cross off|i (?:did|finished)|finished|done with)(?: the| my)? (.+?)(?: (?:as )?(?:done|complete|finished|off))?$/, (m, dry) => {
-    const b = e2Board.get(), x = e2Find(b.items.filter((i) => !i.done), m[1]);
+  // "Check my email" is a question, so only "check off" ticks something.
+  [/^(?:mark|check off|cross off|i (?:did|finished)|finished|done with)(?: the| my)? (.+?)(?: (?:as )?(?:done|complete|finished|off))?$|^check (?:the |my )?(.+) off(?: (?:my|the) list)?$/, (m, dry) => {
+    const b = e2Board.get(), x = e2Find(b.items.filter((i) => !i.done), m[1] || m[2], undefined, 0.65);
     if (!x) return null; if (dry) return "ok";
     e2Do.toggleItem(x.id); const left = e2TopThree(e2Board.get()).filter((i) => !i.done).length;
     return `Done: ${x.text}.${x.top ? left ? ` ${left} of your top 3 left.` : " That is your whole top 3." : ""}`;
   }],
   // Adding. "Remind me" is honest about what a web page can do.
   [/^(?:make|put|set|add) (.+?) (?:in |to |on |as )(?:my )?top (?:3|three)$|^top (?:3|three): (.+)$/, (m, dry) => {
-    if (e2TopThree(e2Board.get()).length >= 3) return "Your top 3 is full. Finish or swap one first.";
-    if (dry) return "ok"; const t = m[1] || m[2]; e2Do.addLine("! " + t); return `In your top 3: ${t}.`;
+    if (e2TopThree(e2Board.get()).filter((x) => !x.done).length >= 3) return "Your top 3 is full. Finish or swap one first.";
+    if (dry) return "open"; const t = m[1] || m[2]; e2Do.addLine("! " + t); return `In your top 3: ${t}.`;
   }],
-  [/^(?:brain dump|clear my head|dump)[:,]? (.+)$/, (m) => {
+  [/^(?:brain dump|clear my head|dump)[:,]? (.+)$/, (m, dry) => {
+    if (dry) return "open";
     const made = e2Do.dump(m[1].split(/\s*(?:,|;| and then | then |\n)\s*/).join("\n"));
     return `Sorted ${made.length}. ${made.filter((x) => x.list === "blocks").length ? "The ones with a time are on your plan. " : ""}Say undo if I got it wrong.`;
   }],
-  [/^(?:note(?: to self)?|take a note|jot down)[:,]? (.+)$/, (m) => { e2Do.note(e2Cap(m[1])); return "Noted."; }],
-  [/^(?:add|remember(?: to)?|remind me(?: to)?|schedule|plan|put|i need to|don't let me forget(?: to)?) (.+?)(?: (?:to|on) (?:my |the )?(?:(?:to ?do )?list|board|calendar|plan|schedule))?$/, (m, dry) => {
-    const text = m[1];
+  [/^(?:note(?: to self)?|take a note|jot down)[:,]? (.+)$/, (m, dry) => { if (dry) return "open"; e2Do.note(e2Cap(m[1])); return "Noted."; }],
+  [/^(?:add|remember(?: to)?|remind me(?: to)?|schedule|plan|put|i need to|don't let me forget(?: to)?) (.+?)( (?:to|on) (?:my |the )?(?:(?:to ?do )?list|board|calendar|plan|schedule))?$/, (m, dry) => {
+    const text = m[1], verb = m[0].split(" ")[0], named = Boolean(m[2]), asks = /^(?:remember|remind)/i.test(verb);
     if (/^\d+(?:\.\d+)? (?:and|plus|\+|to) \d/.test(text) || text.split(" ").length > 24) return null;
-    // "Remember when we…" is conversation, and "add a paragraph" is about the last answer.
-    if (/^(?:when|what|how|who|where|why|if|that time|the time)\b/i.test(text) && /^(?:remember|add)/i.test(m[0])) return null;
-    if (/^(?:an?(?:other)? |more |some |the )?(?:more )?(?:paragraph|sentence|section|details?|examples?|bullets?|humor|emoji|sources?|slide|rows?|columns?)\b/i.test(text)) return null;
-    const verb = m[0].split(" ")[0], s = e2SortLine(text);
+    // "Remember when we…", "remind me who called", "I need to know if…" and "…can you draft it" are for the model.
+    if (!named && /^(?:about )?(?:when|what|what's|whats|how|who|who's|where|why|which|if|whether|that time|the time)\b/i.test(text)) return null;
+    if (/\b(?:can|could|would|will) you\b/i.test(text)) return null;
+    if (verb === "i" && /^(?:know|find out|figure out|understand|hear|vent|think|ask you|talk to you|look at|see (?:my|if|what|who|when|where|how))\b/i.test(text)) return null;
+    const s = e2SortLine(text), timed = s?.kind === "block" || (s && s.day !== e2DayKey());
     if (["schedule", "plan", "put"].includes(verb) && s?.kind !== "block") return null;
-    if (dry) return "ok";
-    const got = e2Do.addLine(text);
+    // "Add" is also how he edits an answer: "add a line about safety", "add hashtags", "add his number".
+    if (verb === "add" && !named && !timed) {
+      if (/^(?:it|that|this|these|those|them|his|her|their|its|more|some|another|hashtags?|emojis?|humor|sources?|details?|examples?|bullets?|punctuation)\b/i.test(text)) return null;
+      if (/^(?:an?|the|one|two|three|\d+)(?: \w+)? (?:paragraph|sentence|section|detail|example|bullet|line|joke|title|heading|header|greeting|closing|intro|summary|slide|row|column|table|question|link|photo|caption|hook|call to action|point|word|hashtag|emoji|source)s?\b/i.test(text)) return null;
+      // Mid-conversation, a bare "add…" is about what is on screen unless he names the list.
+      if (e2Live.host?.chatMsgs?.some((x) => x.role === "assistant" && !x.local) && Date.now() - (e2Live.host.chatMsgs.at(-1)?.at || Date.now()) < 600000) return null;
+    }
+    if (dry) return "open";
+    // "To my calendar" with a day and no hour is an all-day plan, not a to-do.
+    const got = /calendar|plan|schedule/i.test(m[2] || "") && s?.kind === "item" && timed ? { list: "blocks", rec: { id: e2Uid(), title: s.text, day: s.day, start: null, end: null, area: s.area } } : e2Do.addLine(text);
     if (!got) return null;
+    if (!e2Board.get()[got.list].some((x) => x.id === got.rec.id)) e2Do.block(got.rec, `Planned: ${got.rec.title}, ${e2DayLabel(got.rec.day)}.`);
     const cal = /\bcalendar\b/.test(m[0]) ? " I can’t write to Google Calendar, so tap Add to Google on that plan to put it there." : "";
-    if (got.list === "blocks") return `On your board: ${got.rec.title}, ${e2DayLabel(got.rec.day).toLowerCase().replace(/^(mon|tue|wed|thu|fri|sat|sun)/, (d) => e2Cap(d))}${got.rec.start ? " at " + e2Clock(got.rec.start) : ""}.${cal || (verb === "remind" ? " I can’t ring your phone, so add it to Google if you want an alert." : "")}`;
-    return `Added: ${got.rec.text}.${cal}`;
+    if (got.list === "blocks") return `On your board: ${got.rec.title}, ${e2DayLabel(got.rec.day).toLowerCase().replace(/^(mon|tue|wed|thu|fri|sat|sun)/, (d) => e2Cap(d)).replace(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\b/, (d) => e2Cap(d))}${got.rec.start ? " at " + e2Clock(got.rec.start) : ""}.${cal || (asks ? " I can’t ring your phone, so add it to Google if you want an alert." : "")}`;
+    return `Added: ${got.rec.text}${got.rec.day && got.rec.day !== e2DayKey() ? `, for ${e2DayLabel(got.rec.day).replace("Tomorrow", "tomorrow")}` : ""}.${s?.once ? " I can only repeat by day of the week, so it is on today’s list once." : ""}${cal}`;
   }],
 ];
 const e2Title = (s) => String(s).trim().replace(/\b[a-z]/g, (c) => c.toUpperCase());
@@ -140,7 +181,6 @@ function e2Intent(q, { dry = false } = {}) {
   if (!heard || heard.length > 600) return null;
   // A question about the world or a request to write something is never a command.
   const text = heard.replace(/[’‘]/g, "'").replace(/^(?:hey |ok(?:ay)? |hi )?(?:ember[, ]+)?(?:(?:can|could|would|will) you )?(?:please )?/i, "").replace(/(?:,? please| for me)?[.!?\s]*$/i, "");
-  if (/^(?:add|remember)\b.{0,40}\b(?:email|calendar event|invoice)\b.*\?$/i.test(heard)) return null;
   const low = text.toLowerCase();
   for (const [re, run] of E2_COMMANDS) {
     const m = re.exec(low);
@@ -149,11 +189,14 @@ function e2Intent(q, { dry = false } = {}) {
     const kept = new RegExp(re.source, "i").exec(text) || m;
     kept[0] = m[0];
     if (dry) {
-      if (run.length > 1) { const r = run(kept, true); if (r) return { reply: r }; continue; }
-      return { reply: "ok" };
+      // open: his own words are being saved, so he may still be adding to them.
+      if (run.length > 1) { const r = run(kept, true); if (r) return { reply: r, open: r === "open" }; continue; }
+      return { reply: "ok", open: false };
     }
     let reply = null;
+    const board = e2Board.get();
     try { reply = run(kept, false); } catch (e) { reply = null; }
+    if (reply && e2Board.get() !== board && !e2Board.saved()) reply = "This browser would not save that. Its storage may be full or blocked.";
     if (reply) return { reply };
   }
   return null;
@@ -195,11 +238,18 @@ const E2_ACTIONS = {
   },
   note: (v) => { const t = e2Clip(v, 1000); if (!t) return null; e2Do.note(t); return "Saved a note"; },
 };
+// Did he ask for something to be kept? Without that, action lines are dropped, not run.
+const e2AskedToSave = (q) => /\b(?:add|save|keep|note|remember|remind|plan|schedule|put|list|block|step|steps|track|log|write (?:it|that|this) down|jot|forget|to-?dos?|goals?|break|board|calendar|task|tasks)\b/i.test(String(q || ""));
 function e2TakeActions(raw, { run = false } = {}) {
-  const text = String(raw || ""), at = text.search(/^[ \t]*@@/m);
-  if (at < 0) return { text, done: [] };
+  // Only the last lines of a reply count. The same words quoted higher up, from an email
+  // or a page, are just text.
+  const text = String(raw || ""), lines = text.split("\n");
+  let from = lines.length;
+  while (from > 0 && (!lines[from - 1].trim() || /^\s*@@[a-z]+\b/i.test(lines[from - 1]))) from--;
+  const tail = lines.slice(from).filter((l) => l.trim()), at = lines.slice(0, from).join("\n").length;
+  if (!tail.length) return { text, done: [] };
   const done = [];
-  if (run) for (const line of text.slice(at).split("\n").slice(0, 12)) {
+  if (run) for (const line of tail.slice(0, 12)) {
     const m = /^\s*@@(add|block|step|note):\s*(.+)$/i.exec(line);
     if (!m || done.length >= 6) continue;
     const r = E2_ACTIONS[m[1].toLowerCase()](m[2].trim());

@@ -77,17 +77,17 @@ function E2ClassTool({ host, onClose }) {
 }
 
 function E2IceTool({ onClose }) {
-  const b = useE2(e2Board), last = [...b.ice].sort((x, y) => y.t - x.t), [f, setF] = useState({ lake: last[0]?.lake || "", inches: "", clear: true });
+  const b = useE2(e2Board), last = [...b.ice].sort((x, y) => y.t - x.t), [f, setF] = useState({ lake: last[0]?.lake || "", inches: "", clear: null });
   const n = parseFloat(f.inches), r = Number.isFinite(n) && n > 0 ? e2Ice(n, f.clear) : null;
   return <E2Sheet title="Ice check" onClose={onClose}>
     <div className="e2-row2"><label className="e2-field"><span>Lake and spot</span><input className="e2-in" value={f.lake} placeholder="Public access, north side" onChange={(e) => setF({ ...f, lake: e.target.value })} /></label>
       <label className="e2-field"><span>Inches measured</span><input className="e2-in" type="number" inputMode="decimal" min="0" max="60" step="0.5" value={f.inches} onChange={(e) => setF({ ...f, inches: e.target.value })} /></label></div>
     <div className="e2-seg" role="group" aria-label="Kind of ice">{[[true, "New, clear ice"], [false, "White or snow ice"]].map(([k, l]) => <button key={l} type="button" aria-pressed={f.clear === k} onClick={() => setF({ ...f, clear: k })}>{l}</button>)}</div>
-    {r && <p className={`e2-ice-say ${r.ok.length ? "" : "no"}`} role="status"><strong>{r.line}</strong>{!f.clear && ` White ice counts as about half: ${Math.round(r.worth * 10) / 10} inches.`}</p>}
-    <ul className="e2-ice-steps">{E2_ICE_STEPS.map((s) => <li key={s.label} className={r && r.worth >= s.min ? "ok" : ""}><b>{s.range || s.min} in</b>{s.label}</li>)}</ul>
-    <div className="e2-acts"><E2Btn go disabled={!r} onClick={() => { e2Do.ice(f.lake || "Unnamed spot", n, f.clear); setF({ ...f, inches: "" }); }}>Save the reading</E2Btn><a className="e2-btn" href={E2_ICE_URL} target="_blank" rel="noopener noreferrer">DNR ice guide</a></div>
-    <p className="e2-fine">Minimums are the Minnesota DNR’s for new, clear ice. One hole says nothing about the next one: check every 150 feet. The DNR gives no single figure for cars and trucks, so Ember doesn’t either.</p>
-    {last.length > 0 && <ul className="e2-list">{last.slice(0, 8).map((x) => <li key={x.id} className="e2-item"><div className="e2-item-text"><strong>{x.inches} in {x.clear ? "clear" : "white"}</strong> {x.lake} <small>{e2DayLabel(e2DayKey(x.t))}</small></div><E2Btn small quiet icon="trash" label={`Remove the ${x.lake} reading`} onClick={() => e2Do.drop("ice", x.id)} /></li>)}</ul>}
+    {r && <p className={`e2-ice-say ${r.ok.length ? "" : "no"}`} role="status"><strong>{r.line}</strong>{f.clear === false && ` White ice counts as about half: ${Math.round(r.worth * 10) / 10} inches.`}</p>}
+    <ul className="e2-ice-steps">{E2_ICE_STEPS.map((s) => <li key={s.label} className={r && !r.unknown && r.worth >= s.min ? "ok" : ""}><b>{s.range || s.min} in</b>{s.label}</li>)}</ul>
+    <div className="e2-acts"><E2Btn go disabled={!r || f.clear == null} onClick={() => { e2Do.ice(f.lake || "Unnamed spot", n, f.clear); setF({ ...f, inches: "" }); }}>Save the reading</E2Btn><a className="e2-btn" href={E2_ICE_URL} target="_blank" rel="noopener noreferrer">DNR ice guide</a></div>
+    <p className="e2-fine">Minimums are the Minnesota DNR’s for new, clear ice. One hole says nothing about the next one: check every 150 feet. Cars, trucks and wheelhouses go by weight, so use the DNR chart for those.</p>
+    {last.length > 0 && <ul className="e2-list">{last.slice(0, 8).map((x) => <li key={x.id} className="e2-item"><div className="e2-item-text"><strong>{x.inches} in{x.clear == null ? "" : x.clear ? " clear" : " white"}</strong> {x.lake} <small>{e2DayLabel(e2DayKey(x.t))}</small></div><E2Btn small quiet icon="trash" label={`Remove the ${x.lake} reading`} onClick={() => e2Do.drop("ice", x.id)} /></li>)}</ul>}
   </E2Sheet>;
 }
 

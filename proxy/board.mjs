@@ -7,6 +7,7 @@
 //   {op:"get"}              -> 200 {rev, board, at}       (rev 0, board null when empty)
 //   {op:"put", rev, board}  -> 200 {rev, at}              rev = the revision being replaced
 //                           -> 409 {rev, board, at}       someone else saved first; merge, then put again
+// Without a signed-in person: 401 {error:"not_signed_in"}.
 // Without the EMBER_BOARD KV binding: 503 {error:"not_configured"} and the page keeps
 // working from its own device storage.
 //
@@ -22,9 +23,21 @@ export const BOARD_BODY_BYTES = BOARD_MAX_BYTES + 1024;
 const bytes = (text) => new TextEncoder().encode(text).byteLength;
 const isRecord = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
 
+// Access sets both headers. The token's own email is read only when the plain header is
+// missing; it is not verified here, because Access already did that before letting it in.
+function signedInAs(request) {
+  const plain = (request.headers.get("cf-access-authenticated-user-email") || "").trim().toLowerCase();
+  if (plain) return plain;
+  try {
+    const part = (request.headers.get("cf-access-jwt-assertion") || "").split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    const email = JSON.parse(atob(part)).email;
+    return typeof email === "string" ? email.trim().toLowerCase() : "";
+  } catch { return ""; }
+}
+
 export async function boardKey(request) {
-  const email = (request.headers.get("cf-access-authenticated-user-email") || "").trim().toLowerCase();
-  if (!email) return "board:default";
+  const email = signedInAs(request);
+  if (!email) return null;
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(email));
   return "board:" + Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
 }
@@ -53,6 +66,8 @@ export async function handleBoard(request, body, env, cors, now = Date.now()) {
   }
   try {
     const key = await boardKey(request);
+    // Nobody signed in means nobody's board. This only happens if Access stops covering Ember.
+    if (!key) return reply({ error: "not_signed_in" }, 401);
     const current = stored(await kv.get(key));
     if (body.op === "get") return reply(current);
     if (body.rev !== current.rev) return reply(current, 409);

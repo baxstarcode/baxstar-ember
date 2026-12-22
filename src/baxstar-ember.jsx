@@ -1019,20 +1019,39 @@ function liveDataNeeds(text, context = []) {
   const plain = WEATHER_Q.test(text) ? text.replace(DAY_WORDS, " ") : text;
   return [...new Set([first, ...LIVE_DATA.filter(([, re]) => re.test(plain)).map(([label]) => label)])];
 }
+// Looser signs that the answer is in an account: "who am I fishing with tomorrow", "has
+// Dan written back". These only attach a connector, so the model can look without asking
+// first; unlike a need above, they never hold the answer or refuse one.
+const LIKELY_DATA = [
+  [["calendar"], /\b(?:do|am|are|have|did|will|can|could|should|when|where|what|who|how)\b[^.?!]{0,30}\b(?:i|we|i'm|we're)\b[^.?!]{0,45}\b(?:today|tonight|tomorrow|yesterday|this (?:morning|afternoon|evening|week|weekend|month)|next (?:week|weekend|month)|(?:sun|mon|tues|wednes|thurs|fri|satur)day)\b/i],
+  [["calendar"], /\bwhen(?:'s| is| are| do| does) (?:my|our|the)\b|\bhow many (?:\w+ ){0,2}(?:trips?|rentals?|bookings?|guests?|clients?|classes|jobs?|houses?|turnovers?)\b/i],
+  [["email", "calls and texts"], /\b(?:did|has|have|hear|heard|get|got|any(?:one|body|thing)?|is|was)\b[^.?!]{0,45}\b(?:back|repl(?:y|ied)|respond(?:ed)?|answer(?:ed)?|sent|send|confirm(?:ed)?|written|write|wrote|reach(?:ed)? out|message|messaged)\b/i],
+  [["email"], /\be-?mail(?:ed|ing)\b/i],
+  [["calls and texts"], /\b(?:called|calling)\b|\b(?:leave|left) (?:me )?(?:a |any )?(?:message|voicemail)/i],
+  [["files"], /\b(?:our|my) (?:[\w-]+ ){0,2}(?:polic(?:y|ies)|pric(?:e|es|ing)|rates?|contract|waiver|runbook|proposal|agreement|insurance|checklist|spec|registry)\b|\bpricing engine\b|\bsource of truth\b/i],
+];
+const ASKS_FOR_WORDS = /^\s*(?:(?:please|can you|could you|help me)\s+)*(?:draft|write|compose|rewrite|reword|polish|proofread|translate|explain|define|how (?:do|can|would|should) (?:i|you)|what is an?)\b/i;
+const likelyNeeds = (text) => ASKS_FOR_WORDS.test(text) || WEATHER_Q.test(text) ? [] : [...new Set(LIKELY_DATA.flatMap(([needs, re]) => (re.test(text) ? needs : [])))];
+// "Nothing tomorrow" and "not yet" are facts about his accounts too.
+const LIVE_NOTHING = /\b(?:wide open|you(?:'re| are) (?:free|clear|off|open)|nothing (?:on|going|scheduled|booked|planned|yet|new)|not yet|no one has|nobody has|no word|(?:has|have)n[’']t (?:replied|answered|written|called|sent|confirmed))\b/i;
 /* VOICE 2.0 TEXT RULES — START (unit tested from source by .devtest/voice-2.test.mjs) */
 const LOOKUP_NEED = { calendar: "calendar", email: "email", calls: "calls and texts", texts: "calls and texts", files: "files" };
 const lookupNeed = (text) => LOOKUP_NEED[/\[\[\s*LOOKUP\s*:\s*(calendar|email|calls|texts|files)\b/i.exec(text)?.[1]?.toLowerCase()] || null;
-// What a reader or listener may have of a reply. Cut from the first line that starts
-// with "@@" (board actions) and from a lookup marker. While the reply is still
-// arriving, the first characters of either one are held back too.
+// What a reader or listener may have of a reply. The board actions at its very end
+// ("@@add: …") and a lookup marker are cut. The same characters higher up, in quoted
+// mail or a code diff, are part of the answer. While the reply is still arriving, the
+// first characters of either one are held back too.
 function visibleReply(raw, final = false) {
   let text = String(raw);
-  const action = /(^|\n)[ \t]*@@/.exec(text);
-  if (action) text = text.slice(0, action.index);
+  const lines = text.split("\n");
+  let keep = lines.length;
+  while (keep > 0 && (!lines[keep - 1].trim() || /^[ \t]*@@[a-z]+\b/i.test(lines[keep - 1]) || (!final && keep === lines.length && /^[ \t]*@(?:@\w*)?$/.test(lines[keep - 1])))) keep--;
+  const action = lines.slice(keep).some((line) => line.trim());
+  if (action) text = lines.slice(0, keep).join("\n");
   const marker = text.search(/\[\[\s*LOOKUP\b/i);
   if (marker >= 0) text = text.slice(0, marker);
   if (final || action || marker >= 0) return text;
-  return text.replace(/(?:^|\n)[ \t]*@$|\[(?:\[\s*(?:L(?:O(?:O(?:K(?:U)?)?)?)?)?)?$/i, "");
+  return text.replace(/\[(?:\[\s*(?:L(?:O(?:O(?:K(?:U)?)?)?)?)?)?$/i, "");
 }
 // Which model answers out loud. "auto" is Sonnet at Low, the quick one, unless he asks
 // for more thought; then it is the model and effort picked for typed chat. "same" is his
@@ -1052,7 +1071,7 @@ function voiceModel(text, { brain, fast, model, effort }) {
 // tomorrow" and too short after "I need to call Mike and". Words that cannot end a
 // sentence wait longer, a finished question or request goes sooner. Recognizers often
 // leave punctuation out, so the words decide first.
-const PAUSE_DONE_MS = 800, PAUSE_MS = 1100, PAUSE_MORE_MS = 1900;
+const PAUSE_DONE_MS = 800, PAUSE_MS = 1100, PAUSE_SAVE_MS = 1500, PAUSE_MORE_MS = 1900;
 const OPEN_END = /(?:^|\s)(?:and|but|because|cause|or|so|if|when|while|until|unless|although|though|than|then|plus|also|the|a|an|my|your|our|his|her|their|its|this next|i|i'm|im|we|they|um|umm|uh|uhh|er|erm|hmm|like|well|you know|i mean|kind of|sort of|let me see|let's see)$/;
 const LEAN_END = /(?:^|\s)(?:to|with|for|of|at|from|in|on|into|about|by|as|between|around|near)$/;
 const QUESTION_START = /^(?:what|whats|what's|when|whens|when's|where|wheres|where's|who|whos|who's|whose|why|how|hows|how's|which|is|are|am|was|were|do|does|did|can|could|will|would|should|have|has|had|any|anything|anyone)\b/;
@@ -1868,10 +1887,10 @@ function showVoiceFace() {
   }
   face.scrollIntoView({ block: "center", behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? "instant" : "smooth" });
 }
-function useEmberVoice({ onSend, onSpeculate, onDraft, blocked, enabled, spokenVoice, fast = true, talkOver = false }) {
+function useEmberVoice({ onSend, onSpeculate, saves, onDraft, blocked, enabled, spokenVoice, fast = true, talkOver = false }) {
   const [state, setState] = useState({ ear: "ready", open: false, conversation: false, phase: "idle", note: "Tap the mouth to talk.", draft: "", answer: "", phrase: "", phraseKey: 0, wake: "off", audioReady: false, partial: false });
   const audioRef = useRef(null), options = useRef(null);
-  options.current = { onSend, onSpeculate, onDraft, blocked, enabled, spokenVoice, fast, talkOver };
+  options.current = { onSend, onSpeculate, saves, onDraft, blocked, enabled, spokenVoice, fast, talkOver };
   const voiceName = () => ELEVENLABS_VOICES.get(options.current.spokenVoice) || "Aria";
   function verifySpeechResponse(response) {
     const status = response.status;
@@ -2151,7 +2170,9 @@ function useEmberVoice({ onSend, onSpeculate, onDraft, blocked, enabled, spokenV
       patch({ draft: c.draft, partial: c.partial });
       if (c.spec && c.spec !== c.draft.trim()) dropSpeculation();
       if (c.mic === "listening" && words && !results.some(r => !r.isFinal) && changed.some(r => r.isFinal) && !(adopted && HOLD_ONLY.test(words))) {
-        const pause = options.current.fast ? voicePause(c.draft) : PAUSE_MS;
+        // Words that would be saved as they are ("remind me to call Mike…") get longer, in
+        // case "…tomorrow at 3" is still coming.
+        const pause = Math.max(options.current.fast ? voicePause(c.draft) : PAUSE_MS, options.current.saves?.(c.draft.trim()) ? PAUSE_SAVE_MS : 0);
         if (c.trace) c.trace.pauseMs = pause;
         timer("grace", finish, pause);
         if (options.current.fast && !c.spec) timer("spec", speculate, SPEC_DELAY_MS);
@@ -2823,7 +2844,7 @@ export default function BaxstarEmber() {
   // Chrome's echo cancellation can take her voice out of it; elsewhere it is his choice.
   const [talkOver, setTalkOver] = useState(() => talkOverDefault() ? "on" : "off");
   const [chatReady, setChatReady] = useState(false);
-  const voice = useEmberVoice({ spokenVoice, onSend: sendCommand, onSpeculate: speculateTurn, onDraft: (words) => setCommand((typed) => typed.trim() ? `${typed.trim()} ${words}` : words), blocked: thinking || !chatReady, enabled: view === "ops" || e2IsNew(view), fast: voiceFast, talkOver: talkOver === "on" });
+  const voice = useEmberVoice({ spokenVoice, onSend: sendCommand, onSpeculate: speculateTurn, saves: (words) => Boolean(e2Intent(words, { dry: true })?.open), onDraft: (words) => setCommand((typed) => typed.trim() ? `${typed.trim()} ${words}` : words), blocked: thinking || !chatReady, enabled: view === "ops" || e2IsNew(view), fast: voiceFast, talkOver: talkOver === "on" });
   const [chatError, setChatError] = useState("");
   const [chatConnectors, setChatConnectors] = useState("");
   const [chatFeedback, setChatFeedback] = useState("");
@@ -2968,8 +2989,12 @@ export default function BaxstarEmber() {
         }
         if (ELEVENLABS_VOICES.has(prefs.spokenVoice)) setSpokenVoice(prefs.spokenVoice);
         if (typeof prefs.voiceFast === "boolean") setVoiceFast(prefs.voiceFast);
-        if (VOICE_BRAINS.includes(prefs.voiceBrain)) setVoiceBrain(prefs.voiceBrain);
-        if (["on", "off"].includes(prefs.talkOver)) setTalkOver(prefs.talkOver);
+        // Ember 1.0 rewrites this record without the two newer voice choices, so they are
+        // also kept on their own.
+        const own = await load("ember2-voice") || {};
+        const brain = prefs.voiceBrain || own.voiceBrain, over = prefs.talkOver || own.talkOver;
+        if (VOICE_BRAINS.includes(brain)) setVoiceBrain(brain);
+        if (["on", "off"].includes(over)) setTalkOver(over);
         if (prefs.revToday && typeof prefs.revToday.n === "number" && typeof prefs.revToday.d === "string") setRevToday(prefs.revToday);
         if (prefs.lake) setLake(prefs.lake);
         if (prefs.postWindow) setPostTime(toPostTime(prefs.postWindow));
@@ -3086,6 +3111,7 @@ export default function BaxstarEmber() {
   useEffect(() => { if (chatReady) saveChat(chatMsgs); }, [chatMsgs, chatReady]);
   useEffect(() => { if (hydrated.current) persist("ember-drive", driveMsgs.slice(-24)); }, [driveMsgs]);
   useEffect(() => {
+    if (hydrated.current) persist("ember2-voice", { voiceBrain, talkOver });
     if (hydrated.current) persist("ember-prefs", { v: PREFS_V, surfaces, chatModel: MODEL_PREVIOUS[chatModel] || chatModel, chatEffort, voiceFast, voiceBrain, talkOver, spokenVoice, lake, postWindow: postTime, studioTool, coreMode, revToday });
   }, [surfaces, chatModel, chatEffort, voiceFast, voiceBrain, talkOver, spokenVoice, lake, postTime, studioTool, coreMode, revToday]);
   async function saveBg(next) {
@@ -3210,7 +3236,10 @@ export default function BaxstarEmber() {
     // Only a spoken turn with Fast replies on is trimmed. A lookup asked for by marker
     // gets exactly that connector.
     const trimmed = spoken && voiceFast;
-    const servers = !trimmed ? MCP_SERVERS : serversForNeeds(lookup ? [lookup] : liveDataNeeds(q, context));
+    const likely = trimmed ? likelyNeeds(q) : [];
+    // A second look keeps the first one's connectors, so "my calendar, and has Dan
+    // confirmed" can still answer both halves.
+    const servers = !trimmed ? MCP_SERVERS : serversForNeeds([...liveDataNeeds(q, context), ...likely, ...(lookup ? [lookup] : [])]);
     const mayAsk = trimmed && !lookup && !wantsWeb && !webQuestion;
     const marker = "reply with only one of these markers and nothing else: [[LOOKUP:calendar]], [[LOOKUP:email]], [[LOOKUP:calls]] or [[LOOKUP:files]]. Ember then attaches that connector and asks you again.";
     const attached = !trimmed ? "" : servers.length
@@ -3228,7 +3257,7 @@ export default function BaxstarEmber() {
     if (deep) messages[0].content += "\nDeep search: Brady asked for a thorough look at public sources. Search several ways, open the strongest original sources, and compare what they say. Lead with the answer, then what supports it, where sources disagree, and what you could not confirm.";
     if (wantsWeb) messages[0].content += "\nUse a public web tool this turn. Report an unsuccessful lookup frankly instead of answering from memory.";
     if (need === "files") messages[0].content += "\nGoogle Docs are available through the attached read-only Google Drive tools, subject to the connected account's permissions. Use search_files or get_file_metadata to locate the requested document, then read_file_content before summarizing its contents. A search hit alone is not a document read. Test the requested read before saying access is unavailable; report an actual tool failure honestly. This Ember app has no Zapier chat connector: use Drive directly and never claim you used Zapier. You cannot create, edit or share documents.";
-    return { messages, need, wantsWeb, webQuestion, mayAsk, model: brain.model, effort: brain.effort, servers,
+    return { messages, need, likely: likely.length > 0, wantsWeb, webQuestion, mayAsk, model: brain.model, effort: brain.effort, servers,
       options: { research: deep ? "deep" : true, useTools: true, servers, model: brain.model, effort: EFFORT[brain.effort]?.api, maxTokens: deep ? 16000 : EFFORT[brain.effort]?.budget } };
   }
 
@@ -3431,7 +3460,7 @@ export default function BaxstarEmber() {
         // Still no lookup and the reply states facts: say so instead.
         guard = "refused"; answer = liveMissLine(need);
         resp = { ...resp, content: [{ type: "text", text: answer }] };
-      } else if (!need && !deep && !toolResults(resp) && LIVE_CLAIM.test(answer) && !HONEST_MISS.test(answer)) {
+      } else if (!need && !deep && !toolResults(resp) && (LIVE_CLAIM.test(answer) || (plan.likely && LIVE_NOTHING.test(answer))) && !HONEST_MISS.test(answer)) {
         guard = "caveat"; answer += "\n\n" + LIVE_CAVEAT;
         resp = { ...resp, content: [{ type: "text", text: answer }] };
       }
@@ -3463,7 +3492,10 @@ export default function BaxstarEmber() {
       // Board actions. An answer that a check above replaced takes its actions with it.
       let done = [];
       if (raw.trim() && (!written || answer.includes(written))) {
-        const took = e2TakeActions(raw, { run: true }) || {};
+        // Only if his own words asked for something to be kept, and once: "Try again" on an
+        // answer that already saved does not save twice.
+        const savedBefore = retryId && current.slice(retryIndex + 1).some((m) => m.actions?.length);
+        const took = e2TakeActions(raw, { run: !savedBefore && e2AskedToSave(q) }) || {};
         done = Array.isArray(took.done) ? took.done : [];
         const kept = typeof took.text === "string" ? took.text.trim() : written;
         answer = written ? answer.replace(written, () => kept) : kept || answer;
@@ -7631,8 +7663,8 @@ function GraphOverlay({ open, onClose }) {
     const previous = document.activeElement;
     // Everything behind the dialog goes inert: Tab cannot wander onto the dashboard
     // and screen readers stay in the dialog.
-    const shell = document.querySelector(".ember-shell");
-    shell?.setAttribute("inert", "");
+    const shell = [...document.querySelectorAll(".ember-shell, .e2")];
+    shell.forEach((el) => el.setAttribute("inert", ""));
     closeRef.current?.focus();
     const onKey = (e) => { if (e.key === "Escape") onClose(); };
     window.addEventListener("keydown", onKey);
@@ -7641,7 +7673,7 @@ function GraphOverlay({ open, onClose }) {
     return () => {
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = overflow;
-      shell?.removeAttribute("inert");
+      shell.forEach((el) => el.removeAttribute("inert"));
       previous?.focus?.();
     };
   }, [open, onClose]);
@@ -7674,8 +7706,8 @@ function SignalOverlay({ open, onClose }) {
   useEffect(() => {
     if (!open) return undefined;
     const previous = document.activeElement;
-    const shell = document.querySelector(".ember-shell");
-    shell?.setAttribute("inert", "");
+    const shell = [...document.querySelectorAll(".ember-shell, .e2")];
+    shell.forEach((el) => el.setAttribute("inert", ""));
     closeRef.current?.focus();
     // Escape inside the frame is relayed by the page itself (ember-signal-close).
     const onKey = (e) => { if (e.key === "Escape") onClose(); };
@@ -7685,7 +7717,7 @@ function SignalOverlay({ open, onClose }) {
     return () => {
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = overflow;
-      shell?.removeAttribute("inert");
+      shell.forEach((el) => el.removeAttribute("inert"));
       previous?.focus?.();
     };
   }, [open, onClose]);

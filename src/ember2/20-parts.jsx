@@ -52,6 +52,17 @@ function E2AreaPick({ value, onChange, label = "Area" }) {
     <select value={value || ""} onChange={(e) => onChange(e.target.value || null)}><option value="">Unsorted</option>{b.areas.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</select></label>;
 }
 
+/* If one block meets something it cannot draw, that block says so and the rest stays up. */
+class E2Guard extends React.Component {
+  constructor(p) { super(p); this.state = { bad: false }; }
+  static getDerivedStateFromError() { return { bad: true }; }
+  componentDidCatch(e) { console.warn("Ember block stopped:", e?.message); }
+  render() {
+    if (!this.state.bad) return this.props.children;
+    return <section className="e2-block" role="alert"><p>{this.props.what || "This part"} could not be drawn. Your saved work is untouched.</p><div className="e2-acts"><E2Btn small onClick={() => this.setState({ bad: false })}>Try again</E2Btn></div></section>;
+  }
+}
+
 /* A block of the page. `name` places it on the skin's grid. */
 function E2Block({ name, title, note, action, children, className = "", as: Tag = "section" }) {
   const id = `e2-${name}`;

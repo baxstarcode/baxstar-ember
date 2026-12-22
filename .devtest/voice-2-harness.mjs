@@ -32,6 +32,9 @@ export const pure = new Function(slice("const MODELS = [", "// Background preset
 // The first-clip rule lives inside the hook beside the spoken cap it must agree with.
 export const { clipEnd } = new Function(slice("  const TURN_SENTENCES", "  function feedSpeech(") + "; return { clipEnd };")();
 
+// The connectors a spoken question would attach.
+pure.connectorsFor = new Function(slice("const MCP_SERVERS = [", "/* VOICE 2.0 TEXT RULES — START") + "; return (q) => serversForNeeds([...liveDataNeeds(q), ...likelyNeeds(q)]).map((s) => s.name);")();
+
 export const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 export const MAC_CHROME = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36";
 export const LINUX_CHROME = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36";
@@ -121,6 +124,7 @@ export async function mount({ userAgent = LINUX_CHROME, provider, ttsMs = 5, sec
     window: win, document: doc, navigator: nav, location: { hostname: "ember.baxstarfishing.com" }, fetch: fakeFetch, matchMedia: () => ({ matches: false }), innerHeight: 900,
     URL: Object.assign(function (...a) { return new URL(...a); }, { createObjectURL: () => "blob:clip", revokeObjectURL() {} }),
     useState, useRef, useEffect, e2Intent, e2BoardContext: () => "BOARD CONTEXT", E2_ACTION_RULES: "ACTION RULES", e2IsNew: (v) => ["today", "week", "goals", "ask"].includes(v),
+    e2AskedToSave: () => true,
     e2TakeActions: (raw) => ({ text: raw.split("\n").filter((l) => !l.trim().startsWith("@@")).join("\n").trim(), done: raw.split("\n").filter((l) => l.trim().startsWith("@@")).map((l) => l.trim().slice(2).trim()) }),
     bradyContext: () => "CONTEXT", weatherContext: () => "", weatherAge: () => 0, loadWeather: async () => {}, API_ENDPOINT: "/api/messages",
     persist: (key, value) => storage.set(key, JSON.parse(JSON.stringify(value))), degradedChatNote: () => "degraded", PREFS: prefs,

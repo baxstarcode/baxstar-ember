@@ -13,7 +13,7 @@ function E2SyncPanel() {
   const s = useE2(e2Settings), y = useE2Sync(), [note, setNote] = useState(""), file = useRef(null);
   const say = !s.sync ? "Off. This board lives only in this browser, on this device. Another phone or computer has its own." : y.state === "on" ? `On. Last matched ${e2AgoText(y.at)}. A copy sits in your own Cloudflare storage behind your Ember sign-in.` : y.state === "working" ? "Matching boards…" : y.note || "Waiting to match.";
   const save = () => { const url = URL.createObjectURL(new Blob([JSON.stringify(e2Board.get(), null, 2)], { type: "application/json" })), a = document.createElement("a"); a.href = url; a.download = `ember-board-${e2DayKey()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 4000); };
-  const load = async (f) => { if (!f) return; try { const got = e2ValidBoard(JSON.parse(await f.text())); if (!got) throw 0; e2Change((b) => e2Merge(b, got), "Board file added to this one."); setNote(""); } catch { setNote("That file isn’t an Ember board."); } };
+  const load = async (f) => { if (!f) return; try { const got = e2ValidBoard(JSON.parse(await f.text())); if (!got) throw 0; e2Change((b) => e2Restore(b, got), "Board file added to this one."); setNote(""); } catch { setNote("That file isn’t an Ember board."); } };
   return <>
     <E2Switch on={Boolean(s.sync)} onChange={(on) => { e2Settings.set((x) => ({ ...x, sync: on })); if (on) e2SyncNow(); else e2SyncPatch({ state: "off", note: "" }); }}>Match my phone and computer</E2Switch>
     <p className="e2-fine" role="status">{say}</p>

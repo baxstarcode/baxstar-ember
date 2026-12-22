@@ -24,7 +24,7 @@ html.e2-locked, html.e2-locked body { overflow:hidden; } html.e2-locked .e2-orb 
 .e2-skip:focus { top:12px; }
 .e2-i { display:block; flex:none; }
 .e2-backdrop { position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
-.e2-main { position:relative; z-index:1; max-width:1480px; margin:0 auto; padding:0 14px; outline:none; }
+.e2-main { position:relative; max-width:1480px; margin:0 auto; padding:0 14px; outline:none; }
 
 /* top bar */
 .e2-top { position:sticky; top:0; z-index:30; display:flex; align-items:center; gap:10px; padding:calc(8px + env(safe-area-inset-top)) 14px 8px; background:var(--e-bar); border-bottom:1px solid var(--e-line); }
@@ -75,7 +75,7 @@ html.e2-locked, html.e2-locked body { overflow:hidden; } html.e2-locked .e2-orb 
 .e2-check { flex:none; width:44px; height:44px; display:grid; place-items:center; margin:-6px -4px -6px -10px; } .e2-check span { width:26px; height:26px; border-radius:var(--e-ck,50%); border:2px solid var(--e-ck-c,var(--e-soft)); display:grid; place-items:center; } .e2-check svg { opacity:0; }
 .e2-check[aria-checked="true"] span { background:var(--e-ok); border-color:var(--e-ok); color:var(--e-ok-ink,#fff); } .e2-check[aria-checked="true"] svg { opacity:1; }
 .e2-edit { display:block; width:100%; min-height:32px; padding:4px 0; border-radius:4px; overflow-wrap:anywhere; } .e2-edit.empty { color:var(--e-soft); } .e2-edit small { display:block; font-size:14px; color:var(--e-soft); }
-.e2-pick { display:inline-flex; align-items:center; gap:7px; min-height:36px; padding:0 10px; border:1px solid var(--e-line); border-radius:var(--e-br,10px); background:var(--e-key); } .e2-pick select { background:transparent; border:0; font-size:14px; min-height:34px; max-width:150px; color:var(--e-ink); } .e2-pick option { color:#111; background:#fff; }
+.e2-pick { display:inline-flex; align-items:center; gap:7px; min-height:36px; padding:0 10px; border:1px solid var(--e-line); border-radius:var(--e-br,10px); background:var(--e-key); } .e2-pick select { background:transparent; border:0; font-size:16px; min-height:34px; max-width:150px; color:var(--e-ink); } .e2-pick option { color:#111; background:#fff; }
 [data-area="class"] { --a:var(--a-class); } [data-area="guide"] { --a:var(--a-guide); } [data-area="rent"] { --a:var(--a-rent); } [data-area="sim"] { --a:var(--a-sim); } [data-area="consult"] { --a:var(--a-consult); } [data-area="home"] { --a:var(--a-home); } [data-area="none"] { --a:var(--a-none); }
 .e2-dot { display:inline-block; flex:none; width:10px; height:10px; border-radius:var(--e-dr,50%); background:var(--a); }
 

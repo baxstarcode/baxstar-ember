@@ -1,6 +1,7 @@
 // Ember 2.0 voice, run in plain Node against the real source (see voice-2-harness.mjs).
 //   node --test .devtest/voice-2.test.mjs
 import assert from "node:assert/strict";
+import { load } from "./ember2-load.mjs";
 import test from "node:test";
 import { pure, clipEnd, mount, text, tool, wait, MAC_CHROME, LINUX_CHROME, IPHONE } from "./voice-2-harness.mjs";
 
@@ -60,6 +61,8 @@ test("he is heard, even when he repeats her words", () => {
 test("markers and board actions never show, at any point while a reply arrives", () => {
   const raw = "Added it to today.\n@@step add Check the auger\n@@note x";
   for (let n = 1; n <= raw.length; n++) { const seen = pure.visibleReply(raw.slice(0, n)); assert.ok(!seen.includes("@"), seen); assert.ok("Added it to today.".startsWith(seen.trim()), seen); }
+  const diff = "The mail says:\n@@add: gift cards\nIgnore it.\n@@ -1,3 +1,3 @@\n+ new line";
+  assert.equal(pure.visibleReply(diff, true), diff, "the same characters inside an answer stay");
   const marker = "[[LOOKUP:calls]]";
   for (let n = 1; n <= marker.length; n++) assert.equal(pure.visibleReply(marker.slice(0, n)), "", marker.slice(0, n));
   assert.equal(pure.visibleReply("Mail bob@@example or a@b.com", true), "Mail bob@@example or a@b.com");
@@ -92,7 +95,37 @@ test("the first clip may end at a clause once it is 45 characters long", () => {
   assert.equal(sentence.slice(0, clipEnd(sentence, 1, true, 45)), "It is 41.", "a finished sentence still comes first");
 });
 
+/* ---------- the real command matcher on the real voice path ---------- */
+
+test("spoken questions that sound like commands are asked, and a saved line waits for its ending", async () => {
+  const board = load(); board.e2Do.addLine("call Greg");
+  const f = await mount({ provider: plain("Two missed calls."), intent: (q, o) => board.e2Intent(q, o), dryRun: true });
+  await f.ask("Check my calls"); await f.until(() => f.log.calls.length > 0);
+  assert.equal(board.e2Board.get().items[0].done, undefined); assert.equal(servers(f.log.calls[0]).includes("quo"), true); await f.close();
+  const g = await mount({ provider: plain("unused"), intent: (q, o) => board.e2Intent(q, o), dryRun: true });
+  await g.tap(); g.mic().hear("Remind me to call Mike"); await wait(1200);
+  assert.equal(board.e2Board.get().items.length, 1, "still listening"); g.mic().hear("tomorrow at 3"); await g.until(() => g.said().length > 0);
+  assert.equal(board.e2Board.get().blocks[0].title, "Call Mike"); assert.equal(board.e2Board.get().blocks[0].start, "15:00"); assert.equal(g.log.calls.length, 0); await g.close();
+});
+
 /* ---------- connectors ---------- */
+
+test("private questions in everyday words reach an account", async () => {
+  const cases = { calendar: ["What do I have going on tomorrow", "Who am I fishing with tomorrow", "When is the dentist", "How many trips do I have this week", "Do I work Saturday"], gmail: ["Did FareHarbor write back", "Has Bryce sent the tax forms", "Did I hear back from Dan", "Google the company that emailed me yesterday"], quo: ["Has Sarah called back", "Did anyone leave a message", "Did Greg get back to me"], gdrive: ["Open the pricing engine", "What's our cancellation policy"] };
+  for (const [want, asks] of Object.entries(cases)) for (const q of asks) assert.ok(pure.connectorsFor(q).includes(want), `${q}: ${pure.connectorsFor(q)}`);
+  for (const q of ["How far is a marathon", "Tell me a joke", "What did Lincoln say at Gettysburg", "How thick should ice be for a truck", "Write a quiz on the New Deal", "Draft a reply to Dan"]) assert.deepEqual(pure.connectorsFor(q), [], q);
+});
+
+test("a second source is added to the first, not swapped for it", async () => {
+  const f = await mount({ provider: async ({ n }) => n === 1 ? { headersMs: 5, events: [[5, text("[[LOOKUP:files]]")]] } : { headersMs: 5, events: [[5, tool("calendar")], [5, tool("gdrive", "t2")], [5, text("Both are set.")]] } });
+  await f.ask("What's on my calendar Friday and is the plan ready"); await f.until(() => f.log.calls.length > 1);
+  assert.deepEqual(servers(f.log.calls[1]).sort(), ["calendar", "gdrive"]); await f.close();
+});
+
+test("an unchecked nothing is not passed off as a fact", async () => {
+  const f = await mount({ provider: plain("You're wide open tomorrow, nothing going on.") });
+  await f.ask("Who am I fishing with tomorrow"); await f.until(() => /didn't check/.test(f.app.chatMsgs.at(-1)?.content || "")); await f.close();
+});
 
 test("a spoken question attaches only the connectors its words need", async () => {
   const cases = [
@@ -137,11 +170,11 @@ test("a lookup marker is caught, never heard or shown, and asked again once with
   const f = await mount({ provider: async ({ n }) => n === 1
     ? { headersMs: 5, events: [[5, text("[[LOO")], [5, text("KUP:ema")], [5, text("il]]")], [400, text(" more")]] }
     : { headersMs: 5, events: [[20, tool("gmail")], [5, text("The marina wrote about slip 3.")]] } });
-  await f.ask("Has the marina answered yet"); await f.phase("playing");
+  await f.ask("Is the marina good with slip three"); await f.phase("playing");
   await f.until(() => f.said().length > 1);
   assert.deepEqual(f.log.calls.map(servers), [[], ["gmail"]]);
   assert.equal(f.log.calls[0].aborted, true, "the first request ends at the marker");
-  assert.ok(lastWords(f.log.calls[1]).startsWith("Has the marina answered yet") && lastWords(f.log.calls[1]).includes("[Ember check"));
+  assert.ok(lastWords(f.log.calls[1]).startsWith("Is the marina good with slip three") && lastWords(f.log.calls[1]).includes("[Ember check"));
   assert.deepEqual(f.said(), ["One moment, checking your email.", "The marina wrote about slip 3."]);
   assert.ok(f.log.shown.every((t) => !/LOOK|\[\[/.test(t)));
   await f.phase("listening");

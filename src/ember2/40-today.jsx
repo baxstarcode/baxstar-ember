@@ -9,17 +9,19 @@
 const E2_FEED_KEEP_MS = 16 * 3600000;
 const e2FeedCache = e2Store("ember2-feeds", () => ({}), (x) => (x && typeof x === "object" && !Array.isArray(x) ? x : null));
 const e2Cleared = e2Store("ember2-cleared", () => ({}), (x) => (x && typeof x === "object" && !Array.isArray(x) ? x : null));
+// Rows come from a model reading an account, so only plain rows with text in them get through.
+const e2Rows = (list) => (Array.isArray(list) ? list : []).filter((x) => x && typeof x === "object").map((x) => Object.fromEntries(Object.entries(x).map(([k, v]) => [k, v == null ? "" : typeof v === "object" ? "" : v === true || v === false ? v : String(v)])));
 function useE2Feeds(host) {
   const cache = useE2(e2FeedCache);
   const fresh = host.freshFeeds.map((f) => f.key).join();
   useEffect(() => {
     if (!fresh || host.syncing) return;
-    e2FeedCache.set((c) => ({ ...c, ...Object.fromEntries(fresh.split(",").map((k) => [k, { at: Date.now(), list: host.data[k].slice(0, 12) }])) }));
+    e2FeedCache.set((c) => ({ ...c, ...Object.fromEntries(fresh.split(",").map((k) => [k, { at: Date.now(), list: e2Rows(host.data[k]).slice(0, 12) }])) }));
   }, [fresh, host.data, host.syncing]);
   const feed = (key, server) => {
     const off = host.connStatus?.[server] === "offline", kept = cache[key];
-    if (host.feedLive[key]) return { list: host.data[key], state: host.freshFeeds.some((f) => f.key === key) ? "live" : "kept", at: kept?.at, off };
-    if (Array.isArray(kept?.list) && Date.now() - kept.at < E2_FEED_KEEP_MS) return { list: kept.list, state: "kept", at: kept.at, off };
+    if (host.feedLive[key]) return { list: e2Rows(host.data[key]), state: host.freshFeeds.some((f) => f.key === key) ? "live" : "kept", at: kept?.at, off };
+    if (Array.isArray(kept?.list) && Date.now() - kept.at < E2_FEED_KEEP_MS) return { list: e2Rows(kept.list), state: "kept", at: kept.at, off };
     return { list: [], state: off ? "off" : "none", off };
   };
   return { calls: feed("voicemails", "quo"), emails: feed("emails", "gmail"), events: feed("events", "calendar") };
@@ -72,7 +74,7 @@ function E2Hero({ host, skin, agenda, now }) {
 /* ---------- clear your head ---------- */
 function E2SortedLine({ line }) {
   const s = e2SortLine(line); if (!s) return null;
-  return <li><E2Dot area={s.area} /><span>{s.title || s.text}</span><em>{s.kind === "block" ? `${s.rep ? "repeats" : e2DayLabel(s.day)}${s.start ? " " + e2Clock(s.start) : ""}` : s.later ? "someday" : s.top ? "top 3" : e2DayLabel(s.day)}</em></li>;
+  return <li><E2Dot area={s.area} /><span>{s.title || s.text}</span><em>{s.kind === "block" ? `${s.rep ? "repeats" : e2DayLabel(s.day)}${s.start ? " " + e2Clock(s.start) : ""}` : s.later ? "someday" : s.once ? "today, once" : s.top ? "top 3" : e2DayLabel(s.day)}</em></li>;
 }
 function E2Dump() {
   const [text, setText] = useState(() => { try { return localStorage.getItem("ember2-dump") || ""; } catch { return ""; } });
@@ -289,7 +291,12 @@ function E2Counts() {
 function E2Line() {
   const b = useE2(e2Board), today = e2DayKey(), [text, setText] = useState(b.lines[today]?.text || ""), done = e2DoneToday(b);
   const past = Array.from({ length: 6 }, (_, i) => e2AddDays(today, -i - 1)).filter((d) => b.lines[d]?.text);
-  useEffect(() => { setText(b.lines[today]?.text || ""); }, [today, b.lines[today]?.text]);
+  // At midnight an unsaved line goes to the day it was written for.
+  const day = useRef(today), typed = useRef(text); typed.current = text;
+  useEffect(() => {
+    if (day.current !== today) { const was = day.current; day.current = today; if (e2Clip(typed.current, 280) !== (e2Board.get().lines[was]?.text || "")) e2Do.line(typed.current, was); }
+    setText(e2Board.get().lines[today]?.text || "");
+  }, [today, b.lines[today]?.text]);
   return <E2Block name="line" title="One line about today" note={done ? `${done} ${done === 1 ? "thing" : "things"} finished` : ""}>
     <textarea className="e2-in" rows={2} maxLength={280} value={text} aria-label="One line about today" placeholder="Best moment, or what to change tomorrow" onChange={(e) => setText(e.target.value)} onBlur={() => { if (e2Clip(text, 280) !== (b.lines[today]?.text || "")) e2Do.line(text); }} />
     {past.length > 0 && <ul className="e2-lines">{past.slice(0, 3).map((d) => <li key={d}><time>{e2DayLabel(d)}</time>{b.lines[d].text}</li>)}</ul>}
@@ -308,11 +315,11 @@ function useE2Span() {
 }
 function E2Today({ host, skin, now, feeds, onTool }) {
   const b = useE2(e2Board), s = useE2(e2Settings), span = useE2Span(), agenda = e2Agenda(b, feeds.events.list, e2DayKey(+now));
-  const put = (k) => s.hide?.includes(k) ? null : {
+  const put = (k) => s.hide?.includes(k) ? null : <E2Guard key={k} what={(E2_BLOCKS.find(([id]) => id === k) || [, "This part"])[1]}>{{
     hero: () => <E2Hero key={k} host={host} skin={skin} agenda={agenda} now={now} />, dump: () => <E2Dump key={k} />, top: () => <E2Top key={k} host={host} />, step: () => <E2StepBlock key={k} host={host} />,
     plan: () => <E2Plan key={k} host={host} feeds={feeds} agenda={agenda} now={now} />, needs: () => <E2Needs key={k} host={host} feeds={feeds} />, out: () => <E2Outside key={k} now={now} onIce={() => onTool("ice")} />,
     mix: () => <E2Mixer key={k} />, counts: () => <E2Counts key={k} />, kit: () => <E2KitBlock key={k} onTool={onTool} />, list: () => <E2Rest key={k} host={host} />, line: () => <E2Line key={k} />,
-  }[k]();
+  }[k]()}</E2Guard>;
   if (span === "phone") return <div className="e2-today">{E2_PHONE.map(put)}</div>;
   return <div className="e2-today">{(span === "wide" ? E2_WIDE[skin.id] : E2_MIDDLE).map(([cols, stacks], i) => {
     const kept = stacks.map((names) => names.map(put).filter(Boolean)), used = kept.map((x) => x.length > 0);

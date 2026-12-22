@@ -34,12 +34,12 @@ function E2Shell({ host }) {
       </div>
     </header>
     <E2TimerBar host={host} />
-    <main id="e2-main" className="e2-main" tabIndex={-1}>
+    <main id="e2-main" className="e2-main" tabIndex={-1}><E2Guard key={host.view} what="This room">
       {host.view === "today" && <><h1 className="e2-sr">Today</h1><E2Today host={host} skin={skin} now={now} feeds={feeds} onTool={(id) => { if (id === "studio") { host.setStudioTool("captions"); host.setView("studio"); } else setSheet(id); }} /></>}
       {host.view === "week" && <><h1 className="e2-sr">Week</h1><E2Week host={host} now={now} feeds={feeds} /></>}
       {host.view === "goals" && <><h1 className="e2-sr">Goals</h1><E2Goals host={host} /></>}
       {host.view === "ask" && <><h1 className="e2-sr">Ask</h1><E2Ask host={host} /></>}
-    </main>
+    </E2Guard></main>
     <div className="e2-dock">
       <div className="e2-voice" data-on={talking}>{(host.view !== "today" || low) && <E2Captions host={host} />}<div ref={host.voiceSlot} /></div>
       <nav className="e2-bar" aria-label="Rooms and voice">
@@ -52,6 +52,6 @@ function E2Shell({ host }) {
     {sheet === "look" && <E2Sheet title="Choose a look" onClose={close} wide><E2SkinPicker /></E2Sheet>}
     {sheet === "settings" && <E2Settings host={host} onClose={close} />}
     {sheet === "bench" && <E2Bench host={host} onClose={close} onLook={() => setSheet("look")} onSet={() => setSheet("settings")} />}
-    <E2Tool id={sheet} host={host} onClose={close} />
+    <E2Guard key={sheet || "none"} what="This tool"><E2Tool id={sheet} host={host} onClose={close} /></E2Guard>
   </div>;
 }
