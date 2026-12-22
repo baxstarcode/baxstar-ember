@@ -1,0 +1,263 @@
+/* ============================================================
+   EMBER 2.0 — LOGIC
+   Plain functions with no screen and no storage: dates, plain-English
+   times, sorting a brain dump, sun and moon, merging two boards.
+   .devtest/ember2-logic.test.mjs runs this file by itself in Node.
+   ============================================================ */
+
+const E2_TZ = "America/Chicago";
+// Sun times are worked out for the same fixed place as the weather report.
+const E2_PLACE = { name: "Detroit Lakes", lat: 46.8172, lon: -95.8453 };
+
+const e2Uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const e2Clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, Number.isFinite(+n) ? +n : lo));
+const e2Clip = (s, n = 200) => String(s ?? "").replace(/\s+/g, " ").trim().slice(0, n);
+
+/* ---------- days and clocks ---------- */
+const e2DayKey = (t = Date.now()) => new Intl.DateTimeFormat("en-CA", { timeZone: E2_TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(t);
+// Noon UTC keeps day arithmetic clear of daylight saving changes.
+const e2AddDays = (key, n) => new Date(Date.parse(key + "T12:00:00Z") + n * 86400000).toISOString().slice(0, 10);
+const e2DayDiff = (a, b) => Math.round((Date.parse(b + "T12:00:00Z") - Date.parse(a + "T12:00:00Z")) / 86400000);
+const e2Weekday = (key) => new Date(key + "T12:00:00Z").getUTCDay();
+const e2DayLabel = (key, today = e2DayKey()) => {
+  const d = e2DayDiff(today, key);
+  if (d === 0) return "Today";
+  if (d === 1) return "Tomorrow";
+  if (d === -1) return "Yesterday";
+  return new Date(key + "T12:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric" });
+};
+const e2MinutesNow = (t = Date.now()) => {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: E2_TZ, hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(t).map((x) => [x.type, x.value]));
+  return +p.hour * 60 + +p.minute;
+};
+const e2ToMin = (hhmm) => { const m = /^(\d{1,2}):(\d{2})$/.exec(hhmm || ""); return m ? +m[1] * 60 + +m[2] : null; };
+const e2FromMin = (min) => `${String(Math.floor(min / 60) % 24).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
+const e2Clock = (hhmm) => {
+  const min = typeof hhmm === "number" ? hhmm : e2ToMin(hhmm);
+  if (min == null) return "";
+  const h = Math.floor(min / 60) % 24, m = min % 60;
+  return `${h % 12 || 12}${m ? ":" + String(m).padStart(2, "0") : ""} ${h < 12 ? "AM" : "PM"}`;
+};
+const e2Span = (min) => {
+  const n = Math.max(0, Math.round(min));
+  if (n < 60) return `${n} min`;
+  const h = Math.floor(n / 60), m = n % 60;
+  return m ? `${h} h ${m} min` : `${h} h`;
+};
+
+/* ---------- plain-English day and time ---------- */
+const E2_DAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+const E2_DAY_RE = /\b(?:on |by |this |next )?(today|tonight|tomorrow|tmrw|sun(?:day)?|mon(?:day)?|tue(?:s|sday)?|wed(?:nesday)?|thu(?:r|rs|rsday)?|fri(?:day)?|sat(?:urday)?)\b/i;
+const E2_TIME = "(\\d{1,2})(?::(\\d{2}))?\\s*(a\\.?m\\.?|p\\.?m\\.?|a|p)?";
+const E2_RANGE_RE = new RegExp("\\b(?:at |from )?" + E2_TIME + "\\s*(?:-|–|to|until|till)\\s*" + E2_TIME + "(?![\\w:])", "i");
+const E2_AT_RE = new RegExp("\\b(at |by )?" + E2_TIME + "(?![\\w:%°\"”])", "i");
+const e2Hour = (h, m, ap) => {
+  let hour = +h; const min = +(m || 0);
+  if (hour > 23 || min > 59 || (ap && hour > 12)) return null;
+  if (/^p/i.test(ap || "")) hour = hour % 12 + 12;
+  else if (/^a/i.test(ap || "")) hour = hour % 12;
+  // "at 3" means the afternoon, "at 8" the morning: a working day runs 7 to 7.
+  else if (hour >= 1 && hour <= 6) hour += 12;
+  return hour * 60 + min;
+};
+const E2_EVERY_RE = /\bevery (day|weekday|(?:(?:sun|mon|tue|wed|thu|fri|sat)[a-z]*[\s,&]*(?:and )?)+)/i;
+function e2When(input, today = e2DayKey()) {
+  let text = " " + String(input || "") + " ", day = null, start = null, end = null, rep = null;
+  const ev = E2_EVERY_RE.exec(text);
+  if (ev) {
+    rep = /^day/i.test(ev[1]) ? [0, 1, 2, 3, 4, 5, 6] : /^weekday/i.test(ev[1]) ? [1, 2, 3, 4, 5]
+      : [...new Set(ev[1].toLowerCase().match(/sun|mon|tue|wed|thu|fri|sat/g).map((w) => E2_DAYS.findIndex((n) => n.startsWith(w))))];
+    day = today; while (!rep.includes(e2Weekday(day))) day = e2AddDays(day, 1);
+    text = text.replace(ev[0], " ");
+  }
+  const d = rep ? null : E2_DAY_RE.exec(text);
+  if (d) {
+    const word = d[1].toLowerCase();
+    if (word === "today" || word === "tonight") day = today;
+    else if (word === "tomorrow" || word === "tmrw") day = e2AddDays(today, 1);
+    else {
+      const target = E2_DAYS.findIndex((n) => n.startsWith(word.slice(0, 3)));
+      let ahead = (target - e2Weekday(today) + 7) % 7;
+      if (!ahead) ahead = 7;
+      if (/^\s*next /i.test(d[0]) && ahead < 7 && target > e2Weekday(today)) ahead += 7;
+      day = e2AddDays(today, ahead);
+    }
+    text = text.replace(d[0], " ");
+  }
+  const r = E2_RANGE_RE.exec(text);
+  if (r && (r[3] || r[6] || r[2] || r[5] || /\b(?:at|from)\s*\d/i.test(r[0]))) {
+    let a = e2Hour(r[1], r[2], r[3] || (r[6] && +r[1] <= +r[4] && +r[4] !== 12 ? r[6] : r[3])), b = e2Hour(r[4], r[5], r[6]);
+    if (a != null && b != null) {
+      if (b <= a) b = b + 720 < 1440 && b + 720 > a ? b + 720 : null;
+      start = e2FromMin(a); end = b == null ? null : e2FromMin(b);
+      text = text.replace(r[0], " ");
+    }
+  }
+  if (!start) {
+    const t = E2_AT_RE.exec(text);
+    // A bare number is an amount, not a time: it needs "at", a colon or am/pm.
+    if (t && (t[1] || t[3] || t[4])) {
+      const min = e2Hour(t[2], t[3], t[4]);
+      if (min != null) { start = e2FromMin(min); text = text.replace(t[0], " "); }
+    }
+  }
+  if (!start && /\bnoon\b/i.test(text)) { start = "12:00"; text = text.replace(/\b(?:at )?noon\b/i, " "); }
+  if (!start && d && /tonight/i.test(d[1])) start = "19:00";
+  text = text.replace(/\s+([,.;])/g, "$1").replace(/\s+/g, " ").replace(/^[\s,;:-]+|[\s,;:-]+$/g, "").replace(/\s+(?:at|on|by|from)$/i, "").trim();
+  return { text, day: day || (start ? today : null), start, end, rep };
+}
+
+const e2OnDay = (b, key) => b.rep ? key >= b.day && b.rep.includes(e2Weekday(key)) && !b.skip?.includes(key) : b.day === key;
+
+/* ---------- areas ---------- */
+const E2_AREAS = [
+  { id: "class", name: "Classroom", words: /\b(class(?:room)?|lesson|grad(?:e|es|ing)|quiz|test|student|parent|period|history|geography|government|econ(?:omics)?|unit|gimkit|syllabus|essay|bell ?ringer|field trip)(?:e?s)?\b/i },
+  { id: "guide", name: "Guiding", words: /\b(guid(?:e|ed|ing)|trip|charter|boat|rod|reel|bait|tackle|bass|walleye|muskie|fish(?:ing)?|dock|launch|sponsor|vexus|mercury|lure|captain)(?:e?s)?\b/i },
+  { id: "rent", name: "Ice & pontoons", words: /\b(ice|auger|house|castle|heater|propane|pontoon|rental|slip|cruise|trailer|generator|sled|turnover|damage)(?:e?s)?\b/i },
+  { id: "sim", name: "Golf sim", words: /\b(golf|sim(?:ulator)?|bay|projector|screen|member(?:ship)?|gspro|door|league|tee|club)(?:e?s)?\b/i },
+  { id: "consult", name: "Consulting", words: /\b(consult(?:ing)?|client|proposal|audit|ai|agent|prompt|workflow|outreach|pitch|invoice|demo|automation|repo|app|site|website|deploy)(?:e?s)?\b/i },
+  { id: "home", name: "Home & self", words: /\b(home|house ?work|wife|mom|dad|dog|gym|workout|walk|run|lift|doctor|dentist|groceries|laundry|guitar|read|sleep|bills?|birthday|flowers|family|oil change|truck)(?:e?s)?\b/i },
+];
+const e2AreaOf = (text) => {
+  // "Ice house" is a rental and "house" alone is home, so the longer match wins.
+  let best = null, score = 0;
+  for (const a of E2_AREAS) {
+    const hits = String(text).match(new RegExp(a.words.source, "gi"));
+    const s = hits ? hits.join("").length + hits.length : 0;
+    if (s > score) { best = a.id; score = s; }
+  }
+  return best;
+};
+
+/* One line of a brain dump becomes a plan with a time, a to-do for a day, or a to-do. */
+function e2SortLine(line, today = e2DayKey()) {
+  const raw = e2Clip(String(line).replace(/^\s*(?:[-*•]|\d+[.)])\s*/, ""), 240);
+  if (!raw) return null;
+  const top = /^(?:!|top:|must:|first:)\s*/i.test(raw);
+  const w = e2When(raw.replace(/^(?:!|top:|must:|first:)\s*/i, ""), today);
+  const text = e2Cap(w.text || raw);
+  const area = e2AreaOf(raw);
+  if (w.start || w.rep) return { kind: "block", title: text, day: w.day, start: w.start, end: w.end, area, ...(w.rep ? { rep: w.rep } : {}) };
+  if (w.day && w.day !== today) return { kind: "item", text, area, day: w.day, top: false };
+  return { kind: "item", text, area, day: today, top, later: /\b(someday|eventually|one day|maybe)\b/i.test(raw) };
+}
+const e2Cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
+
+/* ---------- sun and moon (NOAA's short solar formula, within about a minute) ---------- */
+function e2Sun(dayKey, place = E2_PLACE) {
+  const rad = Math.PI / 180, t0 = Date.parse(dayKey + "T12:00:00Z");
+  const jc = (t0 / 86400000 + 2440587.5 - 2451545) / 36525;
+  const L = (280.46646 + jc * (36000.76983 + jc * 0.0003032)) % 360, M = 357.52911 + jc * (35999.05029 - 0.0001537 * jc);
+  const e = 0.016708634 - jc * (0.000042037 + 0.0000001267 * jc);
+  const C = Math.sin(M * rad) * (1.914602 - jc * (0.004817 + 0.000014 * jc)) + Math.sin(2 * M * rad) * (0.019993 - 0.000101 * jc) + Math.sin(3 * M * rad) * 0.000289;
+  const om = 125.04 - 1934.136 * jc, lam = L + C - 0.00569 - 0.00478 * Math.sin(om * rad);
+  const eps = 23 + (26 + (21.448 - jc * (46.815 + jc * (0.00059 - jc * 0.001813))) / 60) / 60 + 0.00256 * Math.cos(om * rad);
+  const dec = Math.asin(Math.sin(eps * rad) * Math.sin(lam * rad)) / rad;
+  const y = Math.tan(eps / 2 * rad) ** 2;
+  const eq = 4 / rad * (y * Math.sin(2 * L * rad) - 2 * e * Math.sin(M * rad) + 4 * e * y * Math.sin(M * rad) * Math.cos(2 * L * rad) - 0.5 * y * y * Math.sin(4 * L * rad) - 1.25 * e * e * Math.sin(2 * M * rad));
+  const cos = Math.cos(90.833 * rad) / (Math.cos(place.lat * rad) * Math.cos(dec * rad)) - Math.tan(place.lat * rad) * Math.tan(dec * rad);
+  if (cos > 1 || cos < -1) return null;
+  const ha = Math.acos(cos) / rad, midnight = Date.parse(dayKey + "T00:00:00Z");
+  return { rise: midnight + (720 - 4 * (place.lon + ha) - eq) * 60000, set: midnight + (720 - 4 * (place.lon - ha) - eq) * 60000 };
+}
+function e2Moon(t = Date.now()) {
+  const age = ((t - Date.UTC(2000, 0, 6, 18, 14)) / 86400000) % 29.530588853, a = age < 0 ? age + 29.530588853 : age;
+  const names = ["New moon", "Waxing crescent", "First quarter", "Waxing gibbous", "Full moon", "Waning gibbous", "Last quarter", "Waning crescent"];
+  return { age: a, lit: Math.round((1 - Math.cos(2 * Math.PI * a / 29.530588853)) / 2 * 100), name: names[Math.floor(a / 29.530588853 * 8 + 0.5) % 8] };
+}
+
+/* ---------- ice ----------
+   Minnesota DNR "Traveling on ice": 4 inches on foot, 5 to 7 snowmobile or small ATV,
+   7 to 8 side-by-side, all for new, clear ice; white ice needs double. The page gives
+   no single figure for a car or truck, so Ember doesn't either. */
+const E2_ICE_STEPS = [
+  { min: 4, label: "On foot" },
+  { min: 7, label: "Snowmobile or small ATV", range: "5 to 7" },
+  { min: 8, label: "Side-by-side", range: "7 to 8" },
+];
+const E2_ICE_URL = "https://www.dnr.state.mn.us/safety/ice/travel.html";
+function e2Ice(inches, clear = true) {
+  const worth = clear ? inches : inches / 2;
+  const ok = E2_ICE_STEPS.filter((s) => worth >= s.min);
+  return { worth, ok, line: ok.length ? `${ok[ok.length - 1].label}: at the DNR minimum or better.` : "Below the DNR minimum for walking. Stay off." };
+}
+
+/* ---------- one week of work per area ---------- */
+function e2Levels(board, now = Date.now()) {
+  const since = now - 7 * 86400000;
+  return board.areas.map((a) => {
+    const done = board.moves.filter((m) => m.area === a.id && m.t >= since && m.t <= now + 60000).length;
+    return { ...a, done, gap: Math.max(0, a.want - done), ratio: a.want ? done / a.want : 1 };
+  });
+}
+// The channel furthest under its own fader. Nothing is "quiet" if every fader is met.
+function e2Quiet(levels) {
+  const under = levels.filter((l) => l.want > 0 && l.done < l.want);
+  return under.sort((a, b) => a.ratio - b.ratio || b.gap - a.gap)[0] || null;
+}
+
+/* Days in a row with at least one move, counting today only once it has one. */
+function e2Streak(times, today = e2DayKey()) {
+  const days = new Set(times.map((t) => e2DayKey(t)));
+  let n = 0, key = days.has(today) ? today : e2AddDays(today, -1);
+  while (days.has(key)) { n++; key = e2AddDays(key, -1); }
+  return n;
+}
+const E2_MARKS = [1, 3, 7, 14, 30, 50, 75, 100, 150, 200, 300, 365];
+const e2NextMark = (n) => E2_MARKS.find((m) => m > n) || n + 100;
+
+/* ---------- merging the phone's board with the Mac's ----------
+   Every record carries u, the time it last changed. The newer copy of a record wins,
+   and a delete (kept in `gone`) beats any older copy. */
+const E2_LISTS = ["areas", "items", "goals", "blocks", "counters", "ice", "moves", "notes"];
+function e2Merge(a, b) {
+  if (!b) return a; if (!a) return b;
+  const gone = { ...a.gone };
+  for (const [id, t] of Object.entries(b.gone || {})) gone[id] = Math.max(gone[id] || 0, t);
+  const out = { ...a, v: 1, gone };
+  for (const key of E2_LISTS) {
+    const map = new Map();
+    for (const r of [...(a[key] || []), ...(b[key] || [])]) {
+      if (!r?.id || (gone[r.id] || 0) >= (r.u || 0)) continue;
+      const seen = map.get(r.id);
+      const next = !seen || (r.u || 0) > (seen.u || 0) ? r : seen;
+      map.set(r.id, key === "counters" && seen ? { ...next, log: e2MergeLog(seen.log, r.log) } : next);
+    }
+    out[key] = [...map.values()];
+  }
+  out.moves = out.moves.sort((x, y) => x.t - y.t).slice(-1500);
+  out.lines = e2MergeLog(a.lines, b.lines);
+  return out;
+}
+function e2MergeLog(a = {}, b = {}) {
+  const out = { ...a };
+  for (const [k, v] of Object.entries(b || {})) if (!out[k] || (v?.u || 0) > (out[k].u || 0)) out[k] = v;
+  return out;
+}
+
+/* ---------- finding what he means by a few words ---------- */
+const e2Words = (s) => String(s).toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter((w) => w.length > 2 && !/^(the|and|for|with|that|this|from|step|task|done|list)$/.test(w));
+function e2Find(list, query, text = (x) => x.text) {
+  const q = e2Words(query);
+  if (!q.length) return null;
+  let best = null, score = 0;
+  for (const x of list) {
+    const words = new Set(e2Words(text(x))), s = q.filter((w) => words.has(w) || [...words].some((v) => v.startsWith(w) || w.startsWith(v))).length / q.length;
+    if (s > score) { best = x; score = s; }
+  }
+  return score >= 0.5 ? best : null;
+}
+
+/* ---------- links that open a filled-in form; nothing is sent ---------- */
+const e2GCal = ({ title, day, start, end, details }) => {
+  const p = new URLSearchParams({ action: "TEMPLATE", text: title || "", ctz: E2_TZ });
+  const flat = (k) => k.replaceAll("-", "");
+  if (start) {
+    const from = e2ToMin(start), to = end ? e2ToMin(end) : from + 60;
+    const endDay = to >= 1440 ? e2AddDays(day, 1) : day;
+    p.set("dates", `${flat(day)}T${start.replace(":", "")}00/${flat(endDay)}T${e2FromMin(to % 1440).replace(":", "")}00`);
+  } else p.set("dates", `${flat(day)}/${flat(e2AddDays(day, 1))}`);
+  if (details) p.set("details", details);
+  return "https://calendar.google.com/calendar/render?" + p;
+};
+const e2Phone = (s) => { const d = String(s || "").replace(/\D/g, ""); return d.length === 10 ? "+1" + d : d.length === 11 && d[0] === "1" ? "+" + d : null; };
