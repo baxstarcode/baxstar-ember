@@ -1,0 +1,433 @@
+
+> baxstar-ember@4.1.0 test:worker
+> node --test proxy/edge-gec.test.mjs proxy/tts-runtime.test.mjs proxy/weather.test.mjs && node proxy/worker.test.mjs
+
+TAP version 13
+# Subtest: v2 tokens match the independent Python reference across 38 timestamps
+ok 1 - v2 tokens match the independent Python reference across 38 timestamps
+  ---
+  duration_ms: 16.737253
+  type: 'test'
+  ...
+# Subtest: five-minute boundary changes the token; within-bucket milliseconds do not
+ok 2 - five-minute boundary changes the token; within-bucket milliseconds do not
+  ---
+  duration_ms: 1.040831
+  type: 'test'
+  ...
+# Subtest: single-entry cache permits time moving backwards without reusing another bucket
+ok 3 - single-entry cache permits time moving backwards without reusing another bucket
+  ---
+  duration_ms: 12.935135
+  type: 'test'
+  ...
+# Subtest: invalid clocks fail before generating a connection token
+ok 4 - invalid clocks fail before generating a connection token
+  ---
+  duration_ms: 0.683704
+  type: 'test'
+  ...
+# {"event":"messages-timing","stream":false,"model":"claude-sonnet-4-6","effort":"default","servers":0,"web":false,"deep":false,"tokenMs":1,"headersMs":2,"attempt":1,"attemptMs":2,"status":200}
+# Subtest: workerd: v2 upgrade produces the same MP3 response while chat and host gates remain intact
+ok 5 - workerd: v2 upgrade produces the same MP3 response while chat and host gates remain intact
+  ---
+  duration_ms: 339.805999
+  type: 'test'
+  ...
+# Subtest: workerd: ElevenLabs sends only the configured voice and bounded text, and returns MP3 or a safe error
+ok 6 - workerd: ElevenLabs sends only the configured voice and bounded text, and returns MP3 or a safe error
+  ---
+  duration_ms: 181.0916
+  type: 'test'
+  ...
+# Subtest: a report carries periods, hours and a checked, empty alert list
+ok 7 - a report carries periods, hours and a checked, empty alert list
+  ---
+  duration_ms: 37.866576
+  type: 'test'
+  ...
+# Subtest: reports are cached for 10 minutes and the grid for a day
+ok 8 - reports are cached for 10 minutes and the grid for a day
+  ---
+  duration_ms: 5.001805
+  type: 'test'
+  ...
+# Subtest: active alerts are bounded, cleaned and cancelled ones dropped
+ok 9 - active alerts are bounded, cleaned and cancelled ones dropped
+  ---
+  duration_ms: 1.959162
+  type: 'test'
+  ...
+# Subtest: a failed alert or hourly lookup never claims 'no alerts' and never fails the forecast
+ok 10 - a failed alert or hourly lookup never claims 'no alerts' and never fails the forecast
+  ---
+  duration_ms: 1.241564
+  type: 'test'
+  ...
+# Subtest: an NWS outage serves the last report as stale for 3 hours, then fails
+ok 11 - an NWS outage serves the last report as stale for 3 hours, then fails
+  ---
+  duration_ms: 2.965088
+  type: 'test'
+  ...
+# Subtest: a grid URL that leaves api.weather.gov is refused
+ok 12 - a grid URL that leaves api.weather.gov is refused
+  ---
+  duration_ms: 0.424351
+  type: 'test'
+  ...
+# Subtest: the Worker route answers a signed-in page and nothing else
+ok 13 - the Worker route answers a signed-in page and nothing else
+  ---
+  duration_ms: 9.087129
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1041.429784
+{"event":"messages-timing","stream":false,"model":"claude-opus-5","effort":"default","servers":1,"web":false,"deep":false,"tokenMs":1,"headersMs":1,"attempt":1,"attemptMs":1,"status":200}
+{"event":"messages-timing","stream":false,"model":"claude-opus-5","effort":"default","servers":1,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
+{"event":"messages-timing","stream":false,"model":"claude-opus-5","effort":"default","servers":0,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":1,"status":200}
+{"event":"messages-timing","stream":false,"model":"claude-opus-5","effort":"default","servers":1,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
+{"event":"messages-timing","stream":false,"model":"claude-opus-5","effort":"default","servers":1,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":429}
+{"event":"messages-timing","stream":false,"model":"claude-opus-5","effort":"default","servers":1,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
+{"event":"messages-timing","stream":false,"model":"claude-opus-5","effort":"default","servers":1,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
+{"event":"messages-timing","stream":false,"model":"claude-opus-5","effort":"default","servers":1,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
+{"event":"messages-timing","stream":false,"model":"claude-opus-5","effort":"default","servers":1,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
+{"event":"messages-timing","stream":false,"model":"claude-opus-5","effort":"default","servers":0,"web":false,"deep":false,"tokenMs":1,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
+{"ember":"connector-status","down":{"quo":{"reason":"offline"}}}
+{"ember":"connector-status","down":{"quo":{"reason":"offline"}}}
+{"event":"messages-timing","stream":false,"model":"claude-opus-5","effort":"low","servers":4,"web":false,"deep":false,"tokenMs":1,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
+{"event":"messages-timing","stream":false,"model":"claude-opus-5","effort":"default","servers":0,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
+{"event":"messages-timing","stream":false,"model":"claude-opus-5","effort":"default","servers":0,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
+{"event":"messages-timing","stream":false,"model":"claude-opus-5","effort":"default","servers":0,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
+{"event":"messages-timing","stream":false,"model":"claude-opus-5","effort":"default","servers":0,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
+{"event":"messages-timing","stream":false,"model":"claude-opus-5","effort":"default","servers":0,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
+{"event":"messages-timing","stream":false,"model":"claude-opus-5","effort":"default","servers":0,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
+{"event":"messages-timing","stream":false,"model":"claude-opus-5","effort":"low","servers":0,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
+{"event":"messages-timing","stream":false,"model":"claude-opus-5","effort":"default","servers":0,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
+{"event":"messages-timing","stream":true,"model":"claude-opus-5","effort":"default","servers":0,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
+{"event":"messages-timing","stream":true,"model":"claude-opus-5","effort":"default","servers":1,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":400}
+{"event":"messages-timing","stream":true,"model":"claude-opus-5","effort":"default","servers":0,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":2,"attemptMs":0,"status":200}
+{"event":"messages-timing","stream":false,"model":"claude-opus-5","effort":"default","servers":0,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
+{"event":"messages-timing","stream":false,"model":"claude-haiku-5-5","effort":"xhigh","servers":0,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
+{"event":"messages-timing","stream":false,"model":"claude-sonnet-5-6","effort":"xhigh","servers":0,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
+{"event":"messages-timing","stream":false,"model":"claude-opus-5-6","effort":"xhigh","servers":0,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
+{"event":"messages-timing","stream":false,"model":"claude-fable-5-2","effort":"xhigh","servers":0,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
+{"event":"messages-timing","stream":false,"model":"claude-sonnet-5-5","effort":"xhigh","servers":0,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
+{"event":"messages-timing","stream":false,"model":"claude-opus-5-5","effort":"xhigh","servers":0,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
+{"event":"messages-timing","stream":false,"model":"claude-fable-5-1","effort":"xhigh","servers":0,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
+{"event":"messages-timing","stream":false,"model":"claude-opus-5","effort":"default","servers":1,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":400}
+{"event":"messages-timing","stream":false,"model":"claude-opus-5","effort":"default","servers":0,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":2,"attemptMs":0,"status":200}
+{"event":"messages-timing","stream":false,"model":"claude-opus-5","effort":"default","servers":1,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":400}
+{"event":"messages-timing","stream":false,"model":"claude-opus-5","effort":"default","servers":0,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":2,"attemptMs":0,"status":200}
+{"event":"messages-timing","stream":true,"model":"claude-haiku-5-5","effort":"default","servers":1,"web":true,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
+{"event":"messages-timing","stream":true,"model":"claude-sonnet-5-6","effort":"default","servers":1,"web":true,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
+{"event":"messages-timing","stream":true,"model":"claude-opus-5-6","effort":"default","servers":1,"web":true,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
+{"event":"messages-timing","stream":true,"model":"claude-fable-5-2","effort":"default","servers":1,"web":true,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
+{"event":"messages-timing","stream":true,"model":"claude-sonnet-5-5","effort":"default","servers":1,"web":true,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
+{"event":"messages-timing","stream":true,"model":"claude-opus-5-5","effort":"default","servers":1,"web":true,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
+{"event":"messages-timing","stream":true,"model":"claude-fable-5-1","effort":"default","servers":1,"web":true,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
+{"event":"messages-timing","stream":false,"model":"claude-opus-5-5","effort":"default","servers":1,"web":true,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":400}
+{"event":"messages-timing","stream":false,"model":"claude-opus-5-5","effort":"default","servers":0,"web":true,"deep":false,"tokenMs":0,"headersMs":1,"attempt":2,"attemptMs":1,"status":200}
+{"event":"messages-timing","stream":false,"model":"claude-opus-5-5","effort":"default","servers":1,"web":true,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":400}
+{"event":"messages-timing","stream":false,"model":"claude-opus-5-5","effort":"default","servers":1,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":2,"attemptMs":0,"status":200}
+{"event":"messages-timing","stream":false,"model":"claude-opus-5-5","effort":"default","servers":1,"web":true,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":400}
+{"event":"messages-timing","stream":false,"model":"claude-opus-5-6","effort":"default","servers":0,"web":true,"deep":true,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
+{"event":"messages-timing","stream":false,"model":"claude-opus-5-6","effort":"default","servers":0,"web":true,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
+{"event":"messages-timing","stream":false,"model":"claude-opus-5-6","effort":"default","servers":0,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
+{"event":"messages-timing","stream":false,"model":"claude-opus-5-6","effort":"default","servers":0,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
+{"event":"messages-timing","stream":false,"model":"claude-opus-5-6","effort":"default","servers":0,"web":false,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":200}
+{"event":"messages-timing","stream":false,"model":"claude-opus-5-6","effort":"default","servers":0,"web":true,"deep":false,"tokenMs":0,"headersMs":0,"attempt":1,"attemptMs":0,"status":404}
+{"ember":"connector-status","down":{"gdrive":{"reason":"offline"}}}
+{"ember":"connector-status","down":{"quo":{"reason":"offline"},"gmail":{"reason":"offline"},"calendar":{"reason":"offline"},"gdrive":{"reason":"offline"}}}
+PASS  google start redirects with PKCE S256
+PASS  google start asks for offline + consent
+PASS  google start requests exactly the read-only scopes
+PASS  google start never requests broad write scopes
+PASS  state cookie is HttpOnly+Secure+SameSite and scoped to /oauth
+PASS  challenge is the SHA-256 of the stored verifier
+PASS  verifier itself never appears in the redirect URL
+PASS  unknown provider is refused
+PASS  missing OAUTH_STATE_SECRET is a clear 500, not a broken redirect
+PASS  quo discovers then registers a client
+PASS  quo registers as a public client (auth method none)
+PASS  quo requests only read scopes
+PASS  quo skips re-registration when QUO_CLIENT_ID is set
+PASS  callback exchanges the code with the stored verifier
+PASS  google exchange sends the client secret
+PASS  success page shows the refresh token
+PASS  success page names all three Google secrets
+PASS  google coordinated consent names the new seed secret
+PASS  google coordinated consent does not instruct reuse of a legacy secret
+PASS  google coordinated consent stays private and uncached
+PASS  quo coordinated consent names the new seed secret
+PASS  quo coordinated consent does not instruct reuse of a legacy secret
+PASS  quo coordinated consent stays private and uncached
+PASS  state mismatch is refused before any exchange
+PASS  callback with no cookie is refused
+PASS  tampered state cookie is rejected
+PASS  a response without a refresh token explains how to fix it
+PASS  provider error is surfaced, not swallowed
+PASS  OAuth query errors are escaped before rendering
+PASS  OAuth error pages are never cached
+PASS  OAuth provider error is escaped
+PASS  OAuth provider error_description is escaped
+PASS  Quo setup exception is escaped
+PASS  OAuth refresh token and registered client ID render as text
+PASS  OAuth token pages are never cached
+PASS  Quo callback exception is escaped
+PASS  refresh token becomes an injected access token
+PASS  second request reuses the cached token
+PASS  expired cache refreshes again
+PASS  a connector whose refresh fails is dropped, not forwarded unauthorized
+PASS  healthy connectors survive a sibling's failure
+PASS  only credentialed servers receive toolsets
+PASS  a missing requested connector marks an otherwise successful reply degraded
+PASS  partial connector credentials remain visibly degraded on non-MCP upstream error
+PASS  partial connector credentials remain visibly degraded on upstream network failure
+PASS  a refreshed token beats a stale static one
+PASS  first refresh uses the pasted secret
+PASS  a rotated refresh token is saved
+PASS  the saved token never stores the pasted secret itself
+PASS  next refresh uses the rotated token, not the retired one
+PASS  a re-keyed secret wins over a token saved from the old one
+PASS  a dead saved token never re-presents the retired pasted secret
+PASS  read-failure: initial token is usable
+PASS  read-failure: valid cached access survives store trouble
+PASS  read-failure: expiry uses the latest refresh without replay
+PASS  read-failure: repeated expiry does not roll back to a stale KV value
+PASS  stale-read: initial token is usable
+PASS  stale-read: valid cached access survives store trouble
+PASS  stale-read: expiry uses the latest refresh without replay
+PASS  stale-read: repeated expiry does not roll back to a stale KV value
+PASS  write-failure: initial token is usable
+PASS  write-failure: valid cached access survives store trouble
+PASS  failed rotation persistence is retried without a second OAuth call
+PASS  write-failure: expiry uses the latest refresh without replay
+PASS  write-failure: repeated expiry does not roll back to a stale KV value
+PASS  write-failure-no-next-rotation: initial token is usable
+PASS  write-failure-no-next-rotation: valid cached access survives store trouble
+PASS  write-failure-no-next-rotation: expiry uses the latest refresh without replay
+PASS  write-failure-no-next-rotation: repeated expiry does not roll back to a stale KV value
+PASS  unsaved rotation survives a later access-only refresh
+PASS  concurrent status requests share one refresh
+PASS  cold-read-failure: stays offline without risking a retired secret
+PASS  malformed-store: stays offline without risking a retired secret
+PASS  re-consent: initial token is usable
+PASS  re-consent: valid cached access survives store trouble
+PASS  re-consent: expiry uses the latest refresh without replay
+PASS  re-consent: repeated expiry does not roll back to a stale KV value
+PASS  new consent invalidates even a still-valid access cache
+PASS  new consent waits for an in-flight old refresh
+PASS  overlapping re-consent keeps both requests usable
+PASS  overlapping re-consent leaves the new grant in KV
+PASS  connector secrets only accompany canonical server destinations
+PASS  client tool configuration and arbitrary MCP fields are discarded
+PASS  duplicate connector names never create extra upstream calls
+PASS  MCP requests use the current connector beta
+PASS  every canonical server has exactly one server-owned MCP toolset
+PASS  quo enables exactly the verified read tools
+PASS  gmail enables exactly the verified read tools
+PASS  calendar enables exactly the verified read tools
+PASS  gdrive enables exactly the verified read tools
+PASS  writes and newly advertised provider tools are disabled in ordinary chat
+PASS  client capability escalation and nested output configs never reach Anthropic
+PASS  no usable connector means no client tools or beta (undefined)
+PASS  no usable connector means no client tools or beta ([])
+PASS  no usable connector means no client tools or beta ([{"name":"gmail"}])
+PASS  an entirely missing requested connector is observable as degraded
+PASS  unknown POST route / is refused before upstream work
+PASS  unknown POST route /tts is refused before upstream work
+PASS  unknown POST route /connectors/status is refused before upstream work
+PASS  unknown POST route /outbox is refused before upstream work
+PASS  unknown POST route /unknown is refused before upstream work
+PASS  unknown POST route /api is refused before upstream work
+PASS  unknown POST route /api/messages/ is refused before upstream work
+PASS  unknown POST route /api/tts/extra is refused before upstream work
+PASS  unknown POST route /api/outbox/ is refused before upstream work
+PASS  unknown POST route /oauth/start is refused before upstream work
+PASS  workers.dev host gate refuses direct API traffic (proxy.example.workers.dev)
+PASS  workers.dev host gate refuses direct API traffic (proxy.example.workers.dev.)
+PASS  same-origin messages route preserves the existing request contract
+PASS  known route still accepts allowed CORS preflight
+PASS  same-origin outbox succeeds without an Anthropic key
+PASS  outbox response is sanitized and never cached
+PASS  outbox calls only the server-owned Apps Script destination
+PASS  outbox uses the Apps Script text/plain redirect-follow contract
+PASS  outbox strips JPEG data URL prefixes for the legacy Apps Script contract
+PASS  outbox forwards only validated Caption Studio metadata
+PASS  outbox replaces client capability fields with the server token
+PASS  outbox route accepts the allowed CORS preflight
+PASS  outbox refuses missing server configuration without leaking it
+PASS  outbox refuses non-HTTPS server configuration without leaking it
+PASS  outbox refuses wrong host server configuration without leaking it
+PASS  outbox refuses lookalike host server configuration without leaking it
+PASS  outbox refuses wrong path server configuration without leaking it
+PASS  outbox refuses query-bearing server configuration without leaking it
+PASS  outbox refuses credential-bearing server configuration without leaking it
+PASS  outbox validation rejects wrong source before Drive
+PASS  outbox validation rejects missing caption before Drive
+PASS  outbox validation rejects empty caption before Drive
+PASS  outbox validation rejects numeric captionWithHandles before Drive
+PASS  outbox validation rejects no images before Drive
+PASS  outbox validation rejects too many images before Drive
+PASS  outbox validation rejects raw base64 image before Drive
+PASS  outbox validation rejects PNG data URL before Drive
+PASS  outbox validation rejects non-JPEG bytes under a JPEG label before Drive
+PASS  outbox validation rejects wrong mimeType before Drive
+PASS  outbox validation rejects oversized locked tag before Drive
+PASS  outbox validation rejects unsafe hashtag count before Drive
+PASS  outbox validation rejects malformed sponsors before Drive
+PASS  outbox validation rejects unknown surface before Drive
+PASS  outbox validation rejects duplicate surface before Drive
+PASS  outbox validation rejects malformed story image before Drive
+PASS  outbox validation rejects unknown format before Drive
+PASS  outbox validation rejects unknown payload version before Drive
+PASS  outbox sanitizes an upstream HTTP rejection
+PASS  outbox sanitizes an upstream logical rejection
+PASS  outbox sanitizes an upstream non-JSON success
+PASS  outbox sanitizes a network failure
+PASS  workers.dev host gate also blocks the outbox capability
+PASS  outbox remains behind the exact origin gate
+PASS  outbox remains POST-only
+PASS  request validation rejects null body
+PASS  request validation rejects array body
+PASS  request validation rejects primitive body
+PASS  request validation rejects missing messages
+PASS  request validation rejects empty messages
+PASS  request validation rejects wrong message role
+PASS  request validation rejects null message
+PASS  request validation rejects numeric content
+PASS  request validation rejects malformed content block
+PASS  request validation rejects null image source
+PASS  request validation rejects arbitrary content block type
+PASS  request validation rejects non-base64 image source
+PASS  request validation rejects non-JPEG image source
+PASS  request validation rejects empty image data
+PASS  request validation rejects assistant image block
+PASS  request validation rejects nonboolean stream
+PASS  request validation rejects wrong connector shape
+PASS  request validation rejects missing connector name
+PASS  request validation rejects numeric connector name
+PASS  request validation rejects unknown connector name
+PASS  request validation rejects null output config
+PASS  request validation rejects unknown effort
+PASS  max_tokens refuses 0
+PASS  max_tokens refuses -1
+PASS  max_tokens refuses 1.5
+PASS  max_tokens refuses null
+PASS  max_tokens refuses true
+PASS  max_tokens refuses ""
+PASS  max_tokens refuses "0"
+PASS  max_tokens refuses "-2"
+PASS  max_tokens refuses "1.5"
+PASS  max_tokens refuses "Infinity"
+PASS  max_tokens refuses 1e+100
+PASS  max_tokens refuses {}
+PASS  omitted and legacy numeric-string token budgets remain supported
+PASS  caption vision blocks and effort survive validation unchanged
+PASS  caption requests remain tool-free and preserve non-streaming mode
+PASS  nested message and content-block capability fields are canonicalized away
+PASS  body limit counts actual UTF-8 bytes even with an understated length
+PASS  oversized chunked input is cancelled without waiting for EOF
+PASS  normal SSE returns before upstream completion
+PASS  normal SSE preserves content type and exact event bytes
+PASS  normal SSE retains CORS and cache policy
+PASS  degraded SSE returns before upstream completion
+PASS  degraded SSE preserves content type and exact event bytes
+PASS  degraded SSE retains CORS and cache policy
+PASS  degraded SSE remains observable and removes every connector capability
+PASS  origin allowlist still refuses unknown origins
+PASS  model allowlist still holds
+PASS  max_tokens cap still holds
+PASS  claude-haiku-5-5 accepted with xhigh effort forwarded
+PASS  claude-sonnet-5-6 accepted with xhigh effort forwarded
+PASS  claude-opus-5-6 accepted with xhigh effort forwarded
+PASS  claude-fable-5-2 accepted with xhigh effort forwarded
+PASS  claude-sonnet-5-5 accepted with xhigh effort forwarded
+PASS  claude-opus-5-5 accepted with xhigh effort forwarded
+PASS  claude-fable-5-1 accepted with xhigh effort forwarded
+PASS  unknown effort level still refused
+PASS  block 2 degrade path intact: chat survives a dead connector
+PASS  retry drops connectors, toolsets, and the beta header
+PASS  degraded header is exposed cross-origin, not just set
+PASS  degrades on Anthropic's real error text, which never mentions auth
+PASS  non-OAuth GET is still refused
+PASS  claude-haiku-5-5 keeps read-only MCP and server-owned web limits
+PASS  claude-haiku-5-5 reports actual capabilities
+PASS  claude-haiku-5-5 marks tools and rules as one cached prefix, rules first
+PASS  claude-haiku-5-5 returns readable timings
+PASS  claude-sonnet-5-6 keeps read-only MCP and server-owned web limits
+PASS  claude-sonnet-5-6 reports actual capabilities
+PASS  claude-sonnet-5-6 marks tools and rules as one cached prefix, rules first
+PASS  claude-sonnet-5-6 returns readable timings
+PASS  claude-opus-5-6 keeps read-only MCP and server-owned web limits
+PASS  claude-opus-5-6 reports actual capabilities
+PASS  claude-opus-5-6 marks tools and rules as one cached prefix, rules first
+PASS  claude-opus-5-6 returns readable timings
+PASS  claude-fable-5-2 keeps read-only MCP and server-owned web limits
+PASS  claude-fable-5-2 reports actual capabilities
+PASS  claude-fable-5-2 marks tools and rules as one cached prefix, rules first
+PASS  claude-fable-5-2 returns readable timings
+PASS  claude-sonnet-5-5 keeps read-only MCP and server-owned web limits
+PASS  claude-sonnet-5-5 reports actual capabilities
+PASS  claude-sonnet-5-5 marks tools and rules as one cached prefix, rules first
+PASS  claude-sonnet-5-5 returns readable timings
+PASS  claude-opus-5-5 keeps read-only MCP and server-owned web limits
+PASS  claude-opus-5-5 reports actual capabilities
+PASS  claude-opus-5-5 marks tools and rules as one cached prefix, rules first
+PASS  claude-opus-5-5 returns readable timings
+PASS  claude-fable-5-1 keeps read-only MCP and server-owned web limits
+PASS  claude-fable-5-1 reports actual capabilities
+PASS  claude-fable-5-1 marks tools and rules as one cached prefix, rules first
+PASS  claude-fable-5-1 returns readable timings
+PASS  MCP failure preserves native web tools
+PASS  web rejection preserves private reads, discloses lost research
+PASS  unrelated request errors are not replayed
+PASS  deep research raises every limit once
+PASS  deep research asks for compared sources
+PASS  everyday research keeps 3 searches and 2 pages
+PASS  web_research "deeper" grants nothing
+PASS  web_research 1 grants nothing
+PASS  web_research {"searches":99} grants nothing
+PASS  a model the API does not know is reported once, with its name
+PASS  connector status verifies credentials without reading private data (207: Drive is down)
+PASS  connector status never calls Anthropic or an MCP data endpoint
+PASS  connector status is origin-gated and never cached
+PASS  tts returns the concatenated audio frames as audio/mpeg
+PASS  tts response carries CORS for the allowed origin
+PASS  tts closes the synth socket when the turn ends
+PASS  tts upgrade asks for a websocket with the Edge disguise
+PASS  tts upgrade includes a fresh Edge MUID cookie
+PASS  tts Sec-MS-GEC is the pinned hash for the fixed clock
+PASS  tts requests mp3 output and the asked-for voice
+PASS  tts uses the Edge JavaScript timestamp wire format
+PASS  tts uses distinct connection and request ids
+PASS  tts escapes SSML metacharacters in the spoken text
+PASS  tts honors a voice from the allowlist
+PASS  tts falls back to the default voice off the allowlist
+PASS  tts is behind the same origin gate as chat
+PASS  tts refuses empty and oversized text
+PASS  tts surfaces a refused upgrade as 502, not a hang
+PASS  tts with a turn that produced no audio is 502, so the app falls back
+PASS  tts works without an Anthropic key — it never touches the API
+PASS  ElevenLabs with only ELEVENLABS_API_KEY configured makes no provider request
+PASS  ElevenLabs with only ELEVENLABS_VOICE_ID configured makes no provider request
+PASS  same-origin TTS route returns audio
+PASS  same-origin connector-status route stays credential-only
+PASS  empty connector-status request still checks all four connectors (207 while any is down)
+PASS  /api/tts rejects malformed request shape null
+PASS  /api/tts rejects malformed request shape []
+PASS  /api/connectors/status rejects malformed request shape null
+PASS  /api/connectors/status rejects malformed request shape {"connectors":[12]}
+PASS  /api/connectors/status rejects malformed request shape {"connectors":"gmail"}
+PASS  malformed JSON is rejected without an upstream call
+
+282/282 passed

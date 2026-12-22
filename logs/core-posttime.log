@@ -1,0 +1,30 @@
+
+> baxstar-ember@4.1.0 test:posttime
+> node .devtest/posttime.test.mjs
+
+PASS  summer is CDT (UTC-5)
+PASS  winter is CST (UTC-6)
+PASS  16:00 reads "4 PM CT"
+PASS  19:00 reads "7 PM CT"
+PASS  06:30 reads "6:30 AM CT"
+PASS  00:00 reads "12 AM CT"
+PASS  12:00 reads "12 PM CT"
+PASS  legacy "4 PM CT" migrates to 16:00
+PASS  legacy "7 PM CT" migrates to 19:00
+PASS  legacy "6:30 AM CT" keeps its minutes
+PASS  a modern HH:MM passes through
+PASS  garbage falls back to 16:00 rather than throwing
+PASS  empty falls back to 16:00
+PASS  before the time, posts today at 4 PM Central
+PASS  today's slot is in the future
+PASS  after the time, rolls to tomorrow
+PASS  exactly at the time rolls forward, never fires immediately
+PASS  winter still lands on 4 PM Central
+PASS  winter 4 PM Central is 22:00Z, not 21:00Z
+PASS  spring-forward day still lands on 4 PM Central
+PASS  fall-back day still lands on 4 PM Central
+PASS  rolls across a year boundary
+PASS  a custom time works the same way
+PASS  output is a valid ISO instant
+
+24/24 passed

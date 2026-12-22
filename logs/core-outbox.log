@@ -1,0 +1,33 @@
+
+> baxstar-ember@4.1.0 test:outbox
+> node apps-script/outbox/outbox.test.mjs
+
+PASS  single image: ok
+PASS  single image: one jpg + one txt written
+PASS  single image: no slide suffix on a one-slide post
+PASS  single image: slideCount is 1
+PASS  carousel: ok with 3 slides
+PASS  carousel: three jpgs written
+PASS  carousel: names are zero-padded and ordered
+PASS  carousel: exactly one txt sidecar for the whole post
+PASS  carousel: every slide shares one postId
+PASS  carousel: slide numbers are 1..n in order
+PASS  metadata: description is valid JSON
+PASS  metadata: caption carries NO @handles (they ride as on-photo tags)
+PASS  metadata: captionWithHandles keeps them for manual/GBP use
+PASS  metadata: sponsors survive as the Tagged Users list
+PASS  metadata: lake is a plain NAME, not a location ID
+PASS  metadata: slideCount present so a Zap can order the set
+PASS  metadata: postWindow present as the human label
+PASS  metadata: postAt carries the ISO instant Delay-Until reads
+PASS  sidecar names every image it wrote
+PASS  images[] wins over imageBase64 (no duplicated slide one)
+PASS  no image at all is rejected
+PASS  nothing was written on rejection
+PASS  empty entries in images[] are dropped, not written as 0-byte files
+PASS  more than 6 slides is refused
+PASS  an over-limit post writes nothing
+PASS  a malformed body returns an error instead of throwing
+PASS  doGet reports the service and its slide ceiling
+
+27/27 passed

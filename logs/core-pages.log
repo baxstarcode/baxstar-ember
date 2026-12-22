@@ -1,0 +1,271 @@
+
+> baxstar-ember@4.1.0 test:pages
+> node --test .devtest/pages-api-gateway.test.mjs
+
+TAP version 13
+# Subtest: forwards only the nine exact API paths on the production hostname
+    # Subtest: /api/messages
+    ok 1 - /api/messages
+      ---
+      duration_ms: 24.356264
+      type: 'test'
+      ...
+    # Subtest: /api/tts
+    ok 2 - /api/tts
+      ---
+      duration_ms: 0.38162
+      type: 'test'
+      ...
+    # Subtest: /api/voice/transcribe
+    ok 3 - /api/voice/transcribe
+      ---
+      duration_ms: 0.3166
+      type: 'test'
+      ...
+    # Subtest: /api/voice/speak
+    ok 4 - /api/voice/speak
+      ---
+      duration_ms: 0.375439
+      type: 'test'
+      ...
+    # Subtest: /api/voice/trace
+    ok 5 - /api/voice/trace
+      ---
+      duration_ms: 0.352416
+      type: 'test'
+      ...
+    # Subtest: /api/weather
+    ok 6 - /api/weather
+      ---
+      duration_ms: 0.286052
+      type: 'test'
+      ...
+    # Subtest: /api/board
+    ok 7 - /api/board
+      ---
+      duration_ms: 0.221142
+      type: 'test'
+      ...
+    # Subtest: /api/connectors/status
+    ok 8 - /api/connectors/status
+      ---
+      duration_ms: 0.379977
+      type: 'test'
+      ...
+    # Subtest: /api/connectors/reconnect
+    ok 9 - /api/connectors/reconnect
+      ---
+      duration_ms: 0.881471
+      type: 'test'
+      ...
+    # Subtest: /api/outbox
+    ok 10 - /api/outbox
+      ---
+      duration_ms: 0.466959
+      type: 'test'
+      ...
+    1..10
+ok 1 - forwards only the nine exact API paths on the production hostname
+  ---
+  duration_ms: 30.012796
+  type: 'test'
+  ...
+# Subtest: denies preview and lookalike hosts without invoking the Worker
+    # Subtest: baxstar-ember.pages.dev
+    ok 1 - baxstar-ember.pages.dev
+      ---
+      duration_ms: 1.82124
+      type: 'test'
+      ...
+    # Subtest: revival.baxstar-ember.pages.dev
+    ok 2 - revival.baxstar-ember.pages.dev
+      ---
+      duration_ms: 0.363667
+      type: 'test'
+      ...
+    # Subtest: ember.baxstarfishing.com.evil.example
+    ok 3 - ember.baxstarfishing.com.evil.example
+      ---
+      duration_ms: 0.406127
+      type: 'test'
+      ...
+    # Subtest: www.ember.baxstarfishing.com
+    ok 4 - www.ember.baxstarfishing.com
+      ---
+      duration_ms: 0.379436
+      type: 'test'
+      ...
+    1..4
+ok 2 - denies preview and lookalike hosts without invoking the Worker
+  ---
+  duration_ms: 3.397786
+  type: 'test'
+  ...
+# Subtest: denies path variants and unrelated routes
+    # Subtest: /api
+    ok 1 - /api
+      ---
+      duration_ms: 0.276915
+      type: 'test'
+      ...
+    # Subtest: /api/
+    ok 2 - /api/
+      ---
+      duration_ms: 0.313334
+      type: 'test'
+      ...
+    # Subtest: /api/messages/
+    ok 3 - /api/messages/
+      ---
+      duration_ms: 0.203459
+      type: 'test'
+      ...
+    # Subtest: /api/messages/extra
+    ok 4 - /api/messages/extra
+      ---
+      duration_ms: 0.259944
+      type: 'test'
+      ...
+    # Subtest: /api/outbox/
+    ok 5 - /api/outbox/
+      ---
+      duration_ms: 0.251939
+      type: 'test'
+      ...
+    # Subtest: /api/connector/status
+    ok 6 - /api/connector/status
+      ---
+      duration_ms: 0.200523
+      type: 'test'
+      ...
+    # Subtest: /tts
+    ok 7 - /tts
+      ---
+      duration_ms: 0.194322
+      type: 'test'
+      ...
+    # Subtest: /
+    ok 8 - /
+      ---
+      duration_ms: 0.181728
+      type: 'test'
+      ...
+    1..8
+ok 3 - denies path variants and unrelated routes
+  ---
+  duration_ms: 2.531032
+  type: 'test'
+  ...
+# Subtest: allows POST and OPTIONS but rejects every other method at the gateway
+    # Subtest: allows POST
+    ok 1 - allows POST
+      ---
+      duration_ms: 0.228666
+      type: 'test'
+      ...
+    # Subtest: allows OPTIONS
+    ok 2 - allows OPTIONS
+      ---
+      duration_ms: 0.146563
+      type: 'test'
+      ...
+    # Subtest: rejects GET
+    ok 3 - rejects GET
+      ---
+      duration_ms: 0.396538
+      type: 'test'
+      ...
+    # Subtest: rejects HEAD
+    ok 4 - rejects HEAD
+      ---
+      duration_ms: 0.212355
+      type: 'test'
+      ...
+    # Subtest: rejects PUT
+    ok 5 - rejects PUT
+      ---
+      duration_ms: 0.198179
+      type: 'test'
+      ...
+    # Subtest: rejects PATCH
+    ok 6 - rejects PATCH
+      ---
+      duration_ms: 0.188311
+      type: 'test'
+      ...
+    # Subtest: rejects DELETE
+    ok 7 - rejects DELETE
+      ---
+      duration_ms: 0.218998
+      type: 'test'
+      ...
+    1..7
+ok 4 - allows POST and OPTIONS but rejects every other method at the gateway
+  ---
+  duration_ms: 2.17008
+  type: 'test'
+  ...
+# Subtest: fails closed when the service binding is missing, malformed, or throws
+    # Subtest: missing
+    ok 1 - missing
+      ---
+      duration_ms: 0.476266
+      type: 'test'
+      ...
+    # Subtest: null
+    ok 2 - null
+      ---
+      duration_ms: 0.504178
+      type: 'test'
+      ...
+    # Subtest: not a Fetcher
+    ok 3 - not a Fetcher
+      ---
+      duration_ms: 1.572598
+      type: 'test'
+      ...
+    # Subtest: fetch is not callable
+    ok 4 - fetch is not callable
+      ---
+      duration_ms: 0.34899
+      type: 'test'
+      ...
+    # Subtest: fetch rejects
+    ok 5 - fetch rejects
+      ---
+      duration_ms: 0.744566
+      type: 'test'
+      ...
+    1..5
+ok 5 - fails closed when the service binding is missing, malformed, or throws
+  ---
+  duration_ms: 4.11992
+  type: 'test'
+  ...
+# Subtest: passes the original Request object without consuming its body
+ok 6 - passes the original Request object without consuming its body
+  ---
+  duration_ms: 0.425321
+  type: 'test'
+  ...
+# Subtest: returns the upstream streaming Response without wrapping or buffering it
+ok 7 - returns the upstream streaming Response without wrapping or buffering it
+  ---
+  duration_ms: 0.880049
+  type: 'test'
+  ...
+# Subtest: _routes.json invokes Functions only for /api/*
+ok 8 - _routes.json invokes Functions only for /api/*
+  ---
+  duration_ms: 29.5519
+  type: 'test'
+  ...
+1..8
+# tests 42
+# suites 0
+# pass 42
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 132.10295
