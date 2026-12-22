@@ -1,0 +1,56 @@
+
+> baxstar-ember@4.1.0 test:mobile
+> node .devtest/mobile-usability-check.mjs
+
+build: wrote index.html — self-contained, no CDN
+  react + react-dom  139.2KB  (inlined, was fetched from unpkg)
+  compiled app       812.0KB  (was 801.2KB of JSX compiled in-browser)
+  tailwind css       12.7KB
+  total              965.9KB
+PASS — 390x844 OPS stays within the viewport
+PASS — 390x844 touch fixture uses coarse pointer
+PASS — 390x844 navigation opens Caption Studio at its beginning
+PASS — 390x844 Lake remains readable and editable
+PASS — 390x844 posting controls fit inside their panel
+PASS — 390x844 Caption Studio preserves the pinned six-button dock
+PASS — 390x844 Caption Studio has no horizontal overflow
+PASS — 390x844 Projects has no horizontal overflow
+PASS — 390x844 Mission Control editable text avoids small mobile fonts
+PASS — 390x844 Mission Control controls remain touch-sized in either orientation
+PASS — 390x844 task and decision checkboxes have generous tap targets
+PASS — 390x844 Mission Control has no horizontal overflow
+PASS — 390x844 Mission Control preserves the pinned six-button dock
+PASS — 390x844 no uncaught browser errors
+PASS — 390x844 navigation and local edits make no external writes
+PASS — 320x568 OPS stays within the viewport
+PASS — 320x568 touch fixture uses coarse pointer
+PASS — 320x568 navigation opens Caption Studio at its beginning
+PASS — 320x568 Lake remains readable and editable
+PASS — 320x568 posting controls fit inside their panel
+PASS — 320x568 Caption Studio preserves the pinned six-button dock
+PASS — 320x568 Caption Studio has no horizontal overflow
+PASS — 320x568 Projects has no horizontal overflow
+PASS — 320x568 Mission Control editable text avoids small mobile fonts
+PASS — 320x568 Mission Control controls remain touch-sized in either orientation
+PASS — 320x568 task and decision checkboxes have generous tap targets
+PASS — 320x568 Mission Control has no horizontal overflow
+PASS — 320x568 Mission Control preserves the pinned six-button dock
+PASS — 320x568 no uncaught browser errors
+PASS — 320x568 navigation and local edits make no external writes
+PASS — 844x390 OPS stays within the viewport
+PASS — 844x390 touch fixture uses coarse pointer
+PASS — 844x390 navigation opens Caption Studio at its beginning
+PASS — 844x390 Lake remains readable and editable
+PASS — 844x390 posting controls fit inside their panel
+PASS — 844x390 Caption Studio preserves the pinned six-button dock
+PASS — 844x390 Caption Studio has no horizontal overflow
+PASS — 844x390 Projects has no horizontal overflow
+PASS — 844x390 Mission Control editable text avoids small mobile fonts
+PASS — 844x390 Mission Control controls remain touch-sized in either orientation
+PASS — 844x390 task and decision checkboxes have generous tap targets
+PASS — 844x390 Mission Control has no horizontal overflow
+PASS — 844x390 Mission Control preserves the pinned six-button dock
+PASS — 844x390 no uncaught browser errors
+PASS — 844x390 navigation and local edits make no external writes
+
+45 mobile checks passed; 0 failed.

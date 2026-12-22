@@ -1,0 +1,93 @@
+
+> baxstar-ember@4.1.0 test:layout
+> node .devtest/layout-truth-check.mjs
+
+PASS — 1440x900 generated page loads :: HTTP 200
+PASS — 1440x900 core has usable visible space :: {"width":820.796875,"height":629.5,"visibleWidth":820.796875,"visibleHeight":629.5}
+PASS — 1440x900 skull ornament is gone :: 0 found
+PASS — 1440x900 reactor crown stays inside chamber :: {"topInset":20,"leftInset":207.640625,"rightInset":207.65625,"width":405.5,"height":405.5}
+PASS — 1440x900 no initial horizontal overflow :: 0px document overflow
+PASS — 1440x900 THE WORKS is off the OPS page (it lives in the Knowledge Graph overlay) :: 0 on page
+PASS — 1440x900 successful empty sync reaches all three panels :: 1 new mocked sync request(s)
+PASS — 1440x900 Calls & Voicemail shows zero and an explicit empty state :: CALLS & VOICEMAIL 0 ITEMS No missed calls or voicemails returned for the last 48 hours.
+PASS — 1440x900 Calls & Voicemail has no placeholder actions :: 0 actionable rows/row buttons, 0 draft/task buttons
+PASS — 1440x900 Inbox shows zero and an explicit empty state :: INBOX Triage Inbox › 0 UNREAD No unread email returned for the last 24 hours.
+PASS — 1440x900 Inbox has no placeholder actions :: 0 actionable rows/row buttons, 0 draft/task buttons
+PASS — 1440x900 Schedule shows zero and an explicit empty state :: SCHEDULE 0 EVENTS No calendar events returned for today or tomorrow.
+PASS — 1440x900 Schedule has no placeholder actions :: 0 actionable rows/row buttons, 0 draft/task buttons
+PASS — 1440x900 feed counts are zero :: CALLS & VOICEMAIL 0 ITEMS No missed calls or voicemails returned for the last 48 hours. TODAY'S REVENUE — $ - - , - - - Not logged yet Set today's number INBOX Triage Inbox › 0 UNREAD No unread email returned for the last 24 hours. SCHEDULE 0 EVENTS No calendar events returned for today or tomorrow.
+PASS — 1440x900 typed command answers through the visible controls :: 1 mocked chat request(s)
+PASS — 1440x900 compact reply thread is readable and not clipped :: {"width":768.796875,"height":132,"visibleWidth":768.796875,"visibleHeight":132}
+PASS — 1440x900 input reserves text space for RUN :: {"pass":true,"inputWidth":702.796875,"textWidth":684.796875,"overlapProtected":true}
+PASS — 1440x900 no horizontal overflow after reply :: 0px document overflow
+PASS — 1440x900 tools contain 12 valid safe links :: 12 links, 0 invalid
+PASS — 1440x900 all tools are reachable by ordinary page and strip scrolling :: 12/12 links became visible and hit-testable
+PASS — 1440x900 Knowledge Graph overlay opens THE WORKS with 39 parts and 60 links :: 39 parts, 60 links, open=true
+PASS — 1440x900 no horizontal overflow with graph open :: 0px document overflow
+PASS — 1440x900 Escape closes the graph and returns focus to the dock :: gone=true focus=Knowledge Graph
+PASS — 1440x900 fresh Mission Control opens
+PASS — 1440x900 usage is blank and allowance is 1500 :: used="", allowance=1500
+PASS — 1440x900 no retired voice-rig seed
+PASS — 1440x900 manual rollups do not claim LIVE :: ROLLUPS LOCAL ESTIMATES TOTAL HOURS LEFT 9 TOTAL SESSIONS 5 AVG COMPLETE 86% EFFORT ON REVENUE 78% Most remaining effort is pointed at revenue. Good.
+PASS — 1440x900 no unexpected API routes
+PASS — 1440x900 no page exceptions
+PASS — 1280x800 generated page loads :: HTTP 200
+PASS — 1280x800 core has usable visible space :: {"width":724.796875,"height":529.5,"visibleWidth":724.796875,"visibleHeight":529.5}
+PASS — 1280x800 skull ornament is gone :: 0 found
+PASS — 1280x800 reactor crown stays inside chamber :: {"topInset":20,"leftInset":209.640625,"rightInset":209.65625,"width":305.5,"height":305.5}
+PASS — 1280x800 no initial horizontal overflow :: 0px document overflow
+PASS — 1280x800 THE WORKS is off the OPS page (it lives in the Knowledge Graph overlay) :: 0 on page
+PASS — 1280x800 successful empty sync reaches all three panels :: 1 new mocked sync request(s)
+PASS — 1280x800 Calls & Voicemail shows zero and an explicit empty state :: CALLS & VOICEMAIL 0 ITEMS No missed calls or voicemails returned for the last 48 hours.
+PASS — 1280x800 Calls & Voicemail has no placeholder actions :: 0 actionable rows/row buttons, 0 draft/task buttons
+PASS — 1280x800 Inbox shows zero and an explicit empty state :: INBOX Triage Inbox › 0 UNREAD No unread email returned for the last 24 hours.
+PASS — 1280x800 Inbox has no placeholder actions :: 0 actionable rows/row buttons, 0 draft/task buttons
+PASS — 1280x800 Schedule shows zero and an explicit empty state :: SCHEDULE 0 EVENTS No calendar events returned for today or tomorrow.
+PASS — 1280x800 Schedule has no placeholder actions :: 0 actionable rows/row buttons, 0 draft/task buttons
+PASS — 1280x800 feed counts are zero :: CALLS & VOICEMAIL 0 ITEMS No missed calls or voicemails returned for the last 48 hours. TODAY'S REVENUE — $ - - , - - - Not logged yet Set today's number INBOX Triage Inbox › 0 UNREAD No unread email returned for the last 24 hours. SCHEDULE 0 EVENTS No calendar events returned for today or tomorrow.
+PASS — 1280x800 typed command answers through the visible controls :: 1 mocked chat request(s)
+PASS — 1280x800 compact reply thread is readable and not clipped :: {"width":672.796875,"height":132,"visibleWidth":672.796875,"visibleHeight":132}
+PASS — 1280x800 input reserves text space for RUN :: {"pass":true,"inputWidth":606.796875,"textWidth":588.796875,"overlapProtected":true}
+PASS — 1280x800 no horizontal overflow after reply :: 0px document overflow
+PASS — 1280x800 tools contain 12 valid safe links :: 12 links, 0 invalid
+PASS — 1280x800 all tools are reachable by ordinary page and strip scrolling :: 12/12 links became visible and hit-testable
+PASS — 1280x800 Knowledge Graph overlay opens THE WORKS with 39 parts and 60 links :: 39 parts, 60 links, open=true
+PASS — 1280x800 no horizontal overflow with graph open :: 0px document overflow
+PASS — 1280x800 Escape closes the graph and returns focus to the dock :: gone=true focus=Knowledge Graph
+PASS — 1280x800 fresh Mission Control opens
+PASS — 1280x800 usage is blank and allowance is 1500 :: used="", allowance=1500
+PASS — 1280x800 no retired voice-rig seed
+PASS — 1280x800 manual rollups do not claim LIVE :: ROLLUPS LOCAL ESTIMATES TOTAL HOURS LEFT 9 TOTAL SESSIONS 5 AVG COMPLETE 86% EFFORT ON REVENUE 78% Most remaining effort is pointed at revenue. Good.
+PASS — 1280x800 no unexpected API routes
+PASS — 1280x800 no page exceptions
+PASS — 390x844 generated page loads :: HTTP 200
+PASS — 390x844 core has usable visible space :: {"width":362,"height":831,"visibleWidth":362,"visibleHeight":714}
+PASS — 390x844 skull ornament is gone :: 0 found
+PASS — 390x844 reactor crown stays inside chamber :: {"topInset":92,"leftInset":30,"rightInset":30,"width":302,"height":302}
+PASS — 390x844 no initial horizontal overflow :: 0px document overflow
+PASS — 390x844 THE WORKS is off the OPS page (it lives in the Knowledge Graph overlay) :: 0 on page
+PASS — 390x844 successful empty sync reaches all three panels :: 1 new mocked sync request(s)
+PASS — 390x844 Calls & Voicemail shows zero and an explicit empty state :: CALLS & VOICEMAIL 0 ITEMS No missed calls or voicemails returned for the last 48 hours.
+PASS — 390x844 Calls & Voicemail has no placeholder actions :: 0 actionable rows/row buttons, 0 draft/task buttons
+PASS — 390x844 Inbox shows zero and an explicit empty state :: INBOX Triage Inbox › 0 UNREAD No unread email returned for the last 24 hours.
+PASS — 390x844 Inbox has no placeholder actions :: 0 actionable rows/row buttons, 0 draft/task buttons
+PASS — 390x844 Schedule shows zero and an explicit empty state :: SCHEDULE 0 EVENTS No calendar events returned for today or tomorrow.
+PASS — 390x844 Schedule has no placeholder actions :: 0 actionable rows/row buttons, 0 draft/task buttons
+PASS — 390x844 feed counts are zero :: Morning, Brady. 0 vm ↓ 0 unread ↓
+PASS — 390x844 typed command answers through the visible controls :: 1 mocked chat request(s)
+PASS — 390x844 compact reply thread is readable and not clipped :: {"width":314,"height":148,"visibleWidth":314,"visibleHeight":148}
+PASS — 390x844 input reserves text space for RUN :: {"pass":true,"inputWidth":248,"textWidth":226,"overlapProtected":true}
+PASS — 390x844 no horizontal overflow after reply :: 0px document overflow
+PASS — 390x844 tools contain 12 valid safe links :: 12 links, 0 invalid
+PASS — 390x844 all tools are reachable by ordinary page and strip scrolling :: 12/12 links became visible and hit-testable
+PASS — 390x844 Knowledge Graph overlay opens THE WORKS with 39 parts and 60 links :: 39 parts, 60 links, open=true
+PASS — 390x844 no horizontal overflow with graph open :: 0px document overflow
+PASS — 390x844 Escape closes the graph and returns focus to the dock :: gone=true focus=Knowledge Graph
+PASS — 390x844 fresh Mission Control opens
+PASS — 390x844 usage is blank and allowance is 1500 :: used="", allowance=1500
+PASS — 390x844 no retired voice-rig seed
+PASS — 390x844 manual rollups do not claim LIVE :: ROLLUPS LOCAL ESTIMATES TOTAL HOURS LEFT 9 TOTAL SESSIONS 5 AVG COMPLETE 86% EFFORT ON REVENUE 78% Most remaining effort is pointed at revenue. Good.
+PASS — 390x844 no unexpected API routes
+PASS — 390x844 no page exceptions
+
+LAYOUT / TRUTH PASS: 87/87 checks passed.

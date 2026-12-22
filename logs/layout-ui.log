@@ -1,0 +1,52 @@
+
+> baxstar-ember@4.1.0 test:ui
+> node .devtest/ui-rework-check.mjs
+
+PASS  mobile-390: dock is position:fixed at the bottom
+PASS  mobile-390: dock has 6 cropped art images with no object-fit stretching
+PASS  mobile-390: dock labels centered (worst offset < 2px)
+PASS  mobile-390: dock stays pinned after scrolling to page bottom
+PASS  mobile-390: no horizontal page overflow
+PASS  mobile-390: reactor crown replaces the skull arch
+PASS  mobile-390: prompt plates stay clear of the large reactor, beside it or below on phones
+PASS  mobile-390: reactor chamber renders above the panels
+PASS  mobile-390: static connector dots hidden
+PASS  mobile-390: model + effort pickers on home
+PASS  mobile-390: pickers never leave the screen to the right
+PASS  mobile-390: dock button lands directly on Caption Studio
+PASS  mobile-390: tools are one horizontal row
+PASS  mobile-390: chat tile removed from studio
+PASS  mobile-390: dock Projects button lands on the dashboard
+PASS  mobile-390: 9 horizontal bars, each fill width matches its pct
+PASS  mobile-390: Zapier task usage strip present
+PASS  mobile-390: projects view has no horizontal overflow
+PASS  mobile-390: no uncaught page errors
+PASS  desktop-1440: dock is position:fixed at the bottom
+PASS  desktop-1440: dock has 6 cropped art images with no object-fit stretching
+PASS  desktop-1440: dock labels centered (worst offset < 2px)
+PASS  desktop-1440: dock stays pinned after scrolling to page bottom
+PASS  desktop-1440: no horizontal page overflow
+PASS  desktop-1440: reactor crown replaces the skull arch
+PASS  desktop-1440: prompt plates stay clear of the large reactor, beside it or below on phones
+PASS  desktop-1440: model + effort pickers on home
+PASS  desktop-1440: pickers never leave the screen to the right
+PASS  desktop-1440: dock button lands directly on Caption Studio
+PASS  desktop-1440: tools are one horizontal row
+PASS  desktop-1440: chat tile removed from studio
+PASS  desktop-1440: dock Projects button lands on the dashboard
+PASS  desktop-1440: 9 horizontal bars, each fill width matches its pct
+PASS  desktop-1440: Zapier task usage strip present
+PASS  desktop-1440: projects view has no horizontal overflow
+PASS  desktop-1440: no uncaught page errors
+PASS  touch-desktop-1024x700: 44px prompt plates stay clear of the reactor
+PASS  touch-desktop-1024x700: OPS fits without page scrolling, skull column inside its frame
+PASS  touch-desktop-1100x640: 44px prompt plates stay clear of the reactor
+PASS  touch-desktop-1100x640: OPS fits without page scrolling, skull column inside its frame
+PASS  touch-desktop-1280x720: 44px prompt plates stay clear of the reactor
+PASS  touch-desktop-1280x720: OPS fits without page scrolling, skull column inside its frame
+PASS  touch-desktop-1440x900: 44px prompt plates stay clear of the reactor
+PASS  touch-desktop-1440x900: OPS fits without page scrolling, skull column inside its frame
+PASS  touch-desktop-1920x1080: 44px prompt plates stay clear of the reactor
+PASS  touch-desktop-1920x1080: OPS fits without page scrolling, skull column inside its frame
+
+46/46 passed · shots in .devtest/ui-shots/

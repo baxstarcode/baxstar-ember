@@ -1,0 +1,128 @@
+
+> baxstar-ember@4.1.0 test:alternative
+> node .devtest/alternative-check.mjs
+
+PASS — desktop: six existing dock destinations retained
+PASS — desktop: voice lab is reachable from the instrument
+PASS — desktop: pressed control has visible depth without transforming text
+PASS — desktop: all reference nodes and relationships render
+PASS — desktop: every graph tab and the close button fit the header
+PASS — desktop: map retains usable space below its filters
+PASS — desktop: zoom controls start within the visible map
+PASS — desktop: dashboard is inert while the graph is open
+PASS — desktop: particles travel along the connections
+PASS — desktop: motion pause actually parks the mechanism
+PASS — desktop: particles stay parked when motion is off
+PASS — desktop: empty search is explicit and recoverable
+PASS — desktop: search isolates the right source
+PASS — desktop: selecting a source opens its correct details
+PASS — desktop: domain filter selects five business sources
+PASS — desktop: zoom controls change the map
+PASS — desktop: keyboard can pan without a mouse
+PASS — desktop: reset restores the whole map and clears filters
+PASS — desktop: dragging a node pans one screen pixel per pointer pixel
+PASS — desktop: dragging does not accidentally select another source
+PASS — desktop: wheel zoom keeps the point under the cursor fixed
+PASS — desktop: a normal node click still opens details after dragging
+PASS — desktop: graph offers only Foundry and The Works
+PASS — desktop: the existing ecosystem graph remains intact
+PASS — desktop: Escape returns keyboard focus to the existing dock
+PASS — desktop: no uncaught browser errors
+PASS — phone: six existing dock destinations retained
+PASS — phone: voice lab is reachable from the instrument
+PASS — phone: pressed control has visible depth without transforming text
+PASS — phone: all reference nodes and relationships render
+PASS — phone: every graph tab and the close button fit the header
+PASS — phone: map retains usable space below its filters
+PASS — phone: zoom controls start within the visible map
+PASS — phone: dashboard is inert while the graph is open
+PASS — phone: particles travel along the connections
+PASS — phone: motion pause actually parks the mechanism
+PASS — phone: particles stay parked when motion is off
+PASS — phone: phone source drawer starts collapsed
+PASS — phone: empty search is explicit and recoverable
+PASS — phone: search isolates the right source
+PASS — phone: selecting a source opens its correct details
+PASS — phone: selected source opens the phone drawer
+PASS — phone: drawer collapses without losing the selected source
+PASS — phone: domain filter selects five business sources
+PASS — phone: zoom controls change the map
+PASS — phone: reset restores the whole map and clears filters
+PASS — phone: two-finger pinch doubles the map scale
+PASS — phone: pinching a node does not open its drawer
+PASS — phone: a new drag after cancellation has no stale finger or jump
+PASS — phone: graph offers only Foundry and The Works
+PASS — phone: the existing ecosystem graph remains intact
+PASS — phone: Escape returns keyboard focus to the existing dock
+PASS — phone: no uncaught browser errors
+PASS — narrow: six existing dock destinations retained
+PASS — narrow: voice lab is reachable from the instrument
+PASS — narrow: pressed control has visible depth without transforming text
+PASS — narrow: all reference nodes and relationships render
+PASS — narrow: every graph tab and the close button fit the header
+PASS — narrow: map retains usable space below its filters
+PASS — narrow: zoom controls start within the visible map
+PASS — narrow: dashboard is inert while the graph is open
+PASS — narrow: particles travel along the connections
+PASS — narrow: motion pause actually parks the mechanism
+PASS — narrow: particles stay parked when motion is off
+PASS — narrow: phone source drawer starts collapsed
+PASS — narrow: empty search is explicit and recoverable
+PASS — narrow: search isolates the right source
+PASS — narrow: selecting a source opens its correct details
+PASS — narrow: selected source opens the phone drawer
+PASS — narrow: drawer collapses without losing the selected source
+PASS — narrow: domain filter selects five business sources
+PASS — narrow: zoom controls change the map
+PASS — narrow: reset restores the whole map and clears filters
+PASS — narrow: graph offers only Foundry and The Works
+PASS — narrow: the existing ecosystem graph remains intact
+PASS — narrow: Escape returns keyboard focus to the existing dock
+PASS — narrow: no uncaught browser errors
+PASS — landscape: six existing dock destinations retained
+PASS — landscape: voice lab is reachable from the instrument
+PASS — landscape: pressed control has visible depth without transforming text
+PASS — landscape: all reference nodes and relationships render
+PASS — landscape: every graph tab and the close button fit the header
+PASS — landscape: map retains usable space below its filters
+PASS — landscape: zoom controls start within the visible map
+PASS — landscape: dashboard is inert while the graph is open
+PASS — landscape: particles travel along the connections
+PASS — landscape: motion pause actually parks the mechanism
+PASS — landscape: particles stay parked when motion is off
+PASS — landscape: phone source drawer starts collapsed
+PASS — landscape: empty search is explicit and recoverable
+PASS — landscape: search isolates the right source
+PASS — landscape: selecting a source opens its correct details
+PASS — landscape: selected source opens the phone drawer
+PASS — landscape: drawer collapses without losing the selected source
+PASS — landscape: domain filter selects five business sources
+PASS — landscape: zoom controls change the map
+PASS — landscape: reset restores the whole map and clears filters
+PASS — landscape: graph offers only Foundry and The Works
+PASS — landscape: the existing ecosystem graph remains intact
+PASS — landscape: Escape returns keyboard focus to the existing dock
+PASS — landscape: no uncaught browser errors
+PASS — reduced: six existing dock destinations retained
+PASS — reduced: voice lab is reachable from the instrument
+PASS — reduced: pressed control has visible depth without transforming text
+PASS — reduced: all reference nodes and relationships render
+PASS — reduced: every graph tab and the close button fit the header
+PASS — reduced: map retains usable space below its filters
+PASS — reduced: zoom controls start within the visible map
+PASS — reduced: dashboard is inert while the graph is open
+PASS — reduced: map motion respects the system setting
+PASS — reduced: particles stay parked when motion is off
+PASS — reduced: empty search is explicit and recoverable
+PASS — reduced: search isolates the right source
+PASS — reduced: selecting a source opens its correct details
+PASS — reduced: domain filter selects five business sources
+PASS — reduced: zoom controls change the map
+PASS — reduced: keyboard can pan without a mouse
+PASS — reduced: reset restores the whole map and clears filters
+PASS — reduced: graph offers only Foundry and The Works
+PASS — reduced: the existing ecosystem graph remains intact
+PASS — reduced: Escape returns keyboard focus to the existing dock
+PASS — reduced: no uncaught browser errors
+
+122/122 alternative checks passed
