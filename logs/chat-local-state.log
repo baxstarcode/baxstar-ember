@@ -4,9 +4,9 @@
 
 build: wrote index.html — self-contained, no CDN
   react + react-dom  139.2KB  (inlined, was fetched from unpkg)
-  compiled app       830.6KB  (was 821.4KB of JSX compiled in-browser)
+  compiled app       831.2KB  (was 821.9KB of JSX compiled in-browser)
   tailwind css       12.7KB
-  total              984.4KB
+  total              985.1KB
 PASS — 1440: revenue keeps cents, reloads, fits, and clears explicitly
 PASS — 1440: invalid revenue preserves the previous amount and draft
 PASS — 1440: failed board saves retain edits across tools and offer an exact backup
