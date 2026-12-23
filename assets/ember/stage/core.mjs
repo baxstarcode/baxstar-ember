@@ -155,12 +155,15 @@ export function createCore(scene, opts = {}) {
       else if (kind === "heard") { ch.hear.v += 7; }
       else if (kind === "delta") { ch.kick.v += 4.5; }
       else if (kind === "sent") { ch.kick.v += 9; }
+      if (scene.signal) scene.signal(core, kind, value);      // a place may listen too, and may take signals of its own (a key struck, say)
     },
     emitter(e) { const em = { max: 120, layer: "mid", kind: 0, acc: 0, list: [], ...e }; emitters.push(em); return em; },
     box(name) { const b = boxes.get(name); return b ? { x: b.x.x, y: b.y.x, w: b.w.x, h: b.h.x } : null; },
     /* One piece of furniture as the page measured it, with where its motion is now: lamp, press, hover, open and show (0 to 1). */
-    part(id) { const s = parts.get(id); if (!s) return null; const p = s.p; return { id, skin: p.skin, x: p.x, y: p.y, w: p.w, h: p.h, tilt: p.tilt || 0, value: p.value, under: Boolean(p.under), lamp: s.lamp.x, lit: p.lamp || 0, press: s.press.x, hover: s.hover.x, open: s.open.x, show: s.show.x }; },
+    part(id) { const s = parts.get(id); if (!s) return null; const p = s.p; return { id, skin: p.skin, x: p.x, y: p.y, w: p.w, h: p.h, tilt: p.tilt || 0, value: p.value, under: Boolean(p.under), lamp: s.lamp.x, lit: p.lamp || 0, press: s.press.x, hover: s.hover.x, open: s.open.x, show: clamp(s.show.x), hidden: Boolean(p.hidden), fixed: Boolean(p.fixed) }; },
     partIds() { return order.slice(); },
+    /* Every piece drawn with one skin (the small-screen name counts as the plain one), or every piece. x and y are the page's own: add f.glass to draw at them. */
+    partsOf(skin) { const out = []; for (const id of order) { if (!skin || String(parts.get(id).p.skin).replace(/-s$/, "") === skin) out.push(core.part(id)); } return out; },
     /* The matrix a piece stands in (the same one its words are moved by), so a scene can draw on its plane. */
     partMatrix(id) { const s = parts.get(id); return s ? partMatrix(s, makeGlass()).gl : null; },
     get reduced() { return reduced; },
@@ -264,10 +267,8 @@ export function createCore(scene, opts = {}) {
     const glassMax = Math.min(view.w, view.h) < 600 ? 5 : 11;
     const f = {
       items, view, t: time, ch: Object.fromEntries(Object.entries(ch).map(([n, v]) => [n, typeof v === "number" ? v : v.x])), cam: { x: cam.x.x, y: cam.y.x }, pose, phase, tier, quality, reduced,
-      shift, box: core.box, part: core.part, partIds: core.partIds, partMatrix: core.partMatrix, glass: shift(par.glass ?? 1).map((v) => clamp(v, -glassMax, glassMax)), k,
+      shift, box: core.box, part: core.part, parts: core.partsOf, partIds: core.partIds, partMatrix: core.partMatrix, glass: shift(par.glass ?? 1).map((v) => clamp(v, -glassMax, glassMax)), k,
       push(it) { items.push(it); return it; },
-      /* a piece of the page's furniture by its data-stage-id, as measured: its box, and how much of it shows (0 when a drawer covers it) */
-      part(id) { const s = parts.get(id); return s && !s.p.hidden ? { x: s.p.x, y: s.p.y, w: s.p.w, h: s.p.h, show: clamp(s.show.x) } : null; },
       /* a picture that covers a rectangle. focus = the point of the picture kept in view when it is cropped */
       plate({ tex, size, rect = [0, 0, view.w, view.h], focus = [0.5, 0.5], depth = 0.3, zoom = 1.05, gain = 1, tint = [1, 1, 1], soft = 0, light = 0.5, fade = [0, 0, 0, 0], fog = null, haze = null, alpha = 1, clear = false, flip = false }) {
         const [rx, ry, rw, rh] = rect, ia = size[0] / size[1], ra = rw / rh;

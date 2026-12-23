@@ -542,7 +542,7 @@ export default {
 
   /* over the furniture: the chart is drawn on the paper of the text window */
   front(f) {
-    const w = f.part("window"); if (!w || w.show < 0.01) return;
+    const w = f.part("window"); if (!w || w.hidden || w.show < 0.01) return;
     const fr = Math.min(f.view.w, f.view.h) < 520 ? 12 : 22;
     const quiet = 1 - 0.45 * cl((w.h - 300) / 260);                  // opened out it is full of writing, so its own drawing steps back
     f.custom("chart", { rect: [w.x + f.glass[0] + fr, w.y + f.glass[1] + fr, w.w - 2 * fr, w.h - 2 * fr], u: { uInk: [w.show * quiet, f.ch.alarm, 0, 0] } });

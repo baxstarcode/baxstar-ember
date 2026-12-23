@@ -31,7 +31,10 @@ jobs:
           set -o pipefail
           # a branch that builds one or two places checks only those: put their ids in this file
           [ -f .devtest/only-places.txt ] && export EMBER_PLACES="$(tr -d ' \n' < .devtest/only-places.txt)"
-          EMBER_SHOTS=shots node .devtest/ember2-check.mjs 2>&1 | tee ember2-check.log
+          # and only some window sizes, the same way (.devtest/only-sizes.txt: 987x963,390x844)
+          [ -f .devtest/only-sizes.txt ] && export EMBER_SIZES="$(tr -d ' \n' < .devtest/only-sizes.txt)"
+          # the checks stop themselves before the job's own limit, so a slow run still keeps its log and the pictures it took
+          EMBER_SHOTS=shots timeout -k 20 34m node .devtest/ember2-check.mjs 2>&1 | tee ember2-check.log
         shell: bash
       - name: Keep them on the ember3-shots branch, one folder per branch
         if: always()
