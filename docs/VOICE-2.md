@@ -4,6 +4,8 @@ What changed in Ember 2.0 (December 22, 2026), how each part works, what was mea
 only simulated, and the checks that still need Brady's own phone and Mac. Everything a
 device has not confirmed is marked PROVISIONAL.
 
+Moving this speed into another assistant: [VOICE-ENGINE.md](VOICE-ENGINE.md).
+
 ## Where the time went
 
 From Workers Logs and one spoken iPhone turn on 2026-11-11 (measured, on the old build):
