@@ -1,10 +1,10 @@
 build: wrote index.html — self-contained, no CDN
   react + react-dom  139.2KB  (inlined, was fetched from unpkg)
-  compiled app       952.3KB  (was 956.1KB of JSX compiled in-browser)
+  compiled app       967.2KB  (was 972.0KB of JSX compiled in-browser)
   tailwind css       12.7KB
-  total              1106.1KB
+  total              1121.1KB
 PASS clock 987x963: the stage draws
-NOTE clock 987x963 speed here: the stage was ready 1795 ms after the page was asked for, a frame took 26 and 50 ms, 3 s into the run
+NOTE clock 987x963 speed here: the stage was ready 1262 ms after the page was asked for, a frame took 40 and 45 ms, 3 s into the run
 PASS clock 987x963: no shader or draw errors
 PASS clock 987x963: the page does not scroll
 PASS clock 987x963: the text box, send, the three readings and the frame controls are all on screen
@@ -19,9 +19,9 @@ NOTE clock 987x963 Ember: her picture 405x506 px, her face 243x375 px (39% of th
 PASS clock 987x963: words are 4.5:1 or better against what is behind them
 PASS clock 987x963: no page errors
 PASS clock 987x963: each state of hers looks different from every other
-NOTE clock 987x963 state differences (mean of 255): idle/listening 29.9, idle/thinking 28.3, idle/speaking 35.3, idle/error 40.4, listening/thinking 39.3, listening/speaking 39.1, listening/error 49.7, thinking/speaking 34.1, thinking/error 30.3, speaking/error 47.2
+NOTE clock 987x963 state differences (mean of 255): idle/listening 29.7, idle/thinking 29.0, idle/speaking 36.9, idle/error 40.5, listening/thinking 39.9, listening/speaking 40.1, listening/error 50.2, thinking/speaking 36.6, thinking/error 31.3, speaking/error 48.4
 PASS clock 987x963: the view turns when the pointer crosses the screen
-NOTE clock 987x963 pointer left against right, mean difference over her box (of 255): 38.9
+NOTE clock 987x963 pointer left against right, mean difference over her box (of 255): 38.3
 PASS clock 987x963: a typed answer lands with its first line in view
 PASS clock 987x963: the answer is readable where it lands
 PASS clock 987x963: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
@@ -86,7 +86,7 @@ PASS clock 987x963: Escape closes More
 PASS clock 987x963: the picker shows a real picture of each place that exists, and the original Ember
 PASS clock 987x963: places that are not built stay out of the picker
 PASS clock 1440x900: the stage draws
-NOTE clock 1440x900 speed here: the stage was ready 1460 ms after the page was asked for, a frame took 39 and 49 ms, 93 s into the run
+NOTE clock 1440x900 speed here: the stage was ready 1175 ms after the page was asked for, a frame took 41 and 45 ms, 60 s into the run
 PASS clock 1440x900: no shader or draw errors
 PASS clock 1440x900: the page does not scroll
 PASS clock 1440x900: the text box, send, the three readings and the frame controls are all on screen
@@ -101,9 +101,9 @@ NOTE clock 1440x900 Ember: her picture 481x602 px, her face 289x446 px (50% of t
 PASS clock 1440x900: words are 4.5:1 or better against what is behind them
 PASS clock 1440x900: no page errors
 PASS clock 1440x900: each state of hers looks different from every other
-NOTE clock 1440x900 state differences (mean of 255): idle/listening 35.1, idle/thinking 32.6, idle/speaking 41.7, idle/error 48.7, listening/thinking 47.2, listening/speaking 45.2, listening/error 59.9, thinking/speaking 41.3, thinking/error 36.9, speaking/error 58.6
+NOTE clock 1440x900 state differences (mean of 255): idle/listening 35.1, idle/thinking 32.6, idle/speaking 41.7, idle/error 48.7, listening/thinking 47.2, listening/speaking 45.3, listening/error 60.0, thinking/speaking 41.3, thinking/error 36.9, speaking/error 58.7
 PASS clock 1440x900: the view turns when the pointer crosses the screen
-NOTE clock 1440x900 pointer left against right, mean difference over her box (of 255): 45.3
+NOTE clock 1440x900 pointer left against right, mean difference over her box (of 255): 45.7
 PASS clock 1440x900: a typed answer lands with its first line in view
 PASS clock 1440x900: the answer is readable where it lands
 PASS clock 1440x900: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
@@ -168,7 +168,7 @@ PASS clock 1440x900: Escape closes More
 PASS clock 1440x900: the picker shows a real picture of each place that exists, and the original Ember
 PASS clock 1440x900: places that are not built stay out of the picker
 PASS clock 1728x990: the stage draws
-NOTE clock 1728x990 speed here: the stage was ready 1716 ms after the page was asked for, a frame took 41 and 44 ms, 208 s into the run
+NOTE clock 1728x990 speed here: the stage was ready 1306 ms after the page was asked for, a frame took 49 and 46 ms, 131 s into the run
 PASS clock 1728x990: no shader or draw errors
 PASS clock 1728x990: the page does not scroll
 PASS clock 1728x990: the text box, send, the three readings and the frame controls are all on screen
@@ -183,7 +183,7 @@ NOTE clock 1728x990 Ember: her picture 532x665 px, her face 319x492 px (50% of t
 PASS clock 1728x990: words are 4.5:1 or better against what is behind them
 PASS clock 1728x990: no page errors
 PASS clock 1920x1080: the stage draws
-NOTE clock 1920x1080 speed here: the stage was ready 1799 ms after the page was asked for, a frame took 31 and 54 ms, 229 s into the run
+NOTE clock 1920x1080 speed here: the stage was ready 1490 ms after the page was asked for, a frame took 38 and 56 ms, 145 s into the run
 PASS clock 1920x1080: no shader or draw errors
 PASS clock 1920x1080: the page does not scroll
 PASS clock 1920x1080: the text box, send, the three readings and the frame controls are all on screen
@@ -198,7 +198,7 @@ NOTE clock 1920x1080 Ember: her picture 587x734 px, her face 352x543 px (50% of 
 PASS clock 1920x1080: words are 4.5:1 or better against what is behind them
 PASS clock 1920x1080: no page errors
 PASS clock 1280x720: the stage draws
-NOTE clock 1280x720 speed here: the stage was ready 805 ms after the page was asked for, a frame took 48 and 35 ms, 252 s into the run
+NOTE clock 1280x720 speed here: the stage was ready 755 ms after the page was asked for, a frame took 23 and 54 ms, 160 s into the run
 PASS clock 1280x720: no shader or draw errors
 PASS clock 1280x720: the page does not scroll
 PASS clock 1280x720: the text box, send, the three readings and the frame controls are all on screen
@@ -213,7 +213,7 @@ NOTE clock 1280x720 Ember: her picture 381x476 px, her face 229x352 px (49% of t
 PASS clock 1280x720: words are 4.5:1 or better against what is behind them
 PASS clock 1280x720: no page errors
 PASS clock 1512x796: the stage draws
-NOTE clock 1512x796 speed here: the stage was ready 1294 ms after the page was asked for, a frame took 42 and 44 ms, 265 s into the run
+NOTE clock 1512x796 speed here: the stage was ready 1191 ms after the page was asked for, a frame took 41 and 48 ms, 168 s into the run
 PASS clock 1512x796: no shader or draw errors
 PASS clock 1512x796: the page does not scroll
 PASS clock 1512x796: the text box, send, the three readings and the frame controls are all on screen
@@ -228,7 +228,7 @@ NOTE clock 1512x796 Ember: her picture 423x529 px, her face 254x391 px (49% of t
 PASS clock 1512x796: words are 4.5:1 or better against what is behind them
 PASS clock 1512x796: no page errors
 PASS clock 390x844: the stage draws
-NOTE clock 390x844 speed here: the stage was ready 502 ms after the page was asked for, a frame took 36 and 55 ms, 281 s into the run
+NOTE clock 390x844 speed here: the stage was ready 510 ms after the page was asked for, a frame took 43 and 43 ms, 178 s into the run
 PASS clock 390x844: no shader or draw errors
 PASS clock 390x844: the page does not scroll
 PASS clock 390x844: the text box, send, the three readings and the frame controls are all on screen
@@ -277,7 +277,7 @@ PASS clock 390x844: Escape closes More
 PASS clock 390x844: the picker shows a real picture of each place that exists, and the original Ember
 PASS clock 390x844: places that are not built stay out of the picker
 PASS clock 430x932: the stage draws
-NOTE clock 430x932 speed here: the stage was ready 651 ms after the page was asked for, a frame took 51 and 31 ms, 334 s into the run
+NOTE clock 430x932 speed here: the stage was ready 439 ms after the page was asked for, a frame took 47 and 51 ms, 216 s into the run
 PASS clock 430x932: no shader or draw errors
 PASS clock 430x932: the page does not scroll
 PASS clock 430x932: the text box, send, the three readings and the frame controls are all on screen
@@ -293,7 +293,7 @@ NOTE clock 430x932 Ember: her picture 315x393 px, her face 189x291 px (31% of th
 PASS clock 430x932: words are 4.5:1 or better against what is behind them
 PASS clock 430x932: no page errors
 PASS clock 844x390: the stage draws
-NOTE clock 844x390 speed here: the stage was ready 552 ms after the page was asked for, a frame took 48 and 43 ms, 346 s into the run
+NOTE clock 844x390 speed here: the stage was ready 495 ms after the page was asked for, a frame took 37 and 50 ms, 224 s into the run
 PASS clock 844x390: no shader or draw errors
 PASS clock 844x390: the page does not scroll
 PASS clock 844x390: the text box, send, the three readings and the frame controls are all on screen
@@ -346,28 +346,48 @@ PASS clock: a plan opens to edit
 PASS clock: Escape closes the sheet first, the drawer stays
 PASS clock: weather and ice are there
 PASS clock: settings open on the page
+PASS clock: every look is in Settings with its picture, the one in use marked
+PASS clock: no name in it is cut
+PASS clock: “can you change your skin?” shows the looks
+PASS clock: “show me another one” goes to another look
 PASS clock: the voice panel exists once, with the one player
 PASS clock: a tap on Ember does not move the page
 PASS clock: tapping Ember starts a conversation
 PASS clock: in a voice turn the window's own parts stay inside it
 PASS clock: the voice controls stay inside the window
-PASS clock: the console is still whole
-PASS clock: and leads back to the one page
+PASS clock: Caption Studio opens inside the page, without the old frame
+PASS clock: its way back is in sight and has the focus
+PASS clock: the voice panel comes along
+PASS clock: Back to Ember leads back to the one page
+PASS clock: Projects and Mission Control open inside the page too
+PASS clock: the browser's own Back closes the room and stays in Ember
+PASS clock: the console is still whole, inside the page
+PASS clock: Escape leads back too, with the voice panel in its place
 PASS clock: the board survives a reload
 PASS clock: no page errors while using it
 PASS clock: in a voice turn the stage draws at most 30 frames a second
 PASS clock: in a voice turn the page's own work for one frame stays under 50 ms
 PASS clock: in a voice turn no main-thread task runs over 50 ms
-NOTE clock pacing on the software renderer: at rest 0.3 frames a second, 5.55 ms of page work a frame (peak 7.1), long tasks none; in a voice turn 0.5 frames a second, 5.59 ms a frame (peak 4), long tasks none
+NOTE clock pacing on the software renderer: at rest 1.3 frames a second, 3.13 ms of page work a frame (peak 4), long tasks none; in a voice turn 0.5 frames a second, 3.38 ms a frame (peak 7.3), long tasks none
 PASS clock 1440x900: long titles are cut at a whole line
+PASS clock 1440x900: the Next title is smaller than the others
+PASS clock 1440x900: no suggestion is cut by the talk window
 PASS clock 1440x900: and with an answer showing too
 PASS clock 1512x796: long titles are cut at a whole line
+PASS clock 1512x796: the Next title is smaller than the others
+PASS clock 1512x796: no suggestion is cut by the talk window
 PASS clock 1512x796: and with an answer showing too
 PASS clock 1280x720: long titles are cut at a whole line
+PASS clock 1280x720: the Next title is smaller than the others
+PASS clock 1280x720: no suggestion is cut by the talk window
 PASS clock 1280x720: and with an answer showing too
 PASS clock 987x963: long titles are cut at a whole line
+PASS clock 987x963: the Next title is smaller than the others
+PASS clock 987x963: no suggestion is cut by the talk window
 PASS clock 987x963: and with an answer showing too
 PASS clock 390x844: long titles are cut at a whole line
+PASS clock 390x844: the Next title is smaller than the others
+PASS clock 390x844: no suggestion is cut by the talk window
 PASS clock 390x844: and with an answer showing too
 PASS clock 1440x900: with nothing loaded the page says so and shows no zeros
 PASS clock 1440x900: nothing from a sample feed is shown
@@ -383,6 +403,7 @@ PASS clock 390x844: with nothing loaded the page says so and shows no zeros
 PASS clock 390x844: nothing from a sample feed is shown
 PASS clock 390x844: the empty page still has everything on screen
 PASS clock 390x844: no errors with every service down
+PASS clock 390x844: Caption Studio fits the phone, with the way back in sight
 PASS clock 390x844: without WebGL the page is a still scene that works
 PASS clock 390x844: and the still of her is where she will be
 PASS clock 390x844: and its words are readable
@@ -394,7 +415,7 @@ PASS a place can be changed by asking, and the new one draws
 PASS the place survives a reload
 PASS no errors changing places
 PASS index.html grew by 150 KB at most (it was 1,009,150 bytes)
-NOTE index.html bytes: 1132754
+NOTE index.html bytes: 1148054
 PASS engine: a computer loads at most 3.5 MB for this place
 PASS engine: a phone loads at most 1.8 MB for this place
 NOTE engine bytes: {"code":144886,"firstPaint":134004,"computer":928382,"phone":333380}
@@ -426,4 +447,4 @@ PASS footlights: a computer loads at most 3.5 MB for this place
 PASS footlights: a phone loads at most 1.8 MB for this place
 NOTE footlights bytes: {"code":140140,"firstPaint":141382,"computer":1142190,"phone":359590}
 
-387 of 387 passed.
+408 of 408 passed.
