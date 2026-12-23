@@ -50,7 +50,7 @@ function useE2Place(settings) {
    Nothing here measures sound. The stage is told the state and, while she speaks, the words of the phrase. */
 const e2Phase = (v) => v.phase === "playing" ? "speaking" : ["starting", "listening"].includes(v.phase) ? "listening" : v.busy ? "thinking" : v.conversation ? "open" : "idle";
 const E2_ORB_SAY = { speaking: "Interrupt Ember", listening: "Stop listening", thinking: "Stop Ember", open: "Stop the conversation", idle: "Talk to Ember", error: "Talk to Ember" };
-const E2_STATE_SAY = { speaking: "Speaking. Tap to cut in", listening: "Listening", thinking: "Thinking", open: "Your turn", idle: "Tap her to talk", error: "That did not work. Tap to try again" };
+const E2_STATE_SAY = { speaking: "Speaking. Tap to cut in", listening: "Listening", thinking: "Thinking", open: "Your turn", idle: "Tap to talk", error: "That did not work. Tap to try again" };
 function e2PhaseNow(host) {
   const v = host.voice, p = e2Phase(v);
   if (p !== "idle") return p;

@@ -1872,7 +1872,7 @@ function emberPhrases(text) {
 // "Now Playing". An automatic turn that hears no words gets one fresh restart
 // after a 3 s gap, then pauses. Every turn reports its event timeline to
 // Workers Logs (/api/voice/trace, no words or audio) so the device answers.
-const SHORT_NOTE = "Short version spoken. The full reply is in the conversation below. Tap her to interrupt.";
+const SHORT_NOTE = "Short version spoken. The full reply is in the conversation below. Tap to interrupt.";
 // Only a complete, finalized command ends voice; "stop for gas" is a question.
 const VOICE_STOP = /^(?:ember[,\s]+)?stop(?:\s+(?:listening|voice))?[.!?]*$/i;
 const REARM_HANDOFF_MS = 450, REARM_HANDOFF_WEBKIT_MS = 800, REARM_RETRY_MS = 1500, REARM_DEAF_RETRY_MS = 3000;
@@ -2671,7 +2671,7 @@ function useEmberVoice({ onSend, onSpeculate, saves, onDraft, blocked, enabled, 
     // Sending from the phone's controls can leave the mouth above the viewport.
     // Bring the speaking face back once; later scrolling stays under user control.
     if (c.phase !== "playing") showVoiceFace();
-    session("playback"); keepAwake(); patch({ phase: "playing", note: c.spokenShort ? SHORT_NOTE : c.answer.length > 1000 ? "Speaking the first part only. The full reply is in the conversation below." : `${voiceName()} is speaking. Tap her to interrupt.` });
+    session("playback"); keepAwake(); patch({ phase: "playing", note: c.spokenShort ? SHORT_NOTE : c.answer.length > 1000 ? "Speaking the first part only. The full reply is in the conversation below." : `${voiceName()} is speaking. Tap to interrupt.` });
     if (c.web) phraseAt(0, c.web.duration); else phraseAt(audioRef.current.currentTime, audioRef.current.duration);
     openEar();
   }
