@@ -12,6 +12,11 @@ Originals (kept outside the repo; ElevenLabs flow sPWnK1wuLRpwLgRjvXug, model ge
   deep-fish.png   2720x1530 RGBA  six fish in side view, facing left
 Writes assets/ember/stage/places/deep/*.webp in two sizes and prints their weights and the numbers
 the scene file repeats.
+
+  python3 scripts/stage/bake_deep.py --still
+
+Run after `python3 scripts/stage/stills.py deep`: the still picture of her gets the marks and hands of her two
+gauges, which the page draws itself when it is live and the still would otherwise show as blank faces.
 """
 import os
 import sys
@@ -22,10 +27,35 @@ from PIL import Image, ImageDraw
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from bakelib import bleed, blur, load_rgba, poly_mask, report, resize, save_webp, to_img  # noqa: E402
 
-SRC = sys.argv[1]
-DEBUG = sys.argv[sys.argv.index("--debug") + 1] if "--debug" in sys.argv else None
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../assets/ember/stage/places/deep")
 os.makedirs(OUT, exist_ok=True)
+
+if "--still" in sys.argv:
+    import math
+    target = os.path.join(OUT, "still-hero.webp")
+    im = Image.open(target).convert("RGBA")
+    k = 4                                                   # drawn four times the size, then made smaller
+    ink = Image.new("RGBA", (im.width * k, im.height * k), (0, 0, 0, 0)); d = ImageDraw.Draw(ink)
+    R = im.width * 0.0465 * k                               # as in the scene: her gauges are 0.0465 of her width
+    # centre (share of her picture), where the hand rests (0..1 of the scale), red hand?
+    for (u, v), rest, red in (((0.1673, 0.7513), 0.34, False), ((0.8327, 0.7513), 0.58, True)):
+        cx, cy = u * im.width * k, v * im.height * k
+        for i in range(25):
+            a = -2.2 + 4.4 * i / 24; big = i % 5 == 0; dx, dy = math.sin(a), -math.cos(a)
+            d.line([(cx + dx * R * (0.70 if big else 0.80), cy + dy * R * (0.70 if big else 0.80)), (cx + dx * R * 0.94, cy + dy * R * 0.94)], fill=(10, 9, 8, 210), width=max(1, round(k * (1.3 if big else 0.8))))
+        a = -2.2 + 4.4 * rest; dx, dy = math.sin(a), -math.cos(a)
+        d.line([(cx - dx * R * 0.18, cy - dy * R * 0.18), (cx + dx * R * 0.80, cy + dy * R * 0.80)], fill=(128, 16, 9, 255) if red else (9, 9, 10, 255), width=max(2, round(R * 0.10)))
+        d.ellipse([cx - R * 0.12, cy - R * 0.12, cx + R * 0.12, cy + R * 0.12], fill=(96, 76, 36, 255))
+    ink = ink.resize(im.size, Image.LANCZOS)
+    a = np.asarray(im, dtype=np.float32) / 255.0; b = np.asarray(ink, dtype=np.float32) / 255.0
+    cov = b[..., 3:4] * a[..., 3:4]                         # only where she is
+    a[..., :3] = a[..., :3] * (1 - cov) + b[..., :3] * cov
+    Image.fromarray((a * 255 + 0.5).astype(np.uint8), "RGBA").save(target, quality=84, method=6)
+    print("still-hero.webp with its gauges:", os.path.getsize(target), "bytes")
+    sys.exit(0)
+
+SRC = sys.argv[1]
+DEBUG = sys.argv[sys.argv.index("--debug") + 1] if "--debug" in sys.argv else None
 
 # ------------------------------------------------------------------ Ember
 hero = load_rgba(f"{SRC}/deep-hero.png")

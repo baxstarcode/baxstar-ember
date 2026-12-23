@@ -562,9 +562,9 @@ export default {
     const lampL = st.lamps * (0.93 + 0.07 * Math.sin(f.t * 7.3) * Math.sin(f.t * 3.1)), lampR = st.lamps * (0.93 + 0.07 * Math.sin(f.t * 6.1 + 2) * Math.sin(f.t * 2.3));
     f.custom("wall", { rect: [0, 0, v.w, v.h], tex: { uTex: "wall" }, u: { uPx: v.scale, uMap: map, uHole: [PORT[0], PORT[1], PORT[2], ASP], uWheel: wheels, uNeedle: needles, uHide: hide,
       uLamp: [72 / WALL[0], 400 / WALL[1], 0.17, lampL, 2645 / WALL[0], 400 / WALL[1], 0.17, lampR], uTone: [0.80 * mix(1, 0.42, st.hush) * (1 - 0.14 * st.beam) * (1 + 0.20 * st.warm), 0.55, f.ch.alarm, 1], uTint: [1 + 0.03 * st.warm, 1, 0.97 - 0.04 * st.warm], uCam: [f.cam.x, f.cam.y] } });
-    if (!box) return;
-    const sh = f.shift(0.8), r0 = heroRect(box, v.shape), r = [r0[0] + sh[0], r0[1] + sh[1], r0[2], r0[3]];
-    f.hero({ rect: r, size: HERO, tex: "hero", blaze: "blaze", aux: "aux", innerTex: "inner", depth: 0.30, distance: 2.6, pivot: [0.5, 0.62, 0.3], turn: 0.7, gaze: 0.8,
+    // with nobody in the room (the still picture) the bulkhead keeps its machinery; only what is hers is left out
+    const sh = f.shift(0.8), r0 = box ? heroRect(box, v.shape) : [0, 0, 1, 1], r = [r0[0] + sh[0], r0[1] + sh[1], r0[2], r0[3]];
+    if (box) f.hero({ rect: r, size: HERO, tex: "hero", blaze: "blaze", aux: "aux", innerTex: "inner", depth: 0.30, distance: 2.6, pivot: [0.5, 0.62, 0.3], turn: 0.7, gaze: 0.8,
       regions: [[NOSE[0], NOSE[1], 0.05, 0.045], [MOUTH[0], MOUTH[1], 0.15, 0.045], [EYE_L[0], EYE_L[1], 0.058, 0.0465], [EYE_R[0], EYE_R[1], 0.058, 0.0465]],
       inner: [0.3522, 0.5062, 0.3027, 0.1276], jaw: { y: 0.4577, depth: 0.24, rest: 0, open: 0.10 },
       spin: [[WHEEL_L[0], WHEEL_L[1], 0.047, st.turn[12]], [WHEEL_R[0], WHEEL_R[1], 0.047, -st.turn[13]]],
@@ -573,7 +573,7 @@ export default {
     const b = batch(), blips = new Array(32).fill(0);
     // her two gauges: depth on her right shoulder, pressure on her left
     const gr = r[2] * 0.0465;
-    [[GAUGE_L, 4], [GAUGE_R, 5]].forEach(([uv, i]) => { const [gx, gy] = at(r, uv); b.marks(gx, gy, gr, 24, -2.2, 4.4); b.hand(gx, gy, gr * 0.80, gr * 0.075, -2.2 + 4.4 * cl(st.hand[i]), { red: i === 5 ? 1 : 0, z: 1.5 }); b.sheen(gx, gy, gr); });
+    if (box) [[GAUGE_L, 4], [GAUGE_R, 5]].forEach(([uv, i]) => { const [gx, gy] = at(r, uv); b.marks(gx, gy, gr, 24, -2.2, 4.4); b.hand(gx, gy, gr * 0.80, gr * 0.075, -2.2 + 4.4 * cl(st.hand[i]), { red: i === 5 ? 1 : 0, z: 1.5 }); b.sheen(gx, gy, gr); });
     // the training ring: a toothed ring round the flange of the porthole, 180 teeth, driven by a pinion of 12
     if (v.shape === "wide" || v.shape === "square") {
       const Rp = 521 * L.s, mm = 2 * Rp / 180, pa = v.shape === "wide" ? 3.02 : 2.83, pc = [c[0] + (Rp + 6 * mm) * Math.cos(pa), c[1] + (Rp + 6 * mm) * Math.sin(pa)];

@@ -35,13 +35,14 @@ html[data-e2="maps"] { --e-body:"Spectral",Georgia,"Times New Roman",serif; --e-
 .e2-stage[data-place="maps"] .e2-send { font-weight:400; letter-spacing:.1em; font-size:17px; }
 .e2-stage[data-place="maps"] select option { background:#1a130b; color:#f6ecd6; }
 .e2-stage[data-place="maps"]:not([data-live]) .e2-win { background:#e6d8b6; }
+.e2-stage[data-place="maps"]:not([data-live]) .e2-key { background:radial-gradient(circle at 15px 50%,#96672a 0 2.4px,#2a1c0c 3px 4.8px,transparent 5.4px),linear-gradient(180deg,#4a3020,#21140c); }      /* its lamp, so the word sits where it will when the engine draws */
 /* When the engine starts, its picture comes in over most of a second. The flat paper stays under the words until it is all there, so dark ink is never read against the dark of the changeover. */
 .e2-stage[data-place="maps"][data-live] .e2-win:not([data-under]) { transition:opacity .26s .12s,background-color .3s linear .75s; }
 .e2-stage[data-place="maps"]:not([data-live]) .e2-ember-say { background:#0c0f1c; }
 
 /* a computer: rails along the top on each side of the ring, the chart in the middle of the foot, a plan chest each side of it */
-.e2-stage[data-place="maps"][data-shape="wide"] { --m:16px; --hang:clamp(92px,11.5cqh,112px); --win-w:min(940px,58cqw); --rest:clamp(224px,29cqh,320px);
-  --rail:calc(50cqw - var(--m) - 6px - (100cqh - 28px - var(--rest)) * .47); --rw:calc((var(--rail) - 10px) / 2); --in:calc(100cqw - var(--m) * 2); }
+.e2-stage[data-place="maps"][data-shape="wide"] { --m:16px; --hang:clamp(98px,11.5cqh,112px); --win-w:min(940px,58cqw); --rest:clamp(224px,29cqh,320px);
+  --rail:calc(50cqw - var(--m) + 20px - (100cqh - 28px - var(--rest)) * .47);      /* the inner plates hang a little in front of the ring */ --rw:calc((var(--rail) - 10px) / 2); --in:calc(100cqw - var(--m) * 2); }
 .e2-stage[data-place="maps"]:is([data-shape="wide"],[data-shape="square"])[data-drawer="open"] { --win-h:var(--rest); --hold:var(--rest); }
 .e2-stage[data-place="maps"]:is([data-shape="wide"],[data-shape="square"])[data-drawer="open"][data-talking="true"] { --win-h:max(var(--rest),350px); --hold:max(var(--rest),350px); }
 .e2-stage[data-place="maps"][data-shape="wide"][data-tall="true"] { --win-h:calc(100% - var(--m) * 2 - var(--hang) - 12px); }
@@ -49,10 +50,10 @@ html[data-e2="maps"] { --e-body:"Spectral",Georgia,"Times New Roman",serif; --e-
 .e2-stage[data-place="maps"]:is([data-shape="wide"],[data-shape="square"]) .e2-col { top:var(--m); flex-direction:row; gap:10px; height:var(--hang); }
 .e2-stage[data-place="maps"][data-shape="wide"] .e2-col.l { width:var(--rail); } .e2-stage[data-place="maps"][data-shape="wide"] .e2-col.r { width:var(--rw); }
 .e2-stage[data-place="maps"][data-shape="wide"] .e2-read.r-step { position:absolute; top:0; height:100%; width:var(--rw); left:calc(var(--in) - var(--rw) * 2 - 10px); }
-.e2-stage[data-place="maps"]:is([data-shape="wide"],[data-shape="square"]) .e2-read { flex:1 1 0; min-height:0; padding:calc(var(--rf) + 4px) calc(var(--rf) + 9px); gap:1px; }
+.e2-stage[data-place="maps"]:is([data-shape="wide"],[data-shape="square"]) .e2-read { flex:1 1 0; min-height:0; padding:calc(var(--rf) + 4px) calc(var(--rf) + 7px); gap:1px; }
 .e2-stage[data-place="maps"]:is([data-shape="wide"],[data-shape="square"]) .e2-read strong { font-size:clamp(17px,1.15cqw,20px); -webkit-line-clamp:1; } .e2-stage[data-place="maps"]:is([data-shape="wide"],[data-shape="square"]) .e2-read small { font-size:clamp(14px,.95cqw,16px); -webkit-line-clamp:1; }
 .e2-stage[data-place="maps"]:is([data-shape="wide"],[data-shape="square"]) .e2-odo { font-size:22px; vertical-align:-6px; }
-@container (max-height:800px) { .e2-stage[data-place="maps"]:is([data-shape="wide"],[data-shape="square"]) .e2-odo { font-size:19px; vertical-align:-5px; } .e2-stage[data-place="maps"]:is([data-shape="wide"],[data-shape="square"]) .e2-odo i { padding-top:4px; padding-bottom:3px; } }
+@container (max-height:800px) { .e2-stage[data-place="maps"]:is([data-shape="wide"],[data-shape="square"]) .e2-odo { font-size:17px; vertical-align:-4px; } .e2-stage[data-place="maps"]:is([data-shape="wide"],[data-shape="square"]) .e2-odo i { padding-top:3px; padding-bottom:2px; } }
 @container (max-width:1560px) { .e2-stage[data-place="maps"][data-shape="wide"] .e2-hint { display:none; } }
 .e2-stage[data-place="maps"]:is([data-shape="wide"],[data-shape="square"]) .e2-dial { position:absolute; top:calc(var(--hang) + 12px); --dial:clamp(96px,14cqh,150px); }
 .e2-stage[data-place="maps"]:is([data-shape="wide"],[data-shape="square"]) .e2-dial.d-clock { right:0; }
@@ -66,10 +67,14 @@ html[data-e2="maps"] { --e-body:"Spectral",Georgia,"Times New Roman",serif; --e-
 .e2-stage[data-place="maps"][data-shape="square"] .e2-ember-box { top:calc(var(--m) + var(--hang) + 4px); }
 .e2-stage[data-place="maps"][data-shape="square"] .e2-dial.d-fire { left:calc(var(--in) * -.75 - 5px); }
 .e2-stage[data-place="maps"][data-shape="square"][data-drawer="open"] .e2-ember-box { width:calc(100% - 150px); }
+/* the drawer is narrow here: six faders side by side need every pixel for their names */
+.e2-stage[data-place="maps"][data-shape="square"] .e2-drawer .e2-mixer { margin:0 -9px; gap:2px; } .e2-stage[data-place="maps"][data-shape="square"] .e2-drawer .e2-tape { font-size:12.5px; letter-spacing:-.01em; }
 .e2-stage[data-place="maps"] .e2-key { font-family:var(--e-body); }
 
 .e2-stage[data-place="maps"][data-shape="tall"] { --hero-k:1.25; } .e2-stage[data-place="maps"][data-shape="low"] { --hero-k:1.2; }
 /* the still scene on a phone: the arched window where the engine would draw it (the sums of lay() in the scene) */
 .e2-stage[data-place="maps"][data-shape="tall"] .e2-still { background-size:auto 229.3cqw; background-position:-133.43cqw calc(19cqh - 91.97cqw); }
 .e2-stage[data-place="maps"][data-shape="low"] .e2-still { background-size:auto 142.86cqh; background-position:calc(17.5cqw - 114.29cqh) -9.58cqh; }
+/* what runs on below the edge of the writing fades out there, so a line is never cut in half by the box under it */
+.e2-stage[data-place="maps"] .e2-win .e2-thread { padding-bottom:14px; -webkit-mask-image:linear-gradient(#000 calc(100% - 14px),transparent); mask-image:linear-gradient(#000 calc(100% - 14px),transparent); }
 `);

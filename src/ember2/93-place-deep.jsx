@@ -12,7 +12,7 @@ html[data-e2="deep"] { --e-body:"Barlow",system-ui,sans-serif; --e-disp:"Allerta
   --e-cap:linear-gradient(180deg,#d9cfa4,#8c7a48 48%,#55481f 52%,#b8a468); --e-cap-line:#17130a; --e-mine:#17352b; --e-alert:#7c1f10; --e-alert-ink:#ffe9dc; --e-toast:#dcf1e4; --e-toast-ink:#06140e; --a-none:#74907f;
   --still:url(assets/ember/stage/places/deep/still.webp); --hero-aspect:.7997; --hero-k:.855;
   --stage-window-frame:22px; --stage-window-s-frame:12px; --stage-reading-frame:13px; --stage-reading-s-frame:7px; --stage-drawer-frame:17px; --stage-drawer-s-frame:10px;
-  --s-plate:linear-gradient(180deg,rgba(9,19,16,.95),rgba(4,9,8,.97)); --s-brass:#75653c; --s-brass-hi:#bba972; --s-brass-lo:#262011; --s-odo:#c9ffe0;
+  --s-plate:linear-gradient(180deg,rgba(9,19,16,.95),rgba(4,9,8,.97)); --s-brass:#6f6a36; --s-brass-hi:#b5ae66; --s-brass-lo:#232110; --s-odo:#c9ffe0;
   --s-wheel:linear-gradient(180deg,#010403,#0c1a15 44%,#183028 50%,#0a1511 56%,#010403); --s-wheel-edge:#3c5a4c; }
 .e2-stage[data-place="deep"] .e2-orb.e2-ember { --oh:min(calc(100cqh * var(--hero-k)),calc(100cqw * 1.3)); bottom:calc(var(--oh) * -.07); border-radius:42% 42% 10% 10% / 36% 36% 8% 8%; }
 .e2-stage[data-place="deep"] :is(.e2-console,.e2-post,.e2-bezel,.e2-dial b) { display:none; }
@@ -32,6 +32,7 @@ html[data-e2="deep"] { --e-body:"Barlow",system-ui,sans-serif; --e-disp:"Allerta
 .e2-stage[data-place="deep"] .e2-drawer-head h2 { font-weight:400; }
 .e2-stage[data-place="deep"] select option { background:#0c1814; color:#e8f5ee; }
 .e2-stage[data-place="deep"]:not([data-live]) :is(.e2-key,.e2-pin) { background:linear-gradient(180deg,#1b2d26,#0a1411); }
+.e2-stage[data-place="deep"]:not([data-live]) .e2-key { background:radial-gradient(circle at 15px 50%,#8a5a1c 0 2.4px,#241a0b 3px 4.8px,transparent 5.4px),linear-gradient(180deg,#1b2d26,#0a1411); }      /* its lamp, so the word sits where it will when the engine draws */
 .e2-stage[data-place="deep"]:not([data-live]) .e2-ember-say { background:#0a1512; }
 
 /* a computer: rails along the top on each side of the porthole, the plotting glass in the middle of the foot, ten keys in a row under it */
@@ -68,7 +69,11 @@ html[data-e2="deep"] { --e-body:"Barlow",system-ui,sans-serif; --e-disp:"Allerta
 .e2-stage[data-place="deep"][data-shape="square"] .e2-dial.d-fire { left:calc(var(--in) * -.75 - 5px); }
 
 .e2-stage[data-place="deep"][data-shape="square"][data-drawer="open"] .e2-ember-box { width:calc(100% - 130px); }      /* she leans aside for the hatch */
+/* the drawer is narrow here: six faders side by side need every pixel for their names */
+.e2-stage[data-place="deep"][data-shape="square"] .e2-drawer .e2-mixer { margin:0 -9px; gap:2px; } .e2-stage[data-place="deep"][data-shape="square"] .e2-drawer .e2-tape { font-size:12.5px; letter-spacing:-.01em; }
 .e2-stage[data-place="deep"][data-shape="tall"] { --hero-k:1; } .e2-stage[data-place="deep"][data-shape="low"] { --hero-k:.95; }
 /* the still scene on a phone: the porthole where the engine would draw it */
 .e2-stage[data-place="deep"][data-shape="tall"] .e2-still { background-size:auto 60.4%; background-position:50% -8.2%; } .e2-stage[data-place="deep"][data-shape="low"] .e2-still { background-size:auto 139%; background-position:-34cqw 0; }
+/* what runs on below the edge of the writing fades out there, so a line is never cut in half by the box under it */
+.e2-stage[data-place="deep"] .e2-win .e2-thread { padding-bottom:14px; -webkit-mask-image:linear-gradient(#000 calc(100% - 14px),transparent); mask-image:linear-gradient(#000 calc(100% - 14px),transparent); }
 `);

@@ -432,8 +432,8 @@ export default {
     "window-s": { ...wood, radius: 5, frame: 12, bevel: 4, bead: 2, fill: paper, shadow: { y: 8, blur: 22, a: 0.8 } },
     reading: { ...brass, radius: 7, frame: 12, bevel: 4.6, bead: 2.6, rivet: { pitch: 46, r: 2.2, inset: 6, kind: 1 }, fill: blue(), shadow: { y: 9, blur: 22, a: 0.75 } },
     "reading-s": { ...brass, radius: 5, frame: 7, bevel: 3, bead: 1.6, fill: blue(), shadow: { y: 5, blur: 14, a: 0.75 } },
-    drawer: { ...wood, radius: 8, frame: 16, bevel: 5.5, bead: 3, rivet: { pitch: 76, r: 2.8, inset: 8, kind: 3 }, gusset: { len: 40, bolt: 3.6 }, fill: blue([0.045, 0.12, 0.42]), shadow: { y: 16, blur: 44, a: 0.85 } },
-    "drawer-s": { ...wood, radius: 7, frame: 10, bevel: 4, bead: 2, fill: blue([0.045, 0.12, 0.42]), shadow: { y: 10, blur: 30, a: 0.85 } },
+    drawer: { ...brass, radius: 8, frame: 16, bevel: 5.5, bead: 3, rivet: { pitch: 76, r: 2.8, inset: 8, kind: 3 }, gusset: { len: 40, bolt: 3.6 }, fill: blue([0.045, 0.12, 0.42]), shadow: { y: 16, blur: 44, a: 0.85 } },
+    "drawer-s": { ...brass, radius: 7, frame: 10, bevel: 4, bead: 2, fill: blue([0.045, 0.12, 0.42]), shadow: { y: 10, blur: 30, a: 0.85 } },
     key: { ...wood, radius: 4, frame: 5.5, bevel: 3.2, bead: 1.6, fill: { kind: "wood", color: [5.6, 3.1, 2.1], extra: 400 }, press: true, lamp: { x: 15, r: 4.4, rh: 0.11, color: [1, 0.72, 0.3] } },
     chip: { ...brass, radius: 4, frame: 4, bevel: 2.6, bead: 1.2, fill: blue([0.07, 0.19, 0.66]), press: true },
     go: { ...brass, rough: 0.45, radius: 6, frame: 6, bevel: 3.6, bead: 1.8, fill: { kind: "enamel", color: [1.3, 0.17, 0.09] }, press: true },
@@ -542,7 +542,8 @@ export default {
   front(f) {
     const w = f.part("window"); if (!w || w.show < 0.01) return;
     const fr = Math.min(f.view.w, f.view.h) < 520 ? 12 : 22;
-    f.custom("chart", { rect: [w.x + f.glass[0] + fr, w.y + f.glass[1] + fr, w.w - 2 * fr, w.h - 2 * fr], u: { uInk: [w.show, f.ch.alarm, 0, 0] } });
+    const quiet = 1 - 0.45 * cl((w.h - 300) / 260);                  // opened out it is full of writing, so its own drawing steps back
+    f.custom("chart", { rect: [w.x + f.glass[0] + fr, w.y + f.glass[1] + fr, w.w - 2 * fr, w.h - 2 * fr], u: { uInk: [w.show * quiet, f.ch.alarm, 0, 0] } });
   },
 
   setup(core) {
