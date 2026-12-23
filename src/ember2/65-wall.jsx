@@ -13,7 +13,7 @@ const E2_WALL_ART = {
 };
 function E2WallArt({ kind }) { return <svg className="e2-wall-art" viewBox="0 0 32 32" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={E2_WALL_ART[kind]} /></svg>; }
 
-/* One board on the wall. fit: 0 everything, 1 one line a piece, 2 the name of the board and how many. */
+/* One board on the wall. fit: 0 everything, 1 one line a piece, 2 and up the name of the board and how many. */
 function E2WallBoard({ g, fit, open }) {
   const many = g.pieces.length > 1, one = g.pieces[0];
   return <button type="button" className="e2-hung" data-stage-part="board" data-stage-id={`board-${g.id}`} onClick={() => open("wall")} title="Open your wall">
@@ -23,7 +23,8 @@ function E2WallBoard({ g, fit, open }) {
     {many && (fit < 2 ? <span className="e2-hung-rows">{g.pieces.map((x) => <span key={x.id}><b>{x.line || x.title}</b>{fit < 1 && x.when && <i>{x.when}</i>}</span>)}</span> : <small>{g.pieces.length} of them</small>)}
   </button>;
 }
-/* The boards on both sides of a place's wall. Each side says only what it has room for: never half a board.
+/* The boards on both sides of a place's wall. Each side says only what it has room for, and past that takes down
+   the last board first: never half a board.
    A side with no room for any stays in the layout, empty: hiding it would read as a new size and measure again for ever. */
 function E2Hung({ shape, drawer, tall, open }) {
   const b = useE2(e2Board), root = useRef(null), [fit, setFit] = useState([0, 0]), [, look] = useState(0), seen = useRef("");
@@ -33,12 +34,12 @@ function E2Hung({ shape, drawer, tall, open }) {
     const cols = root.current ? [...root.current.children] : [], now = cols.map((c) => `${c.clientWidth}x${c.clientHeight}`).join() + JSON.stringify(b.wall) + document.fonts?.status;
     if (!wide || !cols.length) return;
     if (seen.current !== now) { seen.current = now; if (fit.some(Boolean)) { setFit([0, 0]); return; } }
-    const next = cols.map((c, i) => (c.scrollHeight > c.clientHeight + 1 && fit[i] < 3 ? fit[i] + 1 : fit[i]));
+    const next = cols.map((c, i) => (c.scrollHeight > c.clientHeight + 1 && fit[i] < 2 + sides[i].length ? fit[i] + 1 : fit[i]));
     if (next.some((n, i) => n !== fit[i])) setFit(next);
   });
   if (!boards.length) return null;
   if (!wide) return shape === "low" ? null : <button type="button" className="e2-hung small" data-stage-part="plate" data-stage-id="board-all" onClick={() => open("wall")}><b>Your wall</b><small>{b.wall.length} {b.wall.length === 1 ? "piece" : "pieces"}</small></button>;
-  return <div ref={root} className="e2-walls">{sides.map((list, i) => <div key={i} className={i ? "e2-wallside r" : "e2-wallside l"}>{fit[i] < 3 && list.map((g) => <E2WallBoard key={g.id} g={g} fit={fit[i]} open={open} />)}</div>)}</div>;
+  return <div ref={root} className="e2-walls">{sides.map((list, i) => <div key={i} className={i ? "e2-wallside r" : "e2-wallside l"}>{list.slice(0, list.length - Math.max(0, fit[i] - 2)).map((g) => <E2WallBoard key={g.id} g={g} fit={fit[i]} open={open} />)}</div>)}</div>;
 }
 
 /* The drawer: every piece large, and the way to add, change or take one down. */
