@@ -27,7 +27,7 @@ const E2_PLACE_PARTS = {};
 const E2_STAGE_BASE = `${(typeof window !== "undefined" && window.EMBER_ASSET_ROOT) || "assets/ember"}/stage/`;
 // His pick if that place exists, otherwise the flagship. Old look ids (foundry, chart, board, noon, night) land here too.
 const e2Place = (id) => E2_PLACES.find((p) => p.id === id && p.built) || E2_PLACES[0];
-function e2SetPlace(id) { e2Settings.set((s) => ({ ...s, skin: e2Place(id).id, autoSkin: false })); }
+function e2SetPlace(id) { e2Live.looksAt = Date.now(); e2Settings.set((s) => ({ ...s, skin: e2Place(id).id, autoSkin: false })); }
 function useE2Place(settings) {
   const place = e2Place((typeof window !== "undefined" && window.__EMBER_PLACE) || settings.skin);
   useEffect(() => {
@@ -116,6 +116,7 @@ function useE2Stage(refs, place, phase, host) {
     return () => { dead = true; clearTimeout(later); window.removeEventListener("online", again); if (window.requestIdleCallback) cancelIdleCallback(idle); else clearTimeout(idle); if (mine) mine.destroy(); stage.current = null; if (window.__emberStage === mine) window.__emberStage = null; setState("still"); };
   }, [place.id, tries]);
   useEffect(() => { stage.current?.setPhase(phase); }, [phase, state]);
+  useEffect(() => { if (!host.room || window.__EMBER_STAGE_TEST) return undefined; stage.current?.pause(); return () => stage.current?.play(); }, [host.room, state]);      // a room covers her: the whole machine is its own then
   React.useLayoutEffect(() => { stage.current?.relayout(); });
   // what is happening, never a sound level: the phrase she is on, words heard, text arriving, a message sent
   const v = host.voice, tail = host.chatMsgs[host.chatMsgs.length - 1];
@@ -127,16 +128,17 @@ function useE2Stage(refs, place, phase, host) {
 }
 
 /* ---------- picker: real pictures of the places that exist ---------- */
-function E2PlacePicker() {
+// brief: pictures and names only, for Settings, where Brady looked for it (2026-12-23).
+function E2PlacePicker({ brief }) {
   const s = useE2(e2Settings), on = e2Place(s.skin);
-  return <div className="e2-skins">
+  return <div className={brief ? "e2-skins brief" : "e2-skins"}>
     <div className="e2-skin-grid" role="radiogroup" aria-label="Place">
       {E2_PLACES.filter((p) => p.built).map((p) => <button key={p.id} type="button" role="radio" aria-checked={on.id === p.id} className="e2-skin" data-pick={p.id} onClick={() => e2SetPlace(p.id)}>
-        <img className="e2-mini" src={`${E2_STAGE_BASE}places/${p.id}/thumb.jpg`} alt="" width="480" height="300" loading="lazy" /><b>{p.name}</b><small>{p.line}</small></button>)}
+        <img className="e2-mini" src={`${E2_STAGE_BASE}places/${p.id}/thumb.jpg`} alt="" width="480" height="300" loading="lazy" /><b>{p.name}</b>{!brief && <small>{p.line}</small>}</button>)}
       <a className="e2-skin" href="/classic/" data-pick="classic">
         <svg viewBox="0 0 160 100" className="e2-mini" aria-hidden="true"><rect width="160" height="100" fill="#070604" /><rect x="4" y="4" width="152" height="12" rx="2" fill="#17100b" stroke="#63431f" /><rect x="4" y="20" width="38" height="56" rx="2" fill="#0d0c0a" stroke="#5f4428" /><rect x="118" y="20" width="38" height="56" rx="2" fill="#0d0c0a" stroke="#5f4428" /><circle cx="80" cy="40" r="17" fill="#ff4d32" opacity=".85" /><circle cx="80" cy="40" r="17" fill="none" stroke="#b08d57" strokeWidth="5" /><rect x="48" y="64" width="64" height="12" rx="2" fill="#120c0c" stroke="#63431f" />{[0, 1, 2, 3, 4, 5].map((i) => <rect key={i} x={6 + i * 25} y="82" width="22" height="14" rx="2" fill="#2a1b0e" stroke="#7c5b32" />)}</svg>
-        <b>Original Ember 1.0</b><small>The app exactly as it was before. It opens in this window and keeps your chats. Come back through your Ember bookmark or icon.</small></a>
+        <b>Original Ember 1.0</b>{!brief && <small>The app exactly as it was before. It opens in this window and keeps your chats. Come back through your Ember bookmark or icon.</small>}</a>
     </div>
-    <p className="e2-fine">The workshop rooms (console, Caption Studio, Projects, Mission Control) keep their own brass.</p>
+    {!brief && <p className="e2-fine">Say “change your look” any time, or “show me another one”.</p>}
   </div>;
 }

@@ -32,13 +32,32 @@ const MCP_SERVERS = [
   { name: "gdrive" },
 ];
 const DRIVE_SERVER = { name: "gdrive" };
-// Brady chose Aria after comparing the three voices. It remains the default for every existing preference.
+// Aria was Ember's voice until 2026-12-23. She is one tap away in Settings, and she
+// stands in when ElevenLabs does not answer.
 const EMBER_VOICE = "en-US-AriaNeural";
+// Brady, 2026-12-23, to "I'd darken her. Lower, slower, a little dry. Like she's
+// narrating your doom and finds it mildly amusing": "let's try whatever you just
+// described there." Maven, about a third lower than Aria. How she speaks (pace and
+// steadiness) is set in the Worker, next to her voice ID.
+const EMBER_VOICE_DARK = "elevenlabs-maven";
 const ELEVENLABS_VOICES = new Map([
+  ["elevenlabs-maven", "Maven"],
   ["elevenlabs", "Monique"],
   ["elevenlabs-jessica", "Jessica"],
   ["elevenlabs-lauren", "Lauren"],
+  ["elevenlabs-michael", "Michael"],
+  ["elevenlabs-jerry", "Jerry"],
 ]);
+// The silo's two officers. They belong to that look, so they are not on Ember's list.
+const CREW_VOICES = new Set(["elevenlabs-michael", "elevenlabs-jerry"]);
+const EMBER_VOICES = [...ELEVENLABS_VOICES].filter(([key]) => !CREW_VOICES.has(key));
+// Who speaks instead when ElevenLabs refuses, is slow or is out of credits, so that a
+// conversation never goes silent. A voice that isn't listed here says so and stops.
+const VOICE_STAND_IN = { "elevenlabs-maven": EMBER_VOICE, "elevenlabs-michael": "en-US-ChristopherNeural", "elevenlabs-jerry": "en-US-GuyNeural" };
+const VOICE_SAMPLE = "You have two things open. One of them is on fire. The other is merely smoking. I'd start with the fire.";
+const VOICE_WAIT_MS = 3500, VOICE_REST_MS = 10 * 60 * 1000;
+// Added to a spoken turn. It changes how she says it, never how long it is.
+const VOICE_MANNER = "\nManner: calm, low and dry, faintly amused, like someone who has seen worse. When the news is ordinary, one dry turn of phrase inside the answer is welcome. It never adds a sentence, never blurs a fact, and is left out when the subject is safety, health, money trouble, an upset customer or anyone having a hard time.";
 
 // Dock destinations (2026-10-15). FareHarbor's company dashboard is confirmed by
 // the "Baxstar FareHarbor Pricing — Operator Playbook" (shortname baxstarfishing).
@@ -1888,13 +1907,38 @@ function showVoiceFace() {
   face.scrollIntoView({ block: "center", behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? "instant" : "smooth" });
 }
 function useEmberVoice({ onSend, onSpeculate, saves, onDraft, blocked, enabled, spokenVoice, fast = true, talkOver = false }) {
-  const [state, setState] = useState({ ear: "ready", open: false, conversation: false, phase: "idle", note: "Tap the mouth to talk.", draft: "", answer: "", phrase: "", phraseKey: 0, wake: "off", audioReady: false, partial: false });
+  const [state, setState] = useState({ ear: "ready", open: false, conversation: false, phase: "idle", note: "Tap the mouth to talk.", draft: "", answer: "", phrase: "", phraseKey: 0, wake: "off", audioReady: false, partial: false, standIn: "" });
   const audioRef = useRef(null), options = useRef(null);
   options.current = { onSend, onSpeculate, saves, onDraft, blocked, enabled, spokenVoice, fast, talkOver };
   const voiceName = () => ELEVENLABS_VOICES.get(options.current.spokenVoice) || "Aria";
+  // One clip of speech. A voice with a stand-in gets a short time to answer; after that
+  // the stand-in says these words, and the next ones too until the voice has rested.
+  async function requestSpeech(text, signal) {
+    const ask = (voice, stop) => fetch("/api/tts", { method: "POST", credentials: "same-origin", redirect: "error", signal: stop, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, voice }) });
+    const wanted = options.current.spokenVoice, standIn = VOICE_STAND_IN[wanted];
+    if (!standIn) return ask(wanted, signal);
+    if (!(Date.now() < (c.voiceRest[wanted] || 0))) {
+      const slow = new AbortController(), stop = () => slow.abort(), timer = setTimeout(stop, VOICE_WAIT_MS);
+      signal.addEventListener("abort", stop, { once: true });
+      try {
+        const response = await ask(wanted, slow.signal);
+        // Signed out is the same for every voice, and has its own message.
+        if ([401, 403].includes(response.status) || (response.ok && response.headers.get("X-Ember-TTS-Provider") === "elevenlabs")) {
+          if (state.standIn && response.ok) patch({ standIn: "" });
+          return response;
+        }
+        response.body?.cancel().catch(() => {});
+      } catch (error) { if (signal.aborted) throw error; }
+      finally { clearTimeout(timer); signal.removeEventListener("abort", stop); }
+      c.voiceRest[wanted] = Date.now() + VOICE_REST_MS;
+      patch({ standIn: wanted });
+    }
+    return Object.assign(await ask(standIn, signal), { standIn: true });
+  }
   function verifySpeechResponse(response) {
     const status = response.status;
     if (response.ok) {
+      if (response.standIn) return;
       if (ELEVENLABS_VOICES.has(options.current.spokenVoice) && response.headers.get("X-Ember-TTS-Provider") !== "elevenlabs") {
         throw new Error("ElevenLabs is unavailable. Choose Aria to read your reply.");
       }
@@ -1904,7 +1948,7 @@ function useEmberVoice({ onSend, onSpeculate, saves, onDraft, blocked, enabled, 
     if (status === 503 && ELEVENLABS_VOICES.has(options.current.spokenVoice)) throw new Error("ElevenLabs is unavailable. Choose Aria to read your reply.");
     throw new Error(`${voiceName()}’s speech service returned HTTP ${status}. Your reply is saved; retry speech when ready.`);
   }
-  const control = useRef({ live: true, conversation: false, partial: false, epoch: 0, audioEpoch: 0, rec: null, mic: "off", phase: "idle", draft: "", answer: "", interrupted: false, request: null, timers: {}, url: "", blob: null, active: false, wake: null, wakeEpoch: 0, phrases: [], phraseIndex: -1, phraseKey: 0, stream: null, ctx: null, web: null, out: null, trace: null, turns: 0, replyEndedAt: 0, spec: "", specDropped: 0, ear: null, micStream: null, saying: [] });
+  const control = useRef({ live: true, conversation: false, partial: false, epoch: 0, audioEpoch: 0, rec: null, mic: "off", phase: "idle", draft: "", answer: "", interrupted: false, request: null, timers: {}, url: "", blob: null, active: false, wake: null, wakeEpoch: 0, phrases: [], phraseIndex: -1, phraseKey: 0, stream: null, voiceRest: {}, ctx: null, web: null, out: null, trace: null, turns: 0, replyEndedAt: 0, spec: "", specDropped: 0, ear: null, micStream: null, saying: [] });
   const c = control.current;
   const capable = window.isSecureContext && !!(window.SpeechRecognition || window.webkitSpeechRecognition);
   const production = location.hostname === "ember.baxstarfishing.com";
@@ -2484,7 +2528,7 @@ function useEmberVoice({ onSend, onSpeculate, saves, onDraft, blocked, enabled, 
     const controller = new AbortController();
     s.controller.signal.addEventListener("abort", () => controller.abort(), { once: true });
     const timeout = setTimeout(() => controller.abort(), 15000);
-    fetch("/api/tts", { method: "POST", credentials: "same-origin", redirect: "error", signal: controller.signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, voice: options.current.spokenVoice }) })
+    requestSpeech(text, controller.signal)
       .then(async (response) => {
         verifySpeechResponse(response);
         if (!(response.headers.get("content-type") || "").startsWith("audio/")) throw new Error("No playable audio was returned. Your reply is saved.");
@@ -2548,15 +2592,15 @@ function useEmberVoice({ onSend, onSpeculate, saves, onDraft, blocked, enabled, 
     }
     c.spokenShort = part ? part.capped : false;
     // Only audio of the whole reply may be reused by Read reply.
-    const whole = !part || (!part.capped && full === c.answer);
+    const whole = full === c.answer && !part?.capped;
     c.phrases = emberPhrases(spoken); c.saying = [spoken];
-    if (c.blob && c.blobVoice === options.current.spokenVoice && !part) { await playReply(epoch); return; }
+    if (c.blob && c.blobVoice === options.current.spokenVoice && !part && whole) { await playReply(epoch); return; }
     const controller = new AbortController(); c.request = controller;
     patch({ phase: "preparing", note: `Preparing ${voiceName()}’s voice…` });
     mark("first-clip-request");
     const timeout = setTimeout(() => controller.abort(), 15000);
     try {
-      const response = await fetch("/api/tts", { method: "POST", credentials: "same-origin", redirect: "error", signal: controller.signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: spoken, voice: options.current.spokenVoice }) });
+      const response = await requestSpeech(spoken, controller.signal);
       verifySpeechResponse(response);
       if (!(response.headers.get("content-type") || "").startsWith("audio/")) throw new Error("No playable audio was returned. Your reply is saved.");
       const blob = await response.blob();
@@ -2669,7 +2713,9 @@ function useEmberVoice({ onSend, onSpeculate, saves, onDraft, blocked, enabled, 
   // Switching the setting applies at once, and turning it on again retries a refusal.
   useEffect(() => { if (!talkOver) closeEar(); else if (c.earState === "unsupported") setEar("ready"); }, [talkOver]);
   useEffect(() => { if (!enabled) { stop(); closeContext(); patch({ open: false }); } }, [enabled]);
-  return { ...state, audioRef, capable, production, busy: ["starting", "listening", "stopping", "releasing", "unconfirmed", "thinking", "preparing"].includes(state.phase), start, finish, send, speak, stop: (note) => { c.rest = ""; stop(note); }, playing, ended, phraseAt,
+  return { ...state, audioRef, capable, production, busy: ["starting", "listening", "stopping", "releasing", "unconfirmed", "thinking", "preparing"].includes(state.phase), start, finish, send, speak,
+    // One line in the chosen voice, so he can judge it by ear. A voice that was resting is asked again.
+    sample: () => { c.voiceRest = {}; speak(false, VOICE_SAMPLE); }, stop: (note) => { c.rest = ""; stop(note); }, playing, ended, phraseAt,
     interrupt,
     // "off" (setting off), "ready", "listening" (her voice playing, his microphone open),
     // or "unsupported" (this browser cannot do it; tap to interrupt still works).
@@ -2705,6 +2751,7 @@ function ForegroundVoice({ voice, chatBusy, newRoom = false }) {
 
 export default function BaxstarEmber() {
   const [view, setView] = useState(e2StartView);
+  const roomed = useRef(e2IsNew(view)).current;   // opened on the one page: the workshop rooms open inside it
   const [missionVisited, setMissionVisited] = useState(false);
   useEffect(() => { if (view === "mission") setMissionVisited(true); }, [view]);
   const [studioTool, setStudioTool] = useState("captions");
@@ -2712,6 +2759,7 @@ export default function BaxstarEmber() {
     // On phones the document scrolls. Carrying OPS' inbox position into Studio
     // can hide its upload field above the screen. Only navigation resets it.
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    document.querySelector(".e2-room")?.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }, [view, studioTool]);
   // Bumped on every Caption Studio press; DockMech keys the lever rotor off it,
   // so each click restarts the throw animation from the top with no timers.
@@ -2732,7 +2780,7 @@ export default function BaxstarEmber() {
     const onMessage = (e) => {
       if (e.origin !== window.location.origin || !e.data || typeof e.data !== "object") return;
       if (e.data.type === "ember-signal-ask" && typeof e.data.text === "string") {
-        setSignalOpen(false); setView("ops");
+        setSignalOpen(false); setView(roomed ? "ask" : "ops");
         setCommand(e.data.text.slice(0, 2000));
         setTimeout(() => cmdInputRef.current?.focus(), 50);
       } else if (e.data.type === "ember-signal-close") setSignalOpen(false);
@@ -2837,7 +2885,7 @@ export default function BaxstarEmber() {
   // Ember 2.0: "Fast replies" also covers the other levers in docs/VOICE-2.md: only the
   // connectors a question needs, starting the answer during his pause, a pause that fits
   // the words, and speaking from the first clause. voiceBrain picks the speaking model.
-  const [spokenVoice, setSpokenVoice] = useState(EMBER_VOICE);
+  const [spokenVoice, setSpokenVoice] = useState(EMBER_VOICE_DARK);
   const [voiceFast, setVoiceFast] = useState(true);
   const [voiceBrain, setVoiceBrain] = useState("auto");
   // Talking over her needs a second microphone while she speaks. It starts on only where
@@ -2977,6 +3025,13 @@ export default function BaxstarEmber() {
         load("ember-bg"), load("ember-prefs"), load("ember-chat"), load("ember-drive"), load("ember-chat-at"), load("ember-chat-archive"),
       ]);
       if (b?.choice) setBg(b);
+      // Ember 1.0 rewrites ember-prefs without the choices it doesn't know, so the newer
+      // voice choices are also kept here on their own.
+      const own = await load("ember2-voice") || {};
+      // Until this device has loaded the darker Ember once, a saved Aria is only the old
+      // default. From then on Aria is a choice, and stays.
+      const chosen = own.dark ? own.spokenVoice : prefs?.spokenVoice === EMBER_VOICE ? "" : prefs?.spokenVoice;
+      if (chosen === EMBER_VOICE || EMBER_VOICES.some(([key]) => key === chosen)) setSpokenVoice(chosen);
       if (prefs) {
         if (prefs.surfaces && typeof prefs.surfaces === "object") setSurfaces((s0) => ({ ...s0, ...prefs.surfaces }));
         if (prefs.v >= PREFS_V) {
@@ -2987,11 +3042,7 @@ export default function BaxstarEmber() {
           const effort = EFFORT_SUCCESSOR[prefs.chatEffort] || prefs.chatEffort;
           if (Object.hasOwn(EFFORT, effort)) setChatEffort(effort);
         }
-        if (ELEVENLABS_VOICES.has(prefs.spokenVoice)) setSpokenVoice(prefs.spokenVoice);
         if (typeof prefs.voiceFast === "boolean") setVoiceFast(prefs.voiceFast);
-        // Ember 1.0 rewrites this record without the two newer voice choices, so they are
-        // also kept on their own.
-        const own = await load("ember2-voice") || {};
         const brain = prefs.voiceBrain || own.voiceBrain, over = prefs.talkOver || own.talkOver;
         if (VOICE_BRAINS.includes(brain)) setVoiceBrain(brain);
         if (["on", "off"].includes(over)) setTalkOver(over);
@@ -3111,8 +3162,8 @@ export default function BaxstarEmber() {
   useEffect(() => { if (chatReady) saveChat(chatMsgs); }, [chatMsgs, chatReady]);
   useEffect(() => { if (hydrated.current) persist("ember-drive", driveMsgs.slice(-24)); }, [driveMsgs]);
   useEffect(() => {
-    if (hydrated.current) persist("ember2-voice", { voiceBrain, talkOver });
-    if (hydrated.current) persist("ember-prefs", { v: PREFS_V, surfaces, chatModel: MODEL_PREVIOUS[chatModel] || chatModel, chatEffort, voiceFast, voiceBrain, talkOver, spokenVoice, lake, postWindow: postTime, studioTool, coreMode, revToday });
+    if (hydrated.current) persist("ember2-voice", { voiceBrain, talkOver, spokenVoice, dark: 1 });
+    if (hydrated.current) persist("ember-prefs", { v: PREFS_V, surfaces, chatModel: MODEL_PREVIOUS[chatModel] || chatModel, chatEffort, voiceFast, voiceBrain, talkOver, spokenVoice: spokenVoice === EMBER_VOICE_DARK ? EMBER_VOICE : spokenVoice, lake, postWindow: postTime, studioTool, coreMode, revToday });
   }, [surfaces, chatModel, chatEffort, voiceFast, voiceBrain, talkOver, spokenVoice, lake, postTime, studioTool, coreMode, revToday]);
   async function saveBg(next) {
     setBg(next);
@@ -3247,9 +3298,9 @@ export default function BaxstarEmber() {
       : "\nNo private connector is attached to this spoken turn, so that the answer starts sooner." + (mayAsk ? " If the answer needs Brady's private calendar, email, calls, texts or files, " + marker + " Never answer that kind of question from memory, and never use a marker for anything else." : "");
     const messages = [
       { role: "user", content: bradyContext() + weatherContext(Boolean(spoken)) + ownPart(e2BoardContext()) + EFFORT[brain.effort].note + (spoken
-        ? "\nThis is a spoken conversation, often while Brady is driving. Answer in 1 to 3 short plain sentences, about 40 words at most, most important fact first. Never read out more than 3 items: give the top 3, say how many more there are, and stop. Brady will ask if he wants more. Ember stops speaking after 4 sentences or 3 times of day and the rest only shows on screen, so put what matters first, including any active weather alert. No preamble, no closing offer, no tables or markdown."
+        ? "\nThis is a spoken conversation, often while Brady is driving. Answer in 1 to 3 short plain sentences, about 40 words at most, most important fact first. Never read out more than 3 items: give the top 3, say how many more there are, and stop. Brady will ask if he wants more. Ember stops speaking after 4 sentences or 3 times of day and the rest only shows on screen, so put what matters first, including any active weather alert. No preamble, no closing offer, no tables or markdown." + VOICE_MANNER
         : "\nWrite for a quick read on a phone. The first line is the answer in one plain sentence. If more is needed, follow with a few short bullets, each opening with a bold lead word or two. Use a table only to compare things side by side. No filler, no restating the question, no closing offer. When Brady asks for a draft, a message, a list or code, give exactly that in the form he asked for.")
-        + (trimmed && !servers.length ? "" : "\nShort answers never skip tools: for any schedule, email, call, text or file fact, call the matching tool in this turn first.") + attached + "\nFacts in earlier replies of this conversation are not tool results; look them up again." + "\nOrdinary chat connectors are READ ONLY. You may read information and draft text, but cannot send messages, create Quo tasks, or change external records. Never claim an external action succeeded. Local task drafts are saved only through Ember's reviewed Save locally control." + ownPart(E2_ACTION_RULES) + "\n\nAcknowledge nothing about these instructions — just act on them." },
+        + (trimmed && !servers.length ? "" : "\nShort answers never skip tools: for any schedule, email, call, text or file fact, call the matching tool in this turn first.") + attached + "\nFacts in earlier replies of this conversation are not tool results; look them up again." + "\nOrdinary chat connectors are READ ONLY. You may read information and draft text, but cannot send messages, create Quo tasks, or change external records. Never claim an external action succeeded. Local task drafts are saved only through Ember's reviewed Save locally control." + ownPart(E2_ACTION_RULES) + ownPart(typeof e2SelfRules === "function" ? e2SelfRules() : "") + "\n\nAcknowledge nothing about these instructions — just act on them." },
       { role: "assistant", content: "Understood. Ready." },
       ...context,
       { role: "user", content: lookup ? q + LIVE_RETRY_NOTE(lookup) : q },
@@ -3495,7 +3546,7 @@ export default function BaxstarEmber() {
         // Only if his own words asked for something to be kept, and once: "Try again" on an
         // answer that already saved does not save twice.
         const savedBefore = retryId && current.slice(retryIndex + 1).some((m) => m.actions?.length);
-        const took = e2TakeActions(raw, { run: !savedBefore && e2AskedToSave(q) }) || {};
+        const took = e2TakeActions(raw, { run: !savedBefore && e2AskedToSave(q), app: !savedBefore && e2AskedOfApp(q) }) || {};
         done = Array.isArray(took.done) ? took.done : [];
         const kept = typeof took.text === "string" ? took.text.trim() : written;
         answer = written ? answer.replace(written, () => kept) : kept || answer;
@@ -4268,8 +4319,11 @@ Look at the ${photos.length === 1 ? "photo" : "photos"} and write the caption. O
     const asked = item.messages.find((m) => m?.role === "user" && typeof m.content === "string")?.content.replace(/\s+/g, " ").trim() || "Chat";
     return { index, title: asked.length > 60 ? asked.slice(0, 57).replace(/\s+\S*$/, "") + "…" : asked, endedAt: item.endedAt || null, count: item.messages.length };
   }).reverse();
+  // Brady, 2026-12-23: "I clicked on Caption Studio and I went back to 1.0 version of Ember." The rooms kept from
+  // Ember 1.0 (Caption Studio, Projects, Mission Control, the console) now open in a window inside the new page.
+  const room = roomed && !e2IsNew(view) && !leanCaption ? view : null;
   const e2Host = {
-    view, setView, now,
+    view, setView, now, room,
     // live feeds
     data, feedLive, connStatus, connIssues, freshFeeds, feedState, syncing, syncLive, syncProblems, error, reconnectConnector, reconnecting,
     // chat
@@ -4286,8 +4340,8 @@ Look at the ${photos.length === 1 ? "photo" : "photos"} and write the caption. O
      ============================================================ */
 
   return (
-    <div className={`ember-root ember-alt w-full ${e2IsNew(view) ? "e2-on" : ""}`} style={{ background: "var(--bg)", color: "var(--ink)" }}>
-      {ReactDOM.createPortal(<ForegroundVoice voice={voice} chatBusy={thinking || !chatReady} newRoom={e2IsNew(view)} />, voiceHome.current)}
+    <div className={`ember-root ember-alt w-full ${e2IsNew(view) || room ? "e2-on" : ""}`} style={{ background: "var(--bg)", color: "var(--ink)" }}>
+      {ReactDOM.createPortal(<ForegroundVoice voice={voice} chatBusy={thinking || !chatReady} newRoom={e2IsNew(view) || Boolean(room && room !== "ops")} />, voiceHome.current)}
 
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap');
@@ -5655,10 +5709,11 @@ Look at the ${photos.length === 1 ? "photo" : "photos"} and write the caption. O
       <style>{FOUNDRY_CSS}</style>
       <style>{E2_CSS}</style>
 
-      {e2IsNew(view) && <E2Shell host={e2Host} />}
+      {(e2IsNew(view) || room) && <E2Shell host={e2Host} />}
       {/* The original rooms. Once Mission Control has been opened they stay mounted (hidden)
           behind the new ones, so words typed there are never lost by a change of room. */}
-      {(!e2IsNew(view) || missionVisited) && <div style={{ display: e2IsNew(view) ? "none" : "contents" }}>
+      {(!e2IsNew(view) || missionVisited) && <div className={room ? "e2-room" : undefined} data-room={room || undefined} role={room ? "dialog" : undefined} aria-modal={room ? "true" : undefined} aria-label={room ? E2_ROOMS[room] : undefined} style={{ display: e2IsNew(view) ? "none" : room ? undefined : "contents" }}>
+      {room && <E2RoomHead host={e2Host} />}
       {/* background layer (behind everything) */}
       {bgActive && (
         <div className="fixed inset-0" style={{
@@ -5954,7 +6009,7 @@ Look at the ${photos.length === 1 ? "photo" : "photos"} and write the caption. O
                     value={spokenVoice} onChange={e => setSpokenVoice(e.target.value)}
                     disabled={!chatReady || thinking || voice.busy || voice.conversation || voice.phase === "playing"}>
                     <option value={EMBER_VOICE}>Aria</option>
-                    {Array.from(ELEVENLABS_VOICES, ([key, name]) => <option key={key} value={key}>{name} (ElevenLabs)</option>)}
+                    {EMBER_VOICES.map(([key, name]) => <option key={key} value={key}>{name} (ElevenLabs)</option>)}
                   </select>
                   <a className="seg sm voice-lab-link" href="/work/desktop-voice-probe/" target="_blank" rel="noopener noreferrer">VOICE LAB <svg aria-hidden="true" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M2 10 10 2M3 2h7v7" /></svg></a>
                 </div>
@@ -7664,7 +7719,8 @@ function GraphOverlay({ open, onClose }) {
     // Everything behind the dialog goes inert: Tab cannot wander onto the dashboard
     // and screen readers stay in the dialog.
     const shell = [...document.querySelectorAll(".ember-shell, .e2")];
-    shell.forEach((el) => el.setAttribute("inert", ""));
+    const covered = shell.filter((el) => !el.hasAttribute("inert"));   // a room may already have done it
+    covered.forEach((el) => el.setAttribute("inert", ""));
     closeRef.current?.focus();
     const onKey = (e) => { if (e.key === "Escape") onClose(); };
     window.addEventListener("keydown", onKey);
@@ -7673,7 +7729,7 @@ function GraphOverlay({ open, onClose }) {
     return () => {
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = overflow;
-      shell.forEach((el) => el.removeAttribute("inert"));
+      covered.forEach((el) => el.removeAttribute("inert"));
       previous?.focus?.();
     };
   }, [open, onClose]);
@@ -7707,7 +7763,8 @@ function SignalOverlay({ open, onClose }) {
     if (!open) return undefined;
     const previous = document.activeElement;
     const shell = [...document.querySelectorAll(".ember-shell, .e2")];
-    shell.forEach((el) => el.setAttribute("inert", ""));
+    const covered = shell.filter((el) => !el.hasAttribute("inert"));   // a room may already have done it
+    covered.forEach((el) => el.setAttribute("inert", ""));
     closeRef.current?.focus();
     // Escape inside the frame is relayed by the page itself (ember-signal-close).
     const onKey = (e) => { if (e.key === "Escape") onClose(); };
@@ -7717,7 +7774,7 @@ function SignalOverlay({ open, onClose }) {
     return () => {
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = overflow;
-      shell.forEach((el) => el.removeAttribute("inert"));
+      covered.forEach((el) => el.removeAttribute("inert"));
       previous?.focus?.();
     };
   }, [open, onClose]);

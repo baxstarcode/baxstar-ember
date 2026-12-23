@@ -1,5 +1,19 @@
 # Ember — Current State
 
+**December 23, 2026, afternoon · A darker voice, looks in Settings, rooms inside the page.** Brady's fixes from
+his first hour with the ten looks.
+
+- **Her voice is Maven** (ElevenLabs, `elevenlabs-maven` in the Worker): lower and slower. Aria, her voice until
+  now, is in the same list in Settings, Her voice, with a Hear her button. Aria is also the stand-in: when ElevenLabs
+  can't answer (credits, an outage, 3.5 s without a clip) Aria says the same words, and Maven is tried again
+  10 minutes later. Someone who had picked another voice keeps it.
+- **The looks are in Settings** with their pictures, and still under More, Change the look. "Change your skin",
+  "what looks do you have" and "show me another one" work typed or spoken, answered on the device.
+- **Caption Studio, Projects, Mission Control and the old console open in a window inside the page**
+  (`e2-room`), not in the Ember 1.0 frame. Back to Ember, Escape and the browser's Back all close it. The Ember 1.0
+  frame is still what `window.__EMBER_START = "ops"` and `?lean=1` give.
+- **The Next title is smaller** in every look, and long titles end at a whole line on every plate.
+
 **December 23, 2026 · Ember, one page, ten looks.** Built on `2a03ee3`. Deployment ids are in the
 Ember Handoff Log. Brady turned down the December 22 looks and asked for a three-dimensional, film-like
 steampunk page with deep detail, one page if possible, a text window to type in and ten interfaces.
@@ -7,11 +21,11 @@ steampunk page with deep detail, one page if possible, a text window to type in 
 - **One page.** Ember center stage, a wide text window under her, three readings of what matters now, and
   every tool in a drawer on the same page. No page scrolls. Typing anywhere starts a message.
 - **Ten looks.** The Engine Room (opens first), The Furnace Throne, The Ice House, The Valve Room, The Night
-  Train, The Clock Tower, The Map Room, The Deep, The Cipher Desk and The Footlights. More, Change the look, or
+  Train, The Clock Tower, The Map Room, The Deep, The Cipher Desk and The Footlights. Settings, or More, Change the look, or
   say its name. "Original Ember 1.0" is one more choice.
 - **How it is drawn.** A small WebGL2 engine with no library, one scene file for each look. Pictures are cut into
   parts and depth, and the machinery is drawn and moves. See [EMBER-STAGE.md](EMBER-STAGE.md).
-- **Voice.** Unchanged since December 22. How it got fast, and one file other apps can copy:
+- **Voice.** How it got fast, and one file other apps can copy:
   [VOICE-ENGINE.md](VOICE-ENGINE.md).
 - **Checks.** Every look at eight window sizes with real clicks, contrast measured on the picture, pacing in a
   voice turn. Those run on a software renderer.

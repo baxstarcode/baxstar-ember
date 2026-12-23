@@ -415,7 +415,18 @@ try {
       await page.locator(".e2-key.k-more").click(); await page.locator('.e2-drawer[data-tool="more"][data-stage-open="1"]').waitFor(); await calm(page);
       await page.locator(".e2-drawer").getByRole("button", { name: "Settings" }).click(); await page.locator('.e2-drawer[data-tool="settings"][data-stage-open="1"]').waitFor(); await calm(page);
       check(`${place}: settings open on the page`, /Fast replies/.test(await page.locator(".e2-drawer").innerText()) && await page.getByRole("dialog").count() === 0);
+      check(`${place}: every look is in Settings with its picture, the one in use marked`, await page.evaluate((n) => { const d = document.querySelector('.e2-drawer[data-tool="settings"]'), all = [...d.querySelectorAll(".e2-skin[data-pick]")], b = d.querySelector(".e2-drawer-body").getBoundingClientRect(); return all.length === n && all.every((x) => x.querySelector("img,svg")) && all.filter((x) => x.getAttribute("aria-checked") === "true").length === 1 && all[0].getBoundingClientRect().bottom < b.bottom; }, BUILT.length + 1));
+      check(`${place}: no name in it is cut`, await page.evaluate(() => [...document.querySelectorAll('.e2-drawer[data-tool="settings"] .e2-skin b')].every((x) => x.scrollWidth <= x.clientWidth + 1)));
       await shot(page, `${place}-1440x900-5-settings`);
+      // asking for it in plain words, typed: the same path a spoken turn takes
+      await page.keyboard.press("Escape"); await calm(page);
+      await page.locator("#e2-box").fill("can you change your skin?"); await page.keyboard.press("Enter"); await page.locator('.e2-drawer[data-tool="looks"][data-stage-open="1"]').waitFor();
+      check(`${place}: “can you change your skin?” shows the looks`, await page.locator('.e2-drawer[data-tool="looks"] .e2-skin[data-pick]').count() === BUILT.length + 1);
+      const chosen = () => page.evaluate(() => JSON.parse(localStorage.getItem("ember2-settings") || "{}").skin || "engine"), was = await chosen();
+      await page.locator("#e2-box").fill("show me another one"); await page.keyboard.press("Enter"); await calm(page); const then = await chosen();
+      check(`${place}: “show me another one” goes to another look`, then !== was && BUILT.includes(then), `${was} to ${then}`);
+      await page.locator(`.e2-drawer[data-tool="looks"] [data-pick="${was}"]`).click(); await page.keyboard.press("Escape"); await calm(page);
+      await page.getByRole("button", { name: "New chat" }).click(); await calm(page);
       // the voice player: one, and it sits in the window
       check(`${place}: the voice panel exists once, with the one player`, await page.locator(".foreground-voice").count() === 1 && await page.locator("audio").count() === 1 && await page.locator(".e2-win .foreground-voice").count() === 1);
       await page.keyboard.press("Escape"); await calm(page);
@@ -426,12 +437,24 @@ try {
       check(`${place}: the voice controls stay inside the window`, await page.locator(".foreground-voice").evaluate((el) => { const r = el.getBoundingClientRect(), w = document.querySelector(".e2-win").getBoundingClientRect(); return r.top >= w.top && r.bottom <= w.bottom && r.height > 20; }));
       await shot(page, `${place}-1440x900-5-voice`);
       await page.locator(".e2-orb.e2-ember").click(); await page.waitForSelector('.e2-stage[data-talking="true"]', { state: "detached" }).catch(() => {});
-      // the way to the old console and back
-      await page.locator(".e2-key.k-more").click(); await page.locator('.e2-drawer[data-tool="more"][data-stage-open="1"]').waitFor(); await calm(page);
-      await page.getByRole("button", { name: /^Console/ }).click(); await page.waitForSelector(".main-grid");
-      check(`${place}: the console is still whole`, await page.locator(".reactor-stage, .scope-bezel").count() > 0 && await page.locator(".console-dock").count() === 1);
-      await page.getByRole("button", { name: "TODAY", exact: true }).click(); await page.waitForSelector(".e2-stage");
-      check(`${place}: and leads back to the one page`, await page.locator(".e2-stage #e2-box").count() === 1);
+      // the rooms kept from Ember 1.0 open inside the page, and every way back leads to it
+      const more = async () => { await page.locator(".e2-key.k-more").click(); await page.locator('.e2-drawer[data-tool="more"][data-stage-open="1"]').waitFor(); await calm(page); };
+      const inside = () => page.evaluate(() => { const r = document.querySelector(".e2-room"), s = document.querySelector(".e2-stage"); return Boolean(r && s && s.hasAttribute("inert")) && ["ember-header", "console-dock", "tank-wrap", "iron-bg"].every((c) => [...document.getElementsByClassName(c)].every((el) => !el.getClientRects().length)); });
+      const outside = async () => { await page.waitForSelector(".e2-room", { state: "detached" }); return await page.locator(".e2-stage:not([inert]) #e2-box").count() === 1; };
+      await more(); await page.locator(".e2-drawer").getByRole("button", { name: /^Caption Studio/ }).click(); await page.waitForSelector(".e2-room .upzone"); await fonts(page);
+      check(`${place}: Caption Studio opens inside the page, without the old frame`, await inside() && await page.locator(".e2-room .upzone").isVisible());
+      check(`${place}: its way back is in sight and has the focus`, await page.evaluate(() => document.activeElement?.textContent === "Back to Ember"));
+      await shot(page, `${place}-1440x900-5-captions`);
+      check(`${place}: the voice panel comes along`, await page.locator(".e2-room-head .foreground-voice").count() === 1 && await page.locator("audio").count() === 1);
+      await page.getByRole("button", { name: "Back to Ember" }).click(); check(`${place}: Back to Ember leads back to the one page`, await outside() && await page.locator(".e2-win .foreground-voice").count() === 1);
+      await more(); await page.locator(".e2-drawer").getByRole("button", { name: /^Projects/ }).click(); await page.waitForSelector(".e2-room .proj-row"); const oneRoom = await inside();
+      await page.locator(".e2-room-head").getByRole("button", { name: "Mission Control" }).click(); await page.waitForSelector('.e2-room[data-room="mission"]');
+      check(`${place}: Projects and Mission Control open inside the page too`, oneRoom && await inside());
+      await page.goBack(); check(`${place}: the browser's own Back closes the room and stays in Ember`, await outside());
+      await more(); await page.getByRole("button", { name: /^The old console/ }).click(); await page.waitForSelector(".e2-room .main-grid");
+      check(`${place}: the console is still whole, inside the page`, await inside() && await page.locator(".reactor-stage, .scope-bezel").count() > 0 && await page.locator(".e2-room .main-grid .foreground-voice").count() === 1);
+      await shot(page, `${place}-1440x900-5-console`);
+      await page.keyboard.press("Escape"); check(`${place}: Escape leads back too, with the voice panel in its place`, await outside() && await page.locator(".e2-win .foreground-voice").count() === 1);
       await page.reload(); await page.waitForSelector(".e2-stage");
       check(`${place}: the board survives a reload`, await page.evaluate(() => /Buy hand warmers/.test(localStorage.getItem("ember2-board"))));
       check(`${place}: no page errors while using it`, errors.length === 0, errors.join(" | "));
@@ -469,6 +492,10 @@ try {
         await live(page); await page.locator(".r-next").filter({ hasText: "Truck" }).waitFor(); await fonts(page); await calm(page);
         const halves = () => page.evaluate(() => [...document.querySelectorAll(".e2-read strong, .e2-read small")].filter((s) => s.offsetHeight).flatMap((s) => { const k = getComputedStyle(s), lh = parseFloat(k.lineHeight), wheels = s.querySelector(".e2-odo")?.offsetHeight || 0, lines = s.clientHeight / lh, need = Math.min(s.scrollHeight, Math.max(lh, wheels)); return s.clientHeight < need - 2 || (!wheels && Math.abs(lines - Math.round(lines)) > 0.2) ? [`${s.closest(".e2-read").className} "${s.textContent.slice(0, 24)}" ${s.clientHeight} of ${s.scrollHeight}, line ${lh.toFixed(1)}`] : []; }));
         let bad = await halves(); check(`${place} ${name}: long titles are cut at a whole line`, !bad.length, bad.join(" | ")); await shot(page, `${place}-${name}-8-long`);
+        const titles = await page.evaluate(() => [".r-next strong", ".r-step strong"].map((q) => parseFloat(getComputedStyle(document.querySelector(q)).fontSize)));
+        check(`${place} ${name}: the Next title is smaller than the others`, titles[0] <= titles[1] - 1 && titles[0] >= 12.5, titles.join(" and ") + "px");
+        const cutChips = await page.evaluate(() => { const t = document.querySelector(".e2-thread").getBoundingClientRect(); return [...document.querySelectorAll(".e2-try :is(.e2-chip,.e2-hello)")].filter((c) => c.offsetHeight).filter((c) => { const r = c.getBoundingClientRect(); return r.bottom > t.bottom + 1 || r.right > t.right + 1; }).map((c) => c.textContent); });
+        check(`${place} ${name}: no suggestion is cut by the talk window`, !cutChips.length, cutChips.join(" | "));
         await page.locator("#e2-box").fill("Is 8 inches enough for a side-by-side?"); await page.keyboard.press("Enter"); await page.locator(".e2-answer table").waitFor(); await calm(page); await calm(page);
         bad = await halves(); check(`${place} ${name}: and with an answer showing too`, !bad.length, bad.join(" | ")); await shot(page, `${place}-${name}-8-long-answer`);
         await context.close();
@@ -486,6 +513,13 @@ try {
         const fe = await face(s.page, place);
         check(`${place} ${name}: the empty page still has everything on screen`, !r.missing.length && !r.cut.length && r.scrollY <= 0 && fe.inView && !fe.covered, JSON.stringify({ cut: r.cut, face: fe.rect }));
         await shot(s.page, `${place}-${name}-6-empty`); check(`${place} ${name}: no errors with every service down`, s.errors.length === 0, s.errors.join(" | ")); await s.context.close();
+        if (name === "390x844") {      // a room from Ember 1.0 on a phone: inside the page, nothing wider than the screen
+          s = await open(sz, { place, board: "likely", api: false }); await live(s.page); await s.page.locator(".e2-key.k-more").click(); await s.page.locator('.e2-drawer[data-tool="more"][data-stage-open="1"]').waitFor(); await calm(s.page);
+          await s.page.locator(".e2-drawer").getByRole("button", { name: /^Caption Studio/ }).click(); await s.page.waitForSelector(".e2-room .upzone"); await fonts(s.page);
+          const wide = await s.page.evaluate(() => { const r = document.querySelector(".e2-room"), b = document.querySelector(".e2-room-head .e2-btn.go").getBoundingClientRect(); return { over: r.scrollWidth - r.clientWidth, back: b.top >= 0 && b.left >= 0 && b.right <= innerWidth && b.height >= 40, dock: document.querySelector(".console-dock")?.getClientRects().length || 0 }; });
+          check(`${place} ${name}: Caption Studio fits the phone, with the way back in sight`, wide.over <= 1 && wide.back && !wide.dock, JSON.stringify(wide)); await shot(s.page, `${place}-${name}-5-captions`);
+          await s.page.getByRole("button", { name: "Back to Ember" }).click(); await s.page.waitForSelector(".e2-room", { state: "detached" }); await s.context.close();
+        }
         s = await open(sz, { place, board: "full" }); await live(s.page); await s.page.locator(".r-needs").filter({ hasText: "Sam" }).waitFor(); await shot(s.page, `${place}-${name}-6-full`); await s.context.close();
         s = await open(sz, { place, board: "likely", gl: false }); const none = await live(s.page); await s.page.locator(".r-needs").filter({ hasText: "Dana" }).waitFor(); await fonts(s.page);
         await s.page.waitForTimeout(800);      // the counter wheels have rolled to a stop

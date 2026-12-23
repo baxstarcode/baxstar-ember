@@ -19,6 +19,16 @@ html.e2-locked, html.e2-locked body { overflow:hidden; } html.e2-locked .e2-orb 
 .e2 :where(button) { background:none; border:0; padding:0; cursor:pointer; text-align:inherit; }
 .e2 :where(button):disabled { cursor:default; opacity:.5; }
 .e2 :where(button,a,input,select,textarea,summary,[tabindex]):focus-visible { outline:3px solid var(--e-focus,var(--e-hot)); outline-offset:2px; }
+/* a room from Ember 1.0, in a window over the one page. Its old frame (name, lights, dock, glass tanks) stays off: the page around it is the new one. */
+.e2-room { position:fixed; inset:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom)); z-index:60; overflow:auto; overscroll-behavior:contain; border-radius:14px; background:#0b0806; border:1px solid var(--e-line); box-shadow:0 0 0 5px #17100a,0 0 0 6px var(--e-line),0 30px 90px 30px rgba(0,0,0,.85),0 0 0 100vmax rgba(0,0,0,.62); color:var(--ink); }
+.e2-room > :is(.iron-bg,.tank-wrap,.atmo,.trace,.node,.fixed), .e2-room :is(.ember-header,.console-dock,.pipe-junction) { display:none!important; }
+.e2-room .ember-shell { min-height:0; padding:14px clamp(12px,2vw,28px) 22px; }
+.e2-room-head { position:sticky; top:0; z-index:20; display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; padding:10px 14px; background:#140d08; border-bottom:1px solid var(--e-line); color:var(--e-ink); font:400 16px/1.3 var(--e-body); }
+.e2-room-head h2 { margin:0; font:var(--e-hw,600) 21px/1.2 var(--e-disp); color:var(--e-head,var(--e-ink)); } .e2-room-head nav { display:flex; flex-wrap:wrap; gap:6px; margin-left:auto; }
+.e2-room-head nav .e2-btn[aria-current] { border-color:var(--e-hot); color:var(--e-hot-text,var(--e-hot)); } .e2-room-head .e2-btn:focus-visible { outline:3px solid var(--e-focus,var(--e-hot)); outline-offset:2px; }
+.e2-room-voice { flex:1 1 100%; } .e2-room-voice:empty, .e2-room-voice:not(:has(.foreground-voice:not([hidden]))) { display:none; }
+@media (min-width:1021px) { .e2-room .ember-shell.ops-fit { height:calc(100dvh - 104px); min-height:640px; padding:10px 28px 16px; } }
+@media (max-width:700px) { .e2-room { inset:env(safe-area-inset-top) 0 0; border-radius:0; } .e2-room-head { padding:8px 10px; } .e2-room-head h2 { font-size:18px; } .e2-room-head nav { margin-left:0; flex:1 1 100%; flex-wrap:nowrap; overflow-x:auto; } }
 .e2-sr { position:absolute!important; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 .e2-skip { position:fixed; left:12px; top:-80px; z-index:90; background:var(--e-hot); color:var(--e-hot-ink); padding:10px 16px; }
 .e2-skip:focus { top:12px; }

@@ -31,6 +31,7 @@ async function measure(run, scenario = "latency", voice) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
   const page = await context.newPage();
   await page.addInitScript(({ MODEL, TTS, REPLY, SPEECH_CHARS_PER_SECOND, TOOL, SCENARIO, CLAIM }) => {
+    localStorage.getItem("ember2-voice") ?? localStorage.setItem("ember2-voice", JSON.stringify({ dark: 1, spokenVoice: "en-US-AriaNeural" }));
     window.recs = []; window.marks = {};
     class Rec {
       start() { this.active = true; recs.push(this); setTimeout(() => this.onstart?.(), 0); }

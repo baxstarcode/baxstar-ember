@@ -27,6 +27,7 @@ async function open({ delays = QUICK, prefs, userAgent, scenario = "plain", clip
   page.on("pageerror", (e) => errors.push(e.message));
   await page.addInitScript(({ delays, prefs, scenario, clipSeconds }) => {
     if (prefs) localStorage.setItem("ember-prefs", JSON.stringify({ v: 5, ...prefs }));
+    localStorage.getItem("ember2-voice") ?? localStorage.setItem("ember2-voice", JSON.stringify({ dark: 1, spokenVoice: "en-US-AriaNeural" }));
     window.recs = []; window.calls = []; window.tts = []; window.plays = []; window.tracks = []; window.shown = [];
     class Rec {
       start(track) { this.track = track || null; this.active = true; this.results = []; recs.push(this); setTimeout(() => this.active && this.onstart?.(), 0); }

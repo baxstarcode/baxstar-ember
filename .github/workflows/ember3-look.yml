@@ -10,6 +10,25 @@ concurrency:
   group: ember3-look-${{ github.ref_name }}
   cancel-in-progress: true
 jobs:
+  built:      # the page itself, minutes ahead of its pictures
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v6
+        with: { node-version: '22', cache: npm }
+      - run: npm ci
+      - run: npm run build:pages 2>&1 | tee build.log
+        shell: bash
+      - shell: bash
+        env: { TOKEN: '${{ github.token }}' }
+        run: |
+          for try in $(seq 1 14); do
+            rm -rf pics; git clone -q --depth 1 --branch ember3-shots "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" pics
+            mkdir -p pics/all/built; cp build.log pics/all/built/; cp index.html pics/all/built/built-index.html; echo "$GITHUB_SHA" > pics/all/built/commit.txt
+            (cd pics && git add -A && git -c user.name=ember-ci -c user.email=ci@users.noreply.github.com commit -qm "Built page $GITHUB_SHA" && git push -q origin ember3-shots) && break || sleep $((RANDOM % 9 + 2))
+          done
   look:
     strategy:
       fail-fast: false

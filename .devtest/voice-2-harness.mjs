@@ -48,8 +48,8 @@ export const tool = (server, id = "t1") => [
   { type: "content_block_start", index: 2, content_block: { type: "mcp_tool_result", tool_use_id: id, is_error: false, content: [] } },
 ];
 
-export async function mount({ userAgent = LINUX_CHROME, provider, ttsMs = 5, secondsPerChar = 0.002, prefs = {}, getUserMedia, intent, dryRun = false, trackThrows = false } = {}) {
-  const log = { shown: [], calls: [], tts: [], traces: [], recs: [], tracks: [], plays: [], micOpenDuringPlay: 0, playEnds: 0 };
+export async function mount({ userAgent = LINUX_CHROME, provider, ttsMs = 5, speech, secondsPerChar = 0.002, prefs = {}, getUserMedia, intent, dryRun = false, trackThrows = false } = {}) {
+  const log = { shown: [], calls: [], tts: [], ttsRefused: [], traces: [], recs: [], tracks: [], plays: [], micOpenDuringPlay: 0, playEnds: 0 };
   class Recognition {
     start(track) {
       if (track && trackThrows) throw new DOMException("not supported", "InvalidStateError");
@@ -83,9 +83,12 @@ export async function mount({ userAgent = LINUX_CHROME, provider, ttsMs = 5, sec
       signal?.addEventListener("abort", () => { clearTimeout(t); reject(stopped()); }, { once: true });
     });
     if (url === "/api/tts") {
-      const clip = { text: body.text, at: performance.now() }; log.tts.push(clip);
+      const answer = speech?.(body) || {};
+      const clip = { text: body.text, voice: body.voice, at: performance.now() }; (answer.status || answer.never ? log.ttsRefused : log.tts).push(clip);
+      if (answer.never) await pause(60000);
       await pause(typeof ttsMs === "function" ? ttsMs(body.text) : ttsMs);
-      return new Response(new Blob([new Uint8Array(400)]), { headers: { "content-type": "audio/mpeg" } });
+      if (answer.status) return Response.json({ error: "no speech" }, { status: answer.status });
+      return new Response(new Blob([new Uint8Array(400)]), { headers: { "content-type": "audio/mpeg", ...(body.voice.startsWith("elevenlabs") ? { "x-ember-tts-provider": "elevenlabs" } : {}) } });
     }
     if (url !== "/api/messages") return new Response(null, { status: 204 });
     const call = { body, at: performance.now(), aborted: false }; log.calls.push(call);
@@ -124,7 +127,7 @@ export async function mount({ userAgent = LINUX_CHROME, provider, ttsMs = 5, sec
     window: win, document: doc, navigator: nav, location: { hostname: "ember.baxstarfishing.com" }, fetch: fakeFetch, matchMedia: () => ({ matches: false }), innerHeight: 900,
     URL: Object.assign(function (...a) { return new URL(...a); }, { createObjectURL: () => "blob:clip", revokeObjectURL() {} }),
     useState, useRef, useEffect, e2Intent, e2BoardContext: () => "BOARD CONTEXT", E2_ACTION_RULES: "ACTION RULES", e2IsNew: (v) => ["today", "week", "goals", "ask"].includes(v),
-    e2AskedToSave: () => true,
+    e2AskedToSave: () => true, e2AskedOfApp: () => true,
     e2TakeActions: (raw) => ({ text: raw.split("\n").filter((l) => !l.trim().startsWith("@@")).join("\n").trim(), done: raw.split("\n").filter((l) => l.trim().startsWith("@@")).map((l) => l.trim().slice(2).trim()) }),
     bradyContext: () => "CONTEXT", weatherContext: () => "", weatherAge: () => 0, loadWeather: async () => {}, API_ENDPOINT: "/api/messages",
     persist: (key, value) => storage.set(key, JSON.parse(JSON.stringify(value))), degradedChatNote: () => "degraded", PREFS: prefs,
@@ -139,6 +142,7 @@ export async function mount({ userAgent = LINUX_CHROME, provider, ttsMs = 5, sec
         if (PREFS.voiceFast !== undefined) setVoiceFast(PREFS.voiceFast);
         if (PREFS.voiceBrain) setVoiceBrain(PREFS.voiceBrain);
         if (PREFS.talkOver) setTalkOver(PREFS.talkOver);
+        if (PREFS.spokenVoice) setSpokenVoice(PREFS.spokenVoice);
         if (PREFS.chatModel) setChatModel(PREFS.chatModel);
         if (PREFS.chatEffort) setChatEffort(PREFS.chatEffort);
         setChatReady(true);

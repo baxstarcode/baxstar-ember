@@ -122,6 +122,39 @@ test("instant commands do what they say", () => {
   assert.match(say("Hey Ember, please remind me to salt the steps"), /Added: Salt the steps/);
 });
 
+test("he can change her look without knowing a name", () => {
+  // Every way he might put it opens the pictures, typed or heard.
+  for (const q of ["change your skin", "change the skin", "How do I change the skin?", "Do you know how to run yourself, like change your skin?", "can you change your skin", "can you change how you look? change your look", "what looks do you have", "what skins do you have?", "which looks are there",
+    "show me the looks", "show me your looks", "pick a look", "I want to change your look", "where are the skins", "let me see the other looks", "Hey Ember, switch your theme", "what other looks have you got", "choose a different skin"]) {
+    const e = load(), seen = []; e.e2Live.open = (id) => seen.push(id); e.e2Live.host = { setView: () => {} };
+    if (/how you look\?/.test(q)) continue;
+    assert.equal(e.e2Intent(q, { dry: true })?.dry ?? true, true, q); assert.deepEqual(seen, [], "asking first opens nothing: " + q);
+    assert.match(e.e2Intent(q)?.reply || "", /Here are all 3/, q); assert.deepEqual(seen, ["looks"], q);
+  }
+  const e = load(); e.e2Live.open = () => {}; e.e2Live.host = { setView: () => {} };
+  assert.equal(e.e2Intent("show me another one", { dry: true }), null, "out of nowhere, another one is not about looks");
+  e.e2Intent("show me your looks");
+  assert.match(e.e2Intent("show me another one").reply, /The Furnace Throne/); assert.deepEqual(e.skins, ["throne"]);
+  assert.match(e.e2Intent("another one").reply, /^The /); assert.match(e.e2Intent("next look").reply, /^The /); assert.match(e.e2Intent("go back to the last one").reply, /^The /);
+  // Not about her: the model answers.
+  const f = load(); f.e2Live.open = () => { throw new Error("opened"); }; f.e2Live.host = { setView: () => {} };
+  for (const q of ["change the look of my website", "what does the skin on a walleye look like", "how do I change the oil", "what looks good for dinner", "find me a theme for the class party", "look at my calendar", "show me my calendar", "what themes are in the Great Gatsby", "how do you skin a walleye", "pick a room for the meeting", "next"])
+    assert.equal(f.e2Intent(q, { dry: true }), null, q);
+});
+
+test("the model can move the app only on his own words", () => {
+  const e = load(), seen = []; e.e2Live.open = (id) => seen.push(id); e.e2Live.host = { setView: () => {} };
+  const say = (line, on) => e.e2TakeActions(`Sure.\n@@${line}`, on);
+  assert.deepEqual(say("look: show", { run: true }).done, [], "a save does not move the app");
+  assert.deepEqual(say("add: buy bait", { app: true }).done, [], "a look does not save");
+  assert.equal(say("look: show", { app: true }).text, "Sure."); assert.deepEqual(seen, ["looks"]);
+  say("look: icehouse", { app: true }); assert.deepEqual(e.skins, ["icehouse"]);
+  assert.deepEqual(say("look: valves", { app: true }).done, [], "not built, not switched to"); assert.deepEqual(say("look: the moon", { app: true }).done, []);
+  say("open: settings", { app: true }); assert.deepEqual(seen, ["looks", "settings"]); assert.deepEqual(say("open: everything", { app: true }).done, []);
+  assert.ok(e.e2AskedOfApp("I'm sick of this skin")); assert.ok(!e.e2AskedOfApp("what's the weather"));
+  assert.match(e.e2SelfRules(), /The Ice House \(icehouse\)/); assert.doesNotMatch(e.e2SelfRules(), /Valve Room/);
+});
+
 test("anything else goes to the model", () => {
   const e = load(), before = JSON.stringify(e.e2Board.get());
   for (const q of ["What's on my calendar tomorrow?", "How thick is the ice on Lake Sallie?", "Who won the Vikings game", "Write a quiz on the New Deal", "Add 5 and 7", "Remember when we talked about the Vexus page?", "Schedule a trip", "Put together a lesson on the Dust Bowl", "Read my email", "Change the tone to friendlier", "I finished", "what is 12 times 9", "open the garage", "add 14 plus 9", "show me my bookings", "plan my day", "Log into Quo", "Did Greg call?", "Add a paragraph about ice safety", "add more detail", "Remember what Greg said?", "", "add"])

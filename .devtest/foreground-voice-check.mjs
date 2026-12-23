@@ -10,12 +10,14 @@ let checks=0;
 function check(label,value){assert.ok(value,label);checks++;console.log('PASS '+label)}
 const wav=Buffer.alloc(44+16000*2*6);wav.write('RIFF');wav.writeUInt32LE(wav.length-8,4);wav.write('WAVEfmt ',8);wav.writeUInt32LE(16,16);wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22);wav.writeUInt32LE(16000,24);wav.writeUInt32LE(32000,28);wav.writeUInt16LE(2,32);wav.writeUInt16LE(16,34);wav.write('data',36);wav.writeUInt32LE(wav.length-44,40);
 for(let i=44;i<wav.length;i+=2)wav.writeInt16LE(Math.round(Math.sin((i-44)/2/16000*440*2*Math.PI)*800),i);
-async function fixture({width=1440,height,prefs,preview=false,recognition=true,wake='ok',reduced=false}={}){
+async function fixture({width=1440,height,prefs,preview=false,recognition=true,wake='ok',reduced=false,voice='en-US-AriaNeural'}={}){
  const context=await browser.newContext({viewport:{width,height:height||(width<600?844:1000)},deviceScaleFactor:width<600?3:1,reducedMotion:reduced?'reduce':'no-preference'});
  const page=await context.newPage(),calls=[],errors=[];let mode='normal',pending=[];
  page.on('pageerror',e=>errors.push(e.message));
- await page.addInitScript(({recognition,wake,prefs})=>{
+ await page.addInitScript(({recognition,wake,prefs,voice})=>{
   if(prefs)localStorage.setItem("ember-prefs",JSON.stringify(prefs));
+  // Aria already chosen on this device; the darker default has its own checks below.
+  if(voice)localStorage.getItem("ember2-voice") ?? localStorage.setItem("ember2-voice", JSON.stringify({ dark: 1, spokenVoice: voice }));
   window.recs=[];window.recMode='normal';window.wakes=[];window.wakeMode=wake;
   class Rec {
    start(){this.active=true;recs.push(this);if(recMode==='denied')setTimeout(()=>this.onerror?.({error:'not-allowed'}),0);else if(recMode!=='pending')setTimeout(()=>{this.onstart?.();const dead=window.deadAudio>0&&recs.length>1;if(dead)window.deadAudio--;else if(window.audioStart)this.onaudiostart?.()},0)}
@@ -26,7 +28,7 @@ async function fixture({width=1440,height,prefs,preview=false,recognition=true,w
   window.say=(text,final=true)=>{const r=recs.at(-1),v=[{transcript:text}];v.isFinal=final;r.onresult?.({results:[v],resultIndex:0})};
   Object.defineProperty(navigator,'wakeLock',{value:{request:async()=>{if(wakeMode==='deny')throw Error('denied');if(wakeMode==='pending')await new Promise(r=>window.resolveWake=r);const lock=new EventTarget();lock.released=false;lock.release=async()=>{lock.released=true;lock.dispatchEvent(new Event('release'))};wakes.push(lock);return lock}}});
   Object.defineProperty(navigator,'audioSession',{value:Object.assign(new EventTarget(),{type:'auto',state:'active'})});
- },{recognition,wake,prefs});
+ },{recognition,wake,prefs,voice});
  const origin=preview?'https://voice-check.baxstar-ember.pages.dev':'https://ember.baxstarfishing.com';
  await page.route('**/*',async route=>{
   const u=new URL(route.request().url());if(u.origin!==origin)return route.abort();
@@ -89,7 +91,7 @@ try{
   const voice = f.page.getByRole('combobox', { name: 'Spoken voice', exact: true });
   const speechCalls = () => f.calls.filter(call => call.path === '/api/tts');
   const aria = 'en-US-AriaNeural';
-  check(`${width}: Aria is the default spoken voice`, await voice.inputValue() === aria);
+  check(`${width}: Aria stays chosen once he has chosen her`, await voice.inputValue() === aria);
   const selected = width === 1440 ? 'elevenlabs-jessica' : 'elevenlabs-lauren';
   await voice.selectOption({label: width === 1440 ? 'Jessica (ElevenLabs)' : 'Lauren (ElevenLabs)'});
   await f.page.reload();
@@ -107,6 +109,25 @@ try{
   await f.panel.locator('[data-phase="playing"]').waitFor();
   const calls = speechCalls();
   check(`${width}: replaying the same reply after switching to Aria requests fresh Aria audio`, calls.length === 2 && calls[1].body.voice === aria && calls[1].body.text === calls[0].body.text);
+  await f.context.close();
+ }
+ {
+  // 2026-12-23: Ember is Maven now. A saved Aria was only the old default, once.
+  const f = await fixture({ voice: '', prefs: { v: 5, spokenVoice: 'en-US-AriaNeural' } });
+  const voice = f.page.getByRole('combobox', { name: 'Spoken voice', exact: true });
+  const said = () => f.calls.filter(call => call.path === '/api/tts').map(call => call.body.voice);
+  await f.page.waitForFunction(() => document.querySelector('select[aria-label="Spoken voice"]')?.value === 'elevenlabs-maven');
+  check('the darker Ember is on by default, over a saved Aria', true);
+  check('the officers are not offered as Ember', !(await voice.innerText()).match(/Michael|Jerry/));
+  check('Ember 1.0 still finds a voice it knows', await f.page.evaluate(() => JSON.parse(localStorage.getItem('ember-prefs')).spokenVoice === 'en-US-AriaNeural'));
+  await f.start(); await f.ask();
+  await f.panel.locator('[data-phase="playing"]').waitFor();
+  check('she speaks as Maven, with one request', said().join(',') === 'elevenlabs-maven');
+  await f.panel.getByRole('button', { name: 'Stop voice' }).click();
+  await voice.selectOption('en-US-AriaNeural');
+  await f.page.reload();
+  await f.page.waitForFunction(() => document.querySelector('select[aria-label="Spoken voice"]')?.value === 'en-US-AriaNeural');
+  check('going back to Aria is kept', true);
   await f.context.close();
  }
  {

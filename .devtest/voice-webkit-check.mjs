@@ -35,6 +35,7 @@ async function fixture({ ua = IPHONE, width = 390, decodeFails = false, clipSeco
   const state = { mode: 'tool' };
   page.on('pageerror', (e) => errors.push(e.message));
   await page.addInitScript(({ decodeFails, delayDecode, delayPlay }) => {
+    localStorage.getItem("ember2-voice") ?? localStorage.setItem("ember2-voice", JSON.stringify({ dark: 1, spokenVoice: "en-US-AriaNeural" }));
     window.recs = []; window.deadAudio = 0; window.audioStart = true; window.ctxMade = 0; window.micDuringPlay = 0;
     class Rec {
       start() { this.active = true; recs.push(this); setTimeout(() => { this.onstart?.(); const dead = window.deadAudio > 0 && recs.length > 1; if (dead) window.deadAudio--; else if (window.audioStart) this.onaudiostart?.(); }, 0); }
