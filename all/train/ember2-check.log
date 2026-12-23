@@ -1,10 +1,10 @@
 build: wrote index.html — self-contained, no CDN
   react + react-dom  139.2KB  (inlined, was fetched from unpkg)
-  compiled app       952.3KB  (was 956.1KB of JSX compiled in-browser)
+  compiled app       967.2KB  (was 972.0KB of JSX compiled in-browser)
   tailwind css       12.7KB
-  total              1106.1KB
+  total              1121.1KB
 PASS train 987x963: the stage draws
-NOTE train 987x963 speed here: the stage was ready 2594 ms after the page was asked for, a frame took 22 and 51 ms, 3 s into the run
+NOTE train 987x963 speed here: the stage was ready 1450 ms after the page was asked for, a frame took 39 and 40 ms, 3 s into the run
 PASS train 987x963: no shader or draw errors
 PASS train 987x963: the page does not scroll
 PASS train 987x963: the text box, send, the three readings and the frame controls are all on screen
@@ -86,7 +86,7 @@ PASS train 987x963: Escape closes More
 PASS train 987x963: the picker shows a real picture of each place that exists, and the original Ember
 PASS train 987x963: places that are not built stay out of the picker
 PASS train 1440x900: the stage draws
-NOTE train 1440x900 speed here: the stage was ready 1446 ms after the page was asked for, a frame took 44 and 38 ms, 102 s into the run
+NOTE train 1440x900 speed here: the stage was ready 1123 ms after the page was asked for, a frame took 28 and 48 ms, 67 s into the run
 PASS train 1440x900: no shader or draw errors
 PASS train 1440x900: the page does not scroll
 PASS train 1440x900: the text box, send, the three readings and the frame controls are all on screen
@@ -101,9 +101,9 @@ NOTE train 1440x900 Ember: her picture 429x537 px, her face 223x354 px (39% of t
 PASS train 1440x900: words are 4.5:1 or better against what is behind them
 PASS train 1440x900: no page errors
 PASS train 1440x900: each state of hers looks different from every other
-NOTE train 1440x900 state differences (mean of 255): idle/listening 26.0, idle/thinking 19.6, idle/speaking 31.6, idle/error 33.5, listening/thinking 29.5, listening/speaking 42.2, listening/error 20.3, thinking/speaking 26.8, thinking/error 33.0, speaking/error 40.3
+NOTE train 1440x900 state differences (mean of 255): idle/listening 25.9, idle/thinking 20.3, idle/speaking 35.7, idle/error 33.5, listening/thinking 31.4, listening/speaking 44.8, listening/error 19.9, thinking/speaking 30.9, thinking/error 34.5, speaking/error 40.5
 PASS train 1440x900: the view turns when the pointer crosses the screen
-NOTE train 1440x900 pointer left against right, mean difference over her box (of 255): 39.0
+NOTE train 1440x900 pointer left against right, mean difference over her box (of 255): 38.7
 PASS train 1440x900: a typed answer lands with its first line in view
 PASS train 1440x900: the answer is readable where it lands
 PASS train 1440x900: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
@@ -168,7 +168,7 @@ PASS train 1440x900: Escape closes More
 PASS train 1440x900: the picker shows a real picture of each place that exists, and the original Ember
 PASS train 1440x900: places that are not built stay out of the picker
 PASS train 1728x990: the stage draws
-NOTE train 1728x990 speed here: the stage was ready 1899 ms after the page was asked for, a frame took 32 and 56 ms, 204 s into the run
+NOTE train 1728x990 speed here: the stage was ready 1649 ms after the page was asked for, a frame took 45 and 46 ms, 140 s into the run
 PASS train 1728x990: no shader or draw errors
 PASS train 1728x990: the page does not scroll
 PASS train 1728x990: the text box, send, the three readings and the frame controls are all on screen
@@ -183,7 +183,7 @@ NOTE train 1728x990 Ember: her picture 476x595 px, her face 247x393 px (40% of t
 PASS train 1728x990: words are 4.5:1 or better against what is behind them
 PASS train 1728x990: no page errors
 PASS train 1920x1080: the stage draws
-NOTE train 1920x1080 speed here: the stage was ready 2132 ms after the page was asked for, a frame took 45 and 46 ms, 222 s into the run
+NOTE train 1920x1080 speed here: the stage was ready 1883 ms after the page was asked for, a frame took 27 and 51 ms, 154 s into the run
 PASS train 1920x1080: no shader or draw errors
 PASS train 1920x1080: the page does not scroll
 PASS train 1920x1080: the text box, send, the three readings and the frame controls are all on screen
@@ -198,7 +198,7 @@ NOTE train 1920x1080 Ember: her picture 522x653 px, her face 271x431 px (40% of 
 PASS train 1920x1080: words are 4.5:1 or better against what is behind them
 PASS train 1920x1080: no page errors
 PASS train 1280x720: the stage draws
-NOTE train 1280x720 speed here: the stage was ready 1033 ms after the page was asked for, a frame took 40 and 44 ms, 244 s into the run
+NOTE train 1280x720 speed here: the stage was ready 870 ms after the page was asked for, a frame took 27 and 58 ms, 169 s into the run
 PASS train 1280x720: no shader or draw errors
 PASS train 1280x720: the page does not scroll
 PASS train 1280x720: the text box, send, the three readings and the frame controls are all on screen
@@ -213,7 +213,7 @@ NOTE train 1280x720 Ember: her picture 295x369 px, her face 153x243 px (34% of t
 PASS train 1280x720: words are 4.5:1 or better against what is behind them
 PASS train 1280x720: no page errors
 PASS train 1512x796: the stage draws
-NOTE train 1512x796 speed here: the stage was ready 1151 ms after the page was asked for, a frame took 44 and 53 ms, 256 s into the run
+NOTE train 1512x796 speed here: the stage was ready 1250 ms after the page was asked for, a frame took 39 and 55 ms, 178 s into the run
 PASS train 1512x796: no shader or draw errors
 PASS train 1512x796: the page does not scroll
 PASS train 1512x796: the text box, send, the three readings and the frame controls are all on screen
@@ -228,7 +228,7 @@ NOTE train 1512x796 Ember: her picture 358x448 px, her face 186x295 px (37% of t
 PASS train 1512x796: words are 4.5:1 or better against what is behind them
 PASS train 1512x796: no page errors
 PASS train 390x844: the stage draws
-NOTE train 390x844 speed here: the stage was ready 559 ms after the page was asked for, a frame took 43 and 55 ms, 270 s into the run
+NOTE train 390x844 speed here: the stage was ready 465 ms after the page was asked for, a frame took 40 and 55 ms, 188 s into the run
 PASS train 390x844: no shader or draw errors
 PASS train 390x844: the page does not scroll
 PASS train 390x844: the text box, send, the three readings and the frame controls are all on screen
@@ -240,11 +240,11 @@ PASS train 390x844: nothing pokes out of the window
 PASS train 390x844: the window, keys and readings do not sit on each other
 PASS train 390x844: no words under 12px
 PASS train 390x844: every target is at least 40px
-NOTE train 390x844 Ember: her picture 273x341 px, her face 142x225 px (27% of the height); draws 101, canvas 780x1688, 16-bit true, tier phone
+NOTE train 390x844 Ember: her picture 273x341 px, her face 142x225 px (27% of the height); draws 100, canvas 780x1688, 16-bit true, tier phone
 PASS train 390x844: words are 4.5:1 or better against what is behind them
 PASS train 390x844: no page errors
 PASS train 390x844: each state of hers looks different from every other
-NOTE train 390x844 state differences (mean of 255): idle/listening 20.2, idle/thinking 17.2, idle/speaking 27.1, idle/error 28.5, listening/thinking 25.1, listening/speaking 34.1, listening/error 21.1, thinking/speaking 23.1, thinking/error 29.7, speaking/error 34.5
+NOTE train 390x844 state differences (mean of 255): idle/listening 20.2, idle/thinking 17.5, idle/speaking 29.4, idle/error 28.1, listening/thinking 25.5, listening/speaking 35.7, listening/error 20.6, thinking/speaking 26.2, thinking/error 30.4, speaking/error 33.9
 PASS train 390x844: a typed answer lands with its first line in view
 PASS train 390x844: the answer is readable where it lands
 PASS train 390x844: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
@@ -277,7 +277,7 @@ PASS train 390x844: Escape closes More
 PASS train 390x844: the picker shows a real picture of each place that exists, and the original Ember
 PASS train 390x844: places that are not built stay out of the picker
 PASS train 430x932: the stage draws
-NOTE train 430x932 speed here: the stage was ready 713 ms after the page was asked for, a frame took 19 and 53 ms, 326 s into the run
+NOTE train 430x932 speed here: the stage was ready 425 ms after the page was asked for, a frame took 41 and 48 ms, 228 s into the run
 PASS train 430x932: no shader or draw errors
 PASS train 430x932: the page does not scroll
 PASS train 430x932: the text box, send, the three readings and the frame controls are all on screen
@@ -293,7 +293,7 @@ NOTE train 430x932 Ember: her picture 301x377 px, her face 157x249 px (27% of th
 PASS train 430x932: words are 4.5:1 or better against what is behind them
 PASS train 430x932: no page errors
 PASS train 844x390: the stage draws
-NOTE train 844x390 speed here: the stage was ready 627 ms after the page was asked for, a frame took 16 and 50 ms, 338 s into the run
+NOTE train 844x390 speed here: the stage was ready 454 ms after the page was asked for, a frame took 44 and 53 ms, 237 s into the run
 PASS train 844x390: no shader or draw errors
 PASS train 844x390: the page does not scroll
 PASS train 844x390: the text box, send, the three readings and the frame controls are all on screen
@@ -346,28 +346,48 @@ PASS train: a plan opens to edit
 PASS train: Escape closes the sheet first, the drawer stays
 PASS train: weather and ice are there
 PASS train: settings open on the page
+PASS train: every look is in Settings with its picture, the one in use marked
+PASS train: no name in it is cut
+PASS train: “can you change your skin?” shows the looks
+PASS train: “show me another one” goes to another look
 PASS train: the voice panel exists once, with the one player
 PASS train: a tap on Ember does not move the page
 PASS train: tapping Ember starts a conversation
 PASS train: in a voice turn the window's own parts stay inside it
 PASS train: the voice controls stay inside the window
-PASS train: the console is still whole
-PASS train: and leads back to the one page
+PASS train: Caption Studio opens inside the page, without the old frame
+PASS train: its way back is in sight and has the focus
+PASS train: the voice panel comes along
+PASS train: Back to Ember leads back to the one page
+PASS train: Projects and Mission Control open inside the page too
+PASS train: the browser's own Back closes the room and stays in Ember
+PASS train: the console is still whole, inside the page
+PASS train: Escape leads back too, with the voice panel in its place
 PASS train: the board survives a reload
 PASS train: no page errors while using it
 PASS train: in a voice turn the stage draws at most 30 frames a second
 PASS train: in a voice turn the page's own work for one frame stays under 50 ms
 PASS train: in a voice turn no main-thread task runs over 50 ms
-NOTE train pacing on the software renderer: at rest 0.3 frames a second, 4.79 ms of page work a frame (peak 6), long tasks none; in a voice turn 0.2 frames a second, 4.68 ms a frame (peak 3.1), long tasks none
+NOTE train pacing on the software renderer: at rest 1.7 frames a second, 3.92 ms of page work a frame (peak 6.1), long tasks none; in a voice turn 0.0 frames a second, 3.77 ms a frame (peak 0), long tasks none
 PASS train 1440x900: long titles are cut at a whole line
+PASS train 1440x900: the Next title is smaller than the others
+PASS train 1440x900: no suggestion is cut by the talk window
 PASS train 1440x900: and with an answer showing too
 PASS train 1512x796: long titles are cut at a whole line
+PASS train 1512x796: the Next title is smaller than the others
+PASS train 1512x796: no suggestion is cut by the talk window
 PASS train 1512x796: and with an answer showing too
 PASS train 1280x720: long titles are cut at a whole line
+PASS train 1280x720: the Next title is smaller than the others
+PASS train 1280x720: no suggestion is cut by the talk window
 PASS train 1280x720: and with an answer showing too
 PASS train 987x963: long titles are cut at a whole line
+PASS train 987x963: the Next title is smaller than the others
+PASS train 987x963: no suggestion is cut by the talk window
 PASS train 987x963: and with an answer showing too
 PASS train 390x844: long titles are cut at a whole line
+PASS train 390x844: the Next title is smaller than the others
+PASS train 390x844: no suggestion is cut by the talk window
 PASS train 390x844: and with an answer showing too
 PASS train 1440x900: with nothing loaded the page says so and shows no zeros
 PASS train 1440x900: nothing from a sample feed is shown
@@ -383,6 +403,7 @@ PASS train 390x844: with nothing loaded the page says so and shows no zeros
 PASS train 390x844: nothing from a sample feed is shown
 PASS train 390x844: the empty page still has everything on screen
 PASS train 390x844: no errors with every service down
+PASS train 390x844: Caption Studio fits the phone, with the way back in sight
 PASS train 390x844: without WebGL the page is a still scene that works
 PASS train 390x844: and the still of her is where she will be
 PASS train 390x844: and its words are readable
@@ -394,7 +415,7 @@ PASS a place can be changed by asking, and the new one draws
 PASS the place survives a reload
 PASS no errors changing places
 PASS index.html grew by 150 KB at most (it was 1,009,150 bytes)
-NOTE index.html bytes: 1132754
+NOTE index.html bytes: 1148054
 PASS engine: a computer loads at most 3.5 MB for this place
 PASS engine: a phone loads at most 1.8 MB for this place
 NOTE engine bytes: {"code":144886,"firstPaint":134004,"computer":928382,"phone":333380}
@@ -426,4 +447,4 @@ PASS footlights: a computer loads at most 3.5 MB for this place
 PASS footlights: a phone loads at most 1.8 MB for this place
 NOTE footlights bytes: {"code":140140,"firstPaint":141382,"computer":1142190,"phone":359590}
 
-387 of 387 passed.
+408 of 408 passed.
