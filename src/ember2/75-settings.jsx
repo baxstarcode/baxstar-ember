@@ -32,7 +32,8 @@ function E2Settings({ host, onClose }) {
         <div className="e2-voice-pick"><E2Pick label="Her voice" value={host.spokenVoice} disabled={busy} onChange={host.setSpokenVoice}>{EMBER_VOICES.map(([k, name]) => <option key={k} value={k}>{k === EMBER_VOICE_DARK ? `${name}, low and dry` : name}</option>)}<option value={EMBER_VOICE}>Aria, her voice before</option></E2Pick>
           <button type="button" className="e2-btn" disabled={busy || !v.production} onClick={() => v.phase === "playing" ? v.stop("Stopped.") : v.sample()}>{v.phase === "playing" ? "Stop" : v.phase === "preparing" ? "One moment" : "Hear her"}</button></div>
       </div>
-      {v.standIn && <p className="e2-fine" role="status">{ELEVENLABS_VOICES.get(v.standIn)} didn’t answer, so another voice is standing in. She is tried again within 10 minutes.</p>}
+      {e2PlaceNow().crew && <div className="e2-acts"><p className="e2-fine">In The Silo two men answer instead of her.</p>{Object.values(E2_CREW).map((man) => <button key={man.id} type="button" className="e2-btn" disabled={busy || !v.production} onClick={() => v.sample(man.voice)}>Hear {man.title.toLowerCase()}</button>)}</div>}
+      {v.standIn && <p className="e2-fine" role="status">{ELEVENLABS_VOICES.get(v.standIn)} didn’t answer, so another voice is standing in. It is tried again within 10 minutes.</p>}
       <E2Switch on={host.voiceFast} disabled={busy} onChange={host.setVoiceFast} note="On: she starts thinking while you finish, and only opens the accounts your question needs.">Fast replies</E2Switch>
       <E2Switch on={host.talkOver === "on"} onChange={(on) => host.setTalkOver(on ? "on" : "off")} note={v.talkOverState === "unsupported" ? "This browser can’t listen while she talks. Tap the orb to interrupt her." : "Start talking and she stops. Works in Chrome on a computer."}>Talk over her</E2Switch>
     </section>

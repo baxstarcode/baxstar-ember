@@ -530,3 +530,22 @@ test("Hear her plays one line and is never kept as the answer", async () => {
   await f.ask("What is open"); await f.phase("playing"); await f.until(() => f.log.tts.length > 1);
   assert.doesNotMatch(f.log.tts.slice(1).map((c) => c.text).join(" "), /smoking/); await f.close();
 });
+
+test("two men, two voices: a whole reply stays with the man who took the turn", async () => {
+  let who = "commander"; const men = { commander: { id: "commander", title: "The commander", voice: "elevenlabs-michael" }, deputy: { id: "deputy", title: "The deputy", voice: "elevenlabs-jerry" } };
+  const pick = (q) => men[/^deputy/i.test(q) ? "deputy" : "commander"], crew = { now: () => men[who], for: pick, turn: (q) => { who = pick(q).id; return men[who]; } };
+  const f = await mount({ provider: plain(TWO), crew, prefs: { spokenVoice: "en-US-AriaNeural" } });
+  await f.ask("Deputy what is left to do"); await f.phase("playing"); who = "commander";      // he taps the other window while this one talks
+  await f.until(() => f.log.tts.length >= 2);
+  assert.deepEqual([...new Set(f.log.tts.map((c) => c.voice))], ["elevenlabs-jerry"]);
+  assert.match(prompt(f.log.calls[0]), /Manner: deputy/); assert.doesNotMatch(prompt(f.log.calls[0]), /Manner: calm/); assert.equal(f.app.chatMsgs.at(-1).by, "deputy");
+  await f.phase("listening", 10000); f.mic().hear("Commander is it enough"); const n = f.log.tts.length; await f.until(() => f.log.tts.length > n);
+  assert.equal(f.log.tts.at(-1).voice, "elevenlabs-michael"); await f.close();
+  const typed = await mount({ provider: plain("Copy."), crew }); await typed.app.sendCommand("Deputy what is left"); assert.equal(typed.app.chatMsgs.at(-1).by, "deputy"); assert.match(prompt(typed.log.calls[0]), /Manner: deputy/); await typed.close();
+});
+
+test("a man's voice that fails is stood in for by a man, never by Ember", async () => {
+  const man = { id: "commander", title: "The commander", voice: "elevenlabs-michael" }, crew = { now: () => man, for: () => man, turn: () => man };
+  const f = await mount({ provider: plain("Copy that."), crew, speech: ({ voice }) => voice.startsWith("elevenlabs") ? { status: 502 } : null });
+  await f.ask("How is the lake"); await f.phase("playing"); assert.equal(voices(f), "en-US-ChristopherNeural"); await f.close();
+});

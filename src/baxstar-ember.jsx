@@ -973,6 +973,7 @@ function validChatMessages(raw) {
         saved.sourceLabel = ["Sources", "Pages opened", "Search results"].includes(m.sourceLabel) ? m.sourceLabel : "Sources";
       }
       if (m.role === "assistant") {
+        if (m.by === "commander" || m.by === "deputy") saved.by = m.by;      // which of the two men said it
         // Answered on the device, with no model; and what the answer changed on the board.
         if (m.local === true) saved.local = true;
         const actions = Array.isArray(m.actions) ? m.actions.filter((a) => typeof a === "string" && a.trim()).slice(0, 6).map((a) => a.trim().slice(0, 160)) : [];
@@ -1910,12 +1911,14 @@ function useEmberVoice({ onSend, onSpeculate, saves, onDraft, blocked, enabled, 
   const [state, setState] = useState({ ear: "ready", open: false, conversation: false, phase: "idle", note: "Tap the mouth to talk.", draft: "", answer: "", phrase: "", phraseKey: 0, wake: "off", audioReady: false, partial: false, standIn: "" });
   const audioRef = useRef(null), options = useRef(null);
   options.current = { onSend, onSpeculate, saves, onDraft, blocked, enabled, spokenVoice, fast, talkOver };
-  const voiceName = () => ELEVENLABS_VOICES.get(options.current.spokenVoice) || "Aria";
+  // Whose voice this is: in a look with a crew, the man who has this turn; everywhere else, his pick for Ember.
+  const voiceNow = () => { const man = c.sample ? null : e2CrewNow(); return c.sample || (man ? c.turnVoice || man.voice : options.current.spokenVoice); };
+  const voiceName = () => (c.sample ? null : e2CrewNow()?.title) || ELEVENLABS_VOICES.get(voiceNow()) || "Aria";
   // One clip of speech. A voice with a stand-in gets a short time to answer; after that
   // the stand-in says these words, and the next ones too until the voice has rested.
   async function requestSpeech(text, signal) {
     const ask = (voice, stop) => fetch("/api/tts", { method: "POST", credentials: "same-origin", redirect: "error", signal: stop, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, voice }) });
-    const wanted = options.current.spokenVoice, standIn = VOICE_STAND_IN[wanted];
+    const wanted = voiceNow(), standIn = VOICE_STAND_IN[wanted];
     if (!standIn) return ask(wanted, signal);
     if (!(Date.now() < (c.voiceRest[wanted] || 0))) {
       const slow = new AbortController(), stop = () => slow.abort(), timer = setTimeout(stop, VOICE_WAIT_MS);
@@ -1939,13 +1942,13 @@ function useEmberVoice({ onSend, onSpeculate, saves, onDraft, blocked, enabled, 
     const status = response.status;
     if (response.ok) {
       if (response.standIn) return;
-      if (ELEVENLABS_VOICES.has(options.current.spokenVoice) && response.headers.get("X-Ember-TTS-Provider") !== "elevenlabs") {
+      if (ELEVENLABS_VOICES.has(voiceNow()) && response.headers.get("X-Ember-TTS-Provider") !== "elevenlabs") {
         throw new Error("ElevenLabs is unavailable. Choose Aria to read your reply.");
       }
       return;
     }
     if (status === 401 || status === 403) throw new Error("Sign in to Ember again to play the reply.");
-    if (status === 503 && ELEVENLABS_VOICES.has(options.current.spokenVoice)) throw new Error("ElevenLabs is unavailable. Choose Aria to read your reply.");
+    if (status === 503 && ELEVENLABS_VOICES.has(voiceNow())) throw new Error("ElevenLabs is unavailable. Choose Aria to read your reply.");
     throw new Error(`${voiceName()}’s speech service returned HTTP ${status}. Your reply is saved; retry speech when ready.`);
   }
   const control = useRef({ live: true, conversation: false, partial: false, epoch: 0, audioEpoch: 0, rec: null, mic: "off", phase: "idle", draft: "", answer: "", interrupted: false, request: null, timers: {}, url: "", blob: null, active: false, wake: null, wakeEpoch: 0, phrases: [], phraseIndex: -1, phraseKey: 0, stream: null, voiceRest: {}, ctx: null, web: null, out: null, trace: null, turns: 0, replyEndedAt: 0, spec: "", specDropped: 0, ear: null, micStream: null, saying: [] });
@@ -2574,6 +2577,7 @@ function useEmberVoice({ onSend, onSpeculate, saves, onDraft, blocked, enabled, 
   async function speak(turn = false, source) {
     // The Read reply button passes its click event as `turn`; only true caps the turn.
     const full = typeof source === "string" ? source : c.answer;
+    if (source !== VOICE_SAMPLE) c.sample = "";
     if (!full || c.rec || c.request || !production || document.hidden) return;
     const epoch = ++c.epoch; keepAwake(); ensureContext();
     let part = null;
@@ -2594,7 +2598,7 @@ function useEmberVoice({ onSend, onSpeculate, saves, onDraft, blocked, enabled, 
     // Only audio of the whole reply may be reused by Read reply.
     const whole = full === c.answer && !part?.capped;
     c.phrases = emberPhrases(spoken); c.saying = [spoken];
-    if (c.blob && c.blobVoice === options.current.spokenVoice && !part && whole) { await playReply(epoch); return; }
+    if (c.blob && c.blobVoice === voiceNow() && !part && whole) { await playReply(epoch); return; }
     const controller = new AbortController(); c.request = controller;
     patch({ phase: "preparing", note: `Preparing ${voiceName()}’s voice…` });
     mark("first-clip-request");
@@ -2606,7 +2610,7 @@ function useEmberVoice({ onSend, onSpeculate, saves, onDraft, blocked, enabled, 
       const blob = await response.blob();
       if (blob.size < 200 || blob.size > 2 * 1024 * 1024) throw new Error("The speech audio was empty or invalid. Your reply is saved.");
       if (!c.live || epoch !== c.epoch) return;
-      c.blob = blob; c.blobVoice = options.current.spokenVoice; c.request = null; mark("first-clip-ready");
+      c.blob = blob; c.blobVoice = voiceNow(); c.request = null; mark("first-clip-ready");
       await playReply(epoch);
       if (!whole && c.blob === blob) c.blob = null;
     } catch (error) { if (c.live && epoch === c.epoch) { traceEnd("speech-failed"); pauseConversation(); releaseWake(); patch({ phase: "ready", note: error.name === "AbortError" ? "Speech timed out. Your reply is saved; retry speech when ready." : error.message }); } }
@@ -2623,6 +2627,7 @@ function useEmberVoice({ onSend, onSpeculate, saves, onDraft, blocked, enabled, 
       return;
     }
     const epoch = ++c.epoch, controller = new AbortController(); c.request = controller;
+    c.sample = ""; c.turnVoice = e2CrewTurn(c.draft)?.voice || "";      // settled here, once, for the whole reply
     c.answer = ""; c.blob = null; c.rest = ""; c.interrupted = false; c.spokenShort = false; clearAudio(); keepAwake(); endStream(); ensureContext();
     c.stream = { epoch, said: 0, spoken: 0, clips: [], playing: -1, waiting: true, done: false, capped: false, controller: new AbortController() };
     patch({ phase: "thinking", answer: "", note: "Ember is thinking. Your words are in the conversation below." });
@@ -2715,7 +2720,7 @@ function useEmberVoice({ onSend, onSpeculate, saves, onDraft, blocked, enabled, 
   useEffect(() => { if (!enabled) { stop(); closeContext(); patch({ open: false }); } }, [enabled]);
   return { ...state, audioRef, capable, production, busy: ["starting", "listening", "stopping", "releasing", "unconfirmed", "thinking", "preparing"].includes(state.phase), start, finish, send, speak,
     // One line in the chosen voice, so he can judge it by ear. A voice that was resting is asked again.
-    sample: () => { c.voiceRest = {}; speak(false, VOICE_SAMPLE); }, stop: (note) => { c.rest = ""; stop(note); }, playing, ended, phraseAt,
+    sample: (key) => { c.voiceRest = {}; c.sample = typeof key === "string" ? key : options.current.spokenVoice; speak(false, VOICE_SAMPLE); }, stop: (note) => { c.rest = ""; stop(note); }, playing, ended, phraseAt,
     interrupt,
     // "off" (setting off), "ready", "listening" (her voice playing, his microphone open),
     // or "unsupported" (this browser cannot do it; tap to interrupt still works).
@@ -3298,8 +3303,8 @@ export default function BaxstarEmber() {
       : "\nNo private connector is attached to this spoken turn, so that the answer starts sooner." + (mayAsk ? " If the answer needs Brady's private calendar, email, calls, texts or files, " + marker + " Never answer that kind of question from memory, and never use a marker for anything else." : "");
     const messages = [
       { role: "user", content: bradyContext() + weatherContext(Boolean(spoken)) + ownPart(e2BoardContext()) + EFFORT[brain.effort].note + (spoken
-        ? "\nThis is a spoken conversation, often while Brady is driving. Answer in 1 to 3 short plain sentences, about 40 words at most, most important fact first. Never read out more than 3 items: give the top 3, say how many more there are, and stop. Brady will ask if he wants more. Ember stops speaking after 4 sentences or 3 times of day and the rest only shows on screen, so put what matters first, including any active weather alert. No preamble, no closing offer, no tables or markdown." + VOICE_MANNER
-        : "\nWrite for a quick read on a phone. The first line is the answer in one plain sentence. If more is needed, follow with a few short bullets, each opening with a bold lead word or two. Use a table only to compare things side by side. No filler, no restating the question, no closing offer. When Brady asks for a draft, a message, a list or code, give exactly that in the form he asked for.")
+        ? "\nThis is a spoken conversation, often while Brady is driving. Answer in 1 to 3 short plain sentences, about 40 words at most, most important fact first. Never read out more than 3 items: give the top 3, say how many more there are, and stop. Brady will ask if he wants more. Ember stops speaking after 4 sentences or 3 times of day and the rest only shows on screen, so put what matters first, including any active weather alert. No preamble, no closing offer, no tables or markdown." + (e2CrewManner(q) || VOICE_MANNER)
+        : "\nWrite for a quick read on a phone. The first line is the answer in one plain sentence. If more is needed, follow with a few short bullets, each opening with a bold lead word or two. Use a table only to compare things side by side. No filler, no restating the question, no closing offer. When Brady asks for a draft, a message, a list or code, give exactly that in the form he asked for." + (e2CrewManner(q) && e2CrewManner(q) + " Anything drafted for someone else is in Brady’s own voice, never yours."))
         + (trimmed && !servers.length ? "" : "\nShort answers never skip tools: for any schedule, email, call, text or file fact, call the matching tool in this turn first.") + attached + "\nFacts in earlier replies of this conversation are not tool results; look them up again." + "\nOrdinary chat connectors are READ ONLY. You may read information and draft text, but cannot send messages, create Quo tasks, or change external records. Never claim an external action succeeded. Local task drafts are saved only through Ember's reviewed Save locally control." + ownPart(E2_ACTION_RULES) + ownPart(typeof e2SelfRules === "function" ? e2SelfRules() : "") + "\n\nAcknowledge nothing about these instructions — just act on them." },
       { role: "assistant", content: "Understood. Ready." },
       ...context,
@@ -3363,7 +3368,7 @@ export default function BaxstarEmber() {
     if (!q) return null;
     const before = retryId ? current.slice(0, retryIndex) : current;
     const userMsg = retryId ? current[retryIndex] : { id: chatId(), role: "user", content: q, status: "complete" };
-    const assistantId = chatId();
+    const assistantId = chatId(), by = e2CrewTurn(q)?.id;
     // Small jobs Ember can do on the device ("add a step", "what's next") are answered
     // there: no request, no wait. Voice speaks the same line.
     const local = retryId ? null : e2Intent(q);
@@ -3371,7 +3376,7 @@ export default function BaxstarEmber() {
       takeSpeculation("", null, before);
       const reply = String(local.reply);
       chatPinnedRef.current = true;
-      updateChat(() => [...before, userMsg, { id: assistantId, role: "assistant", content: reply, status: "complete", model: undefined, local: true }]);
+      updateChat(() => [...before, userMsg, { id: assistantId, role: "assistant", content: reply, status: "complete", model: undefined, local: true, ...(by && { by }) }]);
       setChatError(""); setChatConnectors(""); setChatFeedback(""); setCopiedChatId(null); setCommand("");
       return reply;
     }
@@ -3387,7 +3392,7 @@ export default function BaxstarEmber() {
       if (isCurrent()) updateChat((items) => items.map((m) => m.id === assistantId ? { ...m, ...patch } : m));
     };
     chatPinnedRef.current = true;
-    updateChat(() => [...before, userMsg, { id: assistantId, role: "assistant", content: "", status: "streaming" }]);
+    updateChat(() => [...before, userMsg, { id: assistantId, role: "assistant", content: "", status: "streaming", ...(by && { by }) }]);
     setThinking(true);
     setChatError("");
     setChatConnectors("");
