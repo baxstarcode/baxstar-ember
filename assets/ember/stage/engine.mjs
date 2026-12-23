@@ -36,7 +36,7 @@ export async function mount(root, opts = {}) {
   const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: true, powerPreference: "high-performance", preserveDrawingBuffer: Boolean(test) });
   if (!gl) throw new Error("no-webgl2");
   const float = Boolean(gl.getExtension("EXT_color_buffer_half_float") || gl.getExtension("EXT_color_buffer_float"));
-  const state = { live: false, dead: false, running: !test?.freeze, dirty: true, raf: 0, last: 0, lastDraw: 0, moved: 0, frames: 0, ms: 0, fps: 0, slow: 0, res: 1, lost: false, draws: 0, need: 3, errors: [] };
+  const state = { live: false, dead: false, running: !test?.freeze, dirty: true, raf: 0, last: 0, due: 0, moved: 0, frames: 0, ms: 0, peak: 0, fps: 0, slow: 0, res: 1, lost: false, draws: 0, need: 3, errors: [] };
   const programs = new Map(), textures = new Map(), meshes = new Map(), targets = new Map(), elements = new Map();
   let dyn = null, sizeKey = "";
 
@@ -142,8 +142,8 @@ export async function mount(root, opts = {}) {
   function resize() {
     const w = Math.max(2, root.clientWidth), h = Math.max(2, root.clientHeight), dpr = window.devicePixelRatio || 1;
     const budget = (tier === "phone" ? 1.5e6 : 3.1e6) * state.res, scale = test?.scale || Math.max(0.5, Math.min(dpr, tier === "phone" ? 2 : 1.75, Math.sqrt(budget / (w * h))));
-    const key = `${w}x${h}@${scale.toFixed(3)}`; if (key === sizeKey) return;
-    sizeKey = key; core.setView(w, h, scale);
+    const key = `${w}x${h}@${scale.toFixed(3)}`; core.view.shape = root.dataset.shape || core.view.shape; if (key === sizeKey) return;
+    sizeKey = key; core.setView(w, h, scale, root.dataset.shape);
     canvas.width = Math.round(w * scale); canvas.height = Math.round(h * scale);
     buildTargets(); state.need = 3;
   }
@@ -164,7 +164,7 @@ export async function mount(root, opts = {}) {
       if (!r || r[2] < 2 || r[3] < 2) continue;
       elements.set(id, el);
       parts.push({ id, skin: d.stagePart, x: r[0], y: r[1], w: r[2], h: r[3], hinge: d.stageHinge || null, open: d.stageOpen !== "0", tilt: Number(d.stageTilt) || 0, lamp: Number(d.stageLamp) || 0,
-        value: d.stageValue == null ? null : Number(d.stageValue), feed: d.stageFeed || null, fixed: d.stageFixed != null, parent: d.stageParent || null, press: el.matches("button, a, [role=button], summary") && !el.disabled });
+        value: d.stageValue == null ? null : Number(d.stageValue), feed: d.stageFeed || null, fixed: d.stageFixed != null, parent: d.stageParent || null, under: Boolean(el.closest("[data-under]")), press: el.matches("button, a, [role=button], summary") && !el.disabled });
     }
     core.setLayout({ boxes, parts }); state.layout = { boxes, parts };
     for (const [k, v] of Object.entries(core.cssVars())) root.style.setProperty(k, v);
@@ -178,13 +178,16 @@ export async function mount(root, opts = {}) {
       const p = program(it.prog), t = it.target === "screen" ? null : targets.get(it.target);
       gl.bindFramebuffer(gl.FRAMEBUFFER, t ? t.fbo : null);
       gl.viewport(0, 0, t ? t.w : canvas.width, t ? t.h : canvas.height);
-      if (it.clear) { gl.clearColor(it.clear[0], it.clear[1], it.clear[2], it.clear[3]); gl.clear(gl.COLOR_BUFFER_BIT); }
+      // In the scene picture only furniture writes the fourth channel (see core.mjs, "mask").
+      const alpha = it.target !== "scene" || it.mask === true;
+      if (it.clear) { gl.colorMask(true, true, true, true); gl.clearColor(it.clear[0], it.clear[1], it.clear[2], it.clear[3]); gl.clear(gl.COLOR_BUFFER_BIT); }
       const blend = it.blend || "none";
       if (blend === "none") gl.disable(gl.BLEND); else { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, blend === "premul" ? gl.ONE_MINUS_SRC_ALPHA : gl.ONE); }
       if (it.depth && t && t.depth) {
-        if (it.depth === 2) { gl.colorMask(false, false, false, false); gl.depthMask(true); gl.clearDepth(1); gl.clear(gl.DEPTH_BUFFER_BIT); gl.colorMask(true, true, true, true); }
+        if (it.depth === 2) { gl.colorMask(false, false, false, false); gl.depthMask(true); gl.clearDepth(1); gl.clear(gl.DEPTH_BUFFER_BIT); }
         gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.depthMask(true);
       } else gl.disable(gl.DEPTH_TEST);
+      gl.colorMask(true, true, true, alpha);
       if (bound !== p) { gl.useProgram(p.id); bound = p; }
       let unit = 0;
       for (const [sampler, ref] of Object.entries(it.tex || {})) {
@@ -196,7 +199,7 @@ export async function mount(root, opts = {}) {
       const m = mesh(it.mesh); gl.bindVertexArray(m.vao);
       if (m.indexed) gl.drawElements(gl.TRIANGLES, m.count, gl.UNSIGNED_INT, 0); else gl.drawArrays(gl.TRIANGLES, 0, m.count);
     }
-    gl.bindVertexArray(null);
+    gl.bindVertexArray(null); gl.colorMask(true, true, true, true);
   }
   const applied = new Map();
   function apply(fr) {
@@ -227,11 +230,12 @@ export async function mount(root, opts = {}) {
     if (reduced) { if (state.need <= 0 && !state.dirty) { state.last = t; return; } state.need--; }
     const busy = !talking && (t - state.moved < 1800 || !core.settled());
     const gap = 1000 / (busy ? 60 : 30);
-    if (t - state.lastDraw < gap - 4) return;
-    const dt = Math.min(0.1, (t - (state.last || t)) / 1000); state.last = t; state.lastDraw = t;
+    if (t < state.due - 1) return;
+    state.due = Math.max(state.due + gap, t + gap - 4);        // never closer together than the gap, on average or in a burst
+    const dt = Math.min(0.1, (t - (state.last || t)) / 1000); state.last = t;
     const t0 = now();
     try { frame(dt); } catch (e) { fail(e); return; }
-    const cost = now() - t0; state.ms += (cost - state.ms) * 0.1; state.frames++;
+    const cost = now() - t0; state.ms += (cost - state.ms) * 0.1; state.peak = Math.max(state.peak, cost); state.frames++;
     // a machine that cannot keep up gets fewer pixels and fewer sparks, never a slower voice
     const interval = dt * 1000;
     if (state.frames > 20) { state.fps += (1000 / Math.max(1, interval) - state.fps) * 0.08; state.slow = interval > gap * 1.7 || cost > 24 ? state.slow + 1 : Math.max(0, state.slow - 1); }
@@ -294,7 +298,8 @@ export async function mount(root, opts = {}) {
       frame(1 / 60); gl.finish();
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     },
-    stats() { return { live: state.live, frames: state.frames, fps: Math.round(state.fps), ms: +state.ms.toFixed(2), draws: state.draws, size: [canvas.width, canvas.height], scale: core.view.scale, res: state.res, float, tier, errors: state.errors.slice(), parts: elements.size }; },
+    /* ms: the page's own work for a frame, averaged; peak: the longest one since stats(true) */
+    stats(reset = false) { if (reset) state.peak = 0; return { live: state.live, frames: state.frames, fps: Math.round(state.fps), ms: +state.ms.toFixed(2), peak: +state.peak.toFixed(1), draws: state.draws, size: [canvas.width, canvas.height], scale: core.view.scale, res: state.res, float, tier, errors: state.errors.slice(), parts: elements.size }; },
     destroy() {
       state.dead = true; cancelAnimationFrame(state.raf); watch.disconnect();
       window.removeEventListener("pointermove", onMove); window.removeEventListener("pointerdown", onDown); window.removeEventListener("pointerup", onUp);

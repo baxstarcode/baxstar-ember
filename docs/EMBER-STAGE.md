@@ -1,0 +1,348 @@
+# Ember: the stage
+
+One page, ten places. This file says what the ten places are, how the page is put together, and how to add a
+place without asking anyone. It is written for the next builder.
+
+Status on this branch: the shared page, the engine, place 1 (The Furnace Throne) and place 2 (The Ice House)
+are built. Places 3 to 10 are designs only. A place appears in the picker only when `built: true` is set for it
+in `src/ember2/30-stage.jsx`.
+
+The voice path is not part of any of this. Nothing here may change `useEmberVoice`, `voicePause`, `planTurn`,
+`speculateTurn`, `bufferedCall`, `sendCommand`, `callClaude`, the Worker, or anything `docs/VOICE-ENGINE.md` lists.
+
+---
+
+## 1. The page, the same in every place
+
+Always on screen, on a phone and on a computer, with no scrolling of the page:
+
+1. **Ember**, large. All of her is the talk control (`button.e2-orb.e2-ember`). A plate under her says in words
+   what she is doing.
+2. **The text window** (`.e2-win`): one open box. `/` or simply typing puts the cursor in it. Enter sends,
+   Shift+Enter breaks the line, and it grows to several lines. Her answers and the whole conversation appear in the
+   same window above the box. Model, effort, deep search, past chats, new chat, text size and a bigger window are
+   small controls that sit on the window's frame.
+3. **What matters now**, three readings: the next thing on the calendar with the time to it, how many people need
+   him (people first, see below), and the one small step. A fourth shows the clock and whether the feeds are live.
+
+Everything else is one tap away and opens on the same page as a drawer: the day, needs you, to-do (top 3, also
+today, clear your head), goals and the small step, week, your mix (the faders), counts, outside (weather and ice),
+kit (reply helper, class kit, ice check, focus timer, notes, Caption Studio, links) and more (workshop rooms,
+settings, places, sync). On a computer two drawers swing out on hinges and a wide plate comes down for the week and
+the place picker. On a phone every drawer is a sheet from the bottom.
+
+"Needs you" puts people first. `e2NeedsSplit` in `src/ember2/05-logic.jsx` is a pure function: store ads, receipts
+and anything from an address nobody reads go behind a quiet "N others", and never get a "Draft a reply" button.
+Its tests are in `.devtest/ember2-logic.test.mjs`.
+
+Only one text box is open in the resting view. "Clear your head" lives in the to-do drawer, so the box under Ember
+never changes its meaning.
+
+### Shapes
+
+The page lays itself out by the shape of the window, not by one fixed picture:
+
+| shape | when | layout in the flagship |
+|---|---|---|
+| `wide` | width at least 1100 and 1.25 times the height | Ember center, readings and a round instrument in each top corner column, key chests left and right of the text window |
+| `square` | between 0.8 and 1.25, or narrower than 1100 | the same, the text window full width, ten keys in one row under it |
+| `tall` | a phone upright | Ember on top, three readings in a row, the text window, five keys (four tools and More) |
+| `low` | a phone on its side | Ember left, readings, window and keys right |
+
+`data-shape`, `data-place`, `data-phase`, `data-talking`, `data-chat`, `data-tall`, `data-kb` (on-screen keyboard
+up) and `data-live` (the engine has drawn) are set on `.e2.e2-stage`. A place's CSS hangs its layout on them.
+
+---
+
+## 2. The ten places
+
+Each is a different place with its own composition, light, materials, type and motion, not a recolour. Lines that
+start "Rests on" give the owner's own words or known tastes the choice stands on; anything marked *guess* is the
+builder's bet.
+
+### 1. The Furnace Throne (built, the flagship) `throne`
+- **The place.** A foundry hall the size of a cathedral. A brass skull as big as a building, with a furnace in her
+  chest, sits enthroned at the end of it.
+- **Wide.** Ember dead center, as tall as the screen allows above the text window; the furnace door meets the
+  window's top edge. Two readings and a round instrument (her fire on the left, a clock on the right) in each top
+  corner, mounted on brass posts. Two chests of five keys beside the window. A riveted iron console under
+  everything and a brass housing around the whole screen.
+- **Square.** The same, with the window full width and the ten keys in one row under it.
+- **Tall.** Ember fills the top two fifths; three readings; the window; five keys.
+- **Ember.** Center. **Text window.** Under her, wide.
+- **What moves.** Idle: the furnace breathes, embers drift up, her head follows the pointer, she blinks.
+  Listening: the fire drops low, her eyes go to full, her head tilts and holds still. Thinking: the gear on her
+  temple spins, steam rolls off the collar, her eyes scan, the fire needle climbs and trembles. Speaking: her jaw
+  moves with the syllables of the phrase she is on, sparks burst from the furnace, the needle kicks. Error: the
+  fire dies to embers, the eyes gutter, a red light comes up from below, steam bursts.
+- **Light.** One source: the furnace. Red to amber on black. Brass catches it and the hall's skylights.
+- **Type.** Cinzel capitals for labels and numerals, Inter for reading.
+- **Rests on.** His words: "center stage ... the biggest possible skull and a wider text window below"; the build he
+  called "this is the version" (reactor core, instrument panels, full brass frame, corner clock faces, big
+  numerals); blacks, red-to-amber glow, brass, one accent.
+- **Made of.** Hall plate, skull bust with a transparent background, a "fire roaring" edit of the same bust, a depth
+  map edit. Jaw and throat masks traced by hand in `scripts/stage/bake_throne.py`.
+
+### 2. The Ice House (built) `icehouse`
+- **The place.** A fish house on the lake at night. Ember is the stove: a potbelly with a brass skull for a door.
+  An ice hole glows at her feet. The window shows the northern lights, and they move.
+- **Wide.** Not symmetric: the stove fills the right third from floor to ceiling, its pipe leaving through the top
+  of the screen. The left two thirds are the window with the lights (kept clear), four readings hanging from the
+  rafters, and at the bottom the logbook with the keys in one row under it.
+- **Square.** The stove right of center, four readings down the left edge, the logbook full width, keys under it.
+- **Tall.** The stove's body in front of the window, readings, logbook, keys.
+- **Ember.** Right. **Text window.** Bottom left: the logbook, paper lit by a lantern, dark ink. It is the one
+  bright surface in a dark room.
+- **What moves.** Idle: the fire flickers behind her teeth, mist rises off the open water, light crawls in the
+  hole, the lights drift in the window, ice dust hangs in the air. Listening: the fire drops, her lenses blaze, the
+  northern lights brighten. Thinking: the lights quicken, the mist rises faster. Speaking: fire and sparks pulse
+  with the syllables. Error: the fire goes out, the lantern gutters, the sky turns rose.
+- **Light.** Three sources that disagree on purpose: orange fire, turquoise water, a warm lantern on the paper,
+  under a cold green sky.
+- **Type.** A typewriter face (Special Elite) for labels, a slab serif (Zilla Slab) for reading.
+- **Rests on.** Owner fishes through the ice. *Guess*: that a quiet cabin is the right opposite to the furnace hall.
+- **Made of.** Cabin plate, stove with a transparent background, fire edit, depth edit. A mask of the window glass
+  is cut from the plate by colour in `scripts/stage/bake_icehouse.py`; two small shaders of the place's own draw
+  the moving lights and the water.
+
+### 3. The Valve Room `valves`
+- **The place.** A recording room built into a tube amplifier: walls of glowing valves, meters, patch cords.
+- **Wide.** Ember is the big center valve, a glass skull with the filament inside, on the left third. The right two
+  thirds are a mixing desk seen from the chair: the six faders of "your mix" are real, always on the page, and
+  drag. The text window is the tape-machine panel above the desk. Needles for readings.
+- **Square / tall.** Ember above, the fader bank as a strip, the window, keys. On a phone the faders stay as short
+  throws under the readings.
+- **What moves.** Needles swing with mass, valves warm from dull red to orange with her fire, tape reels turn while
+  she thinks, the big needle follows the syllables while she speaks. Error: a valve flashes and goes dark.
+- **Light.** Valve orange on charcoal and cream; one green "on" lamp. **Type.** Condensed grotesque capitals,
+  tape-label handwriting for his own words.
+- **Rests on.** Owner plays guitar and likes mixer faders. *Guess*: tube amps as his kind of machine.
+- **Made of.** Desk plate, valve-skull hero, fire and depth edits. Faders are furniture (new skin kind: a slot and a
+  cap that follows `data-stage-value`).
+
+### 4. The Night Train `train`
+- **The place.** The cab of a locomotive at speed. The firebox door is her face. Night goes by the windows.
+- **Wide.** Low camera, Ember center-low in the backhead among gauges and pipes, both cab windows with the dark
+  land streaming past. Text window is the brass order board at the bottom. Keys are the levers along the sill.
+- **Square / tall.** Firebox above, order board below, one window strip beside her.
+- **What moves.** The view outside scrolls (three plates at different speeds), the cab sways a hair, pressure
+  gauges climb with her fire, the regulator lever moves when she thinks. Speaking: the firebox doors breathe open
+  with the syllables. Listening: the fire door closes to a slit and the cab goes dark and quiet.
+- **Light.** Firebox orange below, cold moonlight through the windows. **Type.** Railway plate lettering.
+- **Rests on.** Owner's hands are often busy, so everything is large and low. *Guess*: a train cab.
+- **Made of.** Cab plate with the windows cut out, firebox hero with fire and depth edits, one wide strip of night
+  country that scrolls.
+
+### 5. The Clock Tower `clock`
+- **The place.** Behind the glass dial of a great tower clock, inside the movement.
+- **Wide.** The dial fills the back of the screen, lit from outside, and reads the real time backwards from
+  inside. Ember is the escapement in front of it: a skull-shaped anchor that rocks. The text window is the
+  clockmaker's bench. The day is drawn as hours on the dial: his events sit on the rim where they happen.
+- **Square / tall.** Dial above with Ember in its center, bench below.
+- **What moves.** Wheels turn at their true ratios, the pendulum swings with weight, the hands are right.
+  Thinking: the train of wheels runs fast. Speaking: the strike hammer taps with the syllables. Error: the
+  escapement stops and the pendulum hangs.
+- **Light.** Milky backlight through the dial, brass and blued steel in silhouette. **Type.** Roman numerals,
+  engraved small capitals.
+- **Rests on.** "Corner clock faces" in the build he liked; owner likes history. *Guess*: clockwork.
+- **Made of.** Dial plate, escapement hero, a set of wheel sprites that the scene turns. No blaze picture: the
+  second look is the dial lit versus dark.
+
+### 6. The Map Room `maps`
+- **The place.** A chart room: plan chests, a globe, a brass orrery under a skylight.
+- **Wide.** Ember is the orrery's sun, a lit skull at the center of rings and arms, left of center. The right is a
+  chart table seen from above at an angle: the text window is the chart, readings are brass paperweights on it,
+  the week is a course drawn across it.
+- **Square / tall.** Orrery above, chart below.
+- **What moves.** Planets ride their arms at different rates, the rings tip with the pointer, a compass needle
+  settles. Thinking: the arms sweep. Speaking: the sun pulses with the syllables. Listening: everything slows.
+- **Light.** Lamp gold on parchment, deep blue outside. This is the second place with a light text surface.
+- **Type.** Chart hand and a serif with real italics.
+- **Rests on.** Owner likes maps and geography. *Guess*: an orrery.
+- **Made of.** Room plate, orrery hero with depth, arm and planet sprites turned by the scene, paper furniture.
+
+### 7. The Deep `deep`
+- **The place.** The bridge of a small submarine on the lake bottom. One great porthole.
+- **Wide.** The porthole takes the center: green water, weeds, fish going by, the surface ice far above. Ember is
+  the helm unit under it, a skull among depth gauges. The text window is the plotting glass at the bottom.
+- **Square / tall.** Porthole above, helm and glass below.
+- **What moves.** Light shafts wander, fish cross, bubbles rise. Sonar sweeps when she thinks and pings when a
+  person needs him. Speaking: the lamps pulse and bubbles burst with the syllables. Error: red battle lamps.
+- **Light.** Green from the water, small amber instrument lamps. **Type.** Stencil numerals.
+- **Rests on.** Owner is an angler. *Guess*: a submarine.
+- **Made of.** Bridge plate with the porthole cut out, an underwater plate behind it, helm hero, fish sprites,
+  a caustics shader like the Ice House's water.
+
+### 8. The Cipher Desk `cipher`
+- **The place.** A wooden desk under one lamp, and on it a typing machine with rotors and a lamp board.
+- **Wide.** Seen from the chair. The machine is Ember: the lamp board is her face, two lamps for eyes. Paper rises
+  out of it up the middle of the screen: the paper is the conversation. The box he types in is the keyboard row.
+- **Square / tall.** The same, closer.
+- **What moves.** Her answers are struck onto the paper letter by letter, with the type bars moving and the
+  carriage stepping. Rotors turn while she thinks. Lamps flash under the letters as she speaks.
+- **Light.** One green-shaded lamp, dark room. **Type.** Typewriter for her, his own words in pencil hand.
+- **Rests on.** Owner likes technology and history; his words: "I need a text window to type in". *Guess*: a
+  cipher machine.
+- **Made of.** Desk plate, machine hero with depth, type-bar sprites. Text stays HTML: the "strike" is a per-letter
+  reveal with a short offset, never a picture of text.
+
+### 9. The Footlights `footlights`
+- **The place.** A theater seen from the wings: boards, ropes, the dark house beyond the footlights.
+- **Wide.** Ember stands center stage in a spotlight, a skull on a brass stand like a microphone. The text window is
+  the prompt book on the stage manager's desk in the near corner. Keys are the rope cleats along the fly rail.
+- **Square / tall.** Stage above, prompt desk below.
+- **What moves.** Dust in the beam, the curtain's edge stirs. Listening: the house lights fall and the spot
+  tightens on her. Speaking: the footlights swell with the syllables. Thinking: the fly ropes run. Error: the spot
+  cuts to a work light.
+- **Light.** White spot, warm footlights, deep red curtain. **Type.** Playbill wood type.
+- **Rests on.** Owner likes the stage and a microphone. *Guess*: he would enjoy seeing it from the wings.
+- **Made of.** Stage plate, stand-and-skull hero, a beam shader, curtain sprite.
+
+### 10. The Airship Helm `airship`
+- **The place.** The control car of an airship above the clouds at sunrise. The one bright place.
+- **Wide.** A band of windows all the way across, sun low on the left, clouds below. Ember is the brass
+  compass-and-engine pedestal in the middle, a skull in a glass dome. The text window is the chart desk under the
+  windows. Dark text on light paper again; brass is polished, not black.
+- **Square / tall.** Windows above with Ember against the sky, desk below.
+- **What moves.** Clouds pass at two depths, the horizon tips a degree with the pointer, the sun flares on brass.
+  Engine telegraphs swing when she thinks. Speaking: the dome's lamp pulses and the telegraph bell arm taps.
+  Error: the engine lamps go red and the horizon drops.
+- **Light.** Daylight: gold and pale blue. **Type.** Art-deco capitals.
+- **Rests on.** *Guess*: that he would want one place for a bright window on a winter morning; "another place may
+  justify another light".
+- **Made of.** Car plate with the windows cut out, sky plate and two cloud strips, pedestal hero.
+
+Dropped from the first list: the lightning laboratory (too close to the furnace in mood).
+
+---
+
+## 3. How a place is drawn
+
+```
+assets/ember/stage/
+  boot.mjs      the door from the page (a classic script) into the stage (modules)
+  engine.mjs    the browser: WebGL2, measuring the page, the loop, pointer and tilt
+  core.mjs      decides what a frame is: no DOM, no WebGL. Springs, her states, camera, furniture, particles
+  shaders.mjs   every shared program as text
+  places/<id>/  scene.mjs, its pictures, still.webp, still-hero.webp, thumb.jpg
+scripts/stage/  bake_<id>.py (originals to web pictures), frame.mjs + render.py (a frame without a browser),
+                check-shaders.mjs (compile every program)
+```
+
+The page loads `boot.mjs?v=<build>` after it is usable, and every other stage file is fetched under the same
+build stamp, so a new page never runs against an older engine left in the offline cache. Pictures carry the
+place's own `assets` number instead, so they are fetched again only when the art changes.
+
+A frame, in order: the place's `build()` (far plate, Ember, its own extras), particles behind the furniture, a
+ladder of four blurs of the scene, the furniture (a shadow and a panel for each piece), the place's `front()` and
+the near particles, then one pass for bloom, grade, vignette and grain. Colours are premultiplied everywhere.
+Positions are CSS pixels from the top left.
+
+### Furniture is HTML that the engine draws around
+
+The words are real text. The engine draws the frame, glass, metal and shadow of a piece at the exact box of an
+HTML element, then moves all the HTML with the camera so the words stay glued to their glass.
+
+| attribute | on | meaning |
+|---|---|---|
+| `data-stage-box="ember"` | one element | the free space Ember may use; the place turns it into her picture's box. `window` is the text window (places may light it) |
+| `data-stage-part="<skin>"` | any element | draw this piece with that skin of the place. A name ending `-s` is the small-screen version and falls back to the plain name |
+| `data-stage-id` | parts | a name that stays the same between renders, so the piece keeps its motion |
+| `data-stage-hinge="left\|right\|bottom\|top"` and `data-stage-open="0\|1"` | drawers | swings or slides shut and open with weight; the HTML follows with the same matrix |
+| `data-stage-lamp="0..1"` | keys | how bright the jewel lamp of the skin is |
+| `data-stage-value`, `data-stage-feed="fire"` | dials | the needle (0 to 1), or let her fire drive it; for a clock, minutes since midnight |
+| `data-stage-fixed` | housing | does not move with the camera |
+| `data-stage-tilt="deg"` | any | stands at an angle |
+
+Two rules: never position a stage part, or anything it sits in, with a CSS transform (the engine reads offsets);
+and keep the frame widths in the place's CSS tokens (`--stage-<skin>-frame`) equal to the skins in its scene file.
+
+### A scene file
+
+`places/<id>/scene.mjs` exports one object. It imports nothing.
+
+```js
+export default {
+  id, name, assets: 1,
+  textures: { hall: { src, phone, size: [w, h], mips, premul, repeat }, ... },
+  ambient: [r, g, b], sky: [r, g, b],            // room light, and what metal mirrors
+  camera: { x: 30, y: 18, glass: 1 },            // how far the view travels with the pointer, in px at 900 high
+  grade: { exposure, contrast, saturation, bloom, vignette, vignetteReach, grain, lift, gain },
+  moods: { listening: { heat: 0.14 } },          // change what a state asks of her (see below)
+  skins: { window: {...}, reading: {...}, key: {...}, ... },
+  shaders: (GLSL) => ({ name: { vs, fs } }),     // programs of its own, built from the engine's GLSL pieces
+  lights(f) { return [{ x, y, z, reach, color, power }]; },   // up to four
+  build(f) { ... },        // far to near, behind the furniture
+  front(f) { ... },        // in front of the furniture (optional)
+  setup(core) { core.emitter({...}); },          // particles
+  update(core, dt) { ... } // optional
+};
+```
+
+What `build(f)` gets:
+
+- `f.plate({ tex, size, rect, focus, depth, zoom, gain, tint, soft, light, fog, haze, fade, clear })` a picture that
+  covers a rectangle, cropped around `focus`, moving `depth` of the camera's travel.
+- `f.hero({ rect, size, tex, blaze, aux, depth, distance, pivot, turn, regions, jaw, inner, innerTex, spin, hot,
+  cool })` Ember: her picture raised into a relief by its depth map, turned in 3D toward the pointer, and
+  relit by fading toward the "blaze" picture inside four ellipses (`regions`: furnace, mouth, two eyes) as her
+  heat, eyes and mouth channels rise.
+- `f.sprite({ tex, rect, uv, turn, tint, alpha, add, depth })` a flat piece; `f.custom(prog, { rect, u, tex, blend })`
+  a rectangle drawn with one of the place's own programs.
+- `f.box(name)` a measured box (it glides with a spring when the page moves it), `f.view`, `f.t`, `f.tier`
+  (`desk` or `phone`), `f.shift(depth)`, `f.cam`, `f.pose`.
+- `f.ch` her channels, each 0 to 1 and each with mass: `heat`, `eye`, `work`, `lean`, `alarm`, `voice`, `hear`,
+  `kick`, `breath`, `jaw`, `mouth`.
+
+Her states are `idle`, `open`, `listening`, `thinking`, `speaking`, `error`. Each sets targets for the channels
+(`MOODS` in core.mjs). The page also sends what is happening: `phrase` (the words she is speaking: the jaw and the
+voice channel follow their syllables), `heard`, `delta` (text arriving), `sent`. Nothing measures sound.
+
+A skin: `{ metal: "brass"|"iron"|"copper"|"wood"|"steel", rough, wear, patina, tint, radius, frame, bevel, bead,
+rivet: { pitch, r, inset, kind }, gusset: { len, bolt }, fill: { kind: "none"|"glass"|"frost"|"paper"|"wood"|
+"plate"|"enamel"|"dial", color, opacity, sheen, scale, extra, clock }, shadow: { x, y, blur, a }, lamp: { x, y, r,
+color }, press }`. `radius: 999` makes a round piece. `fill.scale` above 40 on a plate is the distance between
+seams.
+
+### Rules the engine keeps
+
+- First paint is CSS only: `still.webp` (the far wall) and `still-hero.webp` (Ember), placed by the same layout.
+  The engine fades in over them when it has drawn. Without WebGL2 the still stays and plain CSS frames stand in
+  for the furniture; every control still works.
+- Reduced motion: the scene is drawn, but only when something changes, with no drift, no particles in flight and no
+  second hand.
+- Drawing stops while the tab is hidden.
+- While `data-talking` is true it draws at most 30 frames a second, and it never starts loading or compiling in
+  the middle of a voice turn. Otherwise 60 while something moves under the hand and 30 at rest.
+- A machine that cannot keep up gets fewer pixels and fewer particles, never a slower voice.
+- Budgets, checked by `.devtest/ember2-check.mjs`: at most 3.5 MB for a place on a computer and 1.8 MB on a phone,
+  code and first paint included.
+
+---
+
+## 4. Adding a place
+
+1. **Pictures** (ElevenLabs image tool, model `gemini-nano-banana-3`; about 612 credits a place at the prices seen
+   in December 2026): the far plate at 16:9 and 2K (153); Ember with `background: "transparent"` at 2K (153); an
+   edit of that Ember with the fire roaring, 1K is enough (153); an edit of it into a depth map, 1K (153). The two
+   edits come back aligned to the pixel with the original. Ask for no text, no people, no logos. Keep the
+   originals out of the repo.
+2. **Bake**: copy `scripts/stage/bake_icehouse.py` to `bake_<id>.py`. It writes two sizes of everything into
+   `assets/ember/stage/places/<id>/`. Measure where her eyes, mouth and fire are on her picture (fractions of
+   width and height) for `regions`.
+3. **Scene**: copy `places/icehouse/scene.mjs`. Write `heroRect(box)` (how her picture sits in the free space for
+   each shape), the skins, the lights and `build()`.
+4. **See it without a browser**: `node scripts/stage/frame.mjs --place <id> --size 1440x900 --phase speaking --out
+   /tmp/f.json` then `python3 scripts/stage/render.py /tmp/f.json out.png`. `--layout file.json` takes a layout the
+   browser check measured (`layout-<place>-<size>.json` beside its pictures), so the furniture is exactly where
+   the page puts it. `node scripts/stage/check-shaders.mjs <id>` compiles every program. (render.py needs
+   moderngl and a Mesa EGL; check-shaders needs glslangValidator.)
+5. **Tokens and layout**: add a block to `src/ember2/92-css-stage.jsx`: the `--e-*` colours and fonts, the still's
+   address, `--hero-aspect`, `--hero-fit` and the `--stage-*-frame` widths, then whatever the shapes need. A light
+   surface in a dark place (the logbook) resets the ink tokens on that element.
+6. **Stills**: `still.webp` is the far plate drawn alone (an empty layout); `still-hero.webp` is her picture,
+   small; `thumb.jpg` is 480 by 300 from a real picture of the page.
+7. **Switch it on**: `built: true` in `E2_PLACES`, and the words people may say for it in `E2_PLACE_NAMES`
+   (`src/ember2/15-intent.jsx`).
+8. **Prove it**: push. The browser check runs every built place at eight window sizes with real clicks, measures
+   contrast on the picture, and saves pictures. Look at them at full size.

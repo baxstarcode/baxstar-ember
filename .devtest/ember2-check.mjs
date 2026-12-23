@@ -12,6 +12,7 @@ import { createChatTestServer } from "./chat-test-server.mjs";
 const SHOTS = process.env.EMBER_SHOTS || "", ROOT = new URL("../", import.meta.url);
 const stageSrc = readFileSync(new URL("src/ember2/30-stage.jsx", ROOT), "utf8");
 const BUILT = [...stageSrc.matchAll(/\{ id: "(\w+)", built: true/g)].map((m) => m[1]);
+const SCENES = Object.fromEntries(await Promise.all(BUILT.map(async (p) => [p, (await import(new URL(`assets/ember/stage/places/${p}/scene.mjs`, ROOT).href)).default])));
 const PLACES = BUILT.filter((p) => !process.env.EMBER_PLACES || process.env.EMBER_PLACES.split(",").includes(p));
 const SIZES = [["987x963", 987, 963], ["1440x900", 1440, 900], ["1728x990", 1728, 990], ["1920x1080", 1920, 1080], ["1280x720", 1280, 720], ["390x844", 390, 844, 1], ["430x932", 430, 932, 1], ["844x390", 844, 390, 1]]
   .map(([name, width, height, phone]) => ({ name, width, height, phone: Boolean(phone) })).filter((s) => !process.env.EMBER_SIZES || process.env.EMBER_SIZES.split(",").includes(s.name));
@@ -49,12 +50,13 @@ const FEEDS = {
 const weather = { place: "Detroit Lakes, MN", source: "National Weather Service", fetchedAt: NOW.toISOString(), updatedAt: NOW.toISOString(), alertsChecked: true, alerts: [], periods: [{ name: "Today", day: true, temp: 14, unit: "F", wind: "NW 10 to 15 mph", pop: 10, short: "Mostly sunny", detail: "Mostly sunny, with a high near 14. Northwest wind 10 to 15 mph." }], hours: [{ at: NOW.toISOString(), temp: 9, wind: "NW 12 mph", pop: 5, short: "Sunny" }] };
 const ANSWER = "Yes, **8 inches of new, clear ice** is enough for a side-by-side by the Minnesota DNR guide.\n\n- **On foot:** 4 inches\n- **Snowmobile or small ATV:** 5 to 7 inches\n- **Side-by-side:** 7 to 8 inches\n\n## Before you drive out\n1. Drill a hole every 150 feet.\n2. Count white ice as half.\n\n| Load | Clear ice | White ice |\n| --- | --- | --- |\n| Walking | 4 in | 8 in |\n| Side-by-side | 7 to 8 in | 14 to 16 in |";
 
-async function open(sz, { place = PLACES[0], board = "likely", api = true, settings = {}, gl = true, reduce = false, freeze = true } = {}) {
-  const context = await browser.newContext({ viewport: { width: sz.width, height: sz.height }, ...(sz.phone ? { deviceScaleFactor: 2, isMobile: true, hasTouch: true } : {}), serviceWorkers: "block", timezoneId: "America/Chicago", locale: "en-US", reducedMotion: reduce ? "reduce" : "no-preference" });
+async function open(sz, { place = PLACES[0], board = "likely", api = true, settings = {}, gl = true, reduce = false, freeze = true, clock = true } = {}) {
+  const context = await browser.newContext({ viewport: { width: sz.width, height: sz.height }, ...(sz.phone ? { deviceScaleFactor: 2, isMobile: true, hasTouch: true } : sz.dsf ? { deviceScaleFactor: sz.dsf } : {}), serviceWorkers: "block", timezoneId: "America/Chicago", locale: "en-US", reducedMotion: reduce ? "reduce" : "no-preference" });
   const page = await context.newPage(), errors = [], asked = [], hold = { wait: null, fail: false };
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => { if (m.type() === "error" && !/fonts\.g|Failed to load resource|GroupMarkerNotSet|GPU stall/.test(m.text())) errors.push(m.text()); });
-  await page.clock.install({ time: NOW });
+  // A fixed time for every page but the pacing one. The fake clock also fakes animation frames, so nothing about speed is measured under it.
+  if (clock) await page.clock.install({ time: NOW });
   await page.addInitScript(({ b, s, api, place, gl, test }) => {
     if (api) window.__EMBER_AUTOSYNC_TEST = true;
     window.__EMBER_STAGE_TEST = test; window.__EMBER_PLACE = place;
@@ -73,7 +75,7 @@ async function open(sz, { place = PLACES[0], board = "likely", api = true, setti
       const say = (text, servers = []) => json({ id: "m", model: body.model, stop_reason: "end_turn", content: [...servers.flatMap((s) => [{ type: "mcp_tool_use", id: s, name: "read", server_name: s, input: {} }, { type: "mcp_tool_result", tool_use_id: s, is_error: false, content: [] }]), { type: "text", text }] });
       if (/ONLY valid JSON/.test(q)) return say(JSON.stringify(feeds), ["quo", "gmail", "calendar"]);
       if (/ONLY JSON/.test(q)) return say(JSON.stringify({ events: feeds.events.map((e) => ({ ...e, end: e.start.replace(/T(\d\d)/, (_, h) => `T${String(+h + 1).padStart(2, "0")}`) })) }), ["calendar"]);
-      if (/reply text message|reply email/.test(q)) return say("Hi Dana,\nThursday at 4 works. See you then.\nBrady");
+      if (/reply text message|reply email/.test(q)) return say("Hi Dana,\nThursday at 4 works. See you then.");
       if (/smaller first piece/.test(q)) return say("Find one past client’s number");
       if (hold.fail) return json({ error: { type: "overloaded_error", message: "Overloaded" } }, 529);
       if (hold.wait) await hold.wait;
@@ -90,8 +92,43 @@ const fonts = (page) => page.evaluate(() => document.fonts.ready.then(() => Prom
 const live = async (page) => { await page.waitForFunction(() => window.__emberStage || window.__emberStageError || document.querySelector('.e2-stage[data-stage="none"]'), null, { timeout: 60000 }); return page.evaluate(() => (window.__emberStage ? "live" : window.__emberStageError || "none")); };
 const paint = (page, settle = 1.5) => page.evaluate((s) => (window.__emberStage ? window.__emberStage.renderOnce({ settle: s }) : null), settle);
 const calm = (page) => page.waitForTimeout(220);
-const shot = async (page, name, settle = 1.5) => { if (!SHOTS) return; mkdirSync(SHOTS, { recursive: true }); await fonts(page); await calm(page); await paint(page, settle); await page.screenshot({ path: `${SHOTS}/${name}.jpg`, type: "jpeg", quality: 84 }); };
+const shot = async (page, name, settle = 1.5) => { if (!SHOTS) return; mkdirSync(SHOTS, { recursive: true }); await fonts(page); await calm(page); await paint(page, settle); await page.screenshot({ path: `${SHOTS}/${name}.jpg`, type: "jpeg", quality: 84, timeout: 45000 }); };
 const force = async (page, phase, phrase) => { await page.evaluate(([p, words]) => { window.__emberPhase?.(p); if (words) window.__emberStage?.signal("phrase", words); }, [phase, phrase || ""]); await calm(page); };
+
+/* Her face: where the scene draws it, worked out from the page's own box for her. It must be whole on the screen,
+   under nothing, and a tap on it must reach her. */
+const face = async (page, place) => {
+  const { box, shape, w, h, covers } = await page.evaluate(() => {
+    const root = document.querySelector(".e2-stage"), el = root.querySelector(".e2-ember-box"); let x = 0, y = 0, n = el;
+    while (n && n !== root) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }
+    const covers = [...root.querySelectorAll('.e2-drawer[data-stage-open="1"]'), ...(root.dataset.tall === "true" ? [root.querySelector(".e2-win")] : [])].map((c) => { const r = c.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; });
+    return { box: { x, y, w: el.offsetWidth, h: el.offsetHeight }, shape: root.dataset.shape, w: innerWidth, h: innerHeight, covers };
+  });
+  const sc = SCENES[place], r = sc.heroRect(box, shape), f = sc.face, q = [r[0] + f[0] * r[2], r[1] + f[1] * r[3], r[0] + (f[0] + f[2]) * r[2], r[1] + (f[1] + f[3]) * r[3]];
+  const hit = await page.evaluate(([x, y]) => Boolean(document.elementFromPoint(x, y)?.closest(".e2-orb.e2-ember")), [(q[0] + q[2]) / 2, (q[1] + q[3]) / 2]);
+  return { rect: q.map(Math.round), size: [Math.round(q[2] - q[0]), Math.round(q[3] - q[1])], hero: [Math.round(r[2]), Math.round(r[3])], share: Math.round((q[3] - q[1]) / h * 100),
+    inView: q[0] >= -2 && q[1] >= -2 && q[2] <= w + 2 && q[3] <= h + 2, covered: covers.some((c) => q[0] < c[2] - 2 && q[2] > c[0] + 2 && q[1] < c[3] - 2 && q[3] > c[1] + 2), hit };
+};
+/* Words of the page that lie under the open drawer or the big window and can still be seen. There must be none,
+   because the stage draws that glass below the page's words. */
+const bleed = (page) => page.evaluate(() => {
+  const root = document.querySelector(".e2-stage"), covers = [...root.querySelectorAll('.e2-drawer[data-stage-open="1"]'), ...(root.dataset.tall === "true" ? [root.querySelector(".e2-win")] : [])], out = [];
+  for (const c of covers) {
+    const o = c.getBoundingClientRect(), walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      const el = n.parentElement; if (!n.textContent.trim() || c.contains(el) || el.closest(".e2-sr,.e2-skip,.e2-toast,.e2-veil,script,style,option")) continue;
+      const g = document.createRange(); g.selectNodeContents(n); const r = g.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2 || !(r.left < o.right - 3 && r.right > o.left + 3 && r.top < o.bottom - 3 && r.bottom > o.top + 3)) continue;
+      let seen = getComputedStyle(el).visibility !== "hidden";
+      for (let k = el; seen && k && k !== root; k = k.parentElement) { const cs = getComputedStyle(k); if (cs.display === "none" || parseFloat(cs.opacity) < 0.05) seen = false; }
+      for (let k = el.parentElement; seen && k && k !== root; k = k.parentElement) { if (getComputedStyle(k).overflowY !== "visible") { const b = k.getBoundingClientRect(); if (r.bottom <= b.top + 1 || r.top >= b.bottom - 1 || r.right <= b.left + 1 || r.left >= b.right - 1) seen = false; } }
+      if (seen) out.push(`${el.className || el.tagName} "${n.textContent.trim().slice(0, 22)}"`);
+    }
+  }
+  return [...new Set(out)].slice(0, 6);
+});
+/* The three readings that are not whole on the screen and in sight. */
+const lost = (page) => page.evaluate(() => [".r-next", ".r-needs", ".r-step"].filter((sel) => { const el = document.querySelector(sel), r = el.getBoundingClientRect(), cs = getComputedStyle(el); return cs.visibility === "hidden" || cs.display === "none" || r.width < 40 || r.top < -2 || r.left < -2 || r.bottom > innerHeight + 2 || r.right > innerWidth + 2; }));
 
 /* ----- measuring the picture: a second page decodes screenshots so nothing has to be installed ----- */
 const probe = await (await browser.newContext()).newPage();
@@ -129,7 +166,7 @@ async function contrast(page, sz, selectors) {
     return { ...w, ratio: L > u.mid ? (L + 0.05) / (u.hi + 0.05) : (u.lo + 0.05) / (L + 0.05) };
   });
 }
-const WORDS = [".e2-read-top", ".e2-read strong", ".e2-read small", ".e2-odo", ".e2-key span", ".e2-pin", ".e2-pin.pick select", ".e2-box", ".e2-send", ".e2-win .e2-try p", ".e2-win .e2-chip", ".e2-ember-say", ".e2-hint", ".e2-answer p", ".e2-answer li", ".e2-asked p", ".e2-drawer-head h2", ".e2-drawer-body h2", ".e2-drawer-body p", ".e2-drawer-body strong", ".e2-drawer-body small", ".e2-drawer-body .e2-btn"];
+const WORDS = [".e2-read-top", ".e2-when", ".e2-read strong", ".e2-read small", ".e2-read small span", ".e2-odo", ".e2-key span", ".e2-pin", ".e2-pin.pick select", ".e2-box", ".e2-send", ".e2-win .e2-try p", ".e2-win .e2-chip", ".e2-ember-say", ".e2-hint", ".e2-answer p", ".e2-answer li", ".e2-asked p", ".e2-drawer-head h2", ".e2-drawer-body h2", ".e2-drawer-body p", ".e2-drawer-body strong", ".e2-drawer-body small", ".e2-drawer-body .e2-btn"];
 
 /* What must be on the screen, whole, at rest. */
 const resting = (page) => page.evaluate(() => {
@@ -138,8 +175,7 @@ const resting = (page) => page.evaluate(() => {
   const onTop = (el) => { const r = el.getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return Boolean(hit && (el.contains(hit) || hit.contains(el))); };
   const must = { ember: ".e2-orb.e2-ember", box: "#e2-box", send: ".e2-send", next: ".r-next", needs: ".r-needs", step: ".r-step", window: ".e2-win", model: '.e2-pin.pick select[aria-label="Model"]', effort: '.e2-pin.pick select[aria-label="Effort"]', deep: '[data-stage-id="chip-deep"]', past: '[data-stage-id="chip-past"]' };
   const out = { scrollY: document.documentElement.scrollHeight - h, scrollX: document.documentElement.scrollWidth - w, missing: [], cut: [], covered: [], open: [], tiny: [], small: [], outside: [], overlap: [] };
-  const share = (el) => { const r = el.getBoundingClientRect(); return Math.max(0, Math.min(r.right, w) - Math.max(r.left, 0)) * Math.max(0, Math.min(r.bottom, h) - Math.max(r.top, 0)) / (r.width * r.height); };
-  for (const [name, sel] of Object.entries(must)) { const el = see(sel)[0]; if (!el) { out.missing.push(name); continue; } if (name === "ember" ? share(el) < 0.86 : !inside(el)) out.cut.push(name); else if (!onTop(el)) out.covered.push(name); }
+  for (const [name, sel] of Object.entries(must)) { const el = see(sel)[0]; if (!el) { out.missing.push(name); continue; } if (name === "ember") continue; if (!inside(el)) out.cut.push(name); else if (!onTop(el)) out.covered.push(name); }
   out.keys = see(".e2-key").length; out.keysCut = see(".e2-key").filter((el) => !inside(el) || !onTop(el)).map((el) => el.className);
   out.open = see("textarea, input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=hidden]), [contenteditable=true]").map((el) => el.id || el.getAttribute("aria-label") || el.className);
   for (const el of see(".e2-stage *")) {
@@ -151,9 +187,8 @@ const resting = (page) => page.evaluate(() => {
   }
   const parts = [[".e2-win", "window"], [".e2-chest.a", "keys A"], [".e2-chest.b", "keys B"], [".e2-col.l", "readings L"], [".e2-col.r", "readings R"]].map(([sel, name]) => [see(sel)[0]?.getBoundingClientRect(), name]).filter(([r]) => r);
   for (let i = 0; i < parts.length; i++) for (let j = i + 1; j < parts.length; j++) { const [a, an] = parts[i], [b, bn] = parts[j]; if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) out.overlap.push(`${an} over ${bn}`); }
-  const box = see("#e2-box")[0], ember = see(".e2-orb.e2-ember")[0]?.getBoundingClientRect();
+  const box = see("#e2-box")[0];
   out.boxFont = box ? parseFloat(getComputedStyle(box).fontSize) : 0; out.boxWidth = box ? Math.round(box.getBoundingClientRect().width) : 0;
-  out.ember = ember ? [Math.round(ember.width), Math.round(ember.height)] : null; out.emberShare = ember ? Math.round((Math.min(ember.bottom, h) - Math.max(0, ember.top)) / h * 100) : 0;
   for (const k of ["tiny", "small", "outside"]) out[k] = [...new Set(out[k])].slice(0, 6);
   return out;
 });
@@ -173,7 +208,9 @@ try {
       check(`${place} ${sz.name}: no shader or draw errors`, Boolean(stats) && stats.errors.length === 0, JSON.stringify(stats?.errors));
       const r = await resting(page);
       check(`${place} ${sz.name}: the page does not scroll`, r.scrollY <= 0 && r.scrollX <= 0, `${r.scrollX}x${r.scrollY}`);
-      check(`${place} ${sz.name}: Ember, the text box, send, the three readings and the frame controls are all on screen`, !r.missing.length && !r.cut.length && !r.covered.length, JSON.stringify({ missing: r.missing, cut: r.cut, covered: r.covered }));
+      const fc = await face(page, place);
+      check(`${place} ${sz.name}: the text box, send, the three readings and the frame controls are all on screen`, !r.missing.length && !r.cut.length && !r.covered.length, JSON.stringify({ missing: r.missing, cut: r.cut, covered: r.covered }));
+      check(`${place} ${sz.name}: Ember's face is whole on the screen, under nothing, and a tap on it reaches her`, fc.inView && !fc.covered && fc.hit, JSON.stringify(fc));
       check(`${place} ${sz.name}: the keys are on screen`, r.keys === (sz.phone ? 5 : 10) && !r.keysCut.length, `${r.keys} ${r.keysCut}`);
       check(`${place} ${sz.name}: exactly one open text box`, r.open.length === 1 && r.open[0] === "e2-box", r.open.join(", "));
       check(`${place} ${sz.name}: the box is wide and its text is 16px or more`, r.boxFont >= 16 && r.boxWidth >= (sz.phone ? Math.min(sz.width, 520) * 0.5 : 420), `${r.boxFont}px ${r.boxWidth}w`);
@@ -181,7 +218,7 @@ try {
       check(`${place} ${sz.name}: the window, keys and readings do not sit on each other`, !r.overlap.length, r.overlap.join(", "));
       check(`${place} ${sz.name}: no words under 12px`, !r.tiny.length, r.tiny.join(", "));
       if (sz.phone) check(`${place} ${sz.name}: every target is at least 40px`, !r.small.length, r.small.join(", "));
-      note(`${place} ${sz.name} Ember`, `${r.ember?.join("x")} px, ${r.emberShare}% of the height; draws ${stats?.draws}, canvas ${stats?.size?.join("x")}, 16-bit ${stats?.float}, tier ${stats?.tier}`);
+      note(`${place} ${sz.name} Ember`, `her picture ${fc.hero.join("x")} px, her face ${fc.size.join("x")} px (${fc.share}% of the height); draws ${stats?.draws}, canvas ${stats?.size?.join("x")}, 16-bit ${stats?.float}, tier ${stats?.tier}`);
       const low = (await contrast(page, sz, WORDS)).filter((w) => w.ratio < 4.5);
       check(`${place} ${sz.name}: words are 4.5:1 or better against what is behind them`, !low.length, low.slice(0, 5).map((w) => `${w.sel} "${w.text}" ${w.ratio.toFixed(2)}`).join(" | "));
       if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); writeFileSync(`${SHOTS}/layout-${place}-${sz.name}.json`, JSON.stringify(await page.evaluate(() => window.__emberStage?.layout()))); }
@@ -205,16 +242,27 @@ try {
         await page.locator(".e2-answer table").waitFor(); await calm(page);
         const lowChat = (await contrast(page, sz, [".e2-answer p", ".e2-answer li", ".e2-asked p", ".e2-answer td", ".e2-answer h3"])).filter((w) => w.ratio < 4.5);
         check(`${place} ${sz.name}: the answer is readable where it lands`, !lowChat.length, lowChat.slice(0, 4).map((w) => `${w.sel} "${w.text}" ${w.ratio.toFixed(2)}`).join(" | "));
-        const chat = await resting(page);
-        check(`${place} ${sz.name}: with an answer showing, Ember and the box are still on screen and nothing scrolls the page`, !chat.missing.includes("ember") && !chat.cut.includes("ember") && !chat.cut.includes("box") && chat.scrollY <= 0, JSON.stringify({ cut: chat.cut, missing: chat.missing }));
+        const chat = await resting(page), fa = await face(page, place);
+        check(`${place} ${sz.name}: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page`, fa.inView && !fa.covered && !chat.cut.length && !chat.missing.length && chat.scrollY <= 0, JSON.stringify({ cut: chat.cut, missing: chat.missing, face: fa.rect }));
         await shot(page, `${place}-${sz.name}-3-answer`);
-        await page.getByRole("button", { name: "Bigger window" }).click(); await calm(page); await shot(page, `${place}-${sz.name}-3-answer-big`);
+        // the big window: nothing shows through it, the readings stay, and there is still a way to talk
+        await page.getByRole("button", { name: "Bigger window" }).click(); await calm(page); await calm(page);
+        const through = await bleed(page), gone = await lost(page);
+        check(`${place} ${sz.name}: nothing of the page shows through the big window`, !through.length, through.join(" | "));
+        const talkWay = sz.phone ? (await face(page, place)).hit : await page.getByRole("button", { name: "Talk", exact: true }).count() === 1;      // on a phone she stays in view above the big window
+        check(`${place} ${sz.name}: with the big window open the three readings and a way to talk are still there`, !gone.length && talkWay && await page.locator("#e2-box").isVisible(), `${gone.join(", ")} talk ${talkWay}`);
+        await shot(page, `${place}-${sz.name}-3-answer-big`);
         await page.getByRole("button", { name: "Smaller window" }).click(); await page.getByRole("button", { name: "New chat" }).click(); await calm(page);
         // every drawer
         for (const [id, label] of sz.phone ? [["day", "Day"], ["needs", "Needs"], ["todo", "To-do"], ["goals", "Goals"], ["more", "More"]] : [["day", "The day"], ["needs", "Needs you"], ["todo", "To-do"], ["goals", "Goals"], ["week", "Week"], ["mix", "Your mix"], ["counts", "Counts"], ["outside", "Outside"], ["kit", "Kit"], ["more", "More"]]) {
           await page.locator(`.e2-key.k-${id}`).click(); await page.locator(`.e2-drawer[data-stage-open="1"][data-tool="${id}"]`).waitFor(); await calm(page);
           const ok = await page.locator('.e2-drawer[data-stage-open="1"]').evaluate((el) => { const r = el.getBoundingClientRect(); return getComputedStyle(el).visibility !== "hidden" && r.left >= -3 && r.right <= innerWidth + 3 && r.top >= -3 && r.height > 200 && document.documentElement.scrollHeight <= innerHeight; });
           check(`${place} ${sz.name}: the ${label} key opens its drawer on the page`, ok);
+          await calm(page);
+          const seep = await bleed(page), fd = await face(page, place), hid = await lost(page);
+          check(`${place} ${sz.name}: nothing of the page shows through the ${label} drawer`, !seep.length, seep.join(" | "));
+          check(`${place} ${sz.name}: with ${label} open, Ember's face and the three readings are still in view`, fd.inView && !fd.covered && fd.hit && !hid.length, JSON.stringify({ face: fd.rect, covered: fd.covered, hit: fd.hit, hid }));
+          if (!sz.phone) check(`${place} ${sz.name}: with ${label} open, the text box is still there to type in`, await page.locator("#e2-box").isVisible());
           if (["day", "needs", "mix", "week", "more", "goals"].includes(id)) {
             const lowD = (await contrast(page, sz, [".e2-drawer-head h2", ".e2-drawer-body h2", ".e2-drawer-body p", ".e2-drawer-body strong", ".e2-drawer-body small", ".e2-drawer-body .e2-btn", ".e2-drawer-body li", ".e2-drawer-body label"])).filter((w) => w.ratio < 4.5);
             check(`${place} ${sz.name}: words in the ${label} drawer are readable`, !lowD.length, lowD.slice(0, 4).map((w) => `${w.sel} "${w.text}" ${w.ratio.toFixed(2)}`).join(" | "));
@@ -325,7 +373,7 @@ try {
       check(`${place}: weather and ice are there`, /14|9/.test(await page.locator('.e2-drawer[data-tool="outside"]').innerText()) && /ice/i.test(await page.locator('.e2-drawer[data-tool="outside"]').innerText()));
       await page.locator(".e2-key.k-more").click(); await page.locator('.e2-drawer[data-tool="more"][data-stage-open="1"]').waitFor(); await calm(page);
       await page.locator(".e2-drawer").getByRole("button", { name: "Settings" }).click(); await page.locator('.e2-drawer[data-tool="settings"][data-stage-open="1"]').waitFor(); await calm(page);
-      check(`${place}: settings open on the page`, /Fast replies/.test(await page.locator(".e2-drawer.r").innerText()) && await page.getByRole("dialog").count() === 0);
+      check(`${place}: settings open on the page`, /Fast replies/.test(await page.locator(".e2-drawer").innerText()) && await page.getByRole("dialog").count() === 0);
       await shot(page, `${place}-1440x900-5-settings`);
       // the voice player: one, and it sits in the window
       check(`${place}: the voice panel exists once, with the one player`, await page.locator(".foreground-voice").count() === 1 && await page.locator("audio").count() === 1 && await page.locator(".e2-win .foreground-voice").count() === 1);
@@ -333,15 +381,6 @@ try {
       await page.locator(".e2-orb.e2-ember").click(); await page.waitForSelector('.e2-stage[data-talking="true"]');
       check(`${place}: tapping Ember starts a conversation`, await page.locator(".foreground-voice:not([hidden])").count() === 1 && await page.locator(".e2-orb.e2-ember").getAttribute("aria-label") !== "Talk to Ember");
       check(`${place}: the voice controls stay inside the window`, await page.locator(".foreground-voice").evaluate((el) => { const r = el.getBoundingClientRect(), w = document.querySelector(".e2-win").getBoundingClientRect(); return r.top >= w.top && r.bottom <= w.bottom && r.height > 20; }));
-      // pacing in a voice turn: run the engine freely for three seconds
-      const pace = await page.evaluate(async () => {
-        const st = window.__emberStage, long = []; const po = new PerformanceObserver((l) => { for (const e of l.getEntries()) long.push(Math.round(e.duration)); }); po.observe({ type: "longtask", buffered: false });
-        const f0 = st.stats().frames, t0 = performance.now(); st.play(); await new Promise((r) => setTimeout(r, 3000)); st.pause();
-        const s = st.stats(); po.disconnect(); return { fps: (s.frames - f0) / ((performance.now() - t0) / 1000), ms: s.ms, long: long.sort((a, b) => b - a).slice(0, 5), longCount: long.length };
-      });
-      check(`${place}: in a voice turn the stage draws at most 30 frames a second`, pace.fps <= 31, `${pace.fps.toFixed(1)}`);
-      check(`${place}: in a voice turn no main-thread task runs over 50 ms`, pace.longCount === 0, `${pace.longCount} long tasks, longest ${pace.long.join(", ")} ms`);
-      note(`${place} voice-turn pacing on the software renderer`, `${pace.fps.toFixed(1)} frames a second, ${pace.ms} ms of page work per frame, long tasks: ${pace.longCount ? pace.long.join(", ") + " ms" : "none"}`);
       await shot(page, `${place}-1440x900-5-voice`);
       await page.locator(".e2-orb.e2-ember").click(); await page.waitForSelector('.e2-stage[data-talking="true"]', { state: "detached" }).catch(() => {});
       // the way to the old console and back
@@ -356,6 +395,30 @@ try {
       await context.close();
     });
 
+    /* ---------- pacing, on the real clock ---------- */
+    await part(`${place}: pacing`, async () => {
+      const sz = size("1440x900"), { page, context } = await open(sz, { place, board: "likely", clock: false, freeze: false }); page.setDefaultTimeout(30000);
+      await live(page); await page.locator(".r-needs").filter({ hasText: "Dana" }).waitFor(); await page.waitForTimeout(3000);
+      const run = (ms) => page.evaluate(async (ms) => {
+        const st = window.__emberStage, long = [], po = new PerformanceObserver((l) => { for (const e of l.getEntries()) long.push(Math.round(e.duration)); }); po.observe({ type: "longtask" });
+        st.stats(true); const f0 = st.stats().frames, t0 = performance.now(); await new Promise((r) => setTimeout(r, ms));
+        const s = st.stats(); po.disconnect(); return { fps: (s.frames - f0) / ((performance.now() - t0) / 1000), ms: s.ms, peak: s.peak, long: long.sort((a, b) => b - a).slice(0, 5), longCount: long.length };
+      }, ms);
+      const rest = await run(3000);
+      await page.locator(".e2-orb.e2-ember").click(); await page.waitForSelector('.e2-stage[data-talking="true"]'); await page.waitForTimeout(1200);
+      const talk = await run(4000);
+      check(`${place}: in a voice turn the stage draws at most 30 frames a second`, talk.fps <= 30.5, `${talk.fps.toFixed(1)}`);
+      check(`${place}: in a voice turn the page's own work for one frame stays under 50 ms`, talk.peak < 50, `peak ${talk.peak} ms, mean ${talk.ms} ms`);
+      check(`${place}: in a voice turn no main-thread task runs over 50 ms`, talk.longCount === 0, `${talk.longCount} long tasks, longest ${talk.long.join(", ")} ms`);
+      note(`${place} pacing on the software renderer`, `at rest ${rest.fps.toFixed(1)} frames a second, ${rest.ms} ms of page work a frame (peak ${rest.peak}), long tasks ${rest.longCount ? rest.long.join(", ") + " ms" : "none"}; in a voice turn ${talk.fps.toFixed(1)} frames a second, ${talk.ms} ms a frame (peak ${talk.peak}), long tasks ${talk.longCount ? talk.long.join(", ") + " ms" : "none"}`);
+      await context.close();
+    });
+    /* ---------- a small picture of the place for the picker ---------- */
+    if (SHOTS) await part(`${place}: picker picture`, async () => {
+      const { page, context } = await open({ name: "thumb", width: 1440, height: 900, phone: false, dsf: 1 / 3 }, { place, board: "likely" }); page.setDefaultTimeout(30000);
+      await live(page); await page.locator(".r-needs").filter({ hasText: "Dana" }).waitFor(); await shot(page, `thumb-${place}`, 2); await context.close();
+    });
+
     /* ---------- other boards, and the page without the engine ---------- */
     await part(`${place}: empty, full and still`, async () => {
       for (const name of ["1440x900", "390x844"]) {
@@ -364,18 +427,21 @@ try {
         const text = await s.page.locator(".e2-glass").innerText(), r = await resting(s.page);
         check(`${place} ${name}: with nothing loaded the page says so and shows no zeros`, /Not checked yet/.test(text) && !/\b0\s*\/\s*\d|\b0 of \d/.test(text), text.replace(/\s+/g, " ").slice(0, 160));
         check(`${place} ${name}: nothing from a sample feed is shown`, !/Fair Hills|3-day pontoon|SAMPLE/i.test(text));
-        check(`${place} ${name}: the empty page still has everything on screen`, !r.missing.length && !r.cut.length && r.scrollY <= 0, JSON.stringify(r.cut));
+        const fe = await face(s.page, place);
+        check(`${place} ${name}: the empty page still has everything on screen`, !r.missing.length && !r.cut.length && r.scrollY <= 0 && fe.inView && !fe.covered, JSON.stringify({ cut: r.cut, face: fe.rect }));
         await shot(s.page, `${place}-${name}-6-empty`); check(`${place} ${name}: no errors with every service down`, s.errors.length === 0, s.errors.join(" | ")); await s.context.close();
         s = await open(sz, { place, board: "full" }); await live(s.page); await s.page.locator(".r-needs").filter({ hasText: "Sam" }).waitFor(); await shot(s.page, `${place}-${name}-6-full`); await s.context.close();
         s = await open(sz, { place, board: "likely", gl: false }); const none = await live(s.page); await s.page.locator(".r-needs").filter({ hasText: "Dana" }).waitFor(); await fonts(s.page);
-        const still = await resting(s.page);
-        check(`${place} ${name}: without WebGL the page is a still scene that works`, none === "none" && !still.missing.length && !still.cut.length && await s.page.locator(".e2-hero-still").evaluate((i) => i.complete && i.naturalWidth > 100), JSON.stringify({ none, cut: still.cut, missing: still.missing }));
+        const still = await resting(s.page), fs = await face(s.page, place);
+        check(`${place} ${name}: without WebGL the page is a still scene that works`, none === "none" && !still.missing.length && !still.cut.length && fs.inView && fs.hit && await s.page.locator(".e2-hero-still").evaluate((i) => i.complete && i.naturalWidth > 100), JSON.stringify({ none, cut: still.cut, missing: still.missing }));
         const lowS = (await contrast(s.page, sz, WORDS)).filter((w) => w.ratio < 4.5);
         check(`${place} ${name}: and its words are readable`, !lowS.length, lowS.slice(0, 5).map((w) => `${w.sel} "${w.text}" ${w.ratio.toFixed(2)}`).join(" | "));
         await s.page.locator("#e2-box").fill("add check the heater"); await s.page.keyboard.press("Enter"); await s.page.getByText("Answered on this device").waitFor();
         await s.page.locator(".e2-key.k-day").click(); await s.page.locator('.e2-drawer[data-tool="day"]').waitFor();
         check(`${place} ${name}: without WebGL the drawers still open`, await s.page.locator('.e2-drawer[data-tool="day"]').evaluate((el) => getComputedStyle(el).display !== "none" && el.getBoundingClientRect().height > 200));
-        if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await s.page.screenshot({ path: `${SHOTS}/${place}-${name}-7-no-webgl.jpg`, type: "jpeg", quality: 84 }); }
+        await calm(s.page); await calm(s.page); const seepS = await bleed(s.page);
+        check(`${place} ${name}: and nothing shows through them`, !seepS.length, seepS.join(" | "));
+        if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await s.page.screenshot({ path: `${SHOTS}/${place}-${name}-7-no-webgl.jpg`, type: "jpeg", quality: 84, timeout: 45000 }); }
         await s.context.close();
         s = await open(sz, { place, board: "likely", reduce: true }); await live(s.page); await s.page.locator(".r-needs").filter({ hasText: "Dana" }).waitFor();
         check(`${place} ${name}: with reduced motion the scene still draws`, await s.page.evaluate(() => Boolean(window.__emberStage)) ); await shot(s.page, `${place}-${name}-7-reduced-motion`); await s.context.close();

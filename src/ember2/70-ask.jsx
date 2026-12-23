@@ -59,6 +59,7 @@ function E2Window({ host, shape, tall, setTall, open }) {
         <button type="button" className="e2-pin sq" data-stage-part="chip" data-stage-id="chip-small" aria-label="Smaller text" disabled={size <= 0} onClick={() => e2Settings.set((x) => ({ ...x, textSize: size - 1 }))}>A</button>
         <button type="button" className="e2-pin sq big" data-stage-part="chip" data-stage-id="chip-big" aria-label="Larger text" disabled={size >= 3} onClick={() => e2Settings.set((x) => ({ ...x, textSize: size + 1 }))}>A</button>
       </span>
+      {tall && !small && <button type="button" className="e2-pin" data-stage-part="chip" data-stage-id="chip-talk" aria-pressed={Boolean(v.conversation)} onClick={v.mouth}>{v.conversation ? "Stop talking" : "Talk"}</button>}
       <button type="button" className="e2-pin" data-stage-part="chip" data-stage-id="chip-tall" aria-pressed={tall} onClick={() => setTall(!tall)}>{tall ? "Smaller window" : "Bigger window"}</button>
     </div>
     <div className="e2-thread" ref={thread} onScroll={seen} role="region" aria-label="Conversation" aria-busy={host.thinking} tabIndex={0}>
@@ -72,6 +73,7 @@ function E2Window({ host, shape, tall, setTall, open }) {
       <E2Captions host={host} />
     </div>
     <span className="e2-sr" role="status">{host.thinking ? "Ember is replying." : tail?.status === "complete" && tail.role === "assistant" ? "Reply complete." : ""}</span>
+    <E2TimerBar host={host} />
     <div className="e2-voice-slot" ref={host.voiceSlot} />
     <form className="e2-compose" onSubmit={(e) => { e.preventDefault(); send(); }}>
       <textarea id="e2-box" ref={box} className="e2-box" rows={rows} value={host.command} aria-label="Ask Ember" placeholder={deep ? "What should Ember dig into?" : small ? "Ask Ember anything" : "Ask Ember anything. Enter sends."} enterKeyHint="send"

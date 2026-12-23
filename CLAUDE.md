@@ -57,10 +57,11 @@ Other rules that are load-bearing, not stylistic:
 Steampunk is the identity; fishing and golf are engraving only. **Warmth only — no blues,
 no purples in primary UI.**
 
-That law covers the console and the Foundry look. Since Ember 2.0 there are other looks
-beside it, at Brady's request (2026-12-22): "Allow a picker system to choose between
-multiple ui skins for the look of my ember app." Each follows its own section of
-`src/ember2/92-css-skins.jsx`. See `docs/EMBER-2.md` before changing anything in `src/ember2/`.
+That law covers the console and every place of the one-page Ember (2026-12-23). Steampunk runs
+through all ten places; warm colours are the law of the brass console and the flagship, and another
+place may justify another light (the Ice House is cold), each in its own block of
+`src/ember2/92-css-stage.jsx`. See `docs/EMBER-STAGE.md` before adding or changing a place, and
+`docs/EMBER-2.md` before changing anything else in `src/ember2/`.
 
 The dock spec changed twice, both per Brady. 2026-08-01: `command-console@2x.webp` retired
 as one stretched bar — `object-fit:fill` distorted it and its painted nameplates forced

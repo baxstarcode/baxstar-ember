@@ -9,8 +9,8 @@
    ============================================================ */
 
 const E2_PLACES = [
-  { id: "throne", built: true, name: "The Furnace Throne", line: "A brass skull the size of a building with a furnace in her chest, enthroned in a foundry hall. Center stage, the text window under her.", bar: "#0a0705", fonts: "" },
-  { id: "icehouse", built: true, name: "The Ice House", line: "A fish house at night. She is the stove, the window shows the northern lights, and you write in the logbook by lantern.", bar: "#080d12", fonts: "family=Special+Elite&family=Zilla+Slab:wght@400;500;600;700" },
+  { id: "throne", built: true, name: "The Furnace Throne", line: "A brass skull the size of a building with a furnace in her chest, enthroned in a foundry hall. Center stage, the text window under her.", bar: "#0a0705", fonts: "", hinge: "right" },
+  { id: "icehouse", built: true, name: "The Ice House", line: "A fish house at night. She is the stove, the window shows the northern lights, and you write in the logbook by lantern.", bar: "#080d12", fonts: "family=Special+Elite&family=Zilla+Slab:wght@400;500;600;700", hinge: "left" },
   { id: "valves", built: false, name: "The Valve Room", line: "A studio of glowing tubes and meters where your mix is a row of real faders." },
   { id: "train", built: false, name: "The Night Train", line: "A locomotive cab at speed, the firebox door open and the dark going by." },
   { id: "clock", built: false, name: "The Clock Tower", line: "Behind the great dial, among the wheels that turn it." },
@@ -62,11 +62,11 @@ function useE2Shape() {
     const vv = window.visualViewport, w = Math.round(vv ? vv.width : innerWidth), h = Math.round(vv ? vv.height : innerHeight), m = e2ShapeMem;
     if (m.w !== w) { m.w = w; m.full = h; } else m.full = Math.max(m.full, h);
     const kb = h < m.full - 140;       // the on-screen keyboard is up
-    return { shape: e2ShapeOf(w, kb ? m.full : h), kb, h, top: vv ? Math.round(vv.offsetTop) : 0 };
+    return { shape: e2ShapeOf(w, kb ? m.full : h), kb, w, h, top: vv ? Math.round(vv.offsetTop) : 0 };
   };
   const [s, set] = useState(read);
   useEffect(() => {
-    const f = () => set((was) => { const now = read(); return was.shape === now.shape && was.kb === now.kb && was.h === now.h && was.top === now.top ? was : now; });
+    const f = () => set((was) => { const now = read(); return was.shape === now.shape && was.kb === now.kb && was.w === now.w && was.h === now.h && was.top === now.top ? was : now; });
     window.addEventListener("resize", f); window.visualViewport?.addEventListener("resize", f); window.visualViewport?.addEventListener("scroll", f);
     return () => { window.removeEventListener("resize", f); window.visualViewport?.removeEventListener("resize", f); window.visualViewport?.removeEventListener("scroll", f); };
   }, []);

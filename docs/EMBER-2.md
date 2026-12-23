@@ -6,11 +6,18 @@ load", parts that motivate "small steps toward a larger goal", and "a picker sys
 choose between multiple ui skins". This page says what was built, where it lives and how to
 undo it. Voice has its own page, [VOICE-2.md](VOICE-2.md).
 
+**The page itself was rebuilt on 2026-12-23** (branch `ember-3d`) after Brady turned the first looks
+down. The four rooms and five looks described in the first version of this file are gone from the
+app: there is now one page with places, drawn by a stage engine. That part is described in
+[EMBER-STAGE.md](EMBER-STAGE.md). What this file says about the board, commands, kit, settings,
+sync and the way back to Ember 1.0 still holds. The first looks are kept on branch
+`snapshot/ember-2.0-first-looks`.
+
 ## Getting the original back
 
 | Want | Do |
 | --- | --- |
-| Use Ember 1.0 right now | Open `/classic/`, or pick "Original Ember 1.0" under Change the look |
+| Use Ember 1.0 right now | Open `/classic/`, or pick "Original Ember 1.0" under More, Change the place |
 | Open on the old console every time | Settings, "Ember opens on", The console |
 | Roll the site back | Cloudflare Pages, project `baxstar-ember`, roll back to deployment `9f393b3f`; Worker `ember-claude-proxy`, version `57f2eeed` |
 | Rebuild from the old code, or fork it | Branch `snapshot/ember-1.0-original` (commit `ea2f518`) |
@@ -32,10 +39,10 @@ name may be declared twice.
 | `10-board` | His board: storage, undo, focus timer, sync |
 | `15-intent` | Commands answered on the device, by voice or typing; what the model may read from and add to the board |
 | `20-parts` | Buttons, faders, sheets, toast |
-| `30-skins` | The five looks, their orbs, wide-screen layouts and the picker |
-| `40-today` … `75-settings` | The rooms, kit and settings |
-| `80-shell` | Header, voice dock, bottom bar, workshop |
-| `90-css`, `92-css-skins` | Structure, then one section per look |
+| `30-stage` | The ten places and which are built, what Ember is doing, the window's shape, loading the stage engine, the picker |
+| `40-today` … `75-settings` | The blocks the drawers show, the text window (`70-ask`), kit and settings |
+| `80-shell` | The one page: Ember, readings, keys, drawers |
+| `90-css`, `92-css-stage` | The blocks, then the page and one section per place |
 
 The main file hands the rooms one object, `e2Host`. The console, Caption Studio, Projects,
 Mission Control, Knowledge Graph and Signal Log are unchanged and open from Workshop. The
@@ -58,8 +65,8 @@ voice panel holds the only `<audio>`, so its element is moved between rooms, nev
   kept. The same characters quoted higher up are just text. It cannot edit, delete or send.
 - Ember cannot ring his phone and says so. "Add to Google" opens a filled-in event for him
   to save.
-- The steampunk design law in `CLAUDE.md` covers the console and the Foundry look. The other
-  looks are Brady's request and each follows its own section of `92-css-skins.jsx`.
+- The steampunk design law in `CLAUDE.md` covers the console and every place. A place may justify
+  another light (the Ice House is cold), and each follows its own block of `92-css-stage.jsx`.
 
 ## What is saved, and where
 
@@ -80,4 +87,7 @@ Undo takes back one change and leaves everything else alone, the other device's 
 ## Checks
 
 `npm run test:ember2` runs the Node tests (no install needed) and then a real browser over
-every room, look and size. `EMBER_SHOTS=dir` also saves pictures.
+every built place at eight window sizes, with real clicks, contrast measured on the picture and
+the page's own pacing in a voice turn. `EMBER_SHOTS=dir` also saves pictures and the measured
+layouts. The browser needs `--use-angle=swiftshader --enable-unsafe-swiftshader` for WebGL where
+there is no graphics card; the check passes them itself.

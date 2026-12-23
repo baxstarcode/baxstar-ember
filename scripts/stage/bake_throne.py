@@ -78,7 +78,7 @@ dh, dw = dep.shape[:2]
 dlum = dep[..., :3].mean(axis=2)
 dal = dep[..., 3]
 d = bleed(np.dstack([dlum] * 3), dal, rounds=8)[..., 0]
-d = blur(d, 1.4)
+d = blur(d, 3.2)
 lo, hi = np.percentile(d[dal > 0.5], [1, 99.5])
 d = np.clip((d - lo) / (hi - lo), 0, 1)
 

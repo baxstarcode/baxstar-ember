@@ -105,7 +105,10 @@ for it in frame["items"]:
     fbo, _ = targets[it["target"]]
     fbo.use()
     ctx.viewport = (0, 0, fbo.width, fbo.height)
+    alpha = it["target"] != "scene" or it.get("mask") is True      # in the scene picture only furniture writes the fourth channel
     if it.get("clear"):
+        fbo.color_mask = (True, True, True, True)
+        fbo.use()
         fbo.clear(*it["clear"])
     blend = it.get("blend", "none")
     if blend == "none":
@@ -119,12 +122,12 @@ for it in frame["items"]:
             fbo.color_mask = (False, False, False, False)
             fbo.use()
             fbo.clear(depth=1.0)
-            fbo.color_mask = (True, True, True, True)
-            fbo.use()
         ctx.enable(moderngl.DEPTH_TEST)
         ctx.depth_func = "<"
     else:
         ctx.disable(moderngl.DEPTH_TEST)
+    fbo.color_mask = (True, True, True, alpha)
+    fbo.use()
     unit = 0
     for sampler, ref in (it.get("tex") or {}).items():
         if sampler not in prog:

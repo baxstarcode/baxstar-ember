@@ -10,6 +10,8 @@ export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const lerp = (a, b, t) => a + (b - a) * t;
 export const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const TAU = Math.PI * 2, RAD = Math.PI / 180;
+/* The four shapes of the page, by the same rule as the page itself (e2ShapeOf in src/ember2/30-stage.jsx). */
+export const shapeOf = (w, h) => (h < 520 && w > h ? "low" : w / h < 0.8 ? "tall" : w / h < 1.25 || w < 1100 ? "square" : "wide");
 
 /* A value with mass: it is pulled to a target, overshoots a little if zeta < 1, and settles. */
 export function spring(s, target, dt, hz = 2, zeta = 1) {
@@ -72,7 +74,7 @@ const METAL = { brass: 0, iron: 1, copper: 2, wood: 3, steel: 4 };
 const FILL = { none: 0, glass: 1, frost: 2, paper: 3, wood: 4, plate: 5, enamel: 6, dial: 7 };
 
 export function createCore(scene, opts = {}) {
-  const view = { w: 1280, h: 720, scale: 1 };
+  const view = { w: 1280, h: 720, scale: 1, shape: "wide" };
   const cam = { x: sp(), y: sp(), tx: 0, ty: 0, still: 0 };
   const ch = { heat: sp(0.3), eye: sp(0.3), work: sp(), lean: sp(), alarm: sp(), voice: sp(), hear: sp(), kick: sp(), breath: 0, jaw: sp(), mouth: sp() };
   const pose = { yaw: sp(), pitch: sp(), roll: sp(), gx: sp(), gy: sp(), blink: 0, nextBlink: 2.5, blinkT: -1 };
@@ -87,7 +89,7 @@ export function createCore(scene, opts = {}) {
   const core = {
     scene, view, ch, cam, pose, quality, tier,
     get time() { return time; }, get phase() { return phase; },
-    setView(w, h, scale = 1) { view.w = w; view.h = h; view.scale = scale; },
+    setView(w, h, scale = 1, shape = null) { view.w = w; view.h = h; view.scale = scale; view.shape = shape || shapeOf(w, h); },
     setReduced(on) { reduced = Boolean(on); },
     targets() {
       const W = Math.max(2, Math.round(view.w * view.scale)), H = Math.max(2, Math.round(view.h * view.scale)), out = [{ name: "scene", w: W, h: H, depth: true }];
@@ -95,7 +97,8 @@ export function createCore(scene, opts = {}) {
       for (let i = 1; i <= 4; i++) { w = Math.max(1, Math.ceil(w / 2)); h = Math.max(1, Math.ceil(h / 2)); out.push({ name: "s" + i, w, h }); }
       return out;
     },
-    /* layout = { boxes: { name: [x, y, w, h] }, parts: [{ id, skin, x, y, w, h, tilt, hinge, open, lamp, parent, hidden }] } in CSS px */
+    /* layout = { boxes: { name: [x, y, w, h] }, parts: [{ id, skin, x, y, w, h, tilt, hinge, open, lamp, parent, hidden, under }] } in CSS px.
+       under: the page has put this piece out of sight because a drawer or the big window covers it; it fades. */
     setLayout(layout) {
       for (const [name, r] of Object.entries(layout.boxes || {})) {
         const b = boxes.get(name);
@@ -107,7 +110,7 @@ export function createCore(scene, opts = {}) {
       for (const p of layout.parts || []) {
         seen.add(p.id); order.push(p.id);
         let s = parts.get(p.id);
-        if (!s) { s = { open: sp(p.hinge ? 0 : 1), press: sp(), hover: sp(), lamp: sp(p.lamp || 0), value: sp(0.02), tick: sp(0), sec: 0, lastSec: -1, seed: hashStr(String(p.id)) }; parts.set(p.id, s); }
+        if (!s) { s = { open: sp(p.hinge ? 0 : 1), show: sp(p.under ? 0 : 1), press: sp(), hover: sp(), lamp: sp(p.lamp || 0), value: sp(0.02), tick: sp(0), sec: 0, lastSec: -1, seed: hashStr(String(p.id)) }; parts.set(p.id, s); }
         s.p = p;
       }
       for (const id of [...parts.keys()]) if (!seen.has(id)) parts.delete(id);
@@ -174,7 +177,7 @@ export function createCore(scene, opts = {}) {
       for (const b of boxes.values()) for (const [i, k] of ["x", "y", "w", "h"].entries()) { if (first || reduced) { b[k].x = b.t[i]; b[k].v = 0; } else spring(b[k], b.t[i], dt, 2.6, 0.82); }
       for (const [id, s] of parts) {
         const p = s.p, want = p.open === false ? 0 : 1;
-        if (first || reduced) { s.open.x = want; s.open.v = 0; } else spring(s.open, want, dt, 2.3, 0.72);
+        if (first || reduced) { s.open.x = want; s.open.v = 0; s.show.x = p.under ? 0 : 1; s.show.v = 0; } else { spring(s.open, want, dt, 2.3, 0.72); spring(s.show, p.under ? 0 : 1, dt, p.under ? 4.2 : 2.6, 1); }
         spring(s.press, down === id ? 1 : 0, dt, 9, 0.5); spring(s.hover, hover === id ? 1 : 0, dt, 6, 1);
         spring(s.lamp, p.lamp || 0, dt, 5, 0.6);
         const k = skinOf(p.skin);
@@ -195,7 +198,7 @@ export function createCore(scene, opts = {}) {
     },
     /* true while something is still moving by its own momentum (used to decide whether a still page may stop drawing) */
     settled() {
-      for (const s of parts.values()) if (Math.abs(s.open.v) > 0.01 || Math.abs(s.press.v) > 0.02) return false;
+      for (const s of parts.values()) if (Math.abs(s.open.v) > 0.01 || Math.abs(s.press.v) > 0.02 || Math.abs(s.show.v) > 0.01) return false;
       return true;
     },
 
@@ -213,7 +216,7 @@ export function createCore(scene, opts = {}) {
       const g = scene.grade || {};
       items.push({ prog: "post", target: "screen", mesh: "quad", blend: "none", tex: { uTex: "@scene", uB1: "@s2", uB2: "@s3", uB3: "@s4" },
         u: { uGrade: [g.exposure ?? 1, g.contrast ?? 1.04, g.saturation ?? 1.02, (g.bloom ?? 0.7) * quality.bloom], uLift: g.lift || [0, 0, 0], uGain: g.gain || [1, 1, 1],
-          uFilm: [g.vignette ?? 0.5, g.vignetteReach ?? 0.42, g.grain ?? 0.035, reduced ? 0.37 : time], uView: [view.w, view.h] } });
+          uFilm: [(g.vignette ?? 0.5) * (tier === "phone" ? 0.6 : 1), g.vignetteReach ?? 0.42, g.grain ?? 0.035, reduced ? 0.37 : time], uView: [view.w, view.h] } });
       return { items, glass: f.glass, dom };
     },
   };
@@ -235,7 +238,7 @@ export function createCore(scene, opts = {}) {
         let su, sv; if (ra > ia) { su = 1; sv = ia / ra; } else { sv = 1; su = ra / ia; }
         su /= zoom; sv /= zoom;
         const sh = shift(depth), ou = clamp(focus[0] - su / 2 - sh[0] / rw * su, 0, 1 - su), ov = clamp(focus[1] - sv / 2 - sh[1] / rh * sv, 0, 1 - sv);
-        return f.push({ prog: "plate", target: "scene", mesh: "quad", blend: clear ? "none" : "premul", clear: clear ? [0, 0, 0, 1] : undefined,
+        return f.push({ prog: "plate", target: "scene", mesh: "quad", blend: clear ? "none" : "premul", clear: clear ? [0, 0, 0, 0] : undefined,
           tex: { uTex: tex }, u: { uRect: rect, uView: [view.w, view.h], uUV: flip ? [-su, sv, ou + su, ov] : [su, sv, ou, ov], uTone: [gain, soft, light, alpha], uTint: tint, uFade: fade,
             uFog: fog ? [fog.amount ?? 0.1, fog.scale ?? 1, fog.drift ?? 0.02, fog.lift ?? 0.3] : [0, 1, 0, 0], uFogC: fog?.color || [0.2, 0.14, 0.1],
             uHaze: haze ? [haze.x, haze.y, haze.r, haze.k] : [0, 0, 1, 0], uTime: f.t, uLP: f.lights.p, uLC: f.lights.c, uAmb: f.lights.amb, uSky: f.lights.sky } });
@@ -287,6 +290,8 @@ export function createCore(scene, opts = {}) {
       local = m4.chain(m4.move(0, (1 - open) * (p.h + 40)), m4.move(0, p.h), m4.rotX(-(1 - open) * 14 * RAD), m4.move(0, -p.h));
     } else if (p.hinge === "top") {
       local = m4.chain(m4.move(0, -(1 - open) * (p.h + 40)));
+    } else if (p.hinge === "fade") {       // no swing: it comes up a little and in, for a piece that takes another's place
+      local = m4.move(0, (1 - open) * 26);
     }
     if (p.tilt) { const px = p.tilt > 0 ? 0 : p.w; const t = m4.chain(m4.move(px, p.h / 2), m4.rotY(p.tilt * RAD), m4.move(-px, -p.h / 2)); local = local ? m4.mul(local, t) : t; }
     const place = m4.move(p.x, p.y);
@@ -294,7 +299,7 @@ export function createCore(scene, opts = {}) {
     if (!local) return { gl: m4.move(p.x + glass[0], p.y + glass[1]), css: null, alpha: 1 };
     const P = m4.chain(m4.move(cx, cy), m4.persp(D), m4.move(-cx, -cy));
     const world = m4.chain(P, place, local);
-    return { gl: m4.mul(m4.move(glass[0], glass[1]), world), css: m4.chain(m4.move(-p.x, -p.y), world), alpha: p.hinge ? smooth(0.02, 0.3, open) : 1 };
+    return { gl: m4.mul(m4.move(glass[0], glass[1]), world), css: m4.chain(m4.move(-p.x, -p.y), world), alpha: p.hinge ? smooth(0.02, p.hinge === "fade" ? 0.8 : 0.3, open) : 1 };
   }
   function furniture(f) {
     const dom = [], skins = scene.skins || {}, mats = new Map();
@@ -305,6 +310,7 @@ export function createCore(scene, opts = {}) {
         const par = parts.get(p.parent), pm = mats.get(p.parent);
         m = { gl: m4.mul(pm.gl, m4.move(p.x - par.p.x, p.y - par.p.y)), css: null, alpha: pm.alpha };
       }
+      const show = clamp(s.show.x); if (show < 0.999) m = { ...m, alpha: m.alpha * show };
       mats.set(id, m);
       if (m.css || p.hinge) dom.push({ id, css: m.css ? m4.css(m.css) : "none", alpha: m.alpha });
       const k = skinOf(p.skin); if (!k || m.alpha <= 0.004) continue;
@@ -313,7 +319,9 @@ export function createCore(scene, opts = {}) {
       const common = { uM: m.gl, uSize: [p.w, p.h], uView: [view.w, view.h], uShape: shape };
       if (sh && !f.noShadows) f.push({ prog: "shadow", target: "scene", mesh: "quad", blend: "premul", tex: {}, u: { ...common, uGrow: (sh.blur ?? 24) * 1.4 + Math.abs(sh.y ?? 8) + Math.abs(sh.x ?? 0), uShadow: [(sh.x ?? 0) * (1 - 0.5 * press), (sh.y ?? 8) * (1 - 0.5 * press), sh.blur ?? 24, (sh.a ?? 0.5) * m.alpha * (1 - 0.3 * press)] } });
       const r = k.rivet, g = k.gusset, fl = k.fill || { kind: "none" }, lamp = k.lamp;
-      f.push({ prog: "panel", target: "scene", mesh: "quad", blend: "premul", tex: { uScene: "@s3" },
+      // mask: the scene picture keeps, in its fourth channel, how much of each pixel is furniture. The glow of the
+      // scene is held back there, so a lamp behind a plate does not shine through the plate.
+      f.push({ prog: "panel", target: "scene", mesh: "quad", blend: "premul", mask: true, tex: { uScene: "@s3" },
         u: { ...common, uGrow: 1, uCam: [f.cam.x, f.cam.y], uTime: f.t, uPx: view.scale, uSeed: s.seed,
           uRivet: r ? [r.pitch ?? 44, r.r ?? 3, r.inset ?? (k.frame ?? 16) * 0.5, r.kind ?? 1] : [1, 1, 1, 0],
           uGusset: g ? [g.len ?? 40, g.bolt ?? 4, 1, 0] : [0, 0, 0, 0],

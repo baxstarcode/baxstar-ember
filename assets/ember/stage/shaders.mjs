@@ -428,6 +428,7 @@ void main(){
       vec3 behind = texture(uScene, suv).rgb;
       bool frost = uFillA.x > 1.5;
       vec2 fq = fp/max(uSize - 2.0*fw, vec2(1.0));
+      behind = min(behind, vec3(0.8));                                   // a lamp behind dark glass is a glow, never a hole in it
       vec3 base = mix(behind*(frost ? vec3(0.7, 0.85, 0.95) : uFillC.rgb*3.4), uFillC.rgb*(frost ? 0.55 : 0.24), uFillA.y);
       base += uSky*uFillA.z*0.085*pow(1.0 - clamp(fq.y, 0.0, 1.0), 2.2)*(0.55 + 0.45*fbm(vW*0.006 + uSeed));      // the sky in the top of the pane
       float rim = min(min(fp.x, uSize.x - 2.0*fw - fp.x), uSize.y - 2.0*fw - fp.y);
@@ -440,12 +441,13 @@ void main(){
       col = base*mix(0.5, 1.0, inner) + refl;
     } else if (uFillA.x < 3.5) {
       float fib = fbm(fp*vec2(0.8, 0.22) + uSeed*5.0), blot = fbm(fp*0.011 + uSeed);
-      vec3 pc = uFillC.rgb*(0.94 + 0.06*fib)*mix(0.9, 1.0, blot);
-      pc *= mix(0.86, 1.0, smoothstep(0.0, 60.0, it));
+      vec3 pc = uFillC.rgb*(0.96 + 0.04*fib)*mix(0.94, 1.0, blot);
+      pc *= mix(0.86, 1.0, smoothstep(0.0, 30.0, it));
       if (uFillC.a > 1.0) pc *= 1.0 - 0.07*(1.0 - smoothstep(0.0, 1.1, abs(fract(fp.y/uFillC.a) - 0.5)*uFillC.a - (uFillC.a*0.5 - 1.2)));
-      vec3 L = uAmb*1.6 + glow*0.55;
-      col = pc*clamp(L, vec3(0.72*uFillA.z), vec3(1.0));          // paper is for reading: it never falls darker than this
-      col *= mix(0.8, 1.0, inner);
+      vec2 psz = uSize - 2.0*fw; float lk = lum(uAmb*1.6 + glow*0.55), lw = smoothstep(0.22, 1.25, lk);
+      lw = min(lw, 0.22 + 0.78*smoothstep(1.0, 0.16, length((fp - vec2(0.32, -0.12)*psz.x)/psz.x)));      // the pool of a lamp hung over its upper left
+      col = pc*mix(vec3(0.775, 0.80, 0.825), vec3(1.0, 0.975, 0.91), lw)*uFillA.z;     // paper is for reading: the lamp warms it and the far corners cool, but it never goes dark
+      col *= mix(0.82, 1.0, inner);
     } else if (uFillA.x > 6.5) {
       // an instrument face: ticks, a red zone, and hands that the page or her state moves
       vec2 isz = uSize - 2.0*fw, q = fp - isz*0.5; float R = min(isz.x, isz.y)*0.5, r = length(q)/R, ang = atan(q.x, -q.y), px = 1.2/R;
@@ -573,16 +575,16 @@ uniform vec3 uLift; uniform vec3 uGain;
 uniform vec4 uFilm;      // vignette, vignette reach, grain, time
 uniform vec2 uView;
 void main(){
-  vec3 c = texture(uTex, vUV).rgb;
+  vec4 px = texture(uTex, vUV); vec3 c = px.rgb;
   vec3 b = texture(uB1, vUV).rgb*0.5 + texture(uB2, vUV).rgb*0.3 + texture(uB3, vUV).rgb*0.2;
   vec3 hi = max(b - 0.42, 0.0);
-  c += hi*uGrade.w*(0.6 + 0.4*hi);
+  c += hi*uGrade.w*(0.6 + 0.4*hi)*(1.0 - 0.86*clamp(px.a, 0.0, 1.0));      // px.a: how much of this pixel is furniture, which the glow behind it does not pass
   c *= uGrade.x;
   c = c/(1.0 + max(c - 0.82, 0.0)*0.9);                      // roll the highlights off instead of clipping them
   c = (c - 0.5)*uGrade.y + 0.5;
   float l = lum(c); c = mix(vec3(l), c, uGrade.z);
   c = c*uGain + uLift*(1.0 - c);
-  vec2 q = (vUV - 0.5)*vec2(1.0, uView.y/uView.x*1.25 + 0.2); float v = smoothstep(uFilm.y, uFilm.y + 0.75, length(q)*1.55);
+  vec2 q = vUV - 0.5; float v = smoothstep(uFilm.y, uFilm.y + 0.75, length(q)*1.55);            // the same falloff to every edge, whatever the window's shape
   c *= 1.0 - uFilm.x*v;
   float g = hash12(gl_FragCoord.xy + fract(uFilm.w)*913.0) - 0.5;
   c += g*uFilm.z*(0.35 + 0.65*(1.0 - smoothstep(0.0, 0.6, l)));

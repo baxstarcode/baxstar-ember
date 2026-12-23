@@ -7,13 +7,13 @@
 const HERO = [1664, 2496];
 const FACE = [0.50, 0.505], MOUTH = [0.515, 0.565], EYE_L = [0.435, 0.463], EYE_R = [0.568, 0.468], HOLE = [0.405, 0.836];
 
-export function heroRect(box) {
-  // A tall box (a computer): the whole stove, its pipe leaving through the top of the screen and the ice hole
-  // on the floor. A wide box (a squarer window, a phone): the stove's body fills it.
-  const a = box.w / box.h; let h, top, cx;
-  if (a < 0.8) { h = box.h * 1.08; top = 0.055; cx = 0.55; } else if (box.h > 480) { h = box.h / 0.87; top = 0.10; cx = 0.62; } else { h = box.h / 0.60; top = 0.17; cx = 0.5; }
-  const w = h * HERO[0] / HERO[1];
-  return [box.x + box.w * cx - w / 2, box.y - top * h, w, h];
+export function heroRect(box, shape) {
+  // A computer, and a phone on its side: the whole stove, its pipe leaving through the top of the screen and the
+  // ice hole on the floor. A squarer window: most of it. A phone upright: the stove's body fills the box.
+  // The page's stylesheet repeats these three numbers (--hero-k, --hero-up, --hero-cx) for her button.
+  const [k, up, cx] = shape === "tall" ? [1 / 0.60, 0.17, 0.5] : shape === "square" ? [1 / 0.87, 0.10, 0.62] : [1.08, 0.055, 0.55];
+  const h = box.h * k, w = h * HERO[0] / HERO[1];
+  return [box.x + box.w * cx - w / 2, box.y - up * h, w, h];
 }
 const at = (r, uv) => [r[0] + uv[0] * r[2], r[1] + uv[1] * r[3]];
 const wood = { metal: "wood", rough: 0.8, wear: 0.5, patina: 0.5 };
@@ -52,6 +52,8 @@ export default {
   id: "icehouse",
   name: "The Ice House",
   assets: 1,
+  heroRect,
+  face: [0.335, 0.40, 0.33, 0.21],         // her face inside her picture: what must stay in view and uncovered
   textures: {
     cabin: { src: "cabin.webp", phone: "cabin-phone.webp", size: [2720, 1530], mips: true },
     hero: { src: "hero.webp", phone: "hero-phone.webp", premul: true, mips: true },
@@ -72,10 +74,10 @@ export default {
     window: { ...wood, radius: 7, frame: 20, bevel: 6, bead: 3, rivet: { pitch: 74, r: 3.0, inset: 10, kind: 3 }, gusset: { len: 42, bolt: 3.6 },
       fill: { kind: "paper", color: [0.97, 0.91, 0.77], opacity: 1, sheen: 1, extra: 0 }, shadow: { y: 14, blur: 34, a: 0.8 } },
     "window-s": { ...wood, radius: 6, frame: 11, bevel: 4, bead: 2, fill: { kind: "paper", color: [0.97, 0.91, 0.77], opacity: 1, sheen: 1, extra: 0 }, shadow: { y: 8, blur: 22, a: 0.8 } },
-    reading: { ...wood, radius: 6, frame: 12, bevel: 4.5, bead: 2.4, rivet: { pitch: 60, r: 2.2, inset: 6, kind: 3 }, fill: frost(0.9), shadow: { y: 10, blur: 22, a: 0.75 } },
-    "reading-s": { ...wood, radius: 5, frame: 7, bevel: 3, bead: 1.6, fill: frost(0.9), shadow: { y: 5, blur: 14, a: 0.75 } },
-    drawer: { ...wood, radius: 8, frame: 16, bevel: 5.5, bead: 3, rivet: { pitch: 70, r: 2.8, inset: 8, kind: 3 }, gusset: { len: 40, bolt: 3.6 }, fill: frost(0.95), shadow: { y: 16, blur: 44, a: 0.85 } },
-    "drawer-s": { ...wood, radius: 7, frame: 10, bevel: 4, bead: 2, fill: frost(0.96), shadow: { y: 10, blur: 30, a: 0.85 } },
+    reading: { ...wood, radius: 6, frame: 12, bevel: 4.5, bead: 2.4, rivet: { pitch: 60, r: 2.2, inset: 6, kind: 3 }, fill: frost(0.955), shadow: { y: 10, blur: 22, a: 0.75 } },
+    "reading-s": { ...wood, radius: 5, frame: 7, bevel: 3, bead: 1.6, fill: frost(0.955), shadow: { y: 5, blur: 14, a: 0.75 } },
+    drawer: { ...wood, radius: 8, frame: 16, bevel: 5.5, bead: 3, rivet: { pitch: 70, r: 2.8, inset: 8, kind: 3 }, gusset: { len: 40, bolt: 3.6 }, fill: frost(0.978), shadow: { y: 16, blur: 44, a: 0.85 } },
+    "drawer-s": { ...wood, radius: 7, frame: 10, bevel: 4, bead: 2, fill: frost(0.978), shadow: { y: 10, blur: 30, a: 0.85 } },
     key: { ...wood, radius: 5, frame: 5.5, bevel: 3.2, bead: 1.6, fill: { kind: "enamel", color: [0.045, 0.075, 0.085] }, shadow: { y: 3, blur: 8, a: 0.65 }, press: true, lamp: { x: 15, r: 4.4, color: [0.3, 1.0, 0.8] } },
     chip: { ...iron, radius: 5, frame: 4, bevel: 2.6, bead: 1.2, fill: { kind: "enamel", color: [0.05, 0.07, 0.08] }, shadow: { y: 2, blur: 6, a: 0.55 }, press: true },
     go: { metal: "copper", rough: 0.4, wear: 0.85, patina: 0.3, radius: 7, frame: 6, bevel: 3.6, bead: 1.8, fill: { kind: "enamel", color: [0.62, 0.19, 0.05] }, shadow: { y: 3, blur: 9, a: 0.6 }, press: true },
@@ -86,7 +88,7 @@ export default {
 
   lights(f) {
     const box = f.box("ember"); if (!box) return [];
-    const r = heroRect(box), face = at(r, FACE), hole = at(r, HOLE), win = f.box("window"), heat = Math.max(0, f.ch.heat);
+    const r = heroRect(box, f.view.shape), face = at(r, FACE), hole = at(r, HOLE), win = f.box("window"), heat = Math.max(0, f.ch.heat);
     const flick = 0.9 + 0.2 * Math.sin(f.t * 10.7) * Math.sin(f.t * 6.3 + 1), gutter = f.ch.alarm * (0.5 + 0.5 * Math.sin(f.t * 23) * Math.sin(f.t * 7.7));
     return [
       { x: face[0], y: face[1], z: r[2] * 0.4, reach: r[2] * 0.95, color: [1, 0.52, 0.18], power: (0.25 + 1.8 * heat) * flick },
@@ -108,7 +110,7 @@ export default {
     f.custom("aurora", { rect: plate.u.uRect, blend: "add", tex: { uMask: "panes" },
       u: { uUV: plate.u.uUV, uAurora: [0.55 + 0.55 * f.ch.eye + 0.35 * f.ch.voice, 1 + 2.4 * f.ch.work, f.ch.alarm, f.ch.alarm] } });
     if (!box) return;
-    const sh = f.shift(0.85), r0 = heroRect(box), r = [r0[0] + sh[0], r0[1] + sh[1], r0[2], r0[3]];
+    const sh = f.shift(0.85), r0 = heroRect(box, f.view.shape), r = [r0[0] + sh[0], r0[1] + sh[1], r0[2], r0[3]];
     f.hero({ rect: r, size: HERO, tex: "hero", blaze: "blaze", aux: "aux", depth: 0.30, distance: 2.8, pivot: [0.5, 0.5, 0.45], turn: 0.55, gaze: 0.6,
       regions: [[FACE[0], FACE[1], 0.165, 0.105], [MOUTH[0], MOUTH[1], 0.10, 0.03], [EYE_L[0], EYE_L[1], 0.046, 0.031], [EYE_R[0], EYE_R[1], 0.046, 0.031]],
       hot: [1, 0.56, 0.18], cool: [0.20, 0.50, 0.55], coolDir: [-0.6 - f.cam.x * 0.4, -0.5, 0.65, 0.3] });
@@ -118,7 +120,7 @@ export default {
   },
 
   setup(core) {
-    const R = () => { const b = core.box("ember"); return b ? heroRect(b) : null; };
+    const R = () => { const b = core.box("ember"); return b ? heroRect(b, core.view.shape) : null; };
     // sparks out of her eyes and teeth when the fire is up
     core.emitter({ kind: 0, max: 60, layer: "mid", depth: 0.85, streak: 0.016, fadeIn: 0.02, fadeOut: 0.5, warm: 30,
       rate: (f) => (R() ? 0.6 + 18 * Math.max(0, f.ch.heat - 0.3) + 16 * f.ch.voice : 0),

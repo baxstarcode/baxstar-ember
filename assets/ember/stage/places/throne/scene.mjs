@@ -8,9 +8,10 @@ const FURNACE = [0.5005, 0.8407], MOUTH = [0.5, 0.566], EYE_L = [0.3772, 0.3335]
 
 export function heroRect(box) {
   // The page gives the free space above the text window. The bottom of her furnace door sits on the
-  // bottom of that box; her shoulders run on below it, behind the console.
-  const h = box.h / 0.945, w = h * HERO[0] / HERO[1];
-  return [box.x + box.w / 2 - w / 2, box.y, w, h];
+  // bottom of that box; her shoulders run on below it, behind the console. In a narrow box (she has
+  // stepped aside for a drawer) she is as wide as the box and still stands on its bottom edge.
+  const h = Math.min(box.h / 0.945, box.w * HERO[1] / HERO[0]), w = h * HERO[0] / HERO[1];
+  return [box.x + box.w / 2 - w / 2, box.y + box.h - h * 0.945, w, h];
 }
 const at = (r, uv) => [r[0] + uv[0] * r[2], r[1] + uv[1] * r[3]];
 
@@ -19,8 +20,10 @@ const iron = { metal: "iron", rough: 0.55, wear: 0.55, patina: 0.6 };
 
 export default {
   id: "throne",
-  assets: 1,          // raise when a picture of this place changes, so browsers fetch it again
+  assets: 2,          // raise when a picture of this place changes, so browsers fetch it again
   name: "The Furnace Throne",
+  heroRect,
+  face: [0.27, 0.06, 0.46, 0.56],          // her face inside her picture: what must stay in view and uncovered
   textures: {
     hall: { src: "hall.webp", phone: "hall-phone.webp", size: [2720, 1530], mips: true },
     hero: { src: "hero.webp", phone: "hero-phone.webp", premul: true, mips: true },
