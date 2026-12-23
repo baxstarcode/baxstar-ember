@@ -215,6 +215,12 @@ export async function mount(root, opts = {}) {
     if (!mine()) return;
     const g = `translate3d(${fr.glass[0].toFixed(2)}px,${fr.glass[1].toFixed(2)}px,0)`;
     if (applied.get("glass") !== g) { glass.style.transform = g; applied.set("glass", g); }
+    // what hangs on the wall goes with the wall, not with the glass the page is written on: same small move, same light
+    if (fr.wall) for (const el of root.querySelectorAll("[data-stage-wall]")) {
+      const t = `translate3d(${(fr.wall.at[0] - fr.glass[0]).toFixed(2)}px,${(fr.wall.at[1] - fr.glass[1]).toFixed(2)}px,0)`, l = `brightness(${fr.wall.light.toFixed(2)}) saturate(${fr.wall.color.toFixed(2)})`;
+      if (el.style.transform !== t) el.style.transform = t;
+      if (el.dataset.light !== l) { el.dataset.light = l; el.style.filter = l; }
+    }
     const seen = new Set();
     for (const d of fr.dom) {
       const el = elements.get(d.id); if (!el) continue; seen.add(d.id);
@@ -293,6 +299,7 @@ export async function mount(root, opts = {}) {
     if (mine()) {
       glass.style.transform = ""; for (const [id, el] of elements) if (applied.has(id)) { el.style.transform = ""; el.style.opacity = ""; el.style.visibility = ""; }
       delete root.dataset.live; delete root.__stageOwner;
+      for (const el of root.querySelectorAll("[data-stage-wall]")) { el.style.transform = el.style.filter = ""; delete el.dataset.light; }
       for (const [k] of Object.entries(core.cssVars())) root.style.removeProperty(k);
     }
     gl.getExtension("WEBGL_lose_context")?.loseContext();

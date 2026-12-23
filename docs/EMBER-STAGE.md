@@ -370,6 +370,8 @@ builder's bet.
   thrown sky), `mech` (gears, the toothed ring, rods, balls, Saturn's ring, the paper drum and its trace, the
   sunburst, all from distance fields, each batch one draw; parts behind the cabinet's glass are clipped to its
   two doors) and `chart` (what is drawn on the paper of the text window, in `front()`).
+  The frames on the wall are not drawn by the stage: two blank generated plates, cut to stretch as nine pieces by
+  `scripts/stage/bake_wall.py`, with the lamp beside them laid over in CSS (`90-css.jsx`, `65-wall.jsx`).
 
 ### 8. The Deep (built) `deep`
 - **The place.** The bridge of a brass and iron submarine on the bottom of a northern lake, under the ice. One

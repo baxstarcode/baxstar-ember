@@ -38,7 +38,7 @@ function E2Hung({ shape, drawer, tall, open }) {
   });
   if (!boards.length) return null;
   if (!wide) return shape === "low" ? null : <button type="button" className="e2-hung small" data-stage-part="plate" data-stage-id="board-all" onClick={() => open("wall")}><b>Your wall</b><small>{b.wall.length} {b.wall.length === 1 ? "piece" : "pieces"}</small></button>;
-  return <div ref={root} className="e2-walls">{sides.map((list, i) => <div key={i} className={i ? "e2-wallside r" : "e2-wallside l"}>{list.slice(0, list.length - Math.max(0, fit[i] - 2)).map((g) => <E2WallBoard key={g.id} g={g} fit={fit[i]} open={open} />)}</div>)}</div>;
+  return <div ref={root} className="e2-walls">{sides.map((list, i) => <div key={i} className={i ? "e2-wallside r" : "e2-wallside l"} data-stage-wall="">{list.slice(0, list.length - Math.max(0, fit[i] - 2)).map((g) => <E2WallBoard key={g.id} g={g} fit={fit[i]} open={open} />)}</div>)}</div>;
 }
 
 /* A picture he picks, made small enough to live with his lists: a logo keeps its clear ground, a photo turns to JPEG.

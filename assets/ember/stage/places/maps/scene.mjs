@@ -397,6 +397,7 @@ void main(){
   o = vec4(mix(vec3(0.22, 0.13, 0.06), vec3(0.10, 0.14, 0.24), uInk.y)*a, a);
 }`;
 
+const ROOM_DEPTH = 0.25;      // how far the painted room moves when the view turns: a quarter of what the page's glass does
 const brass = { metal: "brass", rough: 0.56, wear: 0.6, patina: 0.75, tint: [0.78, 0.72, 0.60] };
 const wood = { metal: "wood", rough: 0.8, wear: 0.5, patina: 0.6 };
 const blue = (color = [0.060, 0.165, 0.60]) => ({ kind: "enamel", color });      // cobalt: enamel only shows its colour if it is far brighter than the room's light
@@ -445,7 +446,7 @@ export default {
   },
 
   lights(f) {
-    const L = lay(f), box = f.box("ember"), st = S, heat = Math.max(0, f.ch.heat), far = f.shift(0.25);
+    const L = lay(f), box = f.box("ember"), st = S, heat = Math.max(0, f.ch.heat), far = f.shift(ROOM_DEPTH);
     const r = box ? heroRect(box, f.view.shape) : [f.view.w / 2 - 100, f.view.h * 0.2, 200, 250], sun = at(r, SUN);
     const win = L.at(1360, 600), l0 = L.at(...LAMPS[0]), l1 = L.at(...LAMPS[1]), lamp = st ? st.lamps : 1, cold = f.ch.alarm;
     const flick = (k) => 0.93 + 0.07 * Math.sin(f.t * (7.1 + k)) * Math.sin(f.t * (3.3 + k * 0.7) + k);
@@ -457,8 +458,14 @@ export default {
     ];
   },
 
+  /* His frames hang on the painted wall: they move exactly as far as it does, and dim and warm with the room. */
+  wall(f) {
+    const st = S || fresh(), flick = 0.985 + 0.015 * Math.sin(f.t * 7.3) * Math.sin(f.t * 3.1);
+    return { at: f.shift(ROOM_DEPTH), light: Math.max(0.44, mix(1, 0.30, st.hush) * (1 - 0.44 * st.stars) * (1 + 0.20 * st.warm) * (1 - 0.35 * f.ch.alarm) * (f.reduced ? 1 : flick)), color: 1 - 0.7 * f.ch.alarm };
+  },
+
   build(f) {
-    const L = lay(f), v = f.view, box = f.box("ember"), st = S || fresh(), far = f.shift(0.25), cold = f.ch.alarm;
+    const L = lay(f), v = f.view, box = f.box("ember"), st = S || fresh(), far = f.shift(ROOM_DEPTH), cold = f.ch.alarm;
     st.reduced = f.reduced; TOP = 0;
     const map = [L.map[0] + far[0], L.map[1] + far[1], L.map[2], L.map[3]], A = (x, y) => [map[0] + x * L.s, map[1] + y * L.s];
     const lampL = st.lamps * (0.94 + 0.06 * Math.sin(f.t * 7.3) * Math.sin(f.t * 3.1)), lampR = st.lamps * (0.94 + 0.06 * Math.sin(f.t * 6.1 + 2) * Math.sin(f.t * 2.3));
