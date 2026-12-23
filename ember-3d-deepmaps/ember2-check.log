@@ -1,8 +1,8 @@
 build: wrote index.html — self-contained, no CDN
   react + react-dom  139.2KB  (inlined, was fetched from unpkg)
-  compiled app       857.5KB  (was 855.0KB of JSX compiled in-browser)
+  compiled app       857.3KB  (was 854.9KB of JSX compiled in-browser)
   tailwind css       12.7KB
-  total              1011.3KB
+  total              1011.2KB
 PASS deep 987x963: the stage draws
 PASS deep 987x963: no shader or draw errors
 PASS deep 987x963: the page does not scroll
@@ -18,9 +18,9 @@ NOTE deep 987x963 Ember: her picture 359x449 px, her face 190x213 px (22% of the
 PASS deep 987x963: words are 4.5:1 or better against what is behind them
 PASS deep 987x963: no page errors
 PASS deep 987x963: each state of hers looks different from every other
-NOTE deep 987x963 state differences (mean of 255): idle/listening 34.8, idle/thinking 26.9, idle/speaking 32.7, idle/error 53.1, listening/thinking 39.8, listening/speaking 48.2, listening/error 64.8, thinking/speaking 39.0, thinking/error 41.1, speaking/error 63.3
+NOTE deep 987x963 state differences (mean of 255): idle/listening 34.3, idle/thinking 27.2, idle/speaking 33.2, idle/error 52.8, listening/thinking 38.9, listening/speaking 47.5, listening/error 64.4, thinking/speaking 37.5, thinking/error 41.7, speaking/error 60.5
 PASS deep 987x963: the view turns when the pointer crosses the screen
-NOTE deep 987x963 pointer left against right, mean difference over her box (of 255): 33.8
+NOTE deep 987x963 pointer left against right, mean difference over her box (of 255): 34.4
 PASS deep 987x963: the answer is readable where it lands
 PASS deep 987x963: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
 PASS deep 987x963: nothing of the page shows through the big window
@@ -86,78 +86,78 @@ PASS deep 987x963: places that are not built stay out of the picker
 PASS deep 1440x900: the stage draws
 PASS deep 1440x900: no shader or draw errors
 PASS deep 1440x900: the page does not scroll
-FAIL deep 1440x900: the text box, send, the three readings and the frame controls are all on screen :: {"missing":[],"cut":["step"],"covered":[]}
+PASS deep 1440x900: the text box, send, the three readings and the frame controls are all on screen
 PASS deep 1440x900: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
 PASS deep 1440x900: the keys are on screen
 PASS deep 1440x900: exactly one open text box
 PASS deep 1440x900: the box is wide and its text is 16px or more
-FAIL deep 1440x900: nothing pokes out of the window :: e2-read r-step, short
+PASS deep 1440x900: nothing pokes out of the window
 PASS deep 1440x900: the window, keys and readings do not sit on each other
 PASS deep 1440x900: no words under 12px
 NOTE deep 1440x900 Ember: her picture 387x484 px, her face 205x230 px (26% of the height); draws 43, canvas 1440x900, 16-bit true, tier desk
 PASS deep 1440x900: words are 4.5:1 or better against what is behind them
 PASS deep 1440x900: no page errors
 PASS deep 1440x900: each state of hers looks different from every other
-NOTE deep 1440x900 state differences (mean of 255): idle/listening 40.5, idle/thinking 29.3, idle/speaking 32.4, idle/error 62.2, listening/thinking 47.7, listening/speaking 51.8, listening/error 79.1, thinking/speaking 42.1, thinking/error 48.4, speaking/error 73.6
+NOTE deep 1440x900 state differences (mean of 255): idle/listening 40.3, idle/thinking 30.1, idle/speaking 32.6, idle/error 61.9, listening/thinking 48.0, listening/speaking 50.5, listening/error 79.6, thinking/speaking 41.7, thinking/error 48.2, speaking/error 71.8
 PASS deep 1440x900: the view turns when the pointer crosses the screen
 NOTE deep 1440x900 pointer left against right, mean difference over her box (of 255): 35.1
 PASS deep 1440x900: the answer is readable where it lands
-FAIL deep 1440x900: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page :: {"cut":["step"],"missing":[],"face":[647,158,793,322]}
+PASS deep 1440x900: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
 PASS deep 1440x900: nothing of the page shows through the big window
-FAIL deep 1440x900: with the big window open the three readings and a way to talk are still there :: .r-step talk true
+PASS deep 1440x900: with the big window open the three readings and a way to talk are still there
 PASS deep 1440x900: the The day key opens its drawer on the page
 PASS deep 1440x900: nothing of the page shows through the The day drawer
-FAIL deep 1440x900: with The day open, Ember's face and the three readings are still in view :: {"face":[617,218,823,448],"covered":false,"hit":true,"hid":[".r-step"]}
+PASS deep 1440x900: with The day open, Ember's face and the three readings are still in view
 PASS deep 1440x900: with The day open, the text box is still there to type in
 PASS deep 1440x900: words in the The day drawer are readable
 PASS deep 1440x900: Escape closes The day
 PASS deep 1440x900: the Needs you key opens its drawer on the page
 PASS deep 1440x900: nothing of the page shows through the Needs you drawer
-FAIL deep 1440x900: with Needs you open, Ember's face and the three readings are still in view :: {"face":[617,218,823,448],"covered":false,"hit":true,"hid":[".r-step"]}
+PASS deep 1440x900: with Needs you open, Ember's face and the three readings are still in view
 PASS deep 1440x900: with Needs you open, the text box is still there to type in
 PASS deep 1440x900: words in the Needs you drawer are readable
 PASS deep 1440x900: Escape closes Needs you
 PASS deep 1440x900: the To-do key opens its drawer on the page
 PASS deep 1440x900: nothing of the page shows through the To-do drawer
-FAIL deep 1440x900: with To-do open, Ember's face and the three readings are still in view :: {"face":[617,218,823,448],"covered":false,"hit":true,"hid":[".r-step"]}
+PASS deep 1440x900: with To-do open, Ember's face and the three readings are still in view
 PASS deep 1440x900: with To-do open, the text box is still there to type in
 PASS deep 1440x900: Escape closes To-do
 PASS deep 1440x900: the Goals key opens its drawer on the page
 PASS deep 1440x900: nothing of the page shows through the Goals drawer
-FAIL deep 1440x900: with Goals open, Ember's face and the three readings are still in view :: {"face":[617,218,823,448],"covered":false,"hit":true,"hid":[".r-step"]}
+PASS deep 1440x900: with Goals open, Ember's face and the three readings are still in view
 PASS deep 1440x900: with Goals open, the text box is still there to type in
 PASS deep 1440x900: words in the Goals drawer are readable
 PASS deep 1440x900: Escape closes Goals
 PASS deep 1440x900: the Week key opens its drawer on the page
 PASS deep 1440x900: nothing of the page shows through the Week drawer
-FAIL deep 1440x900: with Week open, Ember's face and the three readings are still in view :: {"face":[617,218,823,448],"covered":false,"hit":true,"hid":[".r-step"]}
+PASS deep 1440x900: with Week open, Ember's face and the three readings are still in view
 PASS deep 1440x900: with Week open, the text box is still there to type in
 PASS deep 1440x900: words in the Week drawer are readable
 PASS deep 1440x900: Escape closes Week
 PASS deep 1440x900: the Your mix key opens its drawer on the page
 PASS deep 1440x900: nothing of the page shows through the Your mix drawer
-FAIL deep 1440x900: with Your mix open, Ember's face and the three readings are still in view :: {"face":[617,218,823,448],"covered":false,"hit":true,"hid":[".r-step"]}
+PASS deep 1440x900: with Your mix open, Ember's face and the three readings are still in view
 PASS deep 1440x900: with Your mix open, the text box is still there to type in
 PASS deep 1440x900: words in the Your mix drawer are readable
 PASS deep 1440x900: Escape closes Your mix
 PASS deep 1440x900: the Counts key opens its drawer on the page
 PASS deep 1440x900: nothing of the page shows through the Counts drawer
-FAIL deep 1440x900: with Counts open, Ember's face and the three readings are still in view :: {"face":[617,218,823,448],"covered":false,"hit":true,"hid":[".r-step"]}
+PASS deep 1440x900: with Counts open, Ember's face and the three readings are still in view
 PASS deep 1440x900: with Counts open, the text box is still there to type in
 PASS deep 1440x900: Escape closes Counts
 PASS deep 1440x900: the Outside key opens its drawer on the page
 PASS deep 1440x900: nothing of the page shows through the Outside drawer
-FAIL deep 1440x900: with Outside open, Ember's face and the three readings are still in view :: {"face":[617,218,823,448],"covered":false,"hit":true,"hid":[".r-step"]}
+PASS deep 1440x900: with Outside open, Ember's face and the three readings are still in view
 PASS deep 1440x900: with Outside open, the text box is still there to type in
 PASS deep 1440x900: Escape closes Outside
 PASS deep 1440x900: the Kit key opens its drawer on the page
 PASS deep 1440x900: nothing of the page shows through the Kit drawer
-FAIL deep 1440x900: with Kit open, Ember's face and the three readings are still in view :: {"face":[617,218,823,448],"covered":false,"hit":true,"hid":[".r-step"]}
+PASS deep 1440x900: with Kit open, Ember's face and the three readings are still in view
 PASS deep 1440x900: with Kit open, the text box is still there to type in
 PASS deep 1440x900: Escape closes Kit
 PASS deep 1440x900: the More key opens its drawer on the page
 PASS deep 1440x900: nothing of the page shows through the More drawer
-FAIL deep 1440x900: with More open, Ember's face and the three readings are still in view :: {"face":[617,218,823,448],"covered":false,"hit":true,"hid":[".r-step"]}
+PASS deep 1440x900: with More open, Ember's face and the three readings are still in view
 PASS deep 1440x900: with More open, the text box is still there to type in
 PASS deep 1440x900: words in the More drawer are readable
 PASS deep 1440x900: Escape closes More
@@ -166,12 +166,12 @@ PASS deep 1440x900: places that are not built stay out of the picker
 PASS deep 1728x990: the stage draws
 PASS deep 1728x990: no shader or draw errors
 PASS deep 1728x990: the page does not scroll
-FAIL deep 1728x990: the text box, send, the three readings and the frame controls are all on screen :: {"missing":[],"cut":["step"],"covered":[]}
+PASS deep 1728x990: the text box, send, the three readings and the frame controls are all on screen
 PASS deep 1728x990: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
 PASS deep 1728x990: the keys are on screen
 PASS deep 1728x990: exactly one open text box
 PASS deep 1728x990: the box is wide and its text is 16px or more
-FAIL deep 1728x990: nothing pokes out of the window :: e2-read r-step, full
+PASS deep 1728x990: nothing pokes out of the window
 PASS deep 1728x990: the window, keys and readings do not sit on each other
 PASS deep 1728x990: no words under 12px
 NOTE deep 1728x990 Ember: her picture 431x540 px, her face 229x256 px (26% of the height); draws 43, canvas 1728x990, 16-bit true, tier desk
@@ -180,12 +180,12 @@ PASS deep 1728x990: no page errors
 PASS deep 1920x1080: the stage draws
 PASS deep 1920x1080: no shader or draw errors
 PASS deep 1920x1080: the page does not scroll
-FAIL deep 1920x1080: the text box, send, the three readings and the frame controls are all on screen :: {"missing":[],"cut":["step"],"covered":[]}
+PASS deep 1920x1080: the text box, send, the three readings and the frame controls are all on screen
 PASS deep 1920x1080: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
 PASS deep 1920x1080: the keys are on screen
 PASS deep 1920x1080: exactly one open text box
 PASS deep 1920x1080: the box is wide and its text is 16px or more
-FAIL deep 1920x1080: nothing pokes out of the window :: e2-read r-step, full
+PASS deep 1920x1080: nothing pokes out of the window
 PASS deep 1920x1080: the window, keys and readings do not sit on each other
 PASS deep 1920x1080: no words under 12px
 NOTE deep 1920x1080 Ember: her picture 476x595 px, her face 252x283 px (26% of the height); draws 43, canvas 1920x1080, 16-bit true, tier desk
@@ -194,12 +194,12 @@ PASS deep 1920x1080: no page errors
 PASS deep 1280x720: the stage draws
 PASS deep 1280x720: no shader or draw errors
 PASS deep 1280x720: the page does not scroll
-FAIL deep 1280x720: the text box, send, the three readings and the frame controls are all on screen :: {"missing":[],"cut":["step"],"covered":[]}
+PASS deep 1280x720: the text box, send, the three readings and the frame controls are all on screen
 PASS deep 1280x720: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
 PASS deep 1280x720: the keys are on screen
 PASS deep 1280x720: exactly one open text box
 PASS deep 1280x720: the box is wide and its text is 16px or more
-FAIL deep 1280x720: nothing pokes out of the window :: e2-read r-step, short
+PASS deep 1280x720: nothing pokes out of the window
 PASS deep 1280x720: the window, keys and readings do not sit on each other
 PASS deep 1280x720: no words under 12px
 NOTE deep 1280x720 Ember: her picture 283x354 px, her face 150x168 px (23% of the height); draws 43, canvas 1280x720, 16-bit true, tier desk
@@ -282,13 +282,8 @@ PASS deep 844x390: every target is at least 40px
 NOTE deep 844x390 Ember: her picture 296x371 px, her face 157x176 px (45% of the height); draws 36, canvas 1688x780, 16-bit true, tier phone
 PASS deep 844x390: words are 4.5:1 or better against what is behind them
 PASS deep 844x390: no page errors
-FAIL deep: the next thing and the time to it are read out :: NEXT
-Write the bell ringer
-in 1h 35m · 12:15 PM
-FAIL deep: needs you counts people, not machines :: NEEDS YOU
-3
-Sam +2
-1 set aside
+PASS deep: the next thing and the time to it are read out
+PASS deep: needs you counts people, not machines
 PASS deep: the one small step is read out
 PASS deep: "/" puts the cursor in the box
 PASS deep: just typing lands in the box
@@ -337,12 +332,12 @@ PASS deep: no page errors while using it
 PASS deep: in a voice turn the stage draws at most 30 frames a second
 PASS deep: in a voice turn the page's own work for one frame stays under 50 ms
 PASS deep: in a voice turn no main-thread task runs over 50 ms
-NOTE deep pacing on the software renderer: at rest 2.7 frames a second, 2.27 ms of page work a frame (peak 7.6), long tasks none; in a voice turn 0.7 frames a second, 2.17 ms a frame (peak 3.9), long tasks none
+NOTE deep pacing on the software renderer: at rest 0.3 frames a second, 2.59 ms of page work a frame (peak 1.4), long tasks none; in a voice turn 0.2 frames a second, 2.86 ms a frame (peak 5.9), long tasks none
 PASS deep 1440x900: with nothing loaded the page says so and shows no zeros
 PASS deep 1440x900: nothing from a sample feed is shown
-FAIL deep 1440x900: the empty page still has everything on screen :: {"cut":["step"],"face":[617,218,823,448]}
+PASS deep 1440x900: the empty page still has everything on screen
 PASS deep 1440x900: no errors with every service down
-FAIL deep 1440x900: without WebGL the page is a still scene that works :: {"none":"none","cut":["step"],"missing":[]}
+PASS deep 1440x900: without WebGL the page is a still scene that works
 PASS deep 1440x900: and its words are readable
 PASS deep 1440x900: without WebGL the drawers still open
 PASS deep 1440x900: and nothing shows through them
@@ -361,7 +356,7 @@ PASS a place can be changed by asking, and the new one draws
 PASS the place survives a reload
 PASS no errors changing places
 PASS index.html grew by 150 KB at most (it was 1,009,150 bytes)
-NOTE index.html bytes: 1035659
+NOTE index.html bytes: 1035496
 PASS throne: a computer loads at most 3.5 MB for this place
 PASS throne: a phone loads at most 1.8 MB for this place
 NOTE throne bytes: {"code":96266,"firstPaint":72960,"computer":1088410,"phone":350664}
@@ -370,31 +365,6 @@ PASS icehouse: a phone loads at most 1.8 MB for this place
 NOTE icehouse bytes: {"code":97136,"firstPaint":95848,"computer":849326,"phone":278230}
 PASS deep: a computer loads at most 3.5 MB for this place
 PASS deep: a phone loads at most 1.8 MB for this place
-NOTE deep bytes: {"code":136628,"firstPaint":165030,"computer":1441996,"phone":491848}
+NOTE deep bytes: {"code":139335,"firstPaint":165030,"computer":1441996,"phone":491848}
 
-321 of 345 passed.
-Failed:
-- deep 1440x900: the text box, send, the three readings and the frame controls are all on screen
-- deep 1440x900: nothing pokes out of the window
-- deep 1440x900: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
-- deep 1440x900: with the big window open the three readings and a way to talk are still there
-- deep 1440x900: with The day open, Ember's face and the three readings are still in view
-- deep 1440x900: with Needs you open, Ember's face and the three readings are still in view
-- deep 1440x900: with To-do open, Ember's face and the three readings are still in view
-- deep 1440x900: with Goals open, Ember's face and the three readings are still in view
-- deep 1440x900: with Week open, Ember's face and the three readings are still in view
-- deep 1440x900: with Your mix open, Ember's face and the three readings are still in view
-- deep 1440x900: with Counts open, Ember's face and the three readings are still in view
-- deep 1440x900: with Outside open, Ember's face and the three readings are still in view
-- deep 1440x900: with Kit open, Ember's face and the three readings are still in view
-- deep 1440x900: with More open, Ember's face and the three readings are still in view
-- deep 1728x990: the text box, send, the three readings and the frame controls are all on screen
-- deep 1728x990: nothing pokes out of the window
-- deep 1920x1080: the text box, send, the three readings and the frame controls are all on screen
-- deep 1920x1080: nothing pokes out of the window
-- deep 1280x720: the text box, send, the three readings and the frame controls are all on screen
-- deep 1280x720: nothing pokes out of the window
-- deep: the next thing and the time to it are read out
-- deep: needs you counts people, not machines
-- deep 1440x900: the empty page still has everything on screen
-- deep 1440x900: without WebGL the page is a still scene that works
+345 of 345 passed.
