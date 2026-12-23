@@ -397,7 +397,7 @@ function stageOf(f) {
   const box = f.box("ember"), win = f.box("window"), V = f.view, shape = V.shape;
   let r;
   if (box) r = heroRect(box, shape);
-  else { const h = V.h * (shape === "tall" ? 0.42 : shape === "low" ? 1.0 : 0.70), w = h * HERO[0] / HERO[1]; r = [(shape === "low" ? V.w * 0.175 : V.w / 2) - w / 2, shape === "tall" ? 0 : V.h * 0.07, w, h]; }
+  else { const h = V.h * (shape === "tall" ? 0.42 : shape === "low" ? 1.0 : 0.669), w = h * HERO[0] / HERO[1]; r = [(shape === "low" ? V.w * 0.175 : V.w / 2) - w / 2, shape === "tall" ? 0 : V.h * 0.009, w, h]; }      // nobody in the room (the still): where she stands on a computer
   const sh = f.shift(0.85), hh = r[3], cx = r[0] + r[2] / 2 + sh[0], top = r[1] + sh[1];
   const P = (u, v) => [cx + u * hh, top + v * hh];
   const ds = f.shift(0.2), dial = { x: r[0] + r[2] / 2 + ds[0], y: r[1] + DIAL_AT * hh + ds[1], R: DIAL_R * hh };
