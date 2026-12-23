@@ -1,8 +1,8 @@
 build: wrote index.html — self-contained, no CDN
   react + react-dom  139.2KB  (inlined, was fetched from unpkg)
-  compiled app       988.8KB  (was 993.1KB of JSX compiled in-browser)
+  compiled app       989.7KB  (was 994.0KB of JSX compiled in-browser)
   tailwind css       12.7KB
-  total              1142.7KB
+  total              1143.6KB
 PASS maps 1722x963: the wall hangs whole and touches nothing else
 PASS maps 1722x963: every piece is on it
 PASS maps 1722x963: its words are readable on the picture
@@ -13,6 +13,8 @@ PASS maps: a logo and a photo go into their frames, small enough to keep
 PASS maps: and can be taken down
 PASS maps: with pictures in them the frames are whole and readable
 PASS maps 1722x963: no page errors at the wall
+PASS maps 1722x963: nothing in the room covers a word on the wall
+PASS maps: the cabinet and the globe stand in front of the frames
 PASS maps 1722x963: four pieces hang two a side, whole and readable
 PASS maps 1512x796: the wall hangs whole and touches nothing else
 PASS maps 1512x796: every piece is on it
@@ -20,32 +22,28 @@ PASS maps 1512x796: its words are readable on the picture
 PASS maps 1512x796: with an answer showing, no board is cut and both sides keep one
 PASS maps 1512x796: a tap opens the wall with every piece large
 PASS maps 1512x796: no page errors at the wall
+PASS maps 1512x796: nothing in the room covers a word on the wall
 PASS maps 1512x796: four pieces hang two a side, whole and readable
-FAIL maps 1280x720: the wall hangs whole and touches nothing else :: {"n":3,"text":"Example Big Fish Club\nFishing League of Example County\nSmallmouth, 21 in\nNorthern Pike, 44 in\nLargemouth, 22 in\nChannel Catfish, 36 in\nBlack Crappie, 15 in / Boat captain\nInland Waters and Harbor Piloting / Diploma in Radio\nBroadcast Voice and Sound","out":0,"over":[],"cut":[],"spill":0,"sizes":["176x260","176x92","176x122"]}
-FAIL maps 1280x720: every piece is on it :: Example Big Fish Club
-Fishing League of Example County
-Smallmouth, 21 in
-Northern Pike, 44 in
-Largemouth, 22 in
-Channel Catfish, 36 in
-Black Crappie, 15 in / Boat captain
-Inland Waters and Harbor Piloting / Diploma in Radio
-Broadcast Voice and Sound
+PASS maps 1280x720: the wall hangs whole and touches nothing else
+PASS maps 1280x720: every piece is on it
 PASS maps 1280x720: its words are readable on the picture
 PASS maps 1280x720: a tap opens the wall with every piece large
 PASS maps 1280x720: no page errors at the wall
+PASS maps 1280x720: nothing in the room covers a word on the wall
 PASS maps 1280x720: four pieces hang two a side, whole and readable
 PASS maps 1440x900: the wall hangs whole and touches nothing else
 PASS maps 1440x900: every piece is on it
 PASS maps 1440x900: its words are readable on the picture
 PASS maps 1440x900: a tap opens the wall with every piece large
 PASS maps 1440x900: no page errors at the wall
+PASS maps 1440x900: nothing in the room covers a word on the wall
 PASS maps 1440x900: four pieces hang two a side, whole and readable
 PASS maps 1920x1080: the wall hangs whole and touches nothing else
 PASS maps 1920x1080: every piece is on it
 PASS maps 1920x1080: its words are readable on the picture
 PASS maps 1920x1080: a tap opens the wall with every piece large
 PASS maps 1920x1080: no page errors at the wall
+PASS maps 1920x1080: nothing in the room covers a word on the wall
 PASS maps 1920x1080: four pieces hang two a side, whole and readable
 PASS maps 987x963: the wall hangs whole and touches nothing else
 PASS maps 987x963: its words are readable on the picture
@@ -56,7 +54,4 @@ PASS maps 390x844: its words are readable on the picture
 PASS maps 390x844: a tap opens the wall with every piece large
 PASS maps 390x844: no page errors at the wall
 
-42 of 44 passed.
-Failed:
-- maps 1280x720: the wall hangs whole and touches nothing else
-- maps 1280x720: every piece is on it
+50 of 50 passed.
