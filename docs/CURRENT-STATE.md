@@ -14,9 +14,12 @@ his first hour with the ten looks.
 - **Caption Studio, Projects, Mission Control and the old console open in a window inside the page**
   (`e2-room`), not in the Ember 1.0 frame. Back to Ember, Escape and the browser's Back all close it. The Ember 1.0
   frame is still what `window.__EMBER_START = "ops"` and `?lean=1` give.
-- **A wall for what he has earned.** Under More, Your wall, in every look; in The Map Room the pieces hang in gilt
-  frames on both sides of Ember. Pieces with the same name and giver share one board with a row each. The words are
-  his board data (`wall` in `ember2-board`) and never belong in this repository. "Put ... on my wall" works too.
+- **A wall for what he has earned.** Under More, Your wall, in every look; in The Map Room the pieces hang on the
+  panels beside her, made like the real thing: a sheet behind glass in walnut and gilt, or an engraved brass plate on
+  walnut. He can put a logo over the words or let a photo of the real thing fill the frame; the browser makes it small
+  (at most 44000 characters each, 176000 on the wall, so a matched board stays under its 256 KB). The words and the
+  pictures are his board data. None of them, and no school's or club's logo, belongs in this repository, its tests or
+  its pictures.
 - **The Next title is smaller** in every look, and long titles end at a whole line on every plate.
 
 **December 23, 2026 · Ember, one page, ten looks.** Built on `2a03ee3`. Deployment ids are in the

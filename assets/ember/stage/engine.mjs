@@ -164,7 +164,7 @@ export async function mount(root, opts = {}) {
     return n === root ? [x, y, el.offsetWidth, el.offsetHeight] : null;
   }
   function measure() {
-    state.dirty = false; resize();
+    state.dirty = false; state.measured = (state.measured || 0) + 1; resize();
     const boxes = {}, parts = []; elements.clear();
     for (const el of root.querySelectorAll("[data-stage-box]")) { const r = rectOf(el); if (r && r[2] > 0 && r[3] > 0) boxes[el.dataset.stageBox] = r; }
     let n = 0;
@@ -215,6 +215,7 @@ export async function mount(root, opts = {}) {
     if (!mine()) return;
     const g = `translate3d(${fr.glass[0].toFixed(2)}px,${fr.glass[1].toFixed(2)}px,0)`;
     if (applied.get("glass") !== g) { glass.style.transform = g; applied.set("glass", g); }
+    if (fr.wall) hang(fr.wall, fr.glass);
     const seen = new Set();
     for (const d of fr.dom) {
       const el = elements.get(d.id); if (!el) continue; seen.add(d.id);
@@ -223,6 +224,38 @@ export async function mount(root, opts = {}) {
       el.style.visibility = d.alpha < 0.02 ? "hidden" : "";
     }
     for (const id of [...applied.keys()]) if (id !== "glass" && !seen.has(id)) { applied.delete(id); const el = elements.get(id); if (el) { el.style.transform = ""; el.style.opacity = ""; el.style.visibility = ""; } }
+  }
+  /* What hangs on the painted wall goes with the wall, not with the glass the page is written on: the same small move,
+     the same light, and the edge of whatever stands before the wall is in front of it. A word or a picture is never
+     hidden: a piece of the room that would cover one stays behind it. */
+  function hang(wall, glassAt) {
+    const t = `translate3d(${(wall.at[0] - glassAt[0]).toFixed(2)}px,${(wall.at[1] - glassAt[1]).toFixed(2)}px,0)`, l = `brightness(${wall.light.toFixed(2)}) saturate(${wall.color.toFixed(2)})`;
+    const look = state.hungAt !== state.measured; state.hungAt = state.measured;
+    for (const el of root.querySelectorAll("[data-stage-wall]")) {
+      if (el.style.transform !== t) el.style.transform = t;
+      if (el.dataset.light !== l) { el.dataset.light = l; el.style.filter = l; }
+      if (!look) continue;
+      const r = rectOf(el), o = el.getBoundingClientRect(), words = [], w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      while (r && w.nextNode()) { if (!w.currentNode.data.trim() || w.currentNode.parentElement.closest(".e2-sr")) continue; const g = document.createRange(); g.selectNodeContents(w.currentNode); for (const q of g.getClientRects()) words.push([q.left - o.left - 3, q.top - o.top, q.right - o.left + 3, q.bottom - o.top]); }
+      for (const q of r ? [...el.querySelectorAll("img")].map((m) => m.getBoundingClientRect()) : []) words.push([q.left - o.left, q.top - o.top, q.right - o.left, q.bottom - o.top]);
+      const clip = r ? behind(wall.before || [], r, words) : "";
+      if (el.style.clipPath !== clip) el.style.clipPath = clip;
+    }
+  }
+  function behind(things, r, words) {
+    const n = (v) => v.toFixed(1), M = 90; let d = "";
+    for (const it of things) {
+      if (it.ball) {
+        const [x, y, q] = [it.ball[0] - r[0], it.ball[1] - r[1], it.ball[2]];
+        if (words.some((b) => Math.hypot(x - Math.min(Math.max(x, b[0]), b[2]), y - Math.min(Math.max(y, b[1]), b[3])) < q)) continue;
+        d += `M${n(x - q)} ${n(y)}a${n(q)} ${n(q)} 0 1 0 ${n(2 * q)} 0a${n(q)} ${n(q)} 0 1 0 ${n(-2 * q)} 0Z`;
+      } else {
+        const p = it.edge.map(([x, y]) => [x - r[0], y - r[1]]), xs = p.map((v) => v[0]), ys = p.map((v) => v[1]);
+        if (words.some((b) => b[2] > Math.min(...xs) && b[0] < Math.max(...xs) && b[3] > Math.min(...ys) && b[1] < Math.max(...ys))) continue;
+        d += `M${p.map((v) => `${n(v[0])} ${n(v[1])}`).join("L")}Z`;
+      }
+    }
+    return d ? `path(evenodd, "M${-M} ${-M}H${n(r[2] + M)}V${n(r[3] + M)}H${-M}Z${d}")` : "";
   }
   function frame(dt) {
     if (state.dirty) measure();
@@ -293,6 +326,7 @@ export async function mount(root, opts = {}) {
     if (mine()) {
       glass.style.transform = ""; for (const [id, el] of elements) if (applied.has(id)) { el.style.transform = ""; el.style.opacity = ""; el.style.visibility = ""; }
       delete root.dataset.live; delete root.__stageOwner;
+      for (const el of root.querySelectorAll("[data-stage-wall]")) { el.style.transform = el.style.filter = el.style.clipPath = ""; delete el.dataset.light; }
       for (const [k] of Object.entries(core.cssVars())) root.style.removeProperty(k);
     }
     gl.getExtension("WEBGL_lose_context")?.loseContext();

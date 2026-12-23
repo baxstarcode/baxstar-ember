@@ -254,7 +254,7 @@ export function createCore(scene, opts = {}) {
       items.push({ prog: "post", target: "screen", mesh: "quad", blend: "none", tex: { uTex: "@scene", uB1: "@s2", uB2: "@s3", uB3: "@s4" },
         u: { uGrade: [(g.exposure ?? 1) * look[0].x, g.contrast ?? 1.04, (g.saturation ?? 1.02) * look[1].x, (g.bloom ?? 0.7) * quality.bloom], uLift: g.lift || [0, 0, 0], uGain: (g.gain || [1, 1, 1]).map((v, i) => v * look[3 + i].x),
           uFilm: [((g.vignette ?? 0.5) + look[2].x) * (tier === "phone" ? 0.6 : 1), g.vignetteReach ?? 0.42, g.grain ?? 0.035, reduced ? 0.37 : time], uView: [view.w, view.h] } });
-      return { items, glass: f.glass, dom };
+      return { items, glass: f.glass, dom, wall: scene.wall ? scene.wall(f) : null };
     },
   };
 
