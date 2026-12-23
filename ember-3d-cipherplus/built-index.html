@@ -3248,7 +3248,7 @@ html[data-e2="cipher"] { --e-body:"Courier Prime","Courier New",Courier,monospac
 .e2-stage[data-place="cipher"][data-shape="wide"] .e2-orb.e2-ember { --ch:min(calc(100cqh / .85),calc((100cqw + 76px) / 1.6356)); }
 .e2-stage[data-place="cipher"] .e2-hero-still { inset:auto; left:calc(var(--ch) * -.6489); top:calc(var(--ch) * -.03); width:calc(var(--ch) * 1.7778); height:var(--ch); max-width:none; object-fit:fill; }
 /* what she is doing is printed at the head of the sheet, between the tabs */
-.e2-stage[data-place="cipher"] .e2-ember-say { bottom:-32px; height:30px; padding:0 8px; display:flex; align-items:center; font:600 12px/1.15 var(--e-disp); letter-spacing:.16em; color:var(--c-his); text-shadow:none; }
+.e2-stage[data-place="cipher"] .e2-ember-say { bottom:-32px; height:30px; padding:0 8px; display:flex; align-items:center; font:600 12px/1.15 var(--e-disp); letter-spacing:.16em; color:#6e0f08; text-shadow:none; }
 .e2-stage[data-place="cipher"][data-phase="error"] .e2-ember-say { color:#7a0f08; }
 
 /* plates: engraved labels, figures on wheels */
@@ -3301,13 +3301,13 @@ html[data-e2="cipher"] { --e-body:"Courier Prime","Courier New",Courier,monospac
 .e2-stage[data-place="cipher"] .e2-key { flex:none; width:64px; padding:10px 0 0; justify-content:center; } .e2-stage[data-place="cipher"] .e2-key .full { display:none; } .e2-stage[data-place="cipher"] .e2-key .short { display:inline; }
 .e2-stage[data-place="cipher"]:is([data-shape="wide"],[data-shape="square"]) .e2-drawer { bottom:calc(var(--below) + var(--hold) + 14px); }
 .e2-stage[data-place="cipher"]:is([data-shape="wide"],[data-shape="square"]) .e2-toast { bottom:calc(var(--below) + var(--win-h) + 14px); }
-/* wide: three plates on the left cabinet; the time and two gauges on the right one. The lower drums stay in sight */
+/* wide: three plates on the left cabinet; the time on the right one. The lower drums stay in sight */
 .e2-stage[data-place="cipher"][data-shape="wide"] .e2-col { top:calc(var(--m) + 4px); gap:10px; }
 .e2-stage[data-place="cipher"][data-shape="wide"] .e2-read { min-height:clamp(84px,10.6cqh,112px); padding:calc(var(--rf) + 6px) calc(var(--rf) + 11px); gap:2px; }
 .e2-stage[data-place="cipher"][data-shape="wide"] .e2-read strong { font-size:clamp(18px,1.3cqw,24px); -webkit-line-clamp:1; } .e2-stage[data-place="cipher"][data-shape="wide"] .e2-read small { font-size:clamp(14px,.95cqw,16px); -webkit-line-clamp:1; }
 .e2-stage[data-place="cipher"][data-shape="wide"] .e2-read.r-now strong { font-size:clamp(15px,1cqw,18px); white-space:nowrap; } .e2-stage[data-place="cipher"][data-shape="wide"] .e2-odo { font-size:clamp(26px,1.9cqw,34px); }
 .e2-stage[data-place="cipher"][data-shape="wide"] .e2-col.r { display:grid; grid-template-columns:1fr 1fr; } .e2-stage[data-place="cipher"][data-shape="wide"] .e2-col.r .e2-read { grid-column:1 / -1; }
-.e2-stage[data-place="cipher"][data-shape="wide"] .e2-dial { --dial:min(calc(var(--col) / 2 - 8px),14cqh); justify-self:center; }
+.e2-stage[data-place="cipher"][data-shape="wide"] .e2-dial { display:none; }
 /* squarer: four plates on the body of the machine, under the rotor wheels, two a side. With a drawer open the three
    readings stand together on the left and she moves over, between them and the drawer */
 .e2-stage[data-place="cipher"][data-shape="square"] .e2-col { display:contents; } .e2-stage[data-place="cipher"][data-shape="square"] .e2-dial { display:none; }
@@ -3825,7 +3825,7 @@ READ ONLY \u2014 never modify files. BLUF answers. Name the doc(s) you pulled fr
       { time: "2:00 PM", title: "Pontoon turnover", detail: "SLIP 3" }
     ]
   };
-  const BUILD_STAMP = "2026-12-23 15:44Z".startsWith("__") ? "dev" : "2026-12-23 15:44Z";
+  const BUILD_STAMP = "2026-12-23 16:03Z".startsWith("__") ? "dev" : "2026-12-23 16:03Z";
   const API_ENDPOINT = typeof window !== "undefined" && window.EMBER_API_PROXY || "/api/messages";
   const STATUS_ENDPOINT = /\/messages$/.test(API_ENDPOINT) ? API_ENDPOINT.replace(/\/messages$/, "/connectors/status") : "/api/connectors/status";
   const OPS_FEEDS = [
