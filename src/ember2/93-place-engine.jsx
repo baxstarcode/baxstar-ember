@@ -26,14 +26,15 @@ html[data-e2="engine"] { --e-body:"Inter",system-ui,sans-serif; --e-disp:"Cinzel
   --stage-window-frame:22px; --stage-window-s-frame:12px; --stage-reading-frame:14px; --stage-reading-s-frame:8px; --stage-drawer-frame:18px; --stage-drawer-s-frame:11px;
   --s-plate:linear-gradient(180deg,rgba(26,18,12,.95),rgba(10,7,4,.97)); --s-brass:#8f7a52; --s-brass-hi:#cfb98a; --s-brass-lo:#31271a; --s-odo:#ffd9a0; }
 
-/* her button: the skull and the furnace under it, by the same sum as heroRect(). Her still picture is the whole of her figure, so it reaches past the button */
+/* her button: the skull and the furnace under it, by the same sum as heroRect(). Her still picture is the whole of her figure, so it reaches past the button
+   (placed from the button's own corner: left to itself, a button centres what is wider than it, and she stood a skull's breadth to the left) */
 @property --sh { syntax:"<length>"; inherits:true; initial-value:0px; }
 .e2-stage[data-place="engine"] .e2-ember-box { --sh:100cqh; --pad:18px; --across:1010; --share:.5; }
 .e2-stage[data-place="engine"][data-shape="tall"] .e2-ember-box { --pad:8px; --across:1700; --share:.3; }
 .e2-stage[data-place="engine"][data-shape="low"] .e2-ember-box { --pad:6px; }
 .e2-stage[data-place="engine"] .e2-orb.e2-ember { --u:min(max(calc((100cqh - var(--pad)) / 1655),min(calc((100cqh - var(--pad)) / 1375),calc(var(--sh) * var(--share) / 1240))),calc(100cqw / var(--across)));
   width:calc(var(--u) * 1090); height:calc(var(--u) * 1690); left:calc(50% - var(--u) * 542); top:max(calc(100cqh - var(--u) * 1690),calc(var(--pad) - var(--u) * 35)); bottom:auto; border-radius:44% 44% 14% 14% / 34% 34% 9% 9%; }
-.e2-stage[data-place="engine"] .e2-hero-still { inset:auto; left:calc(var(--u) * -480); top:calc(var(--u) * -60); width:calc(var(--u) * 2048); height:calc(var(--u) * 1750); max-width:none; }
+.e2-stage[data-place="engine"] .e2-hero-still { position:absolute; inset:auto; left:calc(var(--u) * -480); top:calc(var(--u) * -60); width:calc(var(--u) * 2048); height:calc(var(--u) * 1750); max-width:none; }
 .e2-stage[data-place="engine"] .e2-post { display:none; }
 .e2-stage[data-place="engine"] .e2-ember-say { bottom:2px; }
 
@@ -83,6 +84,7 @@ html[data-e2="engine"] { --e-body:"Inter",system-ui,sans-serif; --e-disp:"Cinzel
 .e2-stage[data-place="engine"][data-shape="square"] .e2-col { bottom:calc(var(--m) + var(--dock) + var(--hold) + 18px); }
 .e2-stage[data-place="engine"][data-shape="square"]:is([data-chat="true"],[data-talking="true"],[data-tall="true"]) .e2-read { padding-top:calc(var(--rf) + 3px); padding-bottom:calc(var(--rf) + 4px); gap:1px; }
 .e2-stage[data-place="engine"][data-shape="square"]:is([data-chat="true"],[data-talking="true"],[data-tall="true"]) .e2-read strong { -webkit-line-clamp:1; }
+.e2-stage[data-place="engine"][data-shape="square"]:is([data-chat="true"],[data-talking="true"]):not([data-tall="true"]) .e2-col.l .e2-read strong { font-size:16px; }
 .e2-stage[data-place="engine"][data-shape="square"]:is([data-chat="true"],[data-talking="true"]):not([data-tall="true"]) .e2-col.l .e2-odo { font-size:22px; vertical-align:-5px; } .e2-stage[data-place="engine"][data-shape="square"]:is([data-chat="true"],[data-talking="true"]):not([data-tall="true"]) .e2-col.l .e2-odo i { padding:3px 2px 2px; }
 .e2-stage[data-place="engine"][data-shape="square"][data-tall="true"] .e2-col { bottom:calc(var(--floor) + 16px); }
 .e2-stage[data-place="engine"][data-shape="square"][data-tall="true"] .e2-win { left:calc(var(--m) + var(--col) + 10px); width:calc(100% - var(--m) * 2 - var(--col) - 10px); }
