@@ -3268,7 +3268,7 @@ html[data-e2="footlights"] :is(.e2-clock,.e2-facts dd,.e2-strip output,.e2-ring 
 
 /* a computer: the stage on the left with the prompt corner under her, the fly wall on the right, the keys on a sill along the foot */
 .e2-stage[data-place="footlights"][data-shape="wide"] { --key-h:46px; --foot:calc(var(--m) + var(--key-h) + 14px); --wall-h:calc(100cqh - var(--foot) + 4px); --wall-w:calc(var(--wall-h) * .68); --sw:calc(100cqw - var(--wall-w));
-  --card:clamp(96px,12.4cqh,126px); --rest:clamp(168px,21cqh,232px); --chat:clamp(264px,35cqh,390px); --win-w:calc(var(--sw) - var(--m) - 8px); --up:calc(var(--foot) + var(--win-h) + 8px + var(--card) + 8px);
+  --card:clamp(96px,12.4cqh,126px); --rest:clamp(204px,25cqh,262px); --chat:clamp(264px,35cqh,390px); --win-w:calc(var(--sw) - var(--m) - 8px); --up:calc(var(--foot) + var(--win-h) + 8px + var(--card) + 8px);
   --bw:var(--win-w); --bh:calc(100cqh - var(--m) - var(--up) - 6px); --hw:min(calc(var(--bh) * .99),calc(var(--bw) * 1.7)); --dw:calc(100cqw - var(--m) * 2 - var(--bw) / 2 - var(--hw) * .36 - 12px); }
 .e2-stage[data-place="footlights"][data-shape="wide"][data-talking="true"] { --win-h:max(var(--chat),350px); --hold:max(var(--chat),350px); }
 .e2-stage[data-place="footlights"][data-shape="wide"][data-tall="true"] { --win-h:calc(100cqh - var(--foot) - var(--m) - var(--card) - 8px); --up:100cqh; }
@@ -3289,9 +3289,10 @@ html[data-e2="footlights"] :is(.e2-clock,.e2-facts dd,.e2-strip output,.e2-ring 
 .e2-stage[data-place="footlights"][data-shape="square"] .e2-ember-box { left:var(--m); width:var(--bw); top:var(--m); bottom:calc(var(--up) + 6px); }
 .e2-stage[data-place="footlights"][data-shape="square"] .e2-read strong { font-size:16px; }
 /* phones: the house behind her, three sheaves turning over her head */
-.e2-stage[data-place="footlights"][data-shape="tall"] { --hero-k:1.36; --hero-kw:3; } .e2-stage[data-place="footlights"][data-shape="low"] { --hero-k:1.3; --hero-kw:1.7; }
-.e2-stage[data-place="footlights"]:is([data-shape="tall"],[data-shape="low"]) .e2-key { font-size:14.5px; letter-spacing:.03em; padding:0 3px 0 27px; }
+.e2-stage[data-place="footlights"][data-shape="tall"] { --hero-k:1.36; --hero-kw:.683; } .e2-stage[data-place="footlights"][data-shape="low"] { --hero-k:1.3; --hero-kw:1.7; }
+.e2-stage[data-place="footlights"]:is([data-shape="tall"],[data-shape="low"]) .e2-key { font-size:13px; letter-spacing:0; padding:0 2px 0 25px; }
 .e2-stage[data-place="footlights"]:is([data-shape="tall"],[data-shape="low"]) .e2-ember-say { font-size:12.5px; letter-spacing:.1em; padding:5px 12px; bottom:-10px; }
+.e2-stage[data-place="footlights"][data-shape="low"] .e2-ember-say { bottom:5px; }
 .e2-stage[data-place="footlights"]:is([data-shape="tall"],[data-shape="low"]) .e2-read-top { padding-right:14px; }
 .e2-stage[data-place="footlights"][data-shape="tall"]:is([data-tall="true"],[data-kb="true"]) .e2-ember-say { display:none; }
 
@@ -3303,7 +3304,7 @@ html[data-e2="footlights"] :is(.e2-clock,.e2-facts dd,.e2-strip output,.e2-ring 
 .e2-stage:is([data-shape="wide"],[data-shape="square"]) .fl-desk { left:0; top:calc(100cqh - var(--up) - 1px); bottom:calc(var(--key-h) + 22px); }
 .e2-stage[data-shape="wide"] .fl-desk { width:calc(var(--win-w) + var(--m) + 10px); } .e2-stage[data-shape="square"] .fl-desk { right:0; }
 .e2-stage:is([data-shape="wide"],[data-shape="square"])[data-tall="true"] .fl-house, .e2-stage[data-shape="square"][data-tall="true"] .fl-wall { display:none; }
-.e2-stage[data-shape="tall"] .fl-house { left:0; right:0; top:0; height:calc(var(--top) + var(--ember-h)); } .e2-stage[data-shape="tall"] .fl-wall { left:0; right:0; top:var(--top); height:36.4cqw; }
+.e2-stage[data-shape="tall"] .fl-house { left:0; right:0; top:0; height:calc(var(--top) + var(--ember-h)); } .e2-stage[data-shape="tall"] .fl-wall { left:0; right:0; top:var(--top); height:20cqw; }
 .e2-stage[data-shape="tall"] .fl-desk { left:0; right:0; top:calc(var(--top) + var(--ember-h)); bottom:0; }
 .e2-stage[data-shape="low"] .fl-house { left:0; width:var(--left); top:0; bottom:0; } .e2-stage[data-shape="low"] .fl-wall { left:0; width:var(--left); top:0; height:calc(var(--left) * .364); }
 .e2-stage[data-shape="low"] .fl-desk { left:var(--left); right:0; top:0; bottom:0; }
@@ -3972,7 +3973,7 @@ READ ONLY \u2014 never modify files. BLUF answers. Name the doc(s) you pulled fr
       { time: "2:00 PM", title: "Pontoon turnover", detail: "SLIP 3" }
     ]
   };
-  const BUILD_STAMP = "2026-12-23 15:37Z".startsWith("__") ? "dev" : "2026-12-23 15:37Z";
+  const BUILD_STAMP = "2026-12-23 15:55Z".startsWith("__") ? "dev" : "2026-12-23 15:55Z";
   const API_ENDPOINT = typeof window !== "undefined" && window.EMBER_API_PROXY || "/api/messages";
   const STATUS_ENDPOINT = /\/messages$/.test(API_ENDPOINT) ? API_ENDPOINT.replace(/\/messages$/, "/connectors/status") : "/api/connectors/status";
   const OPS_FEEDS = [
