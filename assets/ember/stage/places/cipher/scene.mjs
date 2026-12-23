@@ -305,9 +305,9 @@ void main(){
       put(m, mix(vec3(0.115, 0.108, 0.10)*(0.7 + 0.6*smoothstep(0.0, 0.25, abs(ridge))), BR, cap), nk, mix(0.44, 0.36, cap), cap); } }
   if (uShow.z > 0.5) {
     { float lv = uCar.y; vec2 a0 = vec2(-hw - 31.0, 6.0), a1 = vec2(-hw - 49.0 + 16.0*lv, -24.0 + 5.0*lv);   // the return lever
-      float d = seg(q, a0, a1), m = 1.0 - smoothstep(1.5 - aa, 1.5 + aa, d); vec2 dir = normalize(a1 - a0);
-      put(m, ST*1.1, normalize(vec3(vec2(-dir.y, dir.x)*dot(q - a0, vec2(-dir.y, dir.x))/1.5*0.8, 0.6)), 0.25, 1.0);
-      float kd = length(q - a1) - 4.4; put(1.0 - smoothstep(-aa, aa, kd), vec3(0.10), normalize(vec3((q - a1)/4.4*0.8, 0.6)), 0.3, 0.0); }
+      float d = seg(q, a0, a1), m = 1.0 - smoothstep(2.3 - aa, 2.3 + aa, d); vec2 dir = normalize(a1 - a0);
+      put(m, ST*0.8, normalize(vec3(vec2(-dir.y, dir.x)*dot(q - a0, vec2(-dir.y, dir.x))/2.3*0.8, 0.6)), 0.3, 1.0);
+      float kd = length(q - a1) - 5.6; put(1.0 - smoothstep(-aa, aa, kd), vec3(0.23, 0.085, 0.05), normalize(vec3((q - a1)/5.6*0.8, 0.6)), 0.22, 0.0); }      // a bakelite knob on its end
     float sy = (q.y - 26.0)/3.7;
     if (abs(sy) < 1.0 && ax < hw - 3.0) {                 // the scale
       float m = (1.0 - smoothstep(1.0 - aa/1.8, 1.0, abs(sy)))*(1.0 - smoothstep(hw - 4.0, hw - 3.0, ax));
