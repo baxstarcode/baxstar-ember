@@ -324,6 +324,7 @@ assets/ember/stage/
   shaders.mjs   every shared program as text
   places/<id>/  scene.mjs, its pictures, still.webp, still-hero.webp, thumb.jpg
 scripts/stage/  bake_<id>.py (originals to web pictures), frame.mjs + render.py (a frame without a browser),
+                clip.mjs + render.py --seq (a moving picture without a browser),
                 stills.py (still.webp and still-hero.webp, drawn by the same code as the page),
                 check-shaders.mjs (compile every program)
 ```
@@ -403,7 +404,8 @@ What `build(f)` gets:
 - `f.box(name)` a measured box (it glides with a spring when the page moves it, which is how she steps aside),
   `f.view` (`w`, `h`, `shape`), `f.t`, `f.tier` (`desk` or `phone`), `f.shift(depth)`, `f.cam`, `f.pose`.
 - `f.part(id)` one piece of the page as measured, with where its motion is now (`x`, `y`, `w`, `h`, `skin`, `tilt`,
-  `value`, `lamp`, `press`, `hover`, `open`, `show`), `f.partIds()` all of them in page order, `f.partMatrix(id)` the
+  `value`, `lamp`, `lit`, `press`, `hover`, `open`, `show`; `lamp` is eased and swings a little past its ends, `lit`
+  is the level as the page set it), `f.partIds()` all of them in page order, `f.partMatrix(id)` the
   matrix the piece stands in. With these a scene draws on the page's own pieces (The Engine Room's tubes and levers
   on the keys) or builds the room around them (its side walls follow the reading columns).
 - `f.push({ prog, target: "scene", mesh, blend, tex, u, depth, layer })` any draw. `mesh` is `"quad"`, `{ grid: [nx,
@@ -471,13 +473,18 @@ rim) instead of a recessed, grimy one.
 2. **Bake**: copy `scripts/stage/bake_icehouse.py` to `bake_<id>.py`. It writes two sizes of everything into
    `assets/ember/stage/places/<id>/`. Measure where her eyes, mouth and fire are on her picture (fractions of
    width and height) for `regions`.
-3. **Scene**: copy `places/icehouse/scene.mjs`. Write `heroRect(box, shape)` (how her picture sits in the free
-   space for each shape), `face`, the skins, the lights and `build()`.
+3. **Scene**: copy `places/icehouse/scene.mjs`. Write `heroRect(box, shape, view)` (how her picture sits in the
+   free space for each shape; `view` is the page's size and may be missing: the stills and the tools call it
+   without one), `face`, the skins, the lights and `build()`.
 4. **See it without a browser**: `node scripts/stage/frame.mjs --place <id> --size 1440x900 --phase speaking --out
    /tmp/f.json` then `python3 scripts/stage/render.py /tmp/f.json out.png`. `--layout file.json` takes a layout the
    browser check measured (`layout-<place>-<size>.json` beside its pictures), so the furniture is exactly where
    the page puts it. `node scripts/stage/check-shaders.mjs <id>` compiles every program. (render.py needs
    moderngl and a Mesa EGL; check-shaders needs glslangValidator.)
+   A moving picture: `node scripts/stage/clip.mjs --place <id> --size 1440x900 --layout file.json --fps 24 --script
+   idle:3,thinking:2.5,speaking:2.5 --out dir` writes one frame file for each picture, the place stepping through
+   the script on its own clock; `python3 scripts/stage/render.py --seq dir out-dir` draws them; ffmpeg makes the
+   film (`-c:v libx264 -pix_fmt yuv420p`). About a second a picture on the software renderer.
 5. **Tokens and layout**: make `src/ember2/93-place-<id>.jsx` with one line, ``E2_CSS_PLACES.push(`...`);``, holding: the `--e-*` colours and fonts, the still's
    address, `--hero-aspect`, the `--stage-*-frame` widths, then whatever the shapes need. Her button
    (`.e2-orb.e2-ember`) must cover the same box as `heroRect()`: the flagship does it with `--hero-fit`, the ice
@@ -493,4 +500,7 @@ rim) instead of a recessed, grimy one.
 7. **Switch it on**: `built: true` in `E2_PLACES`, and the words people may say for it in `E2_PLACE_NAMES`
    (`src/ember2/15-intent.jsx`).
 8. **Prove it**: push. The browser check runs every built place at eight window sizes with real clicks, measures
-   contrast on the picture, and saves pictures. Look at them at full size.
+   contrast on the picture, and saves pictures. Look at them at full size. The check notes how fast each place
+   draws there ("speed here"), and stops itself after 37 minutes (`EMBER_CHECK_MINUTES`) so that a slow or stuck run
+   still keeps its log and pictures: a job that GitHub cuts off at its own limit keeps nothing. While a place is
+   being built, `.devtest/only-places.txt` and `.devtest/only-sizes.txt` (comma separated) keep a run short.
