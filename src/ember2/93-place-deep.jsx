@@ -36,7 +36,7 @@ html[data-e2="deep"] { --e-body:"Barlow",system-ui,sans-serif; --e-disp:"Allerta
 
 /* a computer: rails along the top on each side of the porthole, the plotting glass in the middle of the foot, ten keys in a row under it */
 .e2-stage[data-place="deep"][data-shape="wide"] { --m:16px; --key-h:44px; --hang:clamp(92px,11.5cqh,112px); --hero-k:.855; --win-w:min(980px,60cqw); --rest:clamp(224px,28cqh,310px);
-  --rail:calc(50% - var(--m) - 8px - (100cqh - 82px - var(--rest)) * .453); --rw:calc((var(--rail) - 10px) / 2); --in:calc(100cqw - var(--m) * 2); }
+  --rail:calc(50cqw - var(--m) - 8px - (100cqh - 82px - var(--rest)) * .453); --rw:calc((var(--rail) - 10px) / 2); --in:calc(100cqw - var(--m) * 2); }
 .e2-stage[data-place="deep"]:is([data-shape="wide"],[data-shape="square"])[data-drawer="open"] { --win-h:var(--rest); --hold:var(--rest); }
 .e2-stage[data-place="deep"]:is([data-shape="wide"],[data-shape="square"])[data-drawer="open"][data-talking="true"] { --win-h:max(var(--rest),350px); --hold:max(var(--rest),350px); }
 .e2-stage[data-place="deep"][data-shape="wide"][data-tall="true"] { --win-h:calc(100% - var(--m) * 2 - var(--key-h) - var(--hang) - 22px); }
@@ -51,7 +51,7 @@ html[data-e2="deep"] { --e-body:"Barlow",system-ui,sans-serif; --e-disp:"Allerta
 .e2-stage[data-place="deep"]:is([data-shape="wide"],[data-shape="square"]) .e2-read strong { font-size:clamp(17px,1.15cqw,20px); -webkit-line-clamp:1; } .e2-stage[data-place="deep"]:is([data-shape="wide"],[data-shape="square"]) .e2-read small { font-size:clamp(14px,.95cqw,16px); -webkit-line-clamp:1; }
 .e2-stage[data-place="deep"]:is([data-shape="wide"],[data-shape="square"]) .e2-odo { font-size:22px; vertical-align:-6px; }
 @container (max-height:800px) { .e2-stage[data-place="deep"]:is([data-shape="wide"],[data-shape="square"]) .e2-odo { font-size:19px; vertical-align:-5px; } .e2-stage[data-place="deep"]:is([data-shape="wide"],[data-shape="square"]) .e2-odo i { padding-top:5px; padding-bottom:2px; } }
-@container (max-width:1560px) { .e2-stage[data-place="deep"][data-shape="wide"] .e2-read .full { display:none; } .e2-stage[data-place="deep"][data-shape="wide"] .e2-read .short { display:inline; } .e2-stage[data-place="deep"][data-shape="wide"] .e2-hint { display:none; } }
+@container (max-width:1560px) { .e2-stage[data-place="deep"][data-shape="wide"] .e2-hint { display:none; } }
 /* the depth gauge and the chronometer are bolted to the bulkheads under the outer ends of the rails */
 .e2-stage[data-place="deep"]:is([data-shape="wide"],[data-shape="square"]) .e2-dial { position:absolute; top:calc(var(--hang) + 12px); --dial:clamp(96px,14cqh,150px); }
 .e2-stage[data-place="deep"]:is([data-shape="wide"],[data-shape="square"]) .e2-dial.d-clock { right:0; }

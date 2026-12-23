@@ -250,6 +250,9 @@ float outline(vec2 l){
     }
     return max(d, vC.x*0.26 - r);                        // the bore
   }
+  if (k > 9.5) { float r = length(l), th = atan(l.y, l.x) - vB.w, m = 2.0*a/b;
+    float t = abs(fract(th*b/TAU + 0.5) - 0.5)*2.0;
+    return max(r - mix(a + 0.95*m, a - 1.2*m, smoothstep(0.30, 0.64, t)), vC.x - r); }
   if (k < 1.5) return sdBox(l, vec2(a, b), vB.w);
   if (k < 2.5) return max(length(l) - a, b - length(l));
   if (k < 3.5) return length(l) - a;
@@ -308,6 +311,7 @@ vec3 shade(Mat m, vec3 N, float ao){
 }
 void main(){
   float k = vB.x, a = vB.y, b = vB.z, alpha = vD.x, seed = vD.y, px = 1.0/uPx;
+  if (k > 9.5) { float r0 = length(vL); if (r0 < vC.x - 2.0 || r0 > a*1.06 + 14.0) discard; }
   float d = outline(vL);
   float cover = 1.0 - smoothstep(-0.6*px, 0.6*px, d);
   // the shadow it throws: the same outline, moved away from the light and softened by its height
@@ -336,6 +340,21 @@ void main(){
     Mat ms = metalOf(vC.z, q*1.6 + seed*40.0, 0.75, 0.0, seed);
     col = mix(col, shade(ms, normalize(vec3(0.45, 0.62, 0.64)), 0.55)*0.8, wall*(1.0 - cover));
     cover = max(cover, wall);
+  } else if (k > 9.5) {                                  // the training ring round the porthole: teeth outward, its inner edge under the flange
+    float r = length(vL), th = atan(vL.y, vL.x) - vB.w, m = 2.0*a/b, bev = max(1.1*px, m*0.34);
+    float h = smoothstep(0.0, bev, a + 0.95*m - r + min(0.0, -d - 0.0))*0.0 + smoothstep(0.0, bev, -d)*bev;
+    float band = 1.0 - smoothstep(a - 1.9*m, a - 1.9*m + bev, r); h += band*bev*0.8;
+    vec3 N = normalize(vec3(-dFdx(h)*uPx, -dFdy(h)*uPx, 1.0)*vec3(1.3, 1.3, 1.0) + vec3(vL/a*0.22, 0.0));
+    float tooth = abs(fract(th*b/TAU + 0.5) - 0.5)*2.0;
+    float under = 1.0 - smoothstep(0.0, m*2.2, r - vC.x);                         // the flange's own shadow on it
+    float cav = clamp(1.0 - smoothstep(0.0, bev*2.0, a + 0.95*m - r)*step(tooth, 0.5) + 0.5*smoothstep(0.45, 0.95, tooth)*smoothstep(a - 1.9*m, a - 1.2*m, r) + under*0.8, 0.0, 1.0);
+    float edge = smoothstep(bev*0.5, bev*0.95, -d)*(1.0 - smoothstep(bev*0.95, bev*1.8, -d))*0.7;
+    float lathe = vnoise(vec2(r*2.1, seed*9.0))*0.6 + vnoise(vec2(th*a*0.06, r*0.5))*0.4;
+    Mat mt = metalOf(0.0, vec2(th*a, r)*1.4 + seed*40.0, cav, clamp(edge, 0.0, 1.0), seed); mt.alb *= 0.84 + 0.28*lathe;
+    col = shade(mt, N, (1.0 - 0.5*cav)*(1.0 - 0.55*under));
+    float side = outline(vL - vec2(0.30, 0.46)*max(2.0, m*0.75)), wall = (1.0 - smoothstep(-0.6*px, 0.6*px, side))*(1.0 - cover);
+    Mat ms = metalOf(0.0, vec2(th*a, r)*1.4 + seed*40.0, 0.75, 0.0, seed);
+    col = mix(col, shade(ms, normalize(vec3(0.45, 0.62, 0.64)), 0.55)*0.8, wall*(1.0 - cover)); cover = max(cover, wall);
   } else if (k < 1.5) {                                  // plate, with rivets round its edge
     float bev = min(3.0, a*0.08), h = smoothstep(0.0, bev, -d)*bev, rv = 0.0, cav = 1.0 - smoothstep(0.0, bev*3.0, -d);
     if (vC.x > 0.0) {
@@ -406,7 +425,7 @@ void main(){
     col *= 0.30 + 0.70*smoothstep(-0.25, 0.55, length(vL/a - vec2(-0.20, -0.30)) - 0.72 + 0.45); shadow = 0.0;
   }
   col *= mix(1.0, 0.62, uTone.w);
-  col = mix(col, vec3(lum(col))*vec3(1.0, 0.25, 0.18), uTone.y*0.5*step(k, 2.5) + uTone.y*0.5*step(6.5, k));
+  col = mix(col, vec3(lum(col))*vec3(1.0, 0.25, 0.18), uTone.y*0.5*step(k, 2.5) + uTone.y*0.5*step(6.5, k)*step(k, 9.5) + uTone.y*0.5*step(9.5, k));
   float a1 = cover*alpha;
   o = vec4(col*a1, a1 + shadow*alpha*(1.0 - a1));
 }`;
@@ -428,6 +447,7 @@ function batch() {
     sheen(x, y, R, alpha = 1) { quad(x, y, R, R, [6, R, 0, 0], [0, 0, 0, 0], [alpha, 0]); },
     rod(x0, y0, x1, y1, w, { eye = w * 1.9, mat = 3, z = 3, alpha = 1, seed = 0.2 } = {}) { const L = Math.hypot(x1 - x0, y1 - y0) / 2; quad((x0 + x1) / 2, (y0 + y1) / 2, L + eye + pad(z), eye + pad(z), [7, L, w, 0], [eye, 0, mat, z], [alpha, seed], Math.atan2(y1 - y0, x1 - x0)); },
     ball(x, y, R, { mat = 0, z = 3, alpha = 1, seed = 0.1 } = {}) { quad(x, y, R + pad(z), R + pad(z), [8, R, 0, 0], [0, 0, mat, z], [alpha, seed]); },
+    toothed(x, y, R, N, ang, inner, { z = 4, alpha = 1, seed = 0.4 } = {}) { const e = R * 1.06 + 14; quad(x, y, e, e, [10, R, N, ang], [inner, 0, 0, z], [alpha, seed]); },
     recess(x, y, R, alpha = 1) { quad(x, y, R, R, [9, R, 0, 0], [0, 0, 0, 0], [alpha, 0]); },
   };
 }
@@ -535,6 +555,12 @@ export default {
     // her two gauges: depth on her right shoulder, pressure on her left
     const gr = r[2] * 0.0465;
     [[GAUGE_L, 4], [GAUGE_R, 5]].forEach(([uv, i]) => { const [gx, gy] = at(r, uv); b.marks(gx, gy, gr, 24, -2.2, 4.4); b.hand(gx, gy, gr * 0.80, gr * 0.075, -2.2 + 4.4 * cl(st.hand[i]), { red: i === 5 ? 1 : 0, z: 1.5 }); b.sheen(gx, gy, gr); });
+    // the training ring: a toothed ring round the flange of the porthole, 180 teeth, driven by a pinion of 12
+    if (v.shape === "wide" || v.shape === "square") {
+      const Rp = 521 * L.s, mm = 2 * Rp / 180, pa = v.shape === "wide" ? 3.02 : 2.83, pc = [c[0] + (Rp + 6 * mm) * Math.cos(pa), c[1] + (Rp + 6 * mm) * Math.sin(pa)];
+      b.toothed(c[0], c[1], Rp, 180, st.ring, 499 * L.s, { z: 5, seed: 0.47 });
+      b.gear(pc[0], pc[1], 6 * mm, 12, inMesh(c[0], c[1], st.ring, 180, pc[0], pc[1], 12), { hub: 2.2 * mm, mat: 3, z: 6, seed: 0.77 });
+    }
     const M = M0;
     if (M) {
       const Rm = M.Rm, [lx, ly] = [M.left[0] + mid[0], M.left[1] + mid[1]], [rx, ry] = [M.right[0] + mid[0], M.right[1] + mid[1]];
@@ -591,7 +617,7 @@ export default {
       w.v += ((w.to - st.turn[i]) * 1.1 - w.v * 1.9) * dt * (0.5 + 0.8 * run); st.turn[i] += w.v * dt * still;
     }
     // the driving pinion of the reduction gear, and the sonar's beam
-    st.gear += dt * 0.42 * run; st.sweep = (st.sweep + dt * still * (1 - alarm) * (1.05 + 2.2 * work) * (1 - 0.6 * st.hush)) % TAU;
+    st.gear += dt * 0.42 * run; st.ring += dt * 0.021 * run; st.sweep = (st.sweep + dt * still * (1 - alarm) * (1.05 + 2.2 * work) * (1 - 0.6 * st.hush)) % TAU;
     st.scope += ((1 - 0.75 * alarm) * (1 + 0.5 * work) - st.scope) * Math.min(1, dt * 3);
     // gauge hands have a life of their own
     for (let i = 0; i < st.hand.length; i++) {
@@ -626,7 +652,7 @@ const NEEDLES = [[412, 350, 62], [228, 432, 38], [2298, 345, 64], [2497, 432, 36
 
 function fresh() {
   const R = rnd(20261223), st = { R, day: 1, hush: 0, lamps: 1, beam: 0, beamT: 0, beamA: 0, run: 1, reduced: false, next: 2.5, vent: 0, bubbles: [],
-    gear: 0, sweep: 1.2, scope: 1, warm: 0, ping: 1.4, turn: new Array(14).fill(0), wheel: Array.from({ length: 14 }, () => ({ t: R() * 5, to: 0.5, v: 0 })), hand: [0.46, 0.60, 0.52, 0.38, 0.42, 0.58], hv: [0, 0, 0, 0, 0, 0], fish: [] };
+    gear: 0, ring: 0, sweep: 1.2, scope: 1, warm: 0, ping: 1.4, turn: new Array(14).fill(0), wheel: Array.from({ length: 14 }, () => ({ t: R() * 5, to: 0.5, v: 0 })), hand: [0.46, 0.60, 0.52, 0.38, 0.42, 0.58], hv: [0, 0, 0, 0, 0, 0], fish: [] };
   for (let i = 0; i < 3; i++) st.fish.push(...newFish(R, true).map((o) => ({ ...o, fade: 1 })));
   for (let i = 0; i < 14; i++) st.bubbles.push({ x: (R() < 0.5 ? -0.55 : 0.6) + (R() - 0.5) * 0.2, y: 1 - R() * 2, vx: 0, vy: -(0.16 + R() * 0.2), s: 0.008 + R() * R() * 0.022, a: 0.5 + R() * 0.5, w: R() * TAU });
   return st;
