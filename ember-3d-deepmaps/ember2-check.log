@@ -1,8 +1,8 @@
 build: wrote index.html — self-contained, no CDN
   react + react-dom  139.2KB  (inlined, was fetched from unpkg)
-  compiled app       867.0KB  (was 865.1KB of JSX compiled in-browser)
+  compiled app       869.9KB  (was 868.0KB of JSX compiled in-browser)
   tailwind css       12.7KB
-  total              1020.9KB
+  total              1023.7KB
 PASS maps 987x963: the stage draws
 PASS maps 987x963: no shader or draw errors
 PASS maps 987x963: the page does not scroll
@@ -14,11 +14,11 @@ PASS maps 987x963: the box is wide and its text is 16px or more
 PASS maps 987x963: nothing pokes out of the window
 PASS maps 987x963: the window, keys and readings do not sit on each other
 PASS maps 987x963: no words under 12px
-NOTE maps 987x963 Ember: her picture 443x554 px, her face 266x388 px (40% of the height); draws 41, canvas 987x963, 16-bit true, tier desk
-FAIL maps 987x963: words are 4.5:1 or better against what is behind them :: .e2-box "" 4.49 | .e2-win .e2-try p "Good morning. Type below, " 1.97 | .e2-win .e2-chip "What did I miss" 2.13 | .e2-win .e2-chip "Triage inbox" 2.51 | .e2-win .e2-chip "Brief tomorrow" 2.48
+NOTE maps 987x963 Ember: her picture 443x554 px, her face 266x388 px (40% of the height); draws 45, canvas 987x963, 16-bit true, tier desk
+PASS maps 987x963: words are 4.5:1 or better against what is behind them
 PASS maps 987x963: no page errors
 PASS maps 987x963: each state of hers looks different from every other
-NOTE maps 987x963 state differences (mean of 255): idle/listening 25.1, idle/thinking 20.2, idle/speaking 25.0, idle/error 26.5, listening/thinking 19.7, listening/speaking 36.2, listening/error 26.8, thinking/speaking 27.4, thinking/error 23.9, speaking/error 27.7
+NOTE maps 987x963 state differences (mean of 255): idle/listening 25.1, idle/thinking 22.3, idle/speaking 25.0, idle/error 26.6, listening/thinking 18.1, listening/speaking 36.2, listening/error 26.8, thinking/speaking 29.7, thinking/error 24.5, speaking/error 28.0
 PASS maps 987x963: the view turns when the pointer crosses the screen
 NOTE maps 987x963 pointer left against right, mean difference over her box (of 255): 26.8
 PASS maps 987x963: the answer is readable where it lands
@@ -94,13 +94,13 @@ PASS maps 1440x900: the box is wide and its text is 16px or more
 PASS maps 1440x900: nothing pokes out of the window
 PASS maps 1440x900: the window, keys and readings do not sit on each other
 PASS maps 1440x900: no words under 12px
-NOTE maps 1440x900 Ember: her picture 454x568 px, her face 273x398 px (44% of the height); draws 41, canvas 1440x900, 16-bit true, tier desk
+NOTE maps 1440x900 Ember: her picture 454x568 px, her face 273x398 px (44% of the height); draws 45, canvas 1440x900, 16-bit true, tier desk
 PASS maps 1440x900: words are 4.5:1 or better against what is behind them
 PASS maps 1440x900: no page errors
 PASS maps 1440x900: each state of hers looks different from every other
-NOTE maps 1440x900 state differences (mean of 255): idle/listening 24.3, idle/thinking 19.9, idle/speaking 24.3, idle/error 25.5, listening/thinking 19.6, listening/speaking 34.6, listening/error 26.4, thinking/speaking 26.6, thinking/error 23.5, speaking/error 26.4
+NOTE maps 1440x900 state differences (mean of 255): idle/listening 24.3, idle/thinking 22.0, idle/speaking 24.5, idle/error 25.9, listening/thinking 18.2, listening/speaking 34.6, listening/error 26.8, thinking/speaking 28.7, thinking/error 24.5, speaking/error 27.1
 PASS maps 1440x900: the view turns when the pointer crosses the screen
-NOTE maps 1440x900 pointer left against right, mean difference over her box (of 255): 25.6
+NOTE maps 1440x900 pointer left against right, mean difference over her box (of 255): 25.7
 PASS maps 1440x900: the answer is readable where it lands
 PASS maps 1440x900: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
 PASS maps 1440x900: nothing of the page shows through the big window
@@ -174,7 +174,7 @@ PASS maps 1728x990: the box is wide and its text is 16px or more
 PASS maps 1728x990: nothing pokes out of the window
 PASS maps 1728x990: the window, keys and readings do not sit on each other
 PASS maps 1728x990: no words under 12px
-NOTE maps 1728x990 Ember: her picture 502x628 px, her face 301x439 px (44% of the height); draws 41, canvas 1728x990, 16-bit true, tier desk
+NOTE maps 1728x990 Ember: her picture 502x628 px, her face 301x439 px (44% of the height); draws 45, canvas 1728x990, 16-bit true, tier desk
 PASS maps 1728x990: words are 4.5:1 or better against what is behind them
 PASS maps 1728x990: no page errors
 PASS maps 1920x1080: the stage draws
@@ -188,7 +188,7 @@ PASS maps 1920x1080: the box is wide and its text is 16px or more
 PASS maps 1920x1080: nothing pokes out of the window
 PASS maps 1920x1080: the window, keys and readings do not sit on each other
 PASS maps 1920x1080: no words under 12px
-NOTE maps 1920x1080 Ember: her picture 550x687 px, her face 330x481 px (45% of the height); draws 41, canvas 1920x1080, 16-bit true, tier desk
+NOTE maps 1920x1080 Ember: her picture 550x687 px, her face 330x481 px (45% of the height); draws 45, canvas 1920x1080, 16-bit true, tier desk
 PASS maps 1920x1080: words are 4.5:1 or better against what is behind them
 PASS maps 1920x1080: no page errors
 PASS maps 1280x720: the stage draws
@@ -202,7 +202,7 @@ PASS maps 1280x720: the box is wide and its text is 16px or more
 PASS maps 1280x720: nothing pokes out of the window
 PASS maps 1280x720: the window, keys and readings do not sit on each other
 PASS maps 1280x720: no words under 12px
-NOTE maps 1280x720 Ember: her picture 348x435 px, her face 209x305 px (42% of the height); draws 41, canvas 1280x720, 16-bit true, tier desk
+NOTE maps 1280x720 Ember: her picture 348x435 px, her face 209x305 px (42% of the height); draws 45, canvas 1280x720, 16-bit true, tier desk
 PASS maps 1280x720: words are 4.5:1 or better against what is behind them
 PASS maps 1280x720: no page errors
 PASS maps 390x844: the stage draws
@@ -221,7 +221,7 @@ NOTE maps 390x844 Ember: her picture 321x401 px, her face 193x281 px (33% of the
 PASS maps 390x844: words are 4.5:1 or better against what is behind them
 PASS maps 390x844: no page errors
 PASS maps 390x844: each state of hers looks different from every other
-NOTE maps 390x844 state differences (mean of 255): idle/listening 22.2, idle/thinking 20.7, idle/speaking 26.9, idle/error 26.6, listening/thinking 20.7, listening/speaking 32.6, listening/error 26.8, thinking/speaking 28.0, thinking/error 25.8, speaking/error 24.1
+NOTE maps 390x844 state differences (mean of 255): idle/listening 22.5, idle/thinking 24.5, idle/speaking 27.6, idle/error 25.9, listening/thinking 22.1, listening/speaking 30.6, listening/error 27.0, thinking/speaking 29.9, thinking/error 27.4, speaking/error 24.1
 PASS maps 390x844: the answer is readable where it lands
 PASS maps 390x844: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
 PASS maps 390x844: nothing of the page shows through the big window
@@ -332,7 +332,7 @@ PASS maps: no page errors while using it
 PASS maps: in a voice turn the stage draws at most 30 frames a second
 PASS maps: in a voice turn the page's own work for one frame stays under 50 ms
 PASS maps: in a voice turn no main-thread task runs over 50 ms
-NOTE maps pacing on the software renderer: at rest 1.3 frames a second, 3.32 ms of page work a frame (peak 2.2), long tasks none; in a voice turn 0.2 frames a second, 2.68 ms a frame (peak 1.8), long tasks none
+NOTE maps pacing on the software renderer: at rest 1.7 frames a second, 1.59 ms of page work a frame (peak 2.7), long tasks none; in a voice turn 0.7 frames a second, 1.49 ms a frame (peak 1.5), long tasks none
 PASS maps 1440x900: with nothing loaded the page says so and shows no zeros
 PASS maps 1440x900: nothing from a sample feed is shown
 PASS maps 1440x900: the empty page still has everything on screen
@@ -362,11 +362,11 @@ PASS deep 987x963: the box is wide and its text is 16px or more
 PASS deep 987x963: nothing pokes out of the window
 PASS deep 987x963: the window, keys and readings do not sit on each other
 PASS deep 987x963: no words under 12px
-NOTE deep 987x963 Ember: her picture 359x449 px, her face 190x213 px (22% of the height); draws 41, canvas 987x963, 16-bit true, tier desk
+NOTE deep 987x963 Ember: her picture 359x449 px, her face 190x213 px (22% of the height); draws 45, canvas 987x963, 16-bit true, tier desk
 PASS deep 987x963: words are 4.5:1 or better against what is behind them
 PASS deep 987x963: no page errors
 PASS deep 987x963: each state of hers looks different from every other
-NOTE deep 987x963 state differences (mean of 255): idle/listening 34.2, idle/thinking 26.6, idle/speaking 29.8, idle/error 52.4, listening/thinking 39.4, listening/speaking 43.5, listening/error 64.4, thinking/speaking 33.4, thinking/error 40.2, speaking/error 55.6
+NOTE deep 987x963 state differences (mean of 255): idle/listening 34.2, idle/thinking 26.7, idle/speaking 29.8, idle/error 52.4, listening/thinking 39.4, listening/speaking 43.5, listening/error 64.4, thinking/speaking 33.4, thinking/error 40.2, speaking/error 55.6
 PASS deep 987x963: the view turns when the pointer crosses the screen
 NOTE deep 987x963 pointer left against right, mean difference over her box (of 255): 34.0
 PASS deep 987x963: the answer is readable where it lands
@@ -442,7 +442,7 @@ PASS deep 1440x900: the box is wide and its text is 16px or more
 PASS deep 1440x900: nothing pokes out of the window
 PASS deep 1440x900: the window, keys and readings do not sit on each other
 PASS deep 1440x900: no words under 12px
-NOTE deep 1440x900 Ember: her picture 387x484 px, her face 205x230 px (26% of the height); draws 41, canvas 1440x900, 16-bit true, tier desk
+NOTE deep 1440x900 Ember: her picture 387x484 px, her face 205x230 px (26% of the height); draws 45, canvas 1440x900, 16-bit true, tier desk
 PASS deep 1440x900: words are 4.5:1 or better against what is behind them
 PASS deep 1440x900: no page errors
 PASS deep 1440x900: each state of hers looks different from every other
@@ -522,7 +522,7 @@ PASS deep 1728x990: the box is wide and its text is 16px or more
 PASS deep 1728x990: nothing pokes out of the window
 PASS deep 1728x990: the window, keys and readings do not sit on each other
 PASS deep 1728x990: no words under 12px
-NOTE deep 1728x990 Ember: her picture 431x540 px, her face 229x256 px (26% of the height); draws 41, canvas 1728x990, 16-bit true, tier desk
+NOTE deep 1728x990 Ember: her picture 431x540 px, her face 229x256 px (26% of the height); draws 45, canvas 1728x990, 16-bit true, tier desk
 PASS deep 1728x990: words are 4.5:1 or better against what is behind them
 PASS deep 1728x990: no page errors
 PASS deep 1920x1080: the stage draws
@@ -536,7 +536,7 @@ PASS deep 1920x1080: the box is wide and its text is 16px or more
 PASS deep 1920x1080: nothing pokes out of the window
 PASS deep 1920x1080: the window, keys and readings do not sit on each other
 PASS deep 1920x1080: no words under 12px
-NOTE deep 1920x1080 Ember: her picture 476x595 px, her face 252x283 px (26% of the height); draws 41, canvas 1920x1080, 16-bit true, tier desk
+NOTE deep 1920x1080 Ember: her picture 476x595 px, her face 252x283 px (26% of the height); draws 45, canvas 1920x1080, 16-bit true, tier desk
 PASS deep 1920x1080: words are 4.5:1 or better against what is behind them
 PASS deep 1920x1080: no page errors
 PASS deep 1280x720: the stage draws
@@ -550,7 +550,7 @@ PASS deep 1280x720: the box is wide and its text is 16px or more
 PASS deep 1280x720: nothing pokes out of the window
 PASS deep 1280x720: the window, keys and readings do not sit on each other
 PASS deep 1280x720: no words under 12px
-NOTE deep 1280x720 Ember: her picture 283x354 px, her face 150x168 px (23% of the height); draws 41, canvas 1280x720, 16-bit true, tier desk
+NOTE deep 1280x720 Ember: her picture 283x354 px, her face 150x168 px (23% of the height); draws 45, canvas 1280x720, 16-bit true, tier desk
 PASS deep 1280x720: words are 4.5:1 or better against what is behind them
 PASS deep 1280x720: no page errors
 PASS deep 390x844: the stage draws
@@ -569,7 +569,7 @@ NOTE deep 390x844 Ember: her picture 257x321 px, her face 136x152 px (18% of the
 PASS deep 390x844: words are 4.5:1 or better against what is behind them
 PASS deep 390x844: no page errors
 PASS deep 390x844: each state of hers looks different from every other
-NOTE deep 390x844 state differences (mean of 255): idle/listening 39.6, idle/thinking 29.2, idle/speaking 29.3, idle/error 59.9, listening/thinking 46.8, listening/speaking 43.8, listening/error 79.9, thinking/speaking 36.8, thinking/error 47.6, speaking/error 62.9
+NOTE deep 390x844 state differences (mean of 255): idle/listening 38.8, idle/thinking 28.3, idle/speaking 30.0, idle/error 59.9, listening/thinking 45.1, listening/speaking 43.8, listening/error 78.7, thinking/speaking 35.1, thinking/error 48.0, speaking/error 60.6
 PASS deep 390x844: the answer is readable where it lands
 PASS deep 390x844: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
 PASS deep 390x844: nothing of the page shows through the big window
@@ -680,7 +680,7 @@ PASS deep: no page errors while using it
 PASS deep: in a voice turn the stage draws at most 30 frames a second
 PASS deep: in a voice turn the page's own work for one frame stays under 50 ms
 PASS deep: in a voice turn no main-thread task runs over 50 ms
-NOTE deep pacing on the software renderer: at rest 0.3 frames a second, 4.79 ms of page work a frame (peak 3.9), long tasks none; in a voice turn 0.2 frames a second, 3.76 ms a frame (peak 1.4), long tasks none
+NOTE deep pacing on the software renderer: at rest 2.0 frames a second, 1.81 ms of page work a frame (peak 2.8), long tasks none; in a voice turn 0.5 frames a second, 1.86 ms a frame (peak 2.3), long tasks none
 PASS deep 1440x900: with nothing loaded the page says so and shows no zeros
 PASS deep 1440x900: nothing from a sample feed is shown
 PASS deep 1440x900: the empty page still has everything on screen
@@ -704,7 +704,7 @@ PASS a place can be changed by asking, and the new one draws
 PASS the place survives a reload
 PASS no errors changing places
 PASS index.html grew by 150 KB at most (it was 1,009,150 bytes)
-NOTE index.html bytes: 1045430
+NOTE index.html bytes: 1048374
 PASS throne: a computer loads at most 3.5 MB for this place
 PASS throne: a phone loads at most 1.8 MB for this place
 NOTE throne bytes: {"code":96266,"firstPaint":72960,"computer":1088410,"phone":350664}
@@ -713,11 +713,9 @@ PASS icehouse: a phone loads at most 1.8 MB for this place
 NOTE icehouse bytes: {"code":97136,"firstPaint":95848,"computer":849326,"phone":278230}
 PASS maps: a computer loads at most 3.5 MB for this place
 PASS maps: a phone loads at most 1.8 MB for this place
-NOTE maps bytes: {"code":134207,"firstPaint":117146,"computer":678760,"phone":226378}
+NOTE maps bytes: {"code":134734,"firstPaint":117146,"computer":678760,"phone":226378}
 PASS deep: a computer loads at most 3.5 MB for this place
 PASS deep: a phone loads at most 1.8 MB for this place
-NOTE deep bytes: {"code":141403,"firstPaint":164000,"computer":1441996,"phone":491848}
+NOTE deep bytes: {"code":141535,"firstPaint":178726,"computer":1441996,"phone":491848}
 
-680 of 681 passed.
-Failed:
-- maps 987x963: words are 4.5:1 or better against what is behind them
+681 of 681 passed.
