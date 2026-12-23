@@ -298,7 +298,7 @@ void main(){
 const CORN = [-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1], ATTRS = [["aA", 4], ["aB", 4], ["aC", 4], ["aD", 2]];
 const batch = (max) => ({ a: new Float32Array(max * 84), n: 0 });
 function put(b, x, y, hw, hh, turn, kind, uv, k = 1, e = 0) {
-  if ((b.n + 1) * 84 > b.a.length || k <= 0.003) return;
+  if ((b.n + 1) * 84 > b.a.length || !(k > 0.003)) return;      // nothing faint, and nothing that is not a number
   const a = b.a; let o = b.n * 84;
   for (let i = 0; i < 12; i += 2) { a[o++] = x; a[o++] = y; a[o++] = hw; a[o++] = hh; a[o++] = CORN[i]; a[o++] = CORN[i + 1]; a[o++] = turn; a[o++] = kind; a[o++] = uv[0]; a[o++] = uv[1]; a[o++] = uv[2]; a[o++] = uv[3]; a[o++] = k; a[o++] = e; }
   b.n++;
@@ -526,8 +526,9 @@ export default {
       if (!p || p.show < 0.02) continue;
       const flick = f.reduced ? 1 : 0.9 + 0.1 * noise1(f.t * 9, i) * (0.5 + 0.5 * noise1(f.t * 23, i + 9));
       const chase = f.reduced ? 0 : work * Math.max(0, Math.sin(f.t * 5.2 - i * 0.85)) ** 6;
-      const glowing = clamp((0.62 + 0.9 * p.lamp ** 0.7 + 0.5 * chase) * flick * (0.45 + 0.55 * Math.min(1, room + 0.25)) * (1 - 0.8 * clamp(f.ch.alarm)), 0, 1.3) * p.show;
-      const on = clamp((p.lamp - 0.6) / 0.3);
+      const lamp = clamp(p.lamp, 0, 1.2);      // the lamp's spring swings a little past its ends: below nothing there is no power of it
+      const glowing = clamp((0.62 + 0.9 * lamp ** 0.7 + 0.5 * chase) * flick * (0.45 + 0.55 * Math.min(1, room + 0.25)) * (1 - 0.8 * clamp(f.ch.alarm)), 0, 1.3) * p.show;
+      const on = clamp((lamp - 0.6) / 0.3);
       if (p.h > p.w * 1.6) {
         // A key that stands: a module of the console. Its tube stands on top and reaches over the console's edge; a key
         // with something behind it shows its figure in the tube (the page writes the figure, the glass here stays dark for
@@ -545,7 +546,7 @@ export default {
         continue;
       }
       const long = p.w > 150, th = Math.min(p.h - 6, 46, long ? 99 : p.w * 0.42), tw = th * 100 / 178, tx = p.x + (long ? 9 : 5) + tw / 2, ty = p.y + p.h / 2 - 1 + p.press * 1.5;
-      const dim = clamp((0.34 + 1.3 * p.lamp ** 0.7 + 0.5 * chase) * glowing / (0.62 + 0.9 * p.lamp ** 0.7 + 0.5 * chase), 0, 1.25);      // a small plate's tube says more by how bright it is
+      const dim = clamp((0.34 + 1.3 * lamp ** 0.7 + 0.5 * chase) * glowing / (0.62 + 0.9 * lamp ** 0.7 + 0.5 * chase), 0, 1.25);      // a small plate's tube says more by how bright it is
       put(B, tx, ty, tw / 2, th / 2, 0, 0, AT.tubeDark, p.show, 0);
       put(B, tx, ty, tw / 2, th / 2, 0, 3, AT.tubeDark, p.show, 1);
       put(B, tx, ty, tw / 2, th / 2, 0, 3, AT.tubeLit, Math.min(1, dim), 1);
