@@ -17,7 +17,7 @@ const E2_PLACES = [
   { id: "maps", built: false, name: "The Map Room", line: "Charts, a turning orrery and the day drawn as a course to steer." },
   { id: "deep", built: false, name: "The Deep", line: "A ship's bridge under water, with the lake pressing on one great porthole." },
   { id: "cipher", built: false, name: "The Cipher Desk", line: "A typing machine that strikes her answers onto paper, letter by letter." },
-  { id: "footlights", built: false, name: "The Footlights", line: "A stage seen from the wings, with her in the spotlight and the house dark." },
+  { id: "footlights", built: true, name: "The Footlights", line: "An old theatre seen from the wings. She stands in the limelight with the house beyond; beside you the fly wall works: sheaves, a counterweight, the winch.", bar: "#070504", fonts: "family=Alfa+Slab+One&family=Zilla+Slab:wght@600;700", hinge: "top" },
   { id: "airship", built: false, name: "The Airship Helm", line: "The one bright place: a brass helm above the clouds at sunrise." },
 ];
 /* A place may bring pieces of its own onto the page: its own file (93-place-<id>.jsx) puts a component here under
