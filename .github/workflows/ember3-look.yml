@@ -53,8 +53,6 @@ jobs:
         run: |
           set -o pipefail
           export EMBER_PLACES=${{ matrix.places }}
-          # stage one of The Silo: the owner's own window sizes and a phone. Stage two takes this line out, so every size is pictured again.
-          export EMBER_SIZES=1722x963,1728x990,1440x900,987x963,390x844
           # the checks stop themselves before the job's own limit, so a slow run still keeps its log and the pictures it took
           EMBER_SHOTS=shots timeout -k 20 34m node .devtest/ember2-check.mjs 2>&1 | tee ember2-check.log
         shell: bash

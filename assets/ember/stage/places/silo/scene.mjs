@@ -316,7 +316,7 @@ void main(){
 let S = null;
 function fresh() {
   return { mode: [1, 0, 0, 0], err: 0, level: 0.9, beam: 0.7, ready: 0, busy: 0.25, beacon: 0.6, hush: 0, who: "commander", side: [1, 0], fwd: 0, jewel: [0, 0, 0.5, 0, 0, 0.5],
-    hist: new Array(24).fill(0), histAt: 0, disk: { phase: "none", t: 0, label: 0, next: -1, pop: false, held: 0 }, led: 0, reduced: false };
+    hist: new Array(24).fill(0), histAt: 0, disk: { phase: "none", t: 0, label: 0, next: -1, pop: false, held: 0 }, led: 0, lamp: 0, reduced: false };
 }
 
 // painted steel: the unit's own pale green, as a picture that repeats; old paint is no mirror
@@ -364,10 +364,10 @@ export default {
     "reading-s": { ...steel, radius: 6, frame: 6, bevel: 3, bead: 1.6, fill: tube(0.92), shadow: { y: 5, blur: 14, a: 0.75 } },
     drawer: { ...steel, radius: 8, frame: 15, bevel: 5.5, bead: 3, rivet: { pitch: 130, r: 3.6, inset: 7.5, kind: 3 }, fill: tube(0.975, 0.8), shadow: { y: 16, blur: 44, a: 0.85 } },
     "drawer-s": { ...steel, radius: 7, frame: 9, bevel: 3.6, bead: 2, fill: tube(0.975, 0.8), shadow: { y: 10, blur: 30, a: 0.85 } },
-    key: { ...black, radius: 5, frame: 5, bevel: 3, bead: 1.5, fill: { kind: "enamel", color: [0.045, 0.055, 0.05] }, press: true, lamp: { x: 13, y: 13, r: 3.8, color: [1, 0.66, 0.16] }, shadow: { y: 3, blur: 7, a: 0.6 } },
-    "key-s": { ...black, radius: 5, frame: 4, bevel: 2.6, bead: 1.3, fill: { kind: "enamel", color: [0.045, 0.055, 0.05] }, press: true, lamp: { x: 11, r: 3.4, rh: 0.1, color: [1, 0.66, 0.16] } },
+    key: { ...steel, radius: 5, frame: 5, bevel: 3, bead: 1.5, fill: { kind: "enamel", color: [0.27, 0.39, 0.32] }, press: true, lamp: { x: 13, y: 13, r: 4.2, color: [1, 0.66, 0.16] }, shadow: { y: 3, blur: 7, a: 0.6 } },
+    "key-s": { ...steel, radius: 5, frame: 4, bevel: 2.6, bead: 1.3, fill: { kind: "enamel", color: [0.27, 0.39, 0.32] }, press: true, lamp: { x: 11, r: 3.4, rh: 0.1, color: [1, 0.66, 0.16] } },
     chip: { ...black, radius: 4, frame: 3.6, bevel: 2.4, bead: 1.1, fill: { kind: "enamel", color: [0.05, 0.065, 0.058] }, press: true },
-    go: { metal: "iron", rough: 0.4, wear: 0.7, patina: 0.2, tint: [1.1, 0.6, 0.55], radius: 7, frame: 6, bevel: 3.6, bead: 1.8, fill: { kind: "enamel", color: [0.56, 0.07, 0.05] }, press: true, shadow: { y: 3, blur: 8, a: 0.6 } },
+    go: { metal: "iron", rough: 0.4, wear: 0.7, patina: 0.2, tint: [1.1, 0.6, 0.55], radius: 7, frame: 6, bevel: 3.6, bead: 1.8, fill: { kind: "enamel", color: [1.25, 0.16, 0.1] }, press: true, shadow: { y: 3, blur: 8, a: 0.6 } },
     monitor: { ...steel, radius: 11, frame: 12, bevel: 5, bead: 3, fill: tube(0.985, 0.6), press: true, shadow: { y: 12, blur: 30, a: 0.85 } },
     "monitor-s": { ...steel, radius: 7, frame: 7, bevel: 3, bead: 2, fill: tube(0.985, 0.6), press: true, shadow: { y: 6, blur: 16, a: 0.85 } },
     board: { ...steel, radius: 6, frame: 9, bevel: 4, bead: 2.2, rivet: { pitch: 170, r: 3.2, inset: 4.6, kind: 3 }, fill: { kind: "enamel", color: [0.03, 0.036, 0.034] }, shadow: { y: 5, blur: 14, a: 0.7 } },
@@ -380,8 +380,8 @@ export default {
   stillLayout(w, h) {
     const m = 14, hang = cl(0.104 * h, 92, 104), rest = cl(0.27 * h, 228, 300), ww = Math.min(940, 0.54 * w), side = (w - ww) / 2 - m - 10;
     const P = (id, skin, x, y, pw, ph) => ({ id, skin, x, y, w: pw, h: ph });
-    return { view: [w, h], boxes: { ember: [m, m + hang + 6, w - 2 * m, h - m - rest - 4 - (m + hang + 6)], bay: [w / 2 + ww / 2 + 10, h - m - rest, side + m, rest + m] },
-      parts: [P("console", "console", -40, h - m - rest - 10, w + 80, m + rest + 50), P("bay", "bay", w / 2 + ww / 2 + 10, h - m - rest, side + m + 24, rest + m + 24)] };
+    return { view: [w, h], boxes: { ember: [m, m + hang + 6, w - 2 * m, h - m - rest - 4 - (m + hang + 6)], bay: [w / 2 + ww / 2 + 10, h - m - rest * 1.2, side + m, rest * 1.2 + m] },
+      parts: [P("console", "console", -40, h - m - rest - 10, w + 80, m + rest + 50), P("bay", "bay", w / 2 + ww / 2 + 10, h - m - rest * 1.2, side + m + 24, rest * 1.2 + m + 24)] };
   },
 
   /* What the drive is doing, for the browser check: none, in, loaded, out, take or push, how long, and which disk. */
@@ -423,7 +423,7 @@ export default {
   front(f) {
     const st = S || fresh(), bay = f.box("bay"); if (!bay) return;
     const g = f.glass, v = f.view, pic = bayMap(bay), x = bay.x + g[0], y = bay.y + g[1], tall = v.shape === "tall" || v.shape === "low";
-    const fr = tall ? 5 : 10, uPic = [pic[0] + g[0], pic[1] + g[1], pic[2], 0.7];
+    const fr = tall ? 5 : 10, uPic = [pic[0] + g[0], pic[1] + g[1], pic[2], 0.86 + 0.24 * st.lamp];
     f.custom("bay", { rect: [x + fr, y + (tall ? 0 : fr), bay.w - fr, bay.h - (tall ? fr : fr)], blend: "none", tex: { uTex: "drive" }, u: { uPic, uLed: [st.led, 0, 0, 0] } }).layer = "bay";
     const p = pose(st.disk); if (!p.disk && !p.hand) return;
     const y1 = tall ? Math.min(v.h, y + bay.h * 1.75) : Math.min(v.h, y + bay.h), x1 = Math.min(v.w, x + bay.w + 12);
@@ -496,5 +496,7 @@ export default {
     else if (d.phase === "take" && d.t >= T_TAKE) { if (d.next >= 0) { d.phase = "in"; d.label = d.next; d.next = -1; } else d.phase = "none"; d.t = 0; }
     const p = pose(d), chatter = d.phase === "loaded" && think && still ? 0.55 + 0.45 * (Math.sin(core.time * 43) * Math.sin(core.time * 17.3) > -0.2 ? 1 : 0) : 1;
     st.led += (p.led * chatter - st.led) * k(30);
+    // somebody turns the light over the drive up while there is a hand in it
+    st.lamp += ((p.hand ? 1 : d.phase === "loaded" ? 0.5 : 0) - st.lamp) * (core.reduced ? 1 : k(5));
   },
 };

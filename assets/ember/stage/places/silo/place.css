@@ -11,7 +11,8 @@
    --cam   a monitor at rest: its picture is 4:3 inside a frame of --cf (the scene's "monitor" skin), with the
            camera's tag (26 px) under it
    --big   a monitor that has come forward: 2.2 times at most, clear of the tube's ring (--st: how far the scope
-           steps aside for it in a squarer window), and ending above the text window
+           steps aside for it in a squarer window), and ending above the text window and the drive bay
+   --up    how far the drive bay stands above the console in a wide window (not while a drawer hangs over it)
    Frame widths repeat the scene's skins. Smallest words 13 px, the conversation 16 px and up. */
 
 /* ---------- the scope: its tube is the talk control ---------- */
@@ -93,7 +94,7 @@
 
 /* ---------- a computer: the rail along the top, a monitor under each end of it, the scope in the middle ---------- */
 .e2-stage[data-place="silo"]:is([data-shape="wide"],[data-shape="square"]) { --hang:clamp(92px,10.4cqh,104px); --fh:calc(100cqh - var(--dock,0px) - var(--hold) - var(--hang) - 38px); --uw:min(var(--fh) * var(--k,.86),(100cqw - 28px) / 2.1704);
-  --big:max(var(--cam),min(var(--cam) * 2.2,50cqw + var(--st,0px) - 28px - var(--uw) * .426,(var(--fh) - 38px) * 1.333)); }
+  --big:max(var(--cam),min(var(--cam) * 2.2,50cqw + var(--st,0px) - 28px - var(--uw) * .426,(var(--fh) - 38px - var(--up,0px)) * 1.333)); }
 .e2-stage[data-place="silo"]:is([data-shape="wide"],[data-shape="square"])[data-drawer="open"] { --win-h:var(--rest); --hold:var(--rest); }
 .e2-stage[data-place="silo"]:is([data-shape="wide"],[data-shape="square"])[data-drawer="open"][data-talking="true"] { --win-h:max(var(--rest),350px); --hold:max(var(--rest),350px); }
 .e2-stage[data-place="silo"]:is([data-shape="wide"],[data-shape="square"]) .e2-ember-box { left:14px; width:calc(100% - 28px); top:calc(var(--hang) + 20px); bottom:calc(var(--dock,0px) + var(--hold) + 18px); }
@@ -111,7 +112,8 @@
 .e2-stage[data-place="silo"]:is([data-shape="wide"],[data-shape="square"]) .silo-cam.r { right:14px; }
 .e2-stage[data-place="silo"]:is([data-shape="wide"],[data-shape="square"]) .silo-cam[data-fwd="true"] { --w:var(--big); }
 /* a wide window: keys and board | terminal | drive bay along the foot */
-.e2-stage[data-place="silo"][data-shape="wide"] { --rest:clamp(228px,27cqh,300px); --win-w:min(940px,54cqw); --side:calc(50cqw - var(--win-w) / 2 - 24px); --cam:clamp(196px,13cqw,236px); --rw:calc(25cqw - clamp(65px,4.5cqw,82px) - 12px); --bh:clamp(84px,9.6cqh,100px); --key-h:calc(var(--rest) / 2 - var(--bh) / 2 - 8px); }
+.e2-stage[data-place="silo"][data-shape="wide"] { --rest:clamp(228px,27cqh,300px); --win-w:min(940px,54cqw); --side:calc(50cqw - var(--win-w) / 2 - 24px); --cam:clamp(196px,13cqw,236px); --rw:calc(25cqw - clamp(65px,4.5cqw,82px) - 12px); --bh:clamp(84px,9.6cqh,100px); --key-h:calc(var(--rest) / 2 - var(--bh) / 2 - 8px); --up:calc(var(--rest) * .2); }
+.e2-stage[data-place="silo"][data-shape="wide"][data-drawer="open"] { --up:0px; }
 .e2-stage[data-place="silo"][data-shape="wide"][data-tall="true"] { --win-h:calc(100% - var(--hang) - 40px); }
 .e2-stage[data-place="silo"][data-shape="wide"] .e2-col.l { width:calc(var(--rw) * 2 + 10px); }
 .e2-stage[data-place="silo"][data-shape="wide"] .e2-col.r { width:var(--rw); }
@@ -122,7 +124,7 @@
 .e2-stage[data-place="silo"][data-shape="wide"] .e2-key .full { display:none; }
 .e2-stage[data-place="silo"][data-shape="wide"] .e2-key .short { display:inline; }
 .e2-stage[data-place="silo"][data-shape="wide"] .silo-board { left:14px; width:var(--side); height:var(--bh); bottom:calc(var(--key-h) * 2 + 30px); }
-.e2-stage[data-place="silo"][data-shape="wide"] .silo-bay { left:calc(50% + var(--win-w) / 2 + 10px); right:0; top:calc(100% - var(--rest) - 14px); bottom:0; }
+.e2-stage[data-place="silo"][data-shape="wide"] .silo-bay { left:calc(50% + var(--win-w) / 2 + 10px); right:0; top:calc(100% - var(--rest) - 14px - var(--up)); bottom:0; }
 @container (max-width:1560px) { .e2-stage[data-place="silo"][data-shape="wide"] :is(.e2-hint,.silo-board small) { display:none; } .e2-stage[data-place="silo"][data-shape="wide"] .silo-board b { grid-column:1 / -1; } }
 /* a squarer window: four readings in the rail, the terminal beside the board and the bay, the keys in one row */
 .e2-stage[data-place="silo"][data-shape="square"] { --k:.78; --st:65px; --bw:clamp(230px,27cqw,300px); --win-w:calc(100cqw - var(--bw) - 24px); --cam:clamp(150px,18cqw,190px); }
