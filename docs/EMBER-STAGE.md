@@ -359,6 +359,9 @@ What `build(f)` gets:
   heat, eyes and mouth channels rise.
 - `f.sprite({ tex, rect, uv, turn, tint, alpha, add, depth })` a flat piece; `f.custom(prog, { rect, u, tex, blend })`
   a rectangle drawn with one of the place's own programs.
+- `f.part(id)` a piece of the page's furniture by its `data-stage-id`: `{ x, y, w, h, show }` as measured, or null. A scene
+  uses it to draw machinery that belongs to a piece (a sweep inside a round glass, pipes to a frame). Add `f.glass`
+  to stay with it, and fade with `show`.
 - `f.box(name)` a measured box (it glides with a spring when the page moves it, which is how she steps aside),
   `f.view` (`w`, `h`, `shape`), `f.t`, `f.tier` (`desk` or `phone`), `f.shift(depth)`, `f.cam`, `f.pose`.
 - `f.ch` her channels, each 0 to 1 and each with mass: `heat`, `eye`, `work`, `lean`, `alarm`, `voice`, `hear`,

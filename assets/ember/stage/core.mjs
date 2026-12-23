@@ -242,6 +242,8 @@ export function createCore(scene, opts = {}) {
       items, view, t: time, ch: Object.fromEntries(Object.entries(ch).map(([n, v]) => [n, typeof v === "number" ? v : v.x])), cam: { x: cam.x.x, y: cam.y.x }, pose, phase, tier, quality, reduced,
       shift, box: core.box, glass: shift(par.glass ?? 1).map((v) => clamp(v, -glassMax, glassMax)), k,
       push(it) { items.push(it); return it; },
+      /* a piece of the page's furniture by its data-stage-id, as measured: its box, and how much of it shows (0 when a drawer covers it) */
+      part(id) { const s = parts.get(id); return s && !s.p.hidden ? { x: s.p.x, y: s.p.y, w: s.p.w, h: s.p.h, show: clamp(s.show.x) } : null; },
       /* a picture that covers a rectangle. focus = the point of the picture kept in view when it is cropped */
       plate({ tex, size, rect = [0, 0, view.w, view.h], focus = [0.5, 0.5], depth = 0.3, zoom = 1.05, gain = 1, tint = [1, 1, 1], soft = 0, light = 0.5, fade = [0, 0, 0, 0], fog = null, haze = null, alpha = 1, clear = false, flip = false }) {
         const [rx, ry, rw, rh] = rect, ia = size[0] / size[1], ra = rw / rh;
