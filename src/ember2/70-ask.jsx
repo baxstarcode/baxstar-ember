@@ -35,9 +35,16 @@ function E2Window({ host, shape, tall, setTall, open }) {
   const s = useE2(e2Settings), [deep, setDeep] = useState(false), box = useRef(null), thread = useRef(null), pinned = useRef(true);
   const size = e2Clamp(s.textSize ?? 1, 0, 3), msgs = host.chatMsgs, tail = msgs.at(-1), v = host.voice, small = shape === "tall" || shape === "low";
   const m = e2MinutesNow(+host.now), hello = m < 300 ? "Still up." : m < 720 ? "Good morning." : m < 1020 ? "Good afternoon." : "Good evening.";
-  // The newest words stay in view unless he has scrolled up to read.
-  const seen = () => { const t = thread.current; if (t) pinned.current = t.scrollHeight - t.scrollTop - t.clientHeight < 90; };
-  useEffect(() => { const t = thread.current; if (t && pinned.current) t.scrollTop = msgs.length || v.open ? t.scrollHeight : 0; }, [msgs.length, tail?.content, v.phraseKey, v.draft, v.open, tall, shape]);
+  // A typed question lands with its answer's first line in view, and a long answer stays there to be read from the top.
+  // In a voice turn the newest words stay in view. Either way, once he has scrolled somewhere himself it is left alone.
+  const aim = useRef(0);
+  const seen = () => { const t = thread.current; if (t) pinned.current = Math.abs(t.scrollTop - aim.current) < 60 || t.scrollHeight - t.scrollTop - t.clientHeight < 60; };
+  useEffect(() => {
+    const t = thread.current; if (!t || !pinned.current) return;
+    const end = t.scrollHeight - t.clientHeight, asked = [...t.querySelectorAll(".e2-asked")].at(-1);
+    aim.current = !msgs.length && !v.open ? 0 : v.open || host.chatError || !asked ? end : Math.min(end, asked.getBoundingClientRect().top - t.getBoundingClientRect().top + t.scrollTop - 8);
+    t.scrollTop = aim.current;
+  }, [msgs.length, tail?.content, v.phraseKey, v.draft, v.open, host.chatError, tall, shape]);
   const send = () => { const q = host.command.trim(); if (!q || host.thinking || !host.chatReady) return; pinned.current = true; host.sendCommand(undefined, deep ? { deep: true } : undefined); setDeep(false); };
   // "/" or simply typing puts the cursor in the box.
   useEffect(() => {

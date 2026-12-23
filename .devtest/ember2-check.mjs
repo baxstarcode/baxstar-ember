@@ -277,6 +277,7 @@ try {
         // a conversation in the window
         await page.locator("#e2-box").fill("Is 8 inches enough for a side-by-side?"); await page.keyboard.press("Enter");
         await page.locator(".e2-answer table").waitFor(); await calm(page);
+        check(`${place} ${sz.name}: a typed answer lands with its first line in view`, await page.evaluate(() => { const t = document.querySelector(".e2-thread").getBoundingClientRect(), p = document.querySelector(".e2-answer p").getBoundingClientRect(); return p.top >= t.top - 2 && p.top < t.bottom - 16; }));
         const lowChat = (await contrast(page, sz, [".e2-answer p", ".e2-answer li", ".e2-asked p", ".e2-answer td", ".e2-answer h3"])).filter((w) => w.ratio < 4.5);
         check(`${place} ${sz.name}: the answer is readable where it lands`, !lowChat.length, lowChat.slice(0, 4).map((w) => `${w.sel} "${w.text}" ${w.ratio.toFixed(2)}`).join(" | "));
         const chat = await resting(page), fa = await face(page, place);
