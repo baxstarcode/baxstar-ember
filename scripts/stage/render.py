@@ -162,7 +162,8 @@ def draw(frame, out):
         def font(size, kind):
             key = (round(size), kind)
             if key not in fonts:
-                for path in ({"b": "/usr/share/fonts/opentype/inter/Inter-SemiBold.otf", "d": "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf"}.get(kind, "/usr/share/fonts/opentype/inter/Inter-Regular.otf"), "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"):
+                first = kind if "/" in kind else {"b": "/usr/share/fonts/opentype/inter/Inter-SemiBold.otf", "d": "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf"}.get(kind, "/usr/share/fonts/opentype/inter/Inter-Regular.otf")      # a label may name a font file
+                for path in (first, "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"):
                     try:
                         fonts[key] = ImageFont.truetype(path, max(6, round(size)))
                         break
@@ -170,20 +171,42 @@ def draw(frame, out):
                         continue
             return fonts[key]
 
+        def tile_of(lab, k):
+            """One label as a small picture at k px for a page px: words (letter-spaced if it asks), or a plain rounded box of the page.
+            Returns the picture and where its corner lies from the label's own point, in page px."""
+            col = tuple(lab.get("color", [243, 233, 216])) + (int(255 * lab.get("a", 1)),)
+            if lab.get("box"):
+                bw, bh, br = lab["box"]
+                t = Image.new("RGBA", (round(bw * k) + 4, round(bh * k) + 4), (0, 0, 0, 0))
+                ImageDraw.Draw(t).rounded_rectangle((2, 2, 2 + bw * k, 2 + bh * k), radius=br * k, fill=tuple(lab.get("fill", [0, 0, 0, 200])), outline=tuple(lab["edge"]) if lab.get("edge") else None, width=max(1, round(k)))
+                return t, -2 / k, -2 / k
+            f = font(lab.get("size", 16) * k, lab.get("font", ""))
+            text, track = lab["text"], lab.get("track", 0) * k
+            widths = [f.getlength(c) for c in text] if track else []
+            total = sum(widths) + track * max(0, len(text) - 1) if track else f.getlength(text)
+            asc, desc = f.getmetrics()
+            t = Image.new("RGBA", (int(total) + 12, asc + desc + 8), (0, 0, 0, 0))
+            dd, x = ImageDraw.Draw(t), 6.0
+            if track:
+                for c, cw in zip(text, widths):
+                    dd.text((x, 4), c, font=f, fill=col, anchor="la")
+                    x += cw + track
+            else:
+                dd.text((6, 4), text, font=f, fill=col, anchor="la")
+            ox = {"l": 0.0, "m": -total / 2, "r": -total}[lab.get("anchor", "la")[0]]
+            return t, (ox - 6) / k, -4 / k
+
         mats, where = frame.get("mats") or {}, {p["id"]: p for p in frame.get("parts") or frame["layout"].get("parts", [])}
         for lab in frame["layout"].get("labels", []):
-            col = tuple(lab.get("color", [243, 233, 216])) + (int(255 * lab.get("a", 1)),)
             M, part = mats.get(lab.get("part")), where.get(lab.get("part"))
             if M is None or part is None:
-                d.text(((lab["x"] + gx) * s, (lab["y"] + gy) * s), lab["text"], font=font(lab.get("size", 16) * s, lab.get("font", "")), fill=col, anchor=lab.get("anchor", "la"))
+                tile, ox, oy = tile_of(lab, s)
+                im.paste(tile, (round((lab["x"] + gx + ox) * s), round((lab["y"] + gy + oy) * s)), tile)
                 continue
             # words on a piece that stands at an angle: drawn flat at twice the size, then set into the piece's own plane
             k = 2 * s
-            f2 = font(lab.get("size", 16) * k, lab.get("font", ""))
-            l, t, r, b = f2.getbbox(lab["text"], anchor=lab.get("anchor", "la"))
-            tile = Image.new("RGBA", (r - l + 8, b - t + 8), (0, 0, 0, 0))
-            ImageDraw.Draw(tile).text((4 - l, 4 - t), lab["text"], font=f2, fill=col, anchor=lab.get("anchor", "la"))
-            x0, y0 = lab["x"] - part["x"] + (l - 4) / k, lab["y"] - part["y"] + (t - 4) / k
+            tile, ox, oy = tile_of(lab, k)
+            x0, y0 = lab["x"] - part["x"] + ox, lab["y"] - part["y"] + oy
             quad = []
             for cx, cy in ((x0, y0), (x0 + tile.width / k, y0), (x0 + tile.width / k, y0 + tile.height / k), (x0, y0 + tile.height / k)):
                 w = M[3] * cx + M[7] * cy + M[15]
