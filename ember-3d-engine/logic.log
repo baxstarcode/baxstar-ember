@@ -2,175 +2,175 @@ TAP version 13
 # Subtest: classic/index.html is Ember 1.0 plus a base tag and a tab back
 ok 1 - classic/index.html is Ember 1.0 plus a base tag and a tab back
   ---
-  duration_ms: 6.840866
+  duration_ms: 6.125968
   type: 'test'
   ...
 # Subtest: it is deployed
 ok 2 - it is deployed
   ---
-  duration_ms: 0.224382
+  duration_ms: 0.207013
   type: 'test'
   ...
 # Subtest: plain-English times
 ok 3 - plain-English times
   ---
-  duration_ms: 23.198596
+  duration_ms: 20.884558
   type: 'test'
   ...
 # Subtest: times and dates people really type
 ok 4 - times and dates people really type
   ---
-  duration_ms: 6.605388
+  duration_ms: 6.172133
   type: 'test'
   ...
 # Subtest: a brain dump is sorted into areas, plans and to-dos
 ok 5 - a brain dump is sorted into areas, plans and to-dos
   ---
-  duration_ms: 1.010905
+  duration_ms: 0.911274
   type: 'test'
   ...
 # Subtest: sun, ice and weekly levels
 ok 6 - sun, ice and weekly levels
   ---
-  duration_ms: 1.479277
+  duration_ms: 1.447041
   type: 'test'
   ...
 # Subtest: two devices merge without losing a line
 ok 7 - two devices merge without losing a line
   ---
-  duration_ms: 0.792723
+  duration_ms: 0.699955
   type: 'test'
   ...
 # Subtest: a damaged saved board still opens
 ok 8 - a damaged saved board still opens
   ---
-  duration_ms: 0.966299
+  duration_ms: 0.880119
   type: 'test'
   ...
 # Subtest: a heavy year of use fits the sync limit
 ok 9 - a heavy year of use fits the sync limit
   ---
-  duration_ms: 4.330083
+  duration_ms: 3.95753
   type: 'test'
   ...
 # Subtest: instant commands do what they say
 ok 10 - instant commands do what they say
   ---
-  duration_ms: 23.703302
+  duration_ms: 23.43004
   type: 'test'
   ...
 # Subtest: anything else goes to the model
 ok 11 - anything else goes to the model
   ---
-  duration_ms: 2.540977
+  duration_ms: 2.209046
   type: 'test'
   ...
 # Subtest: questions that look like commands go to the model
 ok 12 - questions that look like commands go to the model
   ---
-  duration_ms: 6.974083
+  duration_ms: 6.607219
   type: 'test'
   ...
 # Subtest: ice is never called safe on a guess
 ok 13 - ice is never called safe on a guess
   ---
-  duration_ms: 1.062872
+  duration_ms: 0.939205
   type: 'test'
   ...
 # Subtest: timers hear hours and bare numbers
 ok 14 - timers hear hours and bare numbers
   ---
-  duration_ms: 0.433992
+  duration_ms: 0.37893
   type: 'test'
   ...
 # Subtest: a dry run answers yes or no and changes nothing
 ok 15 - a dry run answers yes or no and changes nothing
   ---
-  duration_ms: 0.760114
+  duration_ms: 0.752079
   type: 'test'
   ...
 # Subtest: the model can only add harmless things, and only from the end of a reply
 ok 16 - the model can only add harmless things, and only from the end of a reply
   ---
-  duration_ms: 2.65754
+  duration_ms: 2.771914
   type: 'test'
   ...
 # Subtest: undo covers a whole dump, a tick and a deletion
 ok 17 - undo covers a whole dump, a tick and a deletion
   ---
-  duration_ms: 1.278711
+  duration_ms: 1.126427
   type: 'test'
   ...
 # Subtest: undo takes back one change and leaves the other device's work alone
 ok 18 - undo takes back one change and leaves the other device's work alone
   ---
-  duration_ms: 1.418638
+  duration_ms: 1.273111
   type: 'test'
   ...
 # Subtest: goal steps from both devices are kept, and an undone one stays gone
 ok 19 - goal steps from both devices are kept, and an undone one stays gone
   ---
-  duration_ms: 0.668339
+  duration_ms: 0.645313
   type: 'test'
   ...
 # Subtest: a full or blocked browser store is said out loud and loses nothing
 ok 20 - a full or blocked browser store is said out loud and loses nothing
   ---
-  duration_ms: 1.347293
+  duration_ms: 1.17163
   type: 'test'
   ...
 # Subtest: nothing on the list drops out of sight when two devices fill the top 3
 ok 21 - nothing on the list drops out of sight when two devices fill the top 3
   ---
-  duration_ms: 0.97386
+  duration_ms: 0.874754
   type: 'test'
   ...
 # Subtest: a saved copy brings back what was removed, and keeps newer edits
 ok 22 - a saved copy brings back what was removed, and keeps newer edits
   ---
-  duration_ms: 0.862786
+  duration_ms: 0.807627
   type: 'test'
   ...
 # Subtest: sync sends a change made while it was busy, and says why it stops
 ok 23 - sync sends a change made while it was busy, and says why it stops
   ---
-  duration_ms: 15.580475
+  duration_ms: 10.132684
   type: 'test'
   ...
 # Subtest: Google Calendar link and phone numbers
 ok 24 - Google Calendar link and phone numbers
   ---
-  duration_ms: 0.664783
+  duration_ms: 0.759202
   type: 'test'
   ...
 # Subtest: every place keeps its words readable
 ok 25 - every place keeps its words readable
   ---
-  duration_ms: 1.381243
+  duration_ms: 1.7655
   type: 'test'
   ...
 # Subtest: needs you puts people first and never offers a reply to a machine
 ok 26 - needs you puts people first and never offers a reply to a machine
   ---
-  duration_ms: 2.033757
+  duration_ms: 2.349594
   type: 'test'
   ...
 # Subtest: a voice turn never draws more than 30 frames a second, whatever the screen
 ok 27 - a voice turn never draws more than 30 frames a second, whatever the screen
   ---
-  duration_ms: 9.236759
+  duration_ms: 8.712657
   type: 'test'
   ...
 # Subtest: the engine and the page agree on the shape of a window
 ok 28 - the engine and the page agree on the shape of a window
   ---
-  duration_ms: 0.398039
+  duration_ms: 0.42462
   type: 'test'
   ...
 # Subtest: every built place says where her face is, and her button covers the same box as her picture
 ok 29 - every built place says where her face is, and her button covers the same box as her picture
   ---
-  duration_ms: 6.221189
+  duration_ms: 5.77807
   type: 'test'
   ...
 1..29
@@ -181,4 +181,4 @@ ok 29 - every built place says where her face is, and her button covers the same
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 178.631405
+# duration_ms 163.521197
