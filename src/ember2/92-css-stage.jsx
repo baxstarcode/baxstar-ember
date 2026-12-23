@@ -281,7 +281,7 @@ html[data-e2="icehouse"] { --e-body:"Zilla Slab",Georgia,"Times New Roman",serif
 .e2-stage[data-place="icehouse"][data-shape="square"][data-drawer="open"] .e2-ember-box { left:8%; }
 .e2-stage[data-place="icehouse"][data-shape="square"] .e2-drawer { bottom:calc(var(--m) + var(--dock) + var(--hold) + 12px); }
 /* a phone upright: the stove's body fills the top. On its side: the whole stove on the left */
-.e2-stage[data-place="icehouse"][data-shape="tall"] { --hero-k:1.6667; --hero-up:.17; --hero-cx:.5; }
+.e2-stage[data-place="icehouse"][data-shape="tall"] { --hero-k:2.5; --hero-up:.305; --hero-cx:.5; }
 `;
 
 // Every later place keeps its own stylesheet in its own file, 93-place-<id>.jsx, which adds itself here.

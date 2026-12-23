@@ -115,20 +115,39 @@ builder's bet.
   to make room.
 - **Square.** The stove right of center, the readings across the top, the logbook full width, keys under it. The
   shutter covers the left of the window and the stove moves over a little.
-- **Tall.** The stove's body in front of the window, readings, logbook, keys.
+- **Tall.** Her face fills the top of the screen (two and a half times the box's height of stove, so the skull is
+  about four tenths of a phone's width), the stove around it; readings, logbook, keys.
 - **Ember.** Right. **Text window.** Bottom left: the logbook, paper lit by a lantern, dark ink. It is the one
   bright surface in a dark room.
-- **What moves.** Idle: the fire flickers behind her teeth, mist rises off the open water, light crawls in the
-  hole, the lights drift in the window, ice dust hangs in the air. Listening: the fire drops, her lenses blaze, the
-  northern lights brighten. Thinking: the lights quicken, the mist rises faster. Speaking: fire and sparks pulse
-  with the syllables. Error: the fire goes out, the lantern gutters, the sky turns rose.
+- **What works at rest.** On the shelf under the window a brass skeleton clock: at each beat (one a second) its
+  anchor and crutch rock over and the escape wheel goes on by half a tooth, behind the frame. Beside it a
+  barograph: the chart drum goes round under the pen, the brass clip of the chart coming round with it. On the
+  wall the needle of the stove's gauge and the thread of the thermometer. On the stove's flank two hand wheels
+  that hunt a few degrees. At her feet the gear of the tip-up reel, creeping as the line settles. With them, as
+  before: the fire behind her teeth, mist off the open water, light crawling in the hole, the northern lights,
+  ice dust in the lantern's light.
+- **Her states are the whole cabin's.** Listening: the lantern and the room go down and blue, the sky comes up,
+  the fire drops, her lenses blaze, the clock slows to half and the reel stands. Thinking: the reel runs, the drum
+  and the clock go at more than twice their pace, the hand wheels open the draught and steam wisps from a stem,
+  the lights in the window quicken, the mist rises faster, the gauge climbs. Speaking: the room warms, fire and
+  sparks pulse with the syllables, the gauge's needle rides high and quivers. Error: the fire goes out, the
+  lantern gutters, the sky turns rose, the room goes cold and dim, the clock and the reel stop and the needle
+  falls to its pin.
 - **Light.** Three sources that disagree on purpose: orange fire, turquoise water, a warm lantern on the paper,
   under a cold green sky.
 - **Type.** A typewriter face (Special Elite) for labels, a slab serif (Zilla Slab) for reading.
 - **Rests on.** Owner likes ice fishing. *Guess*: that a quiet cabin is the right opposite to the furnace hall.
 - **Made of.** Cabin plate, stove with a transparent background, fire edit, depth edit. A mask of the window glass
   is cut from the plate by colour in `scripts/stage/bake_icehouse.py`; two small shaders of the place's own draw
-  the moving lights and the water.
+  the moving lights and the water. The clock and the barograph come from one more generated sheet
+  (`scripts/stage/bake_icehouse_props.py`): the escape wheel is rebuilt whole from the two sectors of it that
+  nothing covers (one spoke with its rim, one tooth), the anchor and crutch are lifted off as steel, and the frame
+  is left without them, so the three are drawn as layers that move on their own. The same bake takes the painted
+  needle off the wall gauge. The shelf things are drawn in the cabin picture's own pixels by the place's `props`
+  program, so they sit in it and drift with it. The stove has a program of its own (the engine's hero program with
+  `turned()` in place of `spin()`): the hand wheels and the reel's gear are seen from the side, so they turn in
+  ovals fitted to the picture; the gear's teeth are never taken from more than one tooth away, its spokes pass
+  over whatever shows between them, and what the upright hides is taken from the next spoke round.
 
 ### 3. The Valve Room `valves`
 - **The place.** A recording room built into a tube amplifier: walls of glowing valves, meters, patch cords.
