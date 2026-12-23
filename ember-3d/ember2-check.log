@@ -1,196 +1,186 @@
 build: wrote index.html — self-contained, no CDN
   react + react-dom  139.2KB  (inlined, was fetched from unpkg)
-  compiled app       831.6KB  (was 822.4KB of JSX compiled in-browser)
+  compiled app       827.2KB  (was 824.0KB of JSX compiled in-browser)
   tailwind css       12.7KB
-  total              985.4KB
-PASS calls and email load by themselves
-PASS the day mixes his plans with Google Calendar in order
-PASS the top line is the next thing
-PASS the brain dump previews how it will sort
-PASS sorting empties the box and says what it did
-PASS the board survives a reload
-PASS the last sync shows while the new one loads
-PASS ticking a to-do lights its channel
-PASS undo brings it back
-PASS a small step counts toward the goal
-PASS a reply is drafted in place and nothing is sent
-PASS clearing a call takes it off Today
-PASS the focus timer shows on every room
-PASS the timer follows him
-PASS a typed plan lands on its day
-PASS the week loads from Google Calendar
-PASS Add to Google opens a filled-in event
-PASS Escape closes a sheet
-PASS a goal can be added
-PASS break it down sets the next step and keeps the rest
-PASS an answer has its lead line, bullets, heading and table
-PASS a command is answered without the model
-PASS a past chat opens again
-PASS a look applies at once
-PASS the original Ember is in the picker
-PASS the look survives a reload
-PASS the console is still whole
-PASS and leads back to Today
-PASS no page errors while using it
-PASS Ember opens on Today in the Foundry look
-PASS starter goals say they are examples
-PASS nothing from the console's sample feed is shown
-PASS unloaded feeds say so
-PASS no errors with every service down
-PASS the voice panel exists once
-PASS the orb starts a conversation
-PASS the same player moves with him between rooms
-PASS voice controls stay on screen
-PASS no page errors in voice
-PASS foundry phone today: nothing runs off the side
-PASS foundry phone today: text and targets are big enough
-PASS chart phone today: nothing runs off the side
-PASS chart phone today: text and targets are big enough
-PASS board phone today: nothing runs off the side
-PASS board phone today: text and targets are big enough
-PASS noon phone today: nothing runs off the side
-PASS noon phone today: text and targets are big enough
-PASS night phone today: nothing runs off the side
-PASS night phone today: text and targets are big enough
-PASS noon phone week: nothing runs off the side
-PASS noon phone week: text and targets are big enough
-PASS board phone week: nothing runs off the side
-PASS board phone week: text and targets are big enough
-PASS foundry phone week: nothing runs off the side
-PASS foundry phone week: text and targets are big enough
-PASS night phone week: nothing runs off the side
-PASS night phone week: text and targets are big enough
-PASS chart phone week: nothing runs off the side
-PASS chart phone week: text and targets are big enough
-PASS noon phone goals: nothing runs off the side
-PASS noon phone goals: text and targets are big enough
-PASS night phone goals: nothing runs off the side
-PASS night phone goals: text and targets are big enough
-PASS chart phone goals: nothing runs off the side
-PASS chart phone goals: text and targets are big enough
-PASS board phone goals: nothing runs off the side
-PASS board phone goals: text and targets are big enough
-PASS foundry phone goals: nothing runs off the side
-PASS foundry phone goals: text and targets are big enough
-PASS noon phone ask: nothing runs off the side
-PASS noon phone ask: text and targets are big enough
-PASS night phone ask: nothing runs off the side
-PASS night phone ask: text and targets are big enough
-PASS chart phone ask: nothing runs off the side
-PASS chart phone ask: text and targets are big enough
-PASS board phone ask: nothing runs off the side
-PASS board phone ask: text and targets are big enough
-PASS foundry phone ask: nothing runs off the side
-PASS foundry phone ask: text and targets are big enough
-PASS noon phone picker: nothing runs off the side
-PASS noon phone picker: text and targets are big enough
-PASS night phone picker: nothing runs off the side
-PASS night phone picker: text and targets are big enough
-PASS board phone picker: nothing runs off the side
-PASS board phone picker: text and targets are big enough
-PASS chart phone picker: nothing runs off the side
-PASS chart phone picker: text and targets are big enough
-PASS foundry phone picker: nothing runs off the side
-PASS foundry phone picker: text and targets are big enough
-PASS noon phone: no page errors
-PASS night phone: no page errors
-PASS board phone: no page errors
-PASS chart phone settings: nothing runs off the side
-PASS chart phone settings: text and targets are big enough
-PASS foundry phone settings: nothing runs off the side
-PASS foundry phone settings: text and targets are big enough
-PASS chart phone Reply helper: nothing runs off the side
-PASS chart phone Reply helper: text and targets are big enough
-PASS foundry phone Reply helper: nothing runs off the side
-PASS foundry phone Reply helper: text and targets are big enough
-PASS chart phone Class kit: nothing runs off the side
-PASS chart phone Class kit: text and targets are big enough
-PASS foundry phone Class kit: nothing runs off the side
-PASS foundry phone Class kit: text and targets are big enough
-PASS chart phone Ice check: nothing runs off the side
-PASS chart phone Ice check: text and targets are big enough
-PASS foundry phone Ice check: nothing runs off the side
-PASS foundry phone Ice check: text and targets are big enough
-PASS chart phone Focus timer: nothing runs off the side
-PASS chart phone Focus timer: text and targets are big enough
-PASS foundry phone Focus timer: nothing runs off the side
-PASS foundry phone Focus timer: text and targets are big enough
-PASS chart phone: no page errors
-PASS foundry phone: no page errors
-PASS foundry desktop today: nothing runs off the side
-PASS foundry desktop today: text and targets are big enough
-PASS night desktop today: nothing runs off the side
-PASS night desktop today: text and targets are big enough
-PASS board desktop today: nothing runs off the side
-PASS board desktop today: text and targets are big enough
-PASS noon desktop today: nothing runs off the side
-PASS noon desktop today: text and targets are big enough
-PASS chart desktop today: nothing runs off the side
-PASS chart desktop today: text and targets are big enough
-PASS foundry desktop week: nothing runs off the side
-PASS foundry desktop week: text and targets are big enough
-PASS night desktop week: nothing runs off the side
-PASS night desktop week: text and targets are big enough
-PASS board desktop week: nothing runs off the side
-PASS board desktop week: text and targets are big enough
-PASS chart desktop week: nothing runs off the side
-PASS chart desktop week: text and targets are big enough
-PASS noon desktop week: nothing runs off the side
-PASS noon desktop week: text and targets are big enough
-PASS foundry desktop goals: nothing runs off the side
-PASS foundry desktop goals: text and targets are big enough
-PASS night desktop goals: nothing runs off the side
-PASS night desktop goals: text and targets are big enough
-PASS board desktop goals: nothing runs off the side
-PASS board desktop goals: text and targets are big enough
-PASS chart desktop goals: nothing runs off the side
-PASS chart desktop goals: text and targets are big enough
-PASS noon desktop goals: nothing runs off the side
-PASS noon desktop goals: text and targets are big enough
-PASS foundry desktop ask: nothing runs off the side
-PASS foundry desktop ask: text and targets are big enough
-PASS night desktop ask: nothing runs off the side
-PASS night desktop ask: text and targets are big enough
-PASS board desktop ask: nothing runs off the side
-PASS board desktop ask: text and targets are big enough
-PASS chart desktop ask: nothing runs off the side
-PASS chart desktop ask: text and targets are big enough
-PASS noon desktop ask: nothing runs off the side
-PASS noon desktop ask: text and targets are big enough
-PASS foundry desktop picker: nothing runs off the side
-PASS foundry desktop picker: text and targets are big enough
-PASS night desktop picker: nothing runs off the side
-PASS night desktop picker: text and targets are big enough
-PASS night desktop: no page errors
-PASS board desktop picker: nothing runs off the side
-PASS board desktop picker: text and targets are big enough
-PASS board desktop: no page errors
-PASS chart desktop picker: nothing runs off the side
-PASS chart desktop picker: text and targets are big enough
-PASS noon desktop picker: nothing runs off the side
-PASS noon desktop picker: text and targets are big enough
-PASS noon desktop: no page errors
-PASS chart desktop settings: nothing runs off the side
-PASS chart desktop settings: text and targets are big enough
-PASS foundry desktop settings: nothing runs off the side
-PASS foundry desktop settings: text and targets are big enough
-PASS chart desktop Reply helper: nothing runs off the side
-PASS chart desktop Reply helper: text and targets are big enough
-PASS chart desktop Class kit: nothing runs off the side
-PASS chart desktop Class kit: text and targets are big enough
-PASS foundry desktop Reply helper: nothing runs off the side
-PASS foundry desktop Reply helper: text and targets are big enough
-PASS chart desktop Ice check: nothing runs off the side
-PASS chart desktop Ice check: text and targets are big enough
-PASS foundry desktop Class kit: nothing runs off the side
-PASS foundry desktop Class kit: text and targets are big enough
-PASS chart desktop Focus timer: nothing runs off the side
-PASS chart desktop Focus timer: text and targets are big enough
-PASS chart desktop: no page errors
-PASS foundry desktop Ice check: nothing runs off the side
-PASS foundry desktop Ice check: text and targets are big enough
-PASS foundry desktop Focus timer: nothing runs off the side
-PASS foundry desktop Focus timer: text and targets are big enough
-PASS foundry desktop: no page errors
+  total              981.1KB
+PASS throne 987x963: the stage draws
+PASS throne 987x963: no shader or draw errors
+PASS throne 987x963: the page does not scroll
+PASS throne 987x963: Ember, the text box, send, the three readings and the frame controls are all on screen
+FAIL throne 987x963: the keys are on screen :: 10 e2-key k-day,e2-key k-needs,e2-key k-todo,e2-key k-goals,e2-key k-week,e2-key k-mix
+PASS throne 987x963: exactly one open text box
+PASS throne 987x963: the box is wide and its text is 16px or more
+FAIL throne 987x963: nothing pokes out of the window :: e2-glass, e2-ember-box, e2-dock b, e2-key k-mix
+FAIL throne 987x963: the window, keys and readings do not sit on each other :: keys A over keys B
+PASS throne 987x963: no words under 12px
+NOTE throne 987x963 Ember: 526x657 px, 68% of the height; draws 66, canvas 987x963, 16-bit true, tier desk
+FAIL throne 987x963: words are 4.5:1 or better against what is behind them :: .e2-win .e2-try p "Good morning." 4.01 | .e2-ember-say "Tap her to talk" 1.05
+PASS throne 987x963: no page errors
+PASS throne 987x963: each state of hers looks different from every other
+NOTE throne 987x963 state differences (mean of 255): idle/listening 13.2, idle/thinking 15.3, idle/speaking 18.7, idle/error 15.6, listening/thinking 16.2, listening/speaking 20.4, listening/error 15.6, thinking/speaking 13.3, thinking/error 13.9, speaking/error 15.9
+FAIL throne 987x963: the answer is readable where it lands :: .e2-answer li "Snowmobile or small ATV: 5" 4.43 | .e2-asked p "Is 8 inches enough for a s" 3.98
+PASS throne 987x963: with an answer showing, Ember and the box are still on screen and nothing scrolls the page
+FAIL throne at 987x963 ran to the end :: locator.click: Timeout 15000ms exceeded. / Call log: /   - waiting for locator('.e2-key.k-day') /     - locator resolved to <button type="button" data-stage-lamp="0" class="e2-key k-day" data-stage-part="key" aria-expanded="false" data-stage-id="key-day">…</button> /   - attempting click action /     2 × waiting for element to be visible, enabled and stable
+PASS throne 1440x900: the stage draws
+PASS throne 1440x900: no shader or draw errors
+PASS throne 1440x900: the page does not scroll
+PASS throne 1440x900: Ember, the text box, send, the three readings and the frame controls are all on screen
+FAIL throne 1440x900: the keys are on screen :: 10 e2-key k-day,e2-key k-needs,e2-key k-todo,e2-key k-goals,e2-key k-week,e2-key k-mix,e2-key k-counts,e2-key k-outside,e2-key k-kit,e2-key k-more
+PASS throne 1440x900: exactly one open text box
+PASS throne 1440x900: the box is wide and its text is 16px or more
+FAIL throne 1440x900: nothing pokes out of the window :: e2-glass, e2-dock b, e2-key k-mix, e2-key k-counts, e2-key k-outside, e2-key k-kit
+FAIL throne 1440x900: the window, keys and readings do not sit on each other :: keys A over keys B
+PASS throne 1440x900: no words under 12px
+NOTE throne 1440x900 Ember: 496x620 px, 69% of the height; draws 66, canvas 1440x900, 16-bit true, tier desk
+FAIL throne 1440x900: words are 4.5:1 or better against what is behind them :: .e2-box "" 3.86 | .e2-win .e2-try p "Good morning." 2.54 | .e2-ember-say "Tap her to talk" 1.04
+PASS throne 1440x900: no page errors
+PASS throne 1440x900: each state of hers looks different from every other
+NOTE throne 1440x900 state differences (mean of 255): idle/listening 11.3, idle/thinking 13.4, idle/speaking 17.3, idle/error 13.8, listening/thinking 14.7, listening/speaking 19.8, listening/error 14.4, thinking/speaking 11.5, thinking/error 12.8, speaking/error 16.0
+FAIL throne 1440x900: the answer is readable where it lands :: .e2-answer li "Snowmobile or small ATV: 5" 2.61 | .e2-asked p "Is 8 inches enough for a s" 1.74 | .e2-answer h3 "Before you drive out" 3.76
+PASS throne 1440x900: with an answer showing, Ember and the box are still on screen and nothing scrolls the page
+FAIL throne at 1440x900 ran to the end :: locator.click: Timeout 15000ms exceeded. / Call log: /   - waiting for locator('.e2-key.k-day') /     - locator resolved to <button type="button" data-stage-lamp="0" class="e2-key k-day" data-stage-part="key" aria-expanded="false" data-stage-id="key-day">…</button> /   - attempting click action /     2 × waiting for element to be visible, enabled and stable
+PASS throne 1728x990: the stage draws
+PASS throne 1728x990: no shader or draw errors
+PASS throne 1728x990: the page does not scroll
+PASS throne 1728x990: Ember, the text box, send, the three readings and the frame controls are all on screen
+FAIL throne 1728x990: the keys are on screen :: 10 e2-key k-day,e2-key k-needs,e2-key k-todo,e2-key k-goals,e2-key k-week,e2-key k-mix,e2-key k-counts,e2-key k-outside,e2-key k-kit,e2-key k-more
+PASS throne 1728x990: exactly one open text box
+PASS throne 1728x990: the box is wide and its text is 16px or more
+FAIL throne 1728x990: nothing pokes out of the window :: e2-glass, e2-dock b, e2-key k-mix, e2-key k-counts, e2-key k-outside, e2-key k-kit
+FAIL throne 1728x990: the window, keys and readings do not sit on each other :: keys A over keys B
+PASS throne 1728x990: no words under 12px
+NOTE throne 1728x990 Ember: 548x685 px, 69% of the height; draws 66, canvas 1728x990, 16-bit true, tier desk
+FAIL throne 1728x990: words are 4.5:1 or better against what is behind them :: .e2-ember-say "Tap her to talk" 0.98
+PASS throne 1728x990: no page errors
+PASS throne 1920x1080: the stage draws
+PASS throne 1920x1080: no shader or draw errors
+PASS throne 1920x1080: the page does not scroll
+PASS throne 1920x1080: Ember, the text box, send, the three readings and the frame controls are all on screen
+FAIL throne 1920x1080: the keys are on screen :: 10 e2-key k-day,e2-key k-needs,e2-key k-todo,e2-key k-goals,e2-key k-week,e2-key k-mix,e2-key k-counts,e2-key k-outside,e2-key k-kit,e2-key k-more
+PASS throne 1920x1080: exactly one open text box
+PASS throne 1920x1080: the box is wide and its text is 16px or more
+FAIL throne 1920x1080: nothing pokes out of the window :: e2-glass, e2-dock b, e2-key k-mix, e2-key k-counts, e2-key k-outside, e2-key k-kit
+FAIL throne 1920x1080: the window, keys and readings do not sit on each other :: keys A over keys B
+PASS throne 1920x1080: no words under 12px
+NOTE throne 1920x1080 Ember: 604x756 px, 70% of the height; draws 66, canvas 1920x1080, 16-bit true, tier desk
+FAIL throne 1920x1080: words are 4.5:1 or better against what is behind them :: .e2-ember-say "Tap her to talk" 1.07
+PASS throne 1920x1080: no page errors
+PASS throne 1280x720: the stage draws
+PASS throne 1280x720: no shader or draw errors
+PASS throne 1280x720: the page does not scroll
+PASS throne 1280x720: Ember, the text box, send, the three readings and the frame controls are all on screen
+FAIL throne 1280x720: the keys are on screen :: 10 e2-key k-day,e2-key k-needs,e2-key k-todo,e2-key k-goals,e2-key k-week,e2-key k-mix,e2-key k-counts,e2-key k-outside,e2-key k-kit,e2-key k-more
+PASS throne 1280x720: exactly one open text box
+PASS throne 1280x720: the box is wide and its text is 16px or more
+FAIL throne 1280x720: nothing pokes out of the window :: e2-glass, e2-dock b, e2-key k-mix, e2-key k-counts, e2-key k-outside, e2-key k-kit
+FAIL throne 1280x720: the window, keys and readings do not sit on each other :: keys A over keys B
+PASS throne 1280x720: no words under 12px
+NOTE throne 1280x720 Ember: 392x491 px, 68% of the height; draws 66, canvas 1280x720, 16-bit true, tier desk
+FAIL throne 1280x720: words are 4.5:1 or better against what is behind them :: .e2-win .e2-try p "Type below, or tap her and" 1.49 | .e2-ember-say "Tap her to talk" 1.01
+PASS throne 1280x720: no page errors
+PASS throne 390x844: the stage draws
+PASS throne 390x844: no shader or draw errors
+PASS throne 390x844: the page does not scroll
+PASS throne 390x844: Ember, the text box, send, the three readings and the frame controls are all on screen
+FAIL throne 390x844: the keys are on screen :: 5 e2-key k-day,e2-key k-more
+PASS throne 390x844: exactly one open text box
+PASS throne 390x844: the box is wide and its text is 16px or more
+FAIL throne 390x844: nothing pokes out of the window :: e2-glass, e2-ember-box, e2-dock b, e2-key k-more
+FAIL throne 390x844: the window, keys and readings do not sit on each other :: keys A over keys B
+PASS throne 390x844: no words under 12px
+FAIL throne 390x844: every target is at least 40px :: SELECT 81x14, SELECT 104x14
+NOTE throne 390x844 Ember: 271x339 px, 40% of the height; draws 46, canvas 780x1688, 16-bit true, tier phone
+FAIL throne 390x844: words are 4.5:1 or better against what is behind them :: .e2-box "" 4.39 | .e2-ember-say "Tap her to talk" 0.90
+PASS throne 390x844: no page errors
+FAIL throne 390x844: each state of hers looks different from every other :: idle/listening NaN, idle/thinking NaN, idle/speaking NaN, idle/error NaN, listening/thinking NaN, listening/speaking NaN, listening/error NaN, thinking/speaking NaN, thinking/error NaN, speaking/error NaN
+NOTE throne 390x844 state differences (mean of 255): idle/listening NaN, idle/thinking NaN, idle/speaking NaN, idle/error NaN, listening/thinking NaN, listening/speaking NaN, listening/error NaN, thinking/speaking NaN, thinking/error NaN, speaking/error NaN
+PASS throne 390x844: the answer is readable where it lands
+PASS throne 390x844: with an answer showing, Ember and the box are still on screen and nothing scrolls the page
+FAIL throne at 390x844 ran to the end :: locator.click: Timeout 15000ms exceeded. / Call log: /   - waiting for locator('.e2-key.k-day') /     - locator resolved to <button type="button" data-stage-lamp="0" class="e2-key k-day" data-stage-part="key" aria-expanded="false" data-stage-id="key-day">…</button> /   - attempting click action /     2 × waiting for element to be visible, enabled and stable
+PASS throne 430x932: the stage draws
+PASS throne 430x932: no shader or draw errors
+PASS throne 430x932: the page does not scroll
+FAIL throne 430x932: Ember, the text box, send, the three readings and the frame controls are all on screen :: {"missing":[],"cut":["ember"],"covered":[]}
+FAIL throne 430x932: the keys are on screen :: 5 e2-key k-day,e2-key k-more
+PASS throne 430x932: exactly one open text box
+PASS throne 430x932: the box is wide and its text is 16px or more
+FAIL throne 430x932: nothing pokes out of the window :: e2-glass, e2-ember-box, e2-dock b, e2-key k-more
+FAIL throne 430x932: the window, keys and readings do not sit on each other :: keys A over keys B
+PASS throne 430x932: no words under 12px
+FAIL throne 430x932: every target is at least 40px :: SELECT 81x14, SELECT 104x14
+NOTE throne 430x932 Ember: 300x375 px, 40% of the height; draws 46, canvas 860x1864, 16-bit true, tier phone
+FAIL throne 430x932: words are 4.5:1 or better against what is behind them :: .e2-ember-say "Tap her to talk" 0.91
+PASS throne 430x932: no page errors
+PASS throne 844x390: the stage draws
+PASS throne 844x390: no shader or draw errors
+PASS throne 844x390: the page does not scroll
+FAIL throne 844x390: Ember, the text box, send, the three readings and the frame controls are all on screen :: {"missing":[],"cut":["ember"],"covered":[]}
+FAIL throne 844x390: the keys are on screen :: 5 e2-key k-more
+PASS throne 844x390: exactly one open text box
+PASS throne 844x390: the box is wide and its text is 16px or more
+FAIL throne 844x390: nothing pokes out of the window :: e2-glass, e2-ember-box, e2-dock b, e2-key k-more
+PASS throne 844x390: the window, keys and readings do not sit on each other
+PASS throne 844x390: no words under 12px
+FAIL throne 844x390: every target is at least 40px :: SELECT 81x14, SELECT 104x14
+NOTE throne 844x390 Ember: 330x413 px, 100% of the height; draws 50, canvas 1688x780, 16-bit true, tier phone
+FAIL throne 844x390: words are 4.5:1 or better against what is behind them :: .e2-box "" 4.40 | .e2-ember-say "Tap her to talk" 0.82
+PASS throne 844x390: no page errors
+FAIL throne: using it ran to the end :: locator.waitFor: Timeout 15000ms exceeded. / Call log: /   - waiting for locator('.r-needs').filter({ hasText: 'Sam' }) to be visible / 
+PASS throne 1440x900: with nothing loaded the page says so and shows no zeros
+PASS throne 1440x900: nothing from a sample feed is shown
+PASS throne 1440x900: the empty page still has everything on screen
+PASS throne 1440x900: no errors with every service down
+FAIL throne: empty, full and still ran to the end :: locator.waitFor: Timeout 30000ms exceeded. / Call log: /   - waiting for locator('.r-needs').filter({ hasText: 'Sam' }) to be visible / 
+PASS a saved old look falls back to the flagship
+PASS index.html grew by 150 KB at most (it was 1,009,150 bytes)
+NOTE index.html bytes: 1004671
+PASS throne: a computer loads at most 3.5 MB for this place
+PASS throne: a phone loads at most 1.8 MB for this place
+NOTE throne bytes: {"code":85981,"firstPaint":110978,"computer":1092824,"phone":353890}
 
-189/189 checks passed
+77 of 121 passed.
+Failed:
+- throne 987x963: the keys are on screen
+- throne 987x963: nothing pokes out of the window
+- throne 987x963: the window, keys and readings do not sit on each other
+- throne 987x963: words are 4.5:1 or better against what is behind them
+- throne 987x963: the answer is readable where it lands
+- throne at 987x963 ran to the end
+- throne 1440x900: the keys are on screen
+- throne 1440x900: nothing pokes out of the window
+- throne 1440x900: the window, keys and readings do not sit on each other
+- throne 1440x900: words are 4.5:1 or better against what is behind them
+- throne 1440x900: the answer is readable where it lands
+- throne at 1440x900 ran to the end
+- throne 1728x990: the keys are on screen
+- throne 1728x990: nothing pokes out of the window
+- throne 1728x990: the window, keys and readings do not sit on each other
+- throne 1728x990: words are 4.5:1 or better against what is behind them
+- throne 1920x1080: the keys are on screen
+- throne 1920x1080: nothing pokes out of the window
+- throne 1920x1080: the window, keys and readings do not sit on each other
+- throne 1920x1080: words are 4.5:1 or better against what is behind them
+- throne 1280x720: the keys are on screen
+- throne 1280x720: nothing pokes out of the window
+- throne 1280x720: the window, keys and readings do not sit on each other
+- throne 1280x720: words are 4.5:1 or better against what is behind them
+- throne 390x844: the keys are on screen
+- throne 390x844: nothing pokes out of the window
+- throne 390x844: the window, keys and readings do not sit on each other
+- throne 390x844: every target is at least 40px
+- throne 390x844: words are 4.5:1 or better against what is behind them
+- throne 390x844: each state of hers looks different from every other
+- throne at 390x844 ran to the end
+- throne 430x932: Ember, the text box, send, the three readings and the frame controls are all on screen
+- throne 430x932: the keys are on screen
+- throne 430x932: nothing pokes out of the window
+- throne 430x932: the window, keys and readings do not sit on each other
+- throne 430x932: every target is at least 40px
+- throne 430x932: words are 4.5:1 or better against what is behind them
+- throne 844x390: Ember, the text box, send, the three readings and the frame controls are all on screen
+- throne 844x390: the keys are on screen
+- throne 844x390: nothing pokes out of the window
+- throne 844x390: every target is at least 40px
+- throne 844x390: words are 4.5:1 or better against what is behind them
+- throne: using it ran to the end
+- throne: empty, full and still ran to the end

@@ -683,6 +683,29 @@ if ("serviceWorker" in navigator) {
     const d = String(s || "").replace(/\D/g, "");
     return d.length === 10 ? "+1" + d : d.length === 11 && d[0] === "1" ? "+" + d : null;
   };
+  const E2_NOREPLY = /(?:^|[^a-z])(?:no|do)[-_. ]?(?:not[-_. ]?)?reply|mailer-daemon|postmaster|^bounces?(?:$|[+.\-])|^notif(?:y|ications?)$|^alerts?$|^auto(?:mated|confirm)?$/i;
+  const E2_BULK_LOCAL = /^(?:news(?:letter)?s?|marketing|promos?|promotions?|deals?|offers?|sales?|rewards?|updates?|digest|store|shop|team|hello|hi|info|e?mail|orders?|receipts?|billing|accounts?|service|members?|club|community|events?|welcome|announce(?:ments?)?)$/i;
+  const E2_BULK_NAME = /\b(?:newsletter|rewards?|deals?|outfitters?|superstore|marketing|promotions?|weekly ad|daily digest)\b|\.com\b/i;
+  const E2_PROMO = /\d{1,2}\s?% off|\bsave (?:up to )?\$?\d|\bcoupon|\bpromo code|free shipping|limited[- ]time|last chance|ends (?:tonight|today|soon)|clearance|black friday|cyber monday|new arrivals|back in stock|shop now|unsubscribe|\bnewsletter\b|weekly (?:ad|digest)|order confirm|has shipped|out for delivery|your (?:receipt|statement) (?:is|from)|verify your email|password reset|security alert/i;
+  const E2_PERSONAL_MAIL = /@(?:gmail|googlemail|yahoo|outlook|hotmail|icloud|me|mac|aol|live|msn|proton|protonmail|pm|fastmail|comcast|charter|att|verizon)\.[a-z.]+$/i;
+  function e2NeedKind(type, x) {
+    const from = String((x == null ? void 0 : x.from) || ""), addr = (from.match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/) || [""])[0].toLowerCase();
+    const local = addr.split("@")[0], name = from.replace(/<[^>]*>/g, " ").replace(addr, " ").replace(/["']/g, "").trim();
+    if (type === "call") return /\bspam\b|\bscam\b|telemarket|robo ?call|potential fraud/i.test(`${from} ${(x == null ? void 0 : x.note) || ""}`) ? "robot" : "person";
+    if (E2_NOREPLY.test(local) || E2_NOREPLY.test(name)) return "robot";
+    const personal = E2_PERSONAL_MAIL.test(addr);
+    if (!personal && (E2_BULK_LOCAL.test(local) || E2_BULK_NAME.test(name) || E2_PROMO.test(String((x == null ? void 0 : x.subject) || "")))) return "ad";
+    return "person";
+  }
+  function e2NeedsSplit(list) {
+    const people = [], others = [];
+    for (const n of Array.isArray(list) ? list : []) {
+      if (!n || !n.x) continue;
+      const kind = e2NeedKind(n.type, n.x), row = { ...n, kind, reply: kind === "person" };
+      (kind === "person" ? people : others).push(row);
+    }
+    return { people, others };
+  }
   const E2_BOARD_KEY = "ember2-board";
   const E2_SETTINGS_KEY = "ember2-settings";
   const E2_TIMER_KEY = "ember2-timer";
@@ -1106,8 +1129,8 @@ if ("serviceWorker" in navigator) {
     return e2Sync;
   }
   const e2Live = { host: null };
-  const E2_SKIN_NAMES = { foundry: /^(?:foundry|steampunk|brass)$/, chart: /^(?:lake )?chart$/, board: /^(?:sound ?board|mixing board)$/, noon: /^(?:high )?noon$|^sunlight$|^bright$/, night: /^night(?: ?drive)?$|^dark$/ };
-  const E2_SKIN_WORDS = "foundry|steampunk|brass|lake chart|chart|sound ?board|mixing board|high noon|noon|sunlight|bright|night ?drive|night|dark";
+  const E2_PLACE_NAMES = { throne: /^(?:the )?(?:furnace )?throne(?: room)?$|^(?:the )?furnace$|^foundry$|^brass$|^steampunk$/, icehouse: /^(?:the )?ice ?(?:house|shack|cabin|shanty)$|^(?:the )?fish ?house$/, valves: /^(?:the )?valve room$|^(?:the )?amp room$/, train: /^(?:the )?night train$|^(?:the )?locomotive$/, clock: /^(?:the )?clock tower$/, maps: /^(?:the )?map room$|^(?:the )?orrery$/, deep: /^the deep$|^(?:the )?submarine$/, cipher: /^(?:the )?cipher desk$/, footlights: /^(?:the )?footlights$|^(?:the )?theat(?:er|re)$/, airship: /^(?:the )?airship(?: helm)?$/ };
+  const E2_PLACE_WORDS = "furnace throne|throne room|throne|furnace|foundry|brass|steampunk|ice ?house|ice shack|ice cabin|ice shanty|fish ?house|valve room|amp room|night train|locomotive|clock tower|map room|orrery|the deep|submarine|cipher desk|footlights|theater|theatre|airship helm|airship";
   const E2_NUM = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, fifteen: 15, twenty: 20, "twenty five": 25, thirty: 30, "forty five": 45, sixty: 60 };
   const e2Num = (s) => {
     var _a;
@@ -1224,12 +1247,14 @@ if ("serviceWorker" in navigator) {
       return /rise|come up/.test(m[0]) ? `Sunrise${tomorrow ? " tomorrow" : ""} is ${at(s.rise)}.` : `Sunset${tomorrow ? " tomorrow" : ""} is ${at(s.set)}.`;
     }],
     // Looks and rooms
-    [new RegExp(`^(?:(?:switch|change)(?: the| my)?(?: skin| look| theme)? (?:to|into)|go(?: to| into)?|turn(?: to| on)?|try)(?: the)? (${E2_SKIN_WORDS})(?: (?:skin|look|theme|mode))?$|^use (?:the )?(${E2_SKIN_WORDS}) (?:skin|look|theme|mode)$`), (m, dry) => {
-      const say = (m[1] || m[2] || "").toLowerCase(), key = Object.keys(E2_SKIN_NAMES).find((k) => E2_SKIN_NAMES[k].test(say));
-      if (!key) return null;
+    [new RegExp(`^(?:(?:switch|change)(?: the| my)?(?: skin| look| theme| place)? (?:to|into)|go(?: to| into)?|turn(?: to| on)?|try|take me to)(?: the)? (${E2_PLACE_WORDS})(?: (?:skin|look|theme|mode|place))?$|^use (?:the )?(${E2_PLACE_WORDS}) (?:skin|look|theme|mode|place)$`), (m, dry) => {
+      const say = (m[1] || m[2] || "").toLowerCase(), key = Object.keys(E2_PLACE_NAMES).find((k) => E2_PLACE_NAMES[k].test(say) || E2_PLACE_NAMES[k].test("the " + say));
+      const place = E2_PLACES.find((x) => x.id === key);
+      if (!place) return null;
       if (dry) return "ok";
-      e2SetSkin(key);
-      return `${E2_SKINS.find((x) => x.id === key).name} it is.`;
+      if (!place.built) return `${place.name} is not built yet. You are still in the same place.`;
+      e2SetPlace(key);
+      return `${place.name} it is.`;
     }],
     [/^(?:open|show(?: me)?|go to)(?: my| the)? (today|week|goals?|chat|past chats|caption studio|captions|console|mission control|google drive|drive|fareharbor|quo|wix|github)$/, (m) => {
       const h = e2Live.host, to = m[1];
@@ -1580,7 +1605,12 @@ Leave the last HH:MM out if there is no end time. At most 6 lines. These save on
     const r = 20, c = 2 * Math.PI * r, p = e2Clamp(part, 0, 1);
     return /* @__PURE__ */ React.createElement("span", { className: "e2-ring", style: { width: size, height: size } }, /* @__PURE__ */ React.createElement("svg", { viewBox: "0 0 48 48", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("circle", { cx: "24", cy: "24", r, className: "bed" }), /* @__PURE__ */ React.createElement("circle", { cx: "24", cy: "24", r, className: "arc", strokeDasharray: `${c * p} ${c}`, transform: "rotate(-90 24 24)" })), /* @__PURE__ */ React.createElement("b", null, children));
   }
-  function E2Sheet({ title, onClose, children, wide = false }) {
+  const E2Inline = React.createContext(false);
+  function E2Sheet(props) {
+    if (!React.useContext(E2Inline)) return /* @__PURE__ */ React.createElement(E2SheetModal, { ...props });
+    return /* @__PURE__ */ React.createElement(E2Inline.Provider, { value: false }, /* @__PURE__ */ React.createElement("div", { className: "e2-inline", role: "group", "aria-label": props.title }, props.children));
+  }
+  function E2SheetModal({ title, onClose, children, wide = false }) {
     const box = useRef(null), close = useRef(onClose);
     close.current = onClose;
     useEffect(() => {
@@ -1681,36 +1711,28 @@ Leave the last HH:MM out if there is no end time. At most 6 lines. These save on
       setJob((j) => ({ ...j, busy: false }));
     }, set: (text) => setJob({ busy: false, text, error: "" }), clear: () => setJob({ busy: false, text: "", error: "" }) };
   }
-  const E2_SKINS = [
-    { id: "foundry", name: "Foundry", line: "Brass, iron and a live furnace. The Ember you know, rebuilt around the new rooms.", bar: "#0c0805", fonts: "" },
-    { id: "chart", name: "Lake Chart", line: "Chart paper, water blue and magenta. Your day drawn as a course to steer.", bar: "#efe4c8", light: true, fonts: "family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Barlow:wght@400;500;600;700" },
-    { id: "board", name: "Soundboard", line: "Graphite, tape labels and meters. Every part of your work gets a fader.", bar: "#191a1d", fonts: "family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=Permanent+Marker" },
-    { id: "noon", name: "High Noon", line: "White, black and safety orange in very large type. Made for glare on the ice.", bar: "#ffffff", light: true, fonts: "family=Archivo:wdth,wght@75..125,400..900" },
-    { id: "night", name: "Night Drive", line: "True black, amber and red, with numerals you can read from the driver\u2019s seat.", bar: "#000000", fonts: "family=Saira+Extra+Condensed:wght@500;600;700;800&family=Saira:wght@400;500;600" }
+  const E2_PLACES = [
+    { id: "throne", built: true, name: "The Furnace Throne", line: "A brass skull the size of a building with a furnace in her chest, enthroned in a foundry hall. Center stage, the text window under her.", bar: "#0a0705", fonts: "" },
+    { id: "icehouse", built: false, name: "The Ice House", line: "A fish house at night. She is the stove, the window shows the northern lights, and you write in the logbook by lantern.", bar: "#080d12", fonts: "family=Special+Elite&family=Zilla+Slab:wght@400;500;600;700" },
+    { id: "valves", built: false, name: "The Valve Room", line: "A studio of glowing tubes and meters where your mix is a row of real faders." },
+    { id: "train", built: false, name: "The Night Train", line: "A locomotive cab at speed, the firebox door open and the dark going by." },
+    { id: "clock", built: false, name: "The Clock Tower", line: "Behind the great dial, among the wheels that turn it." },
+    { id: "maps", built: false, name: "The Map Room", line: "Charts, a turning orrery and the day drawn as a course to steer." },
+    { id: "deep", built: false, name: "The Deep", line: "A ship's bridge under water, with the lake pressing on one great porthole." },
+    { id: "cipher", built: false, name: "The Cipher Desk", line: "A typing machine that strikes her answers onto paper, letter by letter." },
+    { id: "footlights", built: false, name: "The Footlights", line: "A stage seen from the wings, with her in the spotlight and the house dark." },
+    { id: "airship", built: false, name: "The Airship Helm", line: "The one bright place: a brass helm above the clouds at sunrise." }
   ];
-  const E2_PHONE = ["hero", "dump", "top", "step", "plan", "needs", "out", "counts", "mix", "kit", "list", "line"];
-  const E2_MIDDLE = [["1fr", [["hero"]]], ["1fr 1fr", [["dump", "top", "step", "list"], ["plan", "needs", "out", "line"]]], ["1fr", [["mix"]]], ["1fr 1.4fr", [["counts"], ["kit"]]]];
-  const E2_WIDE = {
-    foundry: [["1fr 1.22fr 1fr", [["top", "step", "list", "line"], ["hero", "dump", "needs"], ["plan", "out", "counts"]]], ["1.35fr 1fr", [["mix"], ["kit"]]]],
-    chart: [["1fr", [["hero"]]], ["1.35fr 1fr 1fr", [["plan", "needs"], ["step", "top", "list"], ["dump", "out", "counts", "line"]]], ["1fr 1.35fr", [["kit"], ["mix"]]]],
-    board: [["340px 1fr", [["hero"], ["mix"]]], ["1fr 1fr 1fr", [["top", "step", "counts"], ["dump", "plan", "list"], ["needs", "out", "line"]]], ["1fr", [["kit"]]]],
-    noon: [["1fr", [["hero"]]], ["1fr 1fr", [["top", "dump", "step", "counts", "list"], ["plan", "needs", "out", "line"]]], ["1.5fr 1fr", [["mix"], ["kit"]]]],
-    night: [["1fr", [["hero"]]], ["1.2fr 1fr 1fr 1fr", [["plan"], ["top"], ["step"], ["out"]]], ["1.2fr 1fr 1fr", [["needs"], ["dump", "list", "line"], ["mix", "counts"]]], ["1fr", [["kit"]]]]
-  };
-  const e2Skin = (id) => E2_SKINS.find((s) => s.id === id) || E2_SKINS[0];
-  function e2SetSkin(id) {
-    e2Settings.set((s) => ({ ...s, skin: e2Skin(id).id, autoSkin: false }));
+  const E2_STAGE_BASE = `${typeof window !== "undefined" && window.EMBER_ASSET_ROOT || "assets/ember"}/stage/`;
+  const e2Place = (id) => E2_PLACES.find((p) => p.id === id && p.built) || E2_PLACES[0];
+  function e2SetPlace(id) {
+    e2Settings.set((s) => ({ ...s, skin: e2Place(id).id, autoSkin: false }));
   }
-  function e2SkinNow(settings, t = Date.now()) {
-    if (!settings.autoSkin) return e2Skin(settings.skin);
-    const sun = e2Sun(e2DayKey(t));
-    return e2Skin(!sun || t > sun.rise && t < sun.set ? settings.daySkin || "noon" : settings.nightSkin || "night");
-  }
-  function useE2Skin(settings, now) {
-    const skin = e2SkinNow(settings, +now);
+  function useE2Place(settings) {
+    const place = e2Place(typeof window !== "undefined" && window.__EMBER_PLACE || settings.skin);
     useEffect(() => {
       const root = document.documentElement;
-      root.dataset.e2 = skin.id;
+      root.dataset.e2 = place.id;
       let meta = document.querySelector('meta[name="theme-color"]');
       const was = meta == null ? void 0 : meta.content;
       if (!meta) {
@@ -1718,45 +1740,155 @@ Leave the last HH:MM out if there is no end time. At most 6 lines. These save on
         meta.name = "theme-color";
         document.head.appendChild(meta);
       }
-      meta.content = skin.bar;
-      if (skin.fonts && !document.querySelector(`link[data-e2-font="${skin.id}"]`)) {
+      meta.content = place.bar;
+      if (place.fonts && !document.querySelector(`link[data-e2-font="${place.id}"]`)) {
         const link = document.createElement("link");
-        Object.assign(link, { rel: "stylesheet", href: `https://fonts.googleapis.com/css2?${skin.fonts}&display=swap` });
-        link.dataset.e2Font = skin.id;
+        Object.assign(link, { rel: "stylesheet", href: `https://fonts.googleapis.com/css2?${place.fonts}&display=swap` });
+        link.dataset.e2Font = place.id;
         document.head.appendChild(link);
       }
       return () => {
         delete root.dataset.e2;
         if (was) meta.content = was;
       };
-    }, [skin.id]);
-    return skin;
+    }, [place.id]);
+    return place;
   }
   const e2Phase = (v) => v.phase === "playing" ? "speaking" : ["starting", "listening"].includes(v.phase) ? "listening" : v.busy ? "thinking" : v.conversation ? "open" : "idle";
-  const E2_ORB_SAY = { speaking: "Interrupt Ember", listening: "Stop listening", thinking: "Stop Ember", open: "Stop the conversation", idle: "Talk to Ember" };
-  function E2OrbArt({ skin }) {
-    if (skin === "chart") return /* @__PURE__ */ React.createElement("svg", { viewBox: "0 0 200 200", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("circle", { cx: "100", cy: "100", r: "96", className: "o-land" }), /* @__PURE__ */ React.createElement("circle", { cx: "100", cy: "100", r: "88", className: "o-water" }), /* @__PURE__ */ React.createElement("circle", { cx: "100", cy: "100", r: "78", className: "o-line" }), /* @__PURE__ */ React.createElement("g", { className: "o-ticks" }, Array.from({ length: 72 }, (_, i) => /* @__PURE__ */ React.createElement("path", { key: i, d: `M100 ${i % 9 ? 13 : 13}V${i % 9 ? i % 3 ? 18 : 21 : 27}`, transform: `rotate(${i * 5} 100 100)` }))), /* @__PURE__ */ React.createElement("g", { className: "o-rose" }, /* @__PURE__ */ React.createElement("path", { d: "M100 34 108 92 100 100zM166 100 108 108 100 100zM100 166 92 108 100 100zM34 100 92 92 100 100z", className: "o-dark" }), /* @__PURE__ */ React.createElement("path", { d: "M100 34 92 92 100 100zM166 100 108 92 100 100zM100 166 108 108 100 100zM34 100 92 108 100 100z", className: "o-pale" })), /* @__PURE__ */ React.createElement("g", { className: "o-needle" }, /* @__PURE__ */ React.createElement("path", { d: "M100 44 105 100 95 100z" }), /* @__PURE__ */ React.createElement("path", { d: "M100 156 105 100 95 100z", className: "o-tail" })), /* @__PURE__ */ React.createElement("circle", { cx: "100", cy: "100", r: "6", className: "o-hub" }));
-    if (skin === "board") return /* @__PURE__ */ React.createElement("svg", { viewBox: "0 0 220 160", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("rect", { x: "3", y: "3", width: "214", height: "154", rx: "10", className: "o-case" }), /* @__PURE__ */ React.createElement("rect", { x: "14", y: "14", width: "192", height: "104", rx: "4", className: "o-face" }), /* @__PURE__ */ React.createElement("path", { d: "M38 92A92 92 0 0 1 148 56", className: "o-arc" }), /* @__PURE__ */ React.createElement("path", { d: "M148 56A92 92 0 0 1 184 90", className: "o-red" }), /* @__PURE__ */ React.createElement("g", { className: "o-ticks" }, [-52, -40, -28, -16, -4, 8, 20, 32, 44, 52].map((a, i) => /* @__PURE__ */ React.createElement("path", { key: a, d: `M110 ${i > 5 ? 30 : 33}V42`, className: i > 5 ? "hot" : "", transform: `rotate(${a} 110 132)` }))), /* @__PURE__ */ React.createElement("text", { x: "110", y: "82", textAnchor: "middle" }, "VU"), /* @__PURE__ */ React.createElement("path", { d: "M110 104V38", className: "o-pin" }), /* @__PURE__ */ React.createElement("rect", { x: "14", y: "104", width: "192", height: "14", className: "o-lip" }), /* @__PURE__ */ React.createElement("circle", { cx: "34", cy: "137", r: "8", className: "o-lamp" }), /* @__PURE__ */ React.createElement("text", { x: "50", y: "142", className: "o-word" }, "TALK"), /* @__PURE__ */ React.createElement("g", { className: "o-screws" }, /* @__PURE__ */ React.createElement("circle", { cx: "190", cy: "137", r: "6" }), /* @__PURE__ */ React.createElement("path", { d: "M186 137h8" })));
-    if (skin === "noon") return /* @__PURE__ */ React.createElement("svg", { viewBox: "0 0 200 200", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("circle", { cx: "100", cy: "100", r: "98", className: "o-disc" }), /* @__PURE__ */ React.createElement("circle", { cx: "100", cy: "100", r: "82", className: "o-sweep", pathLength: "100", transform: "rotate(-90 100 100)" }), /* @__PURE__ */ React.createElement("g", { className: "o-bars" }, [-44, -22, 0, 22, 44].map((x, i) => /* @__PURE__ */ React.createElement("rect", { key: x, x: 94 + x, y: "62", width: "12", height: "76", rx: "0", style: { "--i": i } }))));
-    if (skin === "night") return /* @__PURE__ */ React.createElement("svg", { viewBox: "0 26 320 134", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("defs", null, /* @__PURE__ */ React.createElement("linearGradient", { id: "e2nd", x1: "0", y1: "0", x2: "0", y2: "1" }, /* @__PURE__ */ React.createElement("stop", { offset: "0", stopColor: "#ffc53d" }), /* @__PURE__ */ React.createElement("stop", { offset: ".55", stopColor: "#ff6a1f" }), /* @__PURE__ */ React.createElement("stop", { offset: "1", stopColor: "#d4160b" })), /* @__PURE__ */ React.createElement("clipPath", { id: "e2nc" }, /* @__PURE__ */ React.createElement("rect", { width: "320", height: "112" }))), /* @__PURE__ */ React.createElement("g", { clipPath: "url(#e2nc)" }, /* @__PURE__ */ React.createElement("circle", { cx: "160", cy: "112", r: "78", fill: "url(#e2nd)", className: "o-sun" }), /* @__PURE__ */ React.createElement("g", { className: "o-cut" }, [52, 66, 79, 91, 102].map((y, i) => /* @__PURE__ */ React.createElement("rect", { key: y, x: "70", y, width: "180", height: 2 + i * 1.2 })))), /* @__PURE__ */ React.createElement("path", { d: "M0 112H320", className: "o-horizon" }), /* @__PURE__ */ React.createElement("g", { className: "o-road" }, /* @__PURE__ */ React.createElement("path", { d: "M160 112 60 170M160 112 260 170" }), /* @__PURE__ */ React.createElement("path", { d: "M160 116V170", className: "o-dash" })));
-    return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("i", { className: "o-core" }), /* @__PURE__ */ React.createElement("i", { className: "o-heat" }), /* @__PURE__ */ React.createElement("img", { src: `${ASSETS}/raster/reactor-bezel@2x.webp`, alt: "" }));
+  const E2_ORB_SAY = { speaking: "Interrupt Ember", listening: "Stop listening", thinking: "Stop Ember", open: "Stop the conversation", idle: "Talk to Ember", error: "Talk to Ember" };
+  const E2_STATE_SAY = { speaking: "Speaking. Tap to cut in", listening: "Listening", thinking: "Thinking", open: "Your turn", idle: "Tap her to talk", error: "That did not work. Tap to try again" };
+  function e2PhaseNow(host) {
+    const v = host.voice, p = e2Phase(v);
+    if (p !== "idle") return p;
+    if (host.thinking) return "thinking";
+    return host.chatError || /could not|couldn.t|failed|blocked|denied|not allowed|no microphone/i.test(v.open ? v.note || "" : "") ? "error" : "idle";
   }
-  function E2Orb({ host, skin, small = false, tab = true }) {
-    const v = host.voice, phase = e2Phase(v);
-    return /* @__PURE__ */ React.createElement("button", { type: "button", className: `e2-orb ${small ? "small" : ""}`, "data-phase": phase, "data-voice-phase": v.phase, "aria-label": E2_ORB_SAY[phase], "aria-pressed": v.conversation, tabIndex: tab ? 0 : -1, onClick: v.mouth }, small && skin !== "foundry" ? /* @__PURE__ */ React.createElement("span", { className: "e2-orb-dot" }, /* @__PURE__ */ React.createElement(E2Icon, { n: phase === "idle" ? "mic" : "stop", size: 26 })) : /* @__PURE__ */ React.createElement(E2OrbArt, { skin }));
+  const e2ShapeOf = (w, h) => h < 520 && w > h ? "low" : w / h < 0.8 ? "tall" : w / h < 1.25 || w < 1100 ? "square" : "wide";
+  const e2ShapeMem = { w: 0, full: 0 };
+  function useE2Shape() {
+    const read = () => {
+      const vv = window.visualViewport, w = Math.round(vv ? vv.width : innerWidth), h = Math.round(vv ? vv.height : innerHeight), m = e2ShapeMem;
+      if (m.w !== w) {
+        m.w = w;
+        m.full = h;
+      } else m.full = Math.max(m.full, h);
+      const kb = h < m.full - 140;
+      return { shape: e2ShapeOf(w, kb ? m.full : h), kb, h, top: vv ? Math.round(vv.offsetTop) : 0 };
+    };
+    const [s, set] = useState(read);
+    useEffect(() => {
+      var _a, _b;
+      const f = () => set((was) => {
+        const now = read();
+        return was.shape === now.shape && was.kb === now.kb && was.h === now.h && was.top === now.top ? was : now;
+      });
+      window.addEventListener("resize", f);
+      (_a = window.visualViewport) == null ? void 0 : _a.addEventListener("resize", f);
+      (_b = window.visualViewport) == null ? void 0 : _b.addEventListener("scroll", f);
+      return () => {
+        var _a2, _b2;
+        window.removeEventListener("resize", f);
+        (_a2 = window.visualViewport) == null ? void 0 : _a2.removeEventListener("resize", f);
+        (_b2 = window.visualViewport) == null ? void 0 : _b2.removeEventListener("scroll", f);
+      };
+    }, []);
+    return s;
   }
-  function E2Mini({ id }) {
-    const S = (p) => /* @__PURE__ */ React.createElement("svg", { viewBox: "0 0 160 100", className: "e2-mini", "aria-hidden": "true" }, p.children);
-    if (id === "chart") return /* @__PURE__ */ React.createElement(S, null, /* @__PURE__ */ React.createElement("rect", { width: "160", height: "100", fill: "#efe2c0" }), /* @__PURE__ */ React.createElement("path", { d: "M0 34C30 20 50 44 80 34s50-20 80-6v72H0z", fill: "#cfe4ee" }), /* @__PURE__ */ React.createElement("path", { d: "M0 50c30-12 54 10 84 0s46-16 76-4M0 64c34-10 60 8 90 0s44-12 70-4", fill: "none", stroke: "#7fb0c9", strokeWidth: ".8" }), /* @__PURE__ */ React.createElement("g", { stroke: "#1c2b38", strokeWidth: "3" }, Array.from({ length: 10 }, (_, i) => /* @__PURE__ */ React.createElement("path", { key: i, d: `M${i * 16} 1.5h8M${i * 16} 98.5h8` }))), /* @__PURE__ */ React.createElement("text", { x: "10", y: "22", fontFamily: "Georgia,serif", fontStyle: "italic", fontSize: "11", fill: "#1c2b38" }, "Today"), /* @__PURE__ */ React.createElement("path", { d: "M20 82 52 66 88 74 134 48", fill: "none", stroke: "#a81c62", strokeWidth: "1.6", strokeDasharray: "5 3" }), [[20, 82], [52, 66], [88, 74], [134, 48]].map(([x, y]) => /* @__PURE__ */ React.createElement("circle", { key: x, cx: x, cy: y, r: "3", fill: "#efe2c0", stroke: "#a81c62", strokeWidth: "1.6" })), /* @__PURE__ */ React.createElement("circle", { cx: "136", cy: "22", r: "12", fill: "#fff8e6", stroke: "#1c2b38" }), /* @__PURE__ */ React.createElement("path", { d: "M136 12l3 10-3 10-3-10z", fill: "#a81c62" }));
-    if (id === "board") return /* @__PURE__ */ React.createElement(S, null, /* @__PURE__ */ React.createElement("rect", { width: "160", height: "100", fill: "#1b1c20" }), /* @__PURE__ */ React.createElement("rect", { x: "8", y: "8", width: "52", height: "34", rx: "3", fill: "#efe3bd" }), /* @__PURE__ */ React.createElement("path", { d: "M16 34a28 28 0 0 1 36-2", fill: "none", stroke: "#2b2418" }), /* @__PURE__ */ React.createElement("path", { d: "M34 40 44 16", stroke: "#2b2418", strokeWidth: "1.5" }), /* @__PURE__ */ React.createElement("g", null, [0, 1, 2, 3, 4, 5].map((i) => /* @__PURE__ */ React.createElement("g", { key: i, transform: `translate(${70 + i * 15} 0)` }, /* @__PURE__ */ React.createElement("rect", { x: "4", y: "12", width: "2", height: "62", fill: "#050506" }), /* @__PURE__ */ React.createElement("rect", { x: "0", y: [30, 48, 22, 56, 38, 44][i], width: "10", height: "7", rx: "1", fill: "#d9dade" }), /* @__PURE__ */ React.createElement("rect", { x: "-1", y: "82", width: "12", height: "7", fill: "#e9dfc2" })))), /* @__PURE__ */ React.createElement("g", null, [0, 1, 2, 3, 4, 5].map((i) => /* @__PURE__ */ React.createElement("rect", { key: i, x: "12", y: 88 - i * 7, width: "44", height: "4", fill: i > 4 ? "#ff4a3a" : i > 3 ? "#ffc53d" : i > 2 ? "#31343a" : "#46d27a" }))));
-    if (id === "noon") return /* @__PURE__ */ React.createElement(S, null, /* @__PURE__ */ React.createElement("rect", { width: "160", height: "100", fill: "#fff" }), /* @__PURE__ */ React.createElement("text", { x: "8", y: "34", fontFamily: "Arial Black,Arial,sans-serif", fontWeight: "900", fontSize: "27", fill: "#0a0a0a" }, "10:40"), /* @__PURE__ */ React.createElement("circle", { cx: "138", cy: "22", r: "14", fill: "#0a0a0a" }), /* @__PURE__ */ React.createElement("path", { d: "M8 44h144", stroke: "#0a0a0a", strokeWidth: "4" }), /* @__PURE__ */ React.createElement("rect", { x: "8", y: "53", width: "12", height: "12", fill: "none", stroke: "#0a0a0a", strokeWidth: "3" }), /* @__PURE__ */ React.createElement("rect", { x: "28", y: "55", width: "92", height: "8", fill: "#0a0a0a" }), /* @__PURE__ */ React.createElement("path", { d: "M8 73h144", stroke: "#0a0a0a", strokeWidth: "1.5" }), /* @__PURE__ */ React.createElement("rect", { x: "8", y: "80", width: "12", height: "12", fill: "#ff5a00" }), /* @__PURE__ */ React.createElement("rect", { x: "28", y: "82", width: "66", height: "8", fill: "#0a0a0a" }));
-    if (id === "night") return /* @__PURE__ */ React.createElement(S, null, /* @__PURE__ */ React.createElement("rect", { width: "160", height: "100", fill: "#000" }), /* @__PURE__ */ React.createElement("text", { x: "8", y: "50", fontFamily: "Impact,'Arial Narrow',sans-serif", fontSize: "40", fill: "#ffb21f" }, "10:40"), /* @__PURE__ */ React.createElement("path", { d: "M120 46a16 16 0 0 1 32 0z", fill: "#ff5a1f" }), /* @__PURE__ */ React.createElement("path", { d: "M112 46h48", stroke: "#ffb21f", strokeWidth: "1" }), /* @__PURE__ */ React.createElement("rect", { x: "8", y: "60", width: "46", height: "32", fill: "none", stroke: "#5a2c0a" }), /* @__PURE__ */ React.createElement("rect", { x: "58", y: "60", width: "46", height: "32", fill: "none", stroke: "#5a2c0a" }), /* @__PURE__ */ React.createElement("rect", { x: "108", y: "60", width: "46", height: "32", fill: "none", stroke: "#5a2c0a" }), /* @__PURE__ */ React.createElement("rect", { x: "8", y: "60", width: "16", height: "2", fill: "#ff3b1f" }), /* @__PURE__ */ React.createElement("rect", { x: "58", y: "60", width: "30", height: "2", fill: "#ffb21f" }), /* @__PURE__ */ React.createElement("rect", { x: "108", y: "60", width: "8", height: "2", fill: "#ff3b1f" }));
-    if (id === "classic") return /* @__PURE__ */ React.createElement(S, null, /* @__PURE__ */ React.createElement("rect", { width: "160", height: "100", fill: "#070604" }), /* @__PURE__ */ React.createElement("rect", { x: "4", y: "4", width: "152", height: "12", rx: "2", fill: "#17100b", stroke: "#63431f" }), /* @__PURE__ */ React.createElement("rect", { x: "4", y: "20", width: "38", height: "56", rx: "2", fill: "#0d0c0a", stroke: "#5f4428" }), /* @__PURE__ */ React.createElement("rect", { x: "118", y: "20", width: "38", height: "56", rx: "2", fill: "#0d0c0a", stroke: "#5f4428" }), /* @__PURE__ */ React.createElement("circle", { cx: "80", cy: "40", r: "17", fill: "#ff4d32", opacity: ".85" }), /* @__PURE__ */ React.createElement("circle", { cx: "80", cy: "40", r: "17", fill: "none", stroke: "#b08d57", strokeWidth: "5" }), /* @__PURE__ */ React.createElement("rect", { x: "48", y: "64", width: "64", height: "12", rx: "2", fill: "#120c0c", stroke: "#63431f" }), [0, 1, 2, 3, 4, 5].map((i) => /* @__PURE__ */ React.createElement("rect", { key: i, x: 6 + i * 25, y: "82", width: "22", height: "14", rx: "2", fill: "#2a1b0e", stroke: "#7c5b32" })));
-    return /* @__PURE__ */ React.createElement(S, null, /* @__PURE__ */ React.createElement("rect", { width: "160", height: "100", fill: "#0d0906" }), /* @__PURE__ */ React.createElement("rect", { x: "5", y: "8", width: "42", height: "84", rx: "3", fill: "#1a120b", stroke: "#8a6535", strokeWidth: "1.5" }), /* @__PURE__ */ React.createElement("rect", { x: "113", y: "8", width: "42", height: "84", rx: "3", fill: "#1a120b", stroke: "#8a6535", strokeWidth: "1.5" }), /* @__PURE__ */ React.createElement("circle", { cx: "80", cy: "42", r: "24", fill: "#3a0f06", stroke: "#b98b45", strokeWidth: "6" }), /* @__PURE__ */ React.createElement("circle", { cx: "80", cy: "42", r: "13", fill: "#ff6a2b" }), /* @__PURE__ */ React.createElement("circle", { cx: "80", cy: "42", r: "6", fill: "#ffd27a" }), /* @__PURE__ */ React.createElement("rect", { x: "54", y: "78", width: "52", height: "12", rx: "2", fill: "#b8482a" }), /* @__PURE__ */ React.createElement("g", { fill: "#d6b36a" }, /* @__PURE__ */ React.createElement("rect", { x: "11", y: "16", width: "24", height: "3" }), /* @__PURE__ */ React.createElement("rect", { x: "11", y: "28", width: "30", height: "2", opacity: ".5" }), /* @__PURE__ */ React.createElement("rect", { x: "11", y: "36", width: "26", height: "2", opacity: ".5" }), /* @__PURE__ */ React.createElement("rect", { x: "119", y: "16", width: "24", height: "3" }), /* @__PURE__ */ React.createElement("rect", { x: "119", y: "28", width: "30", height: "2", opacity: ".5" })));
+  let e2StageLoad = null;
+  function e2StageApi() {
+    if (window.EmberStage) return Promise.resolve(window.EmberStage);
+    if (!e2StageLoad) e2StageLoad = new Promise((done) => {
+      const s = document.createElement("script"), end = () => done(window.EmberStage || null);
+      s.type = "module";
+      s.src = `${E2_STAGE_BASE}boot.mjs?v=${encodeURIComponent(BUILD_STAMP)}`;
+      window.addEventListener("ember-stage", end, { once: true });
+      s.onerror = end;
+      setTimeout(end, 2e4);
+      document.head.appendChild(s);
+    });
+    return e2StageLoad;
   }
-  function E2SkinPicker() {
-    const s = useE2(e2Settings), on = e2SkinNow(s);
-    return /* @__PURE__ */ React.createElement("div", { className: "e2-skins" }, /* @__PURE__ */ React.createElement("div", { className: "e2-skin-grid", role: "radiogroup", "aria-label": "Look" }, E2_SKINS.map((k) => /* @__PURE__ */ React.createElement("button", { key: k.id, type: "button", role: "radio", "aria-checked": on.id === k.id, className: "e2-skin", "data-pick": k.id, onClick: () => e2SetSkin(k.id) }, /* @__PURE__ */ React.createElement(E2Mini, { id: k.id }), /* @__PURE__ */ React.createElement("b", null, k.name), /* @__PURE__ */ React.createElement("small", null, k.line))), /* @__PURE__ */ React.createElement("a", { className: "e2-skin", href: "/classic/", "data-pick": "classic" }, /* @__PURE__ */ React.createElement(E2Mini, { id: "classic" }), /* @__PURE__ */ React.createElement("b", null, "Original Ember 1.0"), /* @__PURE__ */ React.createElement("small", null, "The app exactly as it was before this version. It opens in this window and keeps your chats. Come back through your Ember bookmark or icon."))), /* @__PURE__ */ React.createElement("label", { className: "e2-switch" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: Boolean(s.autoSkin), onChange: (e) => e2Settings.set((x) => ({ ...x, autoSkin: e.target.checked, daySkin: x.daySkin || "noon", nightSkin: x.nightSkin || "night" })) }), /* @__PURE__ */ React.createElement("span", null, "Change with the daylight")), s.autoSkin && /* @__PURE__ */ React.createElement("div", { className: "e2-row2" }, [["daySkin", "Sunrise to sunset", "noon"], ["nightSkin", "After dark", "night"]].map(([k, label, d]) => /* @__PURE__ */ React.createElement("label", { key: k, className: "e2-field" }, /* @__PURE__ */ React.createElement("span", null, label), /* @__PURE__ */ React.createElement("select", { className: "e2-in", value: s[k] || d, onChange: (e) => e2Settings.set((x) => ({ ...x, [k]: e.target.value })) }, E2_SKINS.map((x) => /* @__PURE__ */ React.createElement("option", { key: x.id, value: x.id }, x.name)))))), /* @__PURE__ */ React.createElement("p", { className: "e2-fine" }, "Looks cover Today, Week, Goals and Ask. The workshop rooms (console, Caption Studio, Projects, Mission Control) keep their brass."));
+  function useE2Stage(refs, place, phase, host) {
+    var _a;
+    const [state, setState] = useState("still"), stage = useRef(null), want = useRef(phase);
+    want.current = phase;
+    useEffect(() => {
+      let dead = false, mine = null;
+      const go = async () => {
+        const api = await e2StageApi();
+        if (dead) return;
+        if (!api || !api.supported()) {
+          setState("none");
+          return;
+        }
+        try {
+          mine = await api.mount(refs.root.current, {
+            canvas: refs.canvas.current,
+            glass: refs.glass.current,
+            place: place.id,
+            base: E2_STAGE_BASE,
+            test: window.__EMBER_STAGE_TEST || null,
+            onLive: () => {
+              if (!dead) setState("live");
+            },
+            onError: () => {
+              if (!dead) setState("none");
+            }
+          });
+        } catch (e) {
+          if (!dead) setState("none");
+          if (window.__EMBER_STAGE_TEST) window.__emberStageError = String(e && e.message || e);
+          return;
+        }
+        if (dead) {
+          mine.destroy();
+          return;
+        }
+        stage.current = mine;
+        window.__emberStage = mine;
+        mine.setPhase(want.current);
+      };
+      const idle = window.requestIdleCallback ? requestIdleCallback(go, { timeout: 900 }) : setTimeout(go, 80);
+      return () => {
+        dead = true;
+        if (window.requestIdleCallback) cancelIdleCallback(idle);
+        else clearTimeout(idle);
+        if (mine) mine.destroy();
+        stage.current = null;
+        if (window.__emberStage === mine) window.__emberStage = null;
+        setState("still");
+      };
+    }, [place.id]);
+    useEffect(() => {
+      var _a2;
+      (_a2 = stage.current) == null ? void 0 : _a2.setPhase(phase);
+    }, [phase, state]);
+    React.useLayoutEffect(() => {
+      var _a2;
+      (_a2 = stage.current) == null ? void 0 : _a2.relayout();
+    });
+    const v = host.voice, tail = host.chatMsgs[host.chatMsgs.length - 1];
+    useEffect(() => {
+      var _a2;
+      if (v.phrase) (_a2 = stage.current) == null ? void 0 : _a2.signal("phrase", v.phrase);
+    }, [v.phraseKey, v.phrase]);
+    useEffect(() => {
+      var _a2;
+      if (v.draft) (_a2 = stage.current) == null ? void 0 : _a2.signal("heard", 1);
+    }, [v.draft]);
+    useEffect(() => {
+      var _a2;
+      if ((tail == null ? void 0 : tail.role) === "assistant" && tail.status === "streaming") (_a2 = stage.current) == null ? void 0 : _a2.signal("delta", 1);
+    }, [(_a = tail == null ? void 0 : tail.content) == null ? void 0 : _a.length]);
+    useEffect(() => {
+      var _a2;
+      if ((tail == null ? void 0 : tail.role) === "user") (_a2 = stage.current) == null ? void 0 : _a2.signal("sent", 1);
+    }, [host.chatMsgs.length]);
+    return state;
+  }
+  function E2PlacePicker() {
+    const s = useE2(e2Settings), on = e2Place(s.skin);
+    return /* @__PURE__ */ React.createElement("div", { className: "e2-skins" }, /* @__PURE__ */ React.createElement("div", { className: "e2-skin-grid", role: "radiogroup", "aria-label": "Place" }, E2_PLACES.filter((p) => p.built).map((p) => /* @__PURE__ */ React.createElement("button", { key: p.id, type: "button", role: "radio", "aria-checked": on.id === p.id, className: "e2-skin", "data-pick": p.id, onClick: () => e2SetPlace(p.id) }, /* @__PURE__ */ React.createElement("img", { className: "e2-mini", src: `${E2_STAGE_BASE}places/${p.id}/thumb.jpg`, alt: "", width: "480", height: "300", loading: "lazy" }), /* @__PURE__ */ React.createElement("b", null, p.name), /* @__PURE__ */ React.createElement("small", null, p.line))), /* @__PURE__ */ React.createElement("a", { className: "e2-skin", href: "/classic/", "data-pick": "classic" }, /* @__PURE__ */ React.createElement("svg", { viewBox: "0 0 160 100", className: "e2-mini", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("rect", { width: "160", height: "100", fill: "#070604" }), /* @__PURE__ */ React.createElement("rect", { x: "4", y: "4", width: "152", height: "12", rx: "2", fill: "#17100b", stroke: "#63431f" }), /* @__PURE__ */ React.createElement("rect", { x: "4", y: "20", width: "38", height: "56", rx: "2", fill: "#0d0c0a", stroke: "#5f4428" }), /* @__PURE__ */ React.createElement("rect", { x: "118", y: "20", width: "38", height: "56", rx: "2", fill: "#0d0c0a", stroke: "#5f4428" }), /* @__PURE__ */ React.createElement("circle", { cx: "80", cy: "40", r: "17", fill: "#ff4d32", opacity: ".85" }), /* @__PURE__ */ React.createElement("circle", { cx: "80", cy: "40", r: "17", fill: "none", stroke: "#b08d57", strokeWidth: "5" }), /* @__PURE__ */ React.createElement("rect", { x: "48", y: "64", width: "64", height: "12", rx: "2", fill: "#120c0c", stroke: "#63431f" }), [0, 1, 2, 3, 4, 5].map((i) => /* @__PURE__ */ React.createElement("rect", { key: i, x: 6 + i * 25, y: "82", width: "22", height: "14", rx: "2", fill: "#2a1b0e", stroke: "#7c5b32" }))), /* @__PURE__ */ React.createElement("b", null, "Original Ember 1.0"), /* @__PURE__ */ React.createElement("small", null, "The app exactly as it was before. It opens in this window and keeps your chats. Come back through your Ember bookmark or icon."))), /* @__PURE__ */ React.createElement("p", { className: "e2-fine" }, E2_PLACES.filter((p) => p.built).length, " of ", E2_PLACES.length, " places are built. The workshop rooms (console, Caption Studio, Projects, Mission Control) keep their own brass."));
   }
   const E2_FEED_KEEP_MS = 16 * 36e5;
   const e2FeedCache = e2Store("ember2-feeds", () => ({}), (x) => x && typeof x === "object" && !Array.isArray(x) ? x : null);
@@ -1813,12 +1945,6 @@ Leave the last HH:MM out if there is no end time. At most 6 lines. These save on
     if (!v.open && !v.conversation) return null;
     const words = phase === "speaking" ? v.phrase || v.answer.slice(0, 160) : v.draft;
     return /* @__PURE__ */ React.createElement("div", { className: "e2-caption", "data-phase": phase, "aria-hidden": "true" }, words ? /* @__PURE__ */ React.createElement("p", { key: v.phraseKey }, words) : /* @__PURE__ */ React.createElement("p", { className: "soft" }, phase === "thinking" ? "Thinking\u2026" : phase === "listening" ? "Listening\u2026" : v.note));
-  }
-  function E2Hero({ host, skin, agenda, now }) {
-    const b = useE2(e2Board), line = e2NowLine(agenda, now, e2TopThree(b).find((x) => !x.done));
-    const [h, ap] = e2Clock(e2FromMin(e2MinutesNow(+now))).split(" ");
-    const talking = host.voice.open || host.voice.conversation;
-    return /* @__PURE__ */ React.createElement("div", { className: "e2-block e2-hero", "data-block": "hero" }, /* @__PURE__ */ React.createElement("div", { className: "e2-when" }, /* @__PURE__ */ React.createElement("time", { className: "e2-clock" }, h.includes(":") ? h : h + ":00", /* @__PURE__ */ React.createElement("small", null, ap)), /* @__PURE__ */ React.createElement("span", { className: "e2-date" }, /* @__PURE__ */ React.createElement("span", null, now.toLocaleDateString("en-US", { timeZone: E2_TZ, weekday: "long" }), ","), " ", /* @__PURE__ */ React.createElement("span", null, now.toLocaleDateString("en-US", { timeZone: E2_TZ, month: "long", day: "numeric" })))), /* @__PURE__ */ React.createElement(E2Orb, { host, skin: skin.id }), /* @__PURE__ */ React.createElement("div", { className: "e2-now", "data-talking": talking }, talking ? /* @__PURE__ */ React.createElement(E2Captions, { host }) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("strong", null, line.big), /* @__PURE__ */ React.createElement("span", null, line.small))), /* @__PURE__ */ React.createElement("div", { className: "e2-asks" }, [["miss", "What did I miss"], ["triage", "Triage inbox"], ["brief", "Brief tomorrow"]].map(([id, label]) => /* @__PURE__ */ React.createElement("button", { key: id, type: "button", className: "e2-chip", disabled: host.thinking || !host.chatReady, onClick: () => host.runPrompt(id) }, label))));
   }
   function E2SortedLine({ line }) {
     const s = e2SortLine(line);
@@ -1981,19 +2107,20 @@ What Brady wants to say: ${say.trim()}` : ""}`);
   function E2Need({ n, host }) {
     const [open, setOpen] = useState(false), { x, type } = n, tel = type === "call" ? e2Phone(x.from) : null, link = type === "email" ? gmailLink(x.id) : null;
     const body = type === "call" ? x.vm || x.note || "Missed call, no voicemail." : x.subject || "(no subject line)";
-    return /* @__PURE__ */ React.createElement("li", { className: "e2-need", "data-type": type }, /* @__PURE__ */ React.createElement(E2Icon, { n: type === "call" ? "phone" : "mail", size: 18 }), /* @__PURE__ */ React.createElement("div", { className: "e2-need-text" }, /* @__PURE__ */ React.createElement("strong", null, x.from || "Unknown"), /* @__PURE__ */ React.createElement("small", null, [x.time, type === "call" && x.line].filter(Boolean).join(" \xB7 ")), /* @__PURE__ */ React.createElement("p", null, body), /* @__PURE__ */ React.createElement("div", { className: "e2-acts" }, /* @__PURE__ */ React.createElement(E2Btn, { small: true, go: !open, "aria-expanded": open, onClick: () => setOpen(!open) }, open ? "Close draft" : "Draft a reply"), tel && /* @__PURE__ */ React.createElement("a", { className: "e2-btn small", href: `tel:${tel}` }, "Call"), link && /* @__PURE__ */ React.createElement("a", { className: "e2-btn small", href: link, target: "_blank", rel: "noopener noreferrer" }, "Open"), /* @__PURE__ */ React.createElement(E2Btn, { small: true, onClick: () => {
+    return /* @__PURE__ */ React.createElement("li", { className: "e2-need", "data-type": type }, /* @__PURE__ */ React.createElement(E2Icon, { n: type === "call" ? "phone" : "mail", size: 18 }), /* @__PURE__ */ React.createElement("div", { className: "e2-need-text" }, /* @__PURE__ */ React.createElement("strong", null, x.from || "Unknown"), /* @__PURE__ */ React.createElement("small", null, [x.time, type === "call" && x.line].filter(Boolean).join(" \xB7 ")), /* @__PURE__ */ React.createElement("p", null, body), /* @__PURE__ */ React.createElement("div", { className: "e2-acts" }, n.reply !== false && /* @__PURE__ */ React.createElement(E2Btn, { small: true, go: !open, "aria-expanded": open, onClick: () => setOpen(!open) }, open ? "Close draft" : "Draft a reply"), tel && /* @__PURE__ */ React.createElement("a", { className: "e2-btn small", href: `tel:${tel}` }, "Call"), link && /* @__PURE__ */ React.createElement("a", { className: "e2-btn small", href: link, target: "_blank", rel: "noopener noreferrer" }, "Open"), /* @__PURE__ */ React.createElement(E2Btn, { small: true, onClick: () => {
       e2Do.addLine(`${type === "call" ? "Call back" : "Answer"} ${x.from}`);
-    } }, "To-do")), open && /* @__PURE__ */ React.createElement(E2Reply, { host, kind: type === "call" ? "text" : "email", about: type === "call" ? `From ${x.from} (${x.line || "business"} line): ${x.vm || "They called and left no message."}` : `Email from ${x.from}. Subject: ${x.subject}. (Only the subject line is known.)`, onUse: type === "call" ? /* @__PURE__ */ React.createElement("a", { className: "e2-btn small", href: "https://app.quo.com", target: "_blank", rel: "noopener noreferrer" }, "Open Quo") : link && /* @__PURE__ */ React.createElement("a", { className: "e2-btn small", href: link, target: "_blank", rel: "noopener noreferrer" }, "Open the email") })), /* @__PURE__ */ React.createElement(E2Btn, { quiet: true, icon: "check", size: 20, label: `Clear ${x.from || "this"}`, onClick: () => {
+    } }, "To-do")), open && n.reply !== false && /* @__PURE__ */ React.createElement(E2Reply, { host, kind: type === "call" ? "text" : "email", about: type === "call" ? `From ${x.from} (${x.line || "business"} line): ${x.vm || "They called and left no message."}` : `Email from ${x.from}. Subject: ${x.subject}. (Only the subject line is known.)`, onUse: type === "call" ? /* @__PURE__ */ React.createElement("a", { className: "e2-btn small", href: "https://app.quo.com", target: "_blank", rel: "noopener noreferrer" }, "Open Quo") : link && /* @__PURE__ */ React.createElement("a", { className: "e2-btn small", href: link, target: "_blank", rel: "noopener noreferrer" }, "Open the email") })), /* @__PURE__ */ React.createElement(E2Btn, { quiet: true, icon: "check", size: 20, label: `Clear ${x.from || "this"}`, onClick: () => {
       e2Cleared.set((c) => ({ ...Object.fromEntries(Object.entries(c).filter(([, t]) => Date.now() - t < 4 * 864e5)), [n.key]: Date.now() }));
       e2Say("Cleared from Today. It is still in " + (type === "call" ? "Quo." : "Gmail."), false);
     } }));
   }
+  const e2NeedsList = (feeds, cleared) => [...feeds.calls.list.map((x) => ({ type: "call", x })), ...feeds.emails.list.map((x) => ({ type: "email", x }))].map((n) => ({ ...n, key: e2NeedKey(n.type, n.x) })).filter((n) => !cleared[n.key]);
   function E2Needs({ host, feeds }) {
-    const cleared = useE2(e2Cleared), [all, setAll] = useState(false);
-    const list = [...feeds.calls.list.map((x) => ({ type: "call", x })), ...feeds.emails.list.map((x) => ({ type: "email", x }))].map((n) => ({ ...n, key: e2NeedKey(n.type, n.x) })).filter((n) => !cleared[n.key]);
+    const cleared = useE2(e2Cleared), [all, setAll] = useState(false), [rest, setRest] = useState(false);
+    const { people, others } = e2NeedsSplit(e2NeedsList(feeds, cleared));
     const off = [["calls", feeds.calls, "quo", "Calls"], ["emails", feeds.emails, "gmail", "Email"]].filter(([, f]) => f.state === "none" || f.state === "off" || f.off);
     const kept = [feeds.calls, feeds.emails].find((f) => f.state === "kept");
-    return /* @__PURE__ */ React.createElement(E2Block, { name: "needs", title: "Needs you", note: host.syncing ? "checking now" : kept ? e2FeedNote(kept) : list.length ? String(list.length) : "", action: /* @__PURE__ */ React.createElement(E2Btn, { quiet: true, small: true, icon: "sync", label: host.syncing ? "Syncing" : "Sync now", className: host.syncing ? "turning" : "", disabled: host.syncing, onClick: host.syncLive }) }, /* @__PURE__ */ React.createElement("ul", { className: "e2-needs" }, (all ? list : list.slice(0, 4)).map((n) => /* @__PURE__ */ React.createElement(E2Need, { key: n.key, n, host }))), list.length > 4 && /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-fold", "aria-expanded": all, onClick: () => setAll(!all) }, /* @__PURE__ */ React.createElement(E2Icon, { n: "down", size: 16 }), all ? "Show fewer" : `${list.length - 4} more`), !list.length && off.length < 2 && !host.syncing && /* @__PURE__ */ React.createElement("p", { className: "e2-empty" }, "Nobody is waiting on you in the last sync."), !host.syncing && off.map(([k, , server, label]) => {
+    return /* @__PURE__ */ React.createElement(E2Block, { name: "needs", title: "Needs you", note: host.syncing ? "checking now" : kept ? e2FeedNote(kept) : people.length ? `${people.length} ${people.length === 1 ? "person" : "people"}` : "", action: /* @__PURE__ */ React.createElement(E2Btn, { quiet: true, small: true, icon: "sync", label: host.syncing ? "Syncing" : "Sync now", className: host.syncing ? "turning" : "", disabled: host.syncing, onClick: host.syncLive }) }, /* @__PURE__ */ React.createElement("ul", { className: "e2-needs" }, (all ? people : people.slice(0, 4)).map((n) => /* @__PURE__ */ React.createElement(E2Need, { key: n.key, n, host }))), people.length > 4 && /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-fold", "aria-expanded": all, onClick: () => setAll(!all) }, /* @__PURE__ */ React.createElement(E2Icon, { n: "down", size: 16 }), all ? "Show fewer" : `${people.length - 4} more`), !people.length && off.length < 2 && !host.syncing && /* @__PURE__ */ React.createElement("p", { className: "e2-empty" }, "Nobody is waiting on you in the last sync."), others.length > 0 && /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-fold e2-others", "aria-expanded": rest, onClick: () => setRest(!rest) }, /* @__PURE__ */ React.createElement(E2Icon, { n: "down", size: 16 }), others.length, " ", others.length === 1 ? "other" : "others", ": ads and automatic mail"), rest && /* @__PURE__ */ React.createElement("ul", { className: "e2-needs quiet" }, others.map((n) => /* @__PURE__ */ React.createElement(E2Need, { key: n.key, n, host }))), !host.syncing && off.map(([k, , server, label]) => {
       var _a, _b, _c;
       return /* @__PURE__ */ React.createElement("p", { key: k, className: "e2-off" }, /* @__PURE__ */ React.createElement("span", null, label, ": ", ((_a = host.connStatus) == null ? void 0 : _a[server]) === "offline" ? CONNECTOR_ISSUE_TEXT[(_b = host.connIssues[server]) == null ? void 0 : _b.issue] || "offline" : "not loaded yet", "."), RECONNECTABLE.has((_c = host.connIssues[server]) == null ? void 0 : _c.issue) ? /* @__PURE__ */ React.createElement(E2Btn, { small: true, disabled: host.reconnecting, onClick: () => host.reconnectConnector(server) }, "Reconnect") : /* @__PURE__ */ React.createElement(E2Btn, { small: true, onClick: host.syncLive }, "Sync"));
     }));
@@ -2035,43 +2162,6 @@ What Brady wants to say: ${say.trim()}` : ""}`);
       var _a2;
       if (e2Clip(text, 280) !== (((_a2 = b.lines[today]) == null ? void 0 : _a2.text) || "")) e2Do.line(text);
     } }), past.length > 0 && /* @__PURE__ */ React.createElement("ul", { className: "e2-lines" }, past.slice(0, 3).map((d) => /* @__PURE__ */ React.createElement("li", { key: d }, /* @__PURE__ */ React.createElement("time", null, e2DayLabel(d)), b.lines[d].text))));
-  }
-  const E2_BLOCKS = [["dump", "Clear your head"], ["top", "Top 3"], ["step", "One small step"], ["plan", "The day"], ["needs", "Needs you"], ["out", "Outside"], ["mix", "Your mix"], ["counts", "Count it"], ["kit", "Kit"], ["list", "Also today"], ["line", "One line about today"]];
-  function useE2Span() {
-    const read = () => innerWidth >= 1080 ? "wide" : innerWidth >= 720 ? "middle" : "phone";
-    const [span, setSpan] = useState(read);
-    useEffect(() => {
-      const f = () => setSpan(read());
-      window.addEventListener("resize", f);
-      return () => window.removeEventListener("resize", f);
-    }, []);
-    return span;
-  }
-  function E2Today({ host, skin, now, feeds, onTool }) {
-    const b = useE2(e2Board), s = useE2(e2Settings), span = useE2Span(), agenda = e2Agenda(b, feeds.events.list, e2DayKey(+now));
-    const put = (k) => {
-      var _a;
-      return ((_a = s.hide) == null ? void 0 : _a.includes(k)) ? null : /* @__PURE__ */ React.createElement(E2Guard, { key: k, what: (E2_BLOCKS.find(([id]) => id === k) || [, "This part"])[1] }, {
-        hero: () => /* @__PURE__ */ React.createElement(E2Hero, { key: k, host, skin, agenda, now }),
-        dump: () => /* @__PURE__ */ React.createElement(E2Dump, { key: k }),
-        top: () => /* @__PURE__ */ React.createElement(E2Top, { key: k, host }),
-        step: () => /* @__PURE__ */ React.createElement(E2StepBlock, { key: k, host }),
-        plan: () => /* @__PURE__ */ React.createElement(E2Plan, { key: k, host, feeds, agenda, now }),
-        needs: () => /* @__PURE__ */ React.createElement(E2Needs, { key: k, host, feeds }),
-        out: () => /* @__PURE__ */ React.createElement(E2Outside, { key: k, now, onIce: () => onTool("ice") }),
-        mix: () => /* @__PURE__ */ React.createElement(E2Mixer, { key: k }),
-        counts: () => /* @__PURE__ */ React.createElement(E2Counts, { key: k }),
-        kit: () => /* @__PURE__ */ React.createElement(E2KitBlock, { key: k, onTool }),
-        list: () => /* @__PURE__ */ React.createElement(E2Rest, { key: k, host }),
-        line: () => /* @__PURE__ */ React.createElement(E2Line, { key: k })
-      }[k]());
-    };
-    if (span === "phone") return /* @__PURE__ */ React.createElement("div", { className: "e2-today" }, E2_PHONE.map(put));
-    return /* @__PURE__ */ React.createElement("div", { className: "e2-today" }, (span === "wide" ? E2_WIDE[skin.id] : E2_MIDDLE).map(([cols, stacks], i) => {
-      const kept = stacks.map((names) => names.map(put).filter(Boolean)), used = kept.map((x) => x.length > 0);
-      if (!used.some(Boolean)) return null;
-      return /* @__PURE__ */ React.createElement("div", { key: i, className: "e2-rowset", style: { gridTemplateColumns: cols.split(" ").filter((_, n) => used[n]).map((c) => /fr$/.test(c) ? `minmax(0,${c})` : c).join(" ") } }, kept.map((x, n) => used[n] && /* @__PURE__ */ React.createElement("div", { key: n, className: "e2-stack" }, x)));
-    }));
   }
   const e2WeekCache = e2Store("ember2-week", () => ({}), (x) => x && typeof x === "object" && !Array.isArray(x) ? x : null);
   function E2PlanSheet({ x, day, onClose }) {
@@ -2368,26 +2458,22 @@ On contested political questions, give the strongest fair case for more than one
       onClose();
     } }, a.title, /* @__PURE__ */ React.createElement("small", null, [e2AgoText(a.endedAt), `${a.count} messages`].filter(Boolean).join(", "))), /* @__PURE__ */ React.createElement(E2Btn, { small: true, quiet: true, icon: "trash", label: `Delete chat: ${a.title}`, onClick: () => host.deleteArchived(a.index) })))), !list.length && /* @__PURE__ */ React.createElement("p", { className: "e2-empty" }, host.archive.length ? "No chat matches that." : "Finished chats land here. The newest 20 are kept on this device."));
   }
-  const E2_TRY = ["What\u2019s on my calendar tomorrow?", "Which emails need an answer from me?", "What should I work on next?", "Write a bell ringer on the Bill of Rights", "Compare three 10 inch electric ice augers"];
-  function E2Ask({ host }) {
+  const E2_TRY = ["What\u2019s on my calendar tomorrow?", "Which emails need an answer from me?", "What should I work on next?"];
+  const E2_ASKS = [["miss", "What did I miss"], ["triage", "Triage inbox"], ["brief", "Brief tomorrow"]];
+  const E2_EFFORT_SAY = { low: "Low, quickest", medium: "Medium", high: "High", xtra: "Extra high, slowest" };
+  function E2Window({ host, shape, tall, setTall, open }) {
     var _a;
-    const s = useE2(e2Settings), [past, setPast] = useState(false), [deep, setDeep] = useState(false), box = useRef(null), end = useRef(null), pinned = useRef(true);
-    const size = e2Clamp((_a = s.textSize) != null ? _a : 1, 0, 3), msgs = host.chatMsgs, tail = msgs.at(-1);
+    const s = useE2(e2Settings), [deep, setDeep] = useState(false), box = useRef(null), thread = useRef(null), pinned = useRef(true);
+    const size = e2Clamp((_a = s.textSize) != null ? _a : 1, 0, 3), msgs = host.chatMsgs, tail = msgs.at(-1), v = host.voice, small = shape === "tall" || shape === "low";
+    const m = e2MinutesNow(+host.now), hello = m < 300 ? "Still up." : m < 720 ? "Good morning." : m < 1020 ? "Good afternoon." : "Good evening.";
+    const seen = () => {
+      const t = thread.current;
+      if (t) pinned.current = t.scrollHeight - t.scrollTop - t.clientHeight < 90;
+    };
     useEffect(() => {
-      const seen = () => {
-        pinned.current = document.documentElement.scrollHeight - scrollY - innerHeight < 160;
-      };
-      window.addEventListener("scroll", seen, { passive: true });
-      return () => window.removeEventListener("scroll", seen);
-    }, []);
-    useEffect(() => {
-      var _a2;
-      if (msgs.length) (_a2 = end.current) == null ? void 0 : _a2.scrollIntoView({ block: "end" });
-    }, [msgs.length]);
-    useEffect(() => {
-      var _a2;
-      if (pinned.current && host.thinking) (_a2 = end.current) == null ? void 0 : _a2.scrollIntoView({ block: "end" });
-    }, [tail == null ? void 0 : tail.content]);
+      const t = thread.current;
+      if (t && pinned.current) t.scrollTop = t.scrollHeight;
+    }, [msgs.length, tail == null ? void 0 : tail.content, v.phraseKey, v.draft, v.open, tall, shape]);
     const send = () => {
       const q = host.command.trim();
       if (!q || host.thinking || !host.chatReady) return;
@@ -2395,18 +2481,33 @@ On contested political questions, give the strongest fair case for more than one
       host.sendCommand(void 0, deep ? { deep: true } : void 0);
       setDeep(false);
     };
-    return /* @__PURE__ */ React.createElement("div", { className: "e2-askroom", "data-size": size }, /* @__PURE__ */ React.createElement("div", { className: "e2-ask-bar" }, /* @__PURE__ */ React.createElement("h2", { className: "e2-sr" }, "Ask Ember"), /* @__PURE__ */ React.createElement(E2Btn, { small: true, quiet: true, icon: "more", onClick: () => setPast(true) }, "Past chats"), msgs.length > 0 && /* @__PURE__ */ React.createElement(E2Btn, { small: true, quiet: true, icon: "plus", disabled: host.thinking, onClick: host.newChat }, "New chat"), /* @__PURE__ */ React.createElement("span", { className: "e2-size", role: "group", "aria-label": "Reading size" }, /* @__PURE__ */ React.createElement(E2Btn, { small: true, quiet: true, label: "Smaller text", disabled: size <= 0, onClick: () => e2Settings.set((x) => ({ ...x, textSize: size - 1 })) }, "A"), /* @__PURE__ */ React.createElement(E2Btn, { small: true, quiet: true, label: "Larger text", className: "bigger", disabled: size >= 3, onClick: () => e2Settings.set((x) => ({ ...x, textSize: size + 1 })) }, "A"))), /* @__PURE__ */ React.createElement("div", { className: "e2-thread", role: "region", "aria-label": "Conversation", "aria-busy": host.thinking }, !msgs.length && /* @__PURE__ */ React.createElement("div", { className: "e2-try" }, /* @__PURE__ */ React.createElement("p", null, "Ask out loud or type. Ember can read your calendar, email, calls and Drive, and search the web."), E2_TRY.map((q) => /* @__PURE__ */ React.createElement("button", { key: q, type: "button", className: "e2-chip", disabled: !host.chatReady, onClick: () => host.sendCommand(q) }, q))), msgs.map((m, i) => /* @__PURE__ */ React.createElement(E2Message, { key: m.id, m, host, last: i === msgs.length - 1 })), host.chatConnectors && /* @__PURE__ */ React.createElement("p", { className: "e2-fine", role: "status" }, host.chatConnectors), host.chatError && /* @__PURE__ */ React.createElement("p", { className: "e2-alert", role: "alert" }, host.chatError), host.chatFeedback && /* @__PURE__ */ React.createElement("p", { className: "e2-fine", role: "status" }, host.chatFeedback), /* @__PURE__ */ React.createElement("span", { ref: end, className: "e2-end" })), /* @__PURE__ */ React.createElement("span", { className: "e2-sr", role: "status" }, host.thinking ? "Ember is replying." : (tail == null ? void 0 : tail.status) === "complete" && tail.role === "assistant" ? "Reply complete." : ""), /* @__PURE__ */ React.createElement("form", { className: "e2-composer", onSubmit: (e) => {
+    useEffect(() => {
+      const key = (e) => {
+        var _a2, _b;
+        if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing || !box.current) return;
+        if ((_b = (_a2 = e.target) == null ? void 0 : _a2.closest) == null ? void 0 : _b.call(_a2, 'input, textarea, select, [contenteditable], [role="dialog"]')) return;
+        if (e.key === "/") {
+          e.preventDefault();
+          box.current.focus();
+        } else if (e.key.length === 1 && e.key !== " ") box.current.focus();
+      };
+      window.addEventListener("keydown", key);
+      return () => window.removeEventListener("keydown", key);
+    }, []);
+    const rows = Math.min(shape === "tall" ? 4 : 6, Math.max(1, host.command.split("\n").length, Math.ceil(host.command.length / (small ? 34 : 78))));
+    return /* @__PURE__ */ React.createElement("section", { className: "e2-win", "data-stage-part": small ? "window-s" : "window", "data-stage-id": "window", "data-size": size, "aria-label": "Talk with Ember" }, /* @__PURE__ */ React.createElement("div", { className: "e2-rail top" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-pin", "data-stage-part": "chip", "data-stage-id": "chip-past", onClick: () => open("past") }, "Past chats"), msgs.length > 0 && /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-pin", "data-stage-part": "chip", "data-stage-id": "chip-new", disabled: host.thinking, onClick: host.newChat }, "New chat"), /* @__PURE__ */ React.createElement("span", { className: "e2-rail-gap" }), /* @__PURE__ */ React.createElement("span", { className: "e2-size", role: "group", "aria-label": "Reading size" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-pin sq", "data-stage-part": "chip", "data-stage-id": "chip-small", "aria-label": "Smaller text", disabled: size <= 0, onClick: () => e2Settings.set((x) => ({ ...x, textSize: size - 1 })) }, "A"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-pin sq big", "data-stage-part": "chip", "data-stage-id": "chip-big", "aria-label": "Larger text", disabled: size >= 3, onClick: () => e2Settings.set((x) => ({ ...x, textSize: size + 1 })) }, "A")), /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-pin", "data-stage-part": "chip", "data-stage-id": "chip-tall", "aria-pressed": tall, onClick: () => setTall(!tall) }, tall ? "Smaller window" : "Bigger window")), /* @__PURE__ */ React.createElement("div", { className: "e2-thread", ref: thread, onScroll: seen, role: "region", "aria-label": "Conversation", "aria-busy": host.thinking, tabIndex: 0 }, !msgs.length && /* @__PURE__ */ React.createElement("div", { className: "e2-try" }, /* @__PURE__ */ React.createElement("p", { className: "e2-hello" }, hello), /* @__PURE__ */ React.createElement("p", null, "Type below, or tap her and talk. She reads your calendar, email, calls and Drive, and searches the web."), /* @__PURE__ */ React.createElement("div", { className: "e2-chips" }, E2_ASKS.map(([id, label]) => /* @__PURE__ */ React.createElement("button", { key: id, type: "button", className: "e2-chip", disabled: host.thinking || !host.chatReady, onClick: () => host.runPrompt(id) }, label)), !small && E2_TRY.slice(0, 2).map((q) => /* @__PURE__ */ React.createElement("button", { key: q, type: "button", className: "e2-chip", disabled: !host.chatReady, onClick: () => host.sendCommand(q) }, q)))), msgs.map((x, i) => /* @__PURE__ */ React.createElement(E2Message, { key: x.id, m: x, host, last: i === msgs.length - 1 })), host.chatConnectors && /* @__PURE__ */ React.createElement("p", { className: "e2-fine", role: "status" }, host.chatConnectors), host.chatError && /* @__PURE__ */ React.createElement("p", { className: "e2-alert", role: "alert" }, host.chatError), host.chatFeedback && /* @__PURE__ */ React.createElement("p", { className: "e2-fine", role: "status" }, host.chatFeedback), /* @__PURE__ */ React.createElement(E2Captions, { host })), /* @__PURE__ */ React.createElement("span", { className: "e2-sr", role: "status" }, host.thinking ? "Ember is replying." : (tail == null ? void 0 : tail.status) === "complete" && tail.role === "assistant" ? "Reply complete." : ""), /* @__PURE__ */ React.createElement("div", { className: "e2-voice-slot", ref: host.voiceSlot }), /* @__PURE__ */ React.createElement("form", { className: "e2-compose", onSubmit: (e) => {
       e.preventDefault();
       send();
     } }, /* @__PURE__ */ React.createElement(
       "textarea",
       {
+        id: "e2-box",
         ref: box,
-        className: "e2-in",
-        rows: Math.min(6, Math.max(1, host.command.split("\n").length, Math.ceil(host.command.length / 60))),
+        className: "e2-box",
+        rows,
         value: host.command,
         "aria-label": "Ask Ember",
-        placeholder: deep ? "What should Ember dig into?" : "Ask Ember anything",
+        placeholder: deep ? "What should Ember dig into?" : small ? "Ask Ember anything" : "Ask Ember anything. Enter sends.",
         enterKeyHint: "send",
         onFocus: () => {
           if (host.voice.conversation) host.voice.stop("Switched to typed chat.");
@@ -2423,14 +2524,14 @@ On contested political questions, give the strongest fair case for more than one
           }
         }
       }
-    ), /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-chip e2-deep", "aria-pressed": deep, onClick: () => {
+    ), host.thinking ? /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-send", "data-stage-part": "go", "data-stage-id": "send", onClick: host.stopChat }, "Stop") : /* @__PURE__ */ React.createElement("button", { type: "submit", className: "e2-send", "data-stage-part": "go", "data-stage-id": "send", disabled: !host.chatReady || !host.command.trim(), onClick: (e) => {
+      e.preventDefault();
+      send();
+    } }, "Send")), /* @__PURE__ */ React.createElement("div", { className: "e2-rail bottom" }, /* @__PURE__ */ React.createElement("label", { className: "e2-pin pick", "data-stage-part": "chip", "data-stage-id": "chip-model" }, /* @__PURE__ */ React.createElement("span", null, "Model"), /* @__PURE__ */ React.createElement("select", { value: host.chatModel, disabled: host.thinking, "aria-label": "Model", onChange: (e) => host.setChatModel(e.target.value) }, host.models.map((x) => /* @__PURE__ */ React.createElement("option", { key: x.id, value: x.id }, x.name)))), /* @__PURE__ */ React.createElement("label", { className: "e2-pin pick", "data-stage-part": "chip", "data-stage-id": "chip-effort" }, /* @__PURE__ */ React.createElement("span", null, "Effort"), /* @__PURE__ */ React.createElement("select", { value: host.chatEffort, disabled: host.thinking, "aria-label": "Effort", onChange: (e) => host.setChatEffort(e.target.value) }, Object.entries(EFFORT).map(([k, x]) => /* @__PURE__ */ React.createElement("option", { key: k, value: k }, E2_EFFORT_SAY[k] || x.label)))), /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-pin", "data-stage-part": "chip", "data-stage-id": "chip-deep", "aria-pressed": deep, title: "Reads up to 5 pages and takes longer", onClick: () => {
       var _a2;
       setDeep(!deep);
       (_a2 = box.current) == null ? void 0 : _a2.focus();
-    } }, /* @__PURE__ */ React.createElement(E2Icon, { n: "search", size: 16 }), "Deep search"), host.thinking ? /* @__PURE__ */ React.createElement(E2Btn, { go: true, icon: "stop", onClick: host.stopChat }, "Stop") : /* @__PURE__ */ React.createElement(E2Btn, { go: true, type: "submit", disabled: !host.chatReady || !host.command.trim(), onClick: (e) => {
-      e.preventDefault();
-      send();
-    } }, "Ask")), /* @__PURE__ */ React.createElement("p", { className: "e2-fine e2-under" }, deep ? "Deep search reads up to 5 pages and takes longer. It uses your picked model at High." : "Ember can read your accounts but never sends or changes anything in them."), past && /* @__PURE__ */ React.createElement(E2Past, { host, onClose: () => setPast(false) }));
+    } }, "Deep search"), /* @__PURE__ */ React.createElement("span", { className: "e2-rail-gap" }), /* @__PURE__ */ React.createElement("span", { className: "e2-hint" }, deep ? "Deep search reads up to 5 pages and takes longer." : "She can read your accounts. She never sends or changes anything in them.")));
   }
   const E2_BRAIN_SAY = { auto: "Automatic: quick Sonnet, or your typed model when you say \u201Cthink hard\u201D", same: "Same as typed answers", haiku: "Haiku, the fastest", sonnet: "Sonnet", opus: "Opus", fable: "Fable, the deepest" };
   function E2Pick({ label, value, onChange, children, note, disabled }) {
@@ -2475,44 +2576,167 @@ On contested political questions, give the strongest fair case for more than one
   }
   function E2Settings({ host, onClose }) {
     const s = useE2(e2Settings), b = useE2(e2Board), v = host.voice, set = (p) => e2Settings.set((x) => ({ ...x, ...p })), busy = v.busy || v.conversation || host.thinking;
-    return /* @__PURE__ */ React.createElement(E2Sheet, { title: "Settings", onClose, wide: true }, /* @__PURE__ */ React.createElement("section", null, /* @__PURE__ */ React.createElement("h3", null, "Voice"), /* @__PURE__ */ React.createElement("div", { className: "e2-row2" }, /* @__PURE__ */ React.createElement(E2Pick, { label: "Who answers out loud", value: host.voiceBrain, onChange: host.setVoiceBrain }, host.voiceBrains.map((k) => /* @__PURE__ */ React.createElement("option", { key: k, value: k }, E2_BRAIN_SAY[k] || k))), /* @__PURE__ */ React.createElement(E2Pick, { label: "Her voice", value: host.spokenVoice, disabled: busy, onChange: host.setSpokenVoice }, /* @__PURE__ */ React.createElement("option", { value: EMBER_VOICE }, "Aria"), Array.from(ELEVENLABS_VOICES, ([k, name]) => /* @__PURE__ */ React.createElement("option", { key: k, value: k }, name, " (ElevenLabs)")))), /* @__PURE__ */ React.createElement(E2Switch, { on: host.voiceFast, disabled: busy, onChange: host.setVoiceFast, note: "On: she starts thinking while you finish, and only opens the accounts your question needs." }, "Fast replies"), /* @__PURE__ */ React.createElement(E2Switch, { on: host.talkOver === "on", onChange: (on) => host.setTalkOver(on ? "on" : "off"), note: v.talkOverState === "unsupported" ? "This browser can\u2019t listen while she talks. Tap the orb to interrupt her." : "Start talking and she stops. Works in Chrome on a computer." }, "Talk over her")), /* @__PURE__ */ React.createElement("section", null, /* @__PURE__ */ React.createElement("h3", null, "Typed answers"), /* @__PURE__ */ React.createElement("div", { className: "e2-row2" }, /* @__PURE__ */ React.createElement(E2Pick, { label: "Model", value: host.chatModel, disabled: host.thinking, onChange: host.setChatModel }, host.models.map((m) => /* @__PURE__ */ React.createElement("option", { key: m.id, value: m.id }, m.name))), /* @__PURE__ */ React.createElement(E2Pick, { label: "Effort", value: host.chatEffort, disabled: host.thinking, onChange: host.setChatEffort }, Object.entries(EFFORT).map(([k, e]) => /* @__PURE__ */ React.createElement("option", { key: k, value: k }, { low: "Low, quickest", medium: "Medium", high: "High", xtra: "Extra high, slowest" }[k] || e.label))))), /* @__PURE__ */ React.createElement("section", null, /* @__PURE__ */ React.createElement("h3", null, "Today"), /* @__PURE__ */ React.createElement(E2Pick, { label: "Ember opens on", value: s.start || "today", onChange: (start) => set({ start }) }, /* @__PURE__ */ React.createElement("option", { value: "today" }, "Today"), /* @__PURE__ */ React.createElement("option", { value: "ops" }, "The console")), /* @__PURE__ */ React.createElement("div", { className: "e2-checks", role: "group", "aria-label": "Show on Today" }, E2_BLOCKS.map(([k, label]) => {
-      var _a;
-      return /* @__PURE__ */ React.createElement("label", { key: k, className: "e2-switch" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: !((_a = s.hide) == null ? void 0 : _a.includes(k)), onChange: (e) => set({ hide: e.target.checked ? (s.hide || []).filter((x) => x !== k) : [...s.hide || [], k] }) }), /* @__PURE__ */ React.createElement("span", null, label));
-    }))), /* @__PURE__ */ React.createElement("section", null, /* @__PURE__ */ React.createElement("h3", null, "Parts of your work"), /* @__PURE__ */ React.createElement("p", { className: "e2-fine" }, "These are the channels on your mix. Rename them to fit."), /* @__PURE__ */ React.createElement("div", { className: "e2-checks" }, b.areas.map((a) => /* @__PURE__ */ React.createElement("label", { key: a.id, className: "e2-field" }, /* @__PURE__ */ React.createElement("span", { className: "e2-sr" }, "Name"), /* @__PURE__ */ React.createElement("input", { className: "e2-in", defaultValue: a.name, "aria-label": `Name for ${a.name}`, onBlur: (e) => {
+    return /* @__PURE__ */ React.createElement(E2Sheet, { title: "Settings", onClose, wide: true }, /* @__PURE__ */ React.createElement("section", null, /* @__PURE__ */ React.createElement("h3", null, "Voice"), /* @__PURE__ */ React.createElement("div", { className: "e2-row2" }, /* @__PURE__ */ React.createElement(E2Pick, { label: "Who answers out loud", value: host.voiceBrain, onChange: host.setVoiceBrain }, host.voiceBrains.map((k) => /* @__PURE__ */ React.createElement("option", { key: k, value: k }, E2_BRAIN_SAY[k] || k))), /* @__PURE__ */ React.createElement(E2Pick, { label: "Her voice", value: host.spokenVoice, disabled: busy, onChange: host.setSpokenVoice }, /* @__PURE__ */ React.createElement("option", { value: EMBER_VOICE }, "Aria"), Array.from(ELEVENLABS_VOICES, ([k, name]) => /* @__PURE__ */ React.createElement("option", { key: k, value: k }, name, " (ElevenLabs)")))), /* @__PURE__ */ React.createElement(E2Switch, { on: host.voiceFast, disabled: busy, onChange: host.setVoiceFast, note: "On: she starts thinking while you finish, and only opens the accounts your question needs." }, "Fast replies"), /* @__PURE__ */ React.createElement(E2Switch, { on: host.talkOver === "on", onChange: (on) => host.setTalkOver(on ? "on" : "off"), note: v.talkOverState === "unsupported" ? "This browser can\u2019t listen while she talks. Tap the orb to interrupt her." : "Start talking and she stops. Works in Chrome on a computer." }, "Talk over her")), /* @__PURE__ */ React.createElement("section", null, /* @__PURE__ */ React.createElement("h3", null, "Typed answers"), /* @__PURE__ */ React.createElement("div", { className: "e2-row2" }, /* @__PURE__ */ React.createElement(E2Pick, { label: "Model", value: host.chatModel, disabled: host.thinking, onChange: host.setChatModel }, host.models.map((m) => /* @__PURE__ */ React.createElement("option", { key: m.id, value: m.id }, m.name))), /* @__PURE__ */ React.createElement(E2Pick, { label: "Effort", value: host.chatEffort, disabled: host.thinking, onChange: host.setChatEffort }, Object.entries(EFFORT).map(([k, e]) => /* @__PURE__ */ React.createElement("option", { key: k, value: k }, { low: "Low, quickest", medium: "Medium", high: "High", xtra: "Extra high, slowest" }[k] || e.label))))), /* @__PURE__ */ React.createElement("section", null, /* @__PURE__ */ React.createElement("h3", null, "Opening"), /* @__PURE__ */ React.createElement(E2Pick, { label: "Ember opens on", value: s.start || "today", onChange: (start) => set({ start }) }, /* @__PURE__ */ React.createElement("option", { value: "today" }, "Today"), /* @__PURE__ */ React.createElement("option", { value: "ops" }, "The console"))), /* @__PURE__ */ React.createElement("section", null, /* @__PURE__ */ React.createElement("h3", null, "Parts of your work"), /* @__PURE__ */ React.createElement("p", { className: "e2-fine" }, "These are the channels on your mix. Rename them to fit."), /* @__PURE__ */ React.createElement("div", { className: "e2-checks" }, b.areas.map((a) => /* @__PURE__ */ React.createElement("label", { key: a.id, className: "e2-field" }, /* @__PURE__ */ React.createElement("span", { className: "e2-sr" }, "Name"), /* @__PURE__ */ React.createElement("input", { className: "e2-in", defaultValue: a.name, "aria-label": `Name for ${a.name}`, onBlur: (e) => {
       const name = e2Clip(e.target.value, 24);
       if (name && name !== a.name) e2Change((x) => e2Put(x, "areas", { id: a.id, name }));
     } }))))), /* @__PURE__ */ React.createElement("section", null, /* @__PURE__ */ React.createElement("h3", null, "Where your board is kept"), /* @__PURE__ */ React.createElement(E2SyncPanel, null)), /* @__PURE__ */ React.createElement("section", null, /* @__PURE__ */ React.createElement("h3", null, "Going back"), /* @__PURE__ */ React.createElement("p", { className: "e2-fine" }, "The original Ember is one tap away and unchanged."), /* @__PURE__ */ React.createElement("a", { className: "e2-btn", href: "/classic/" }, "Open Ember 1.0")));
   }
-  const E2_ROOMS = [["today", "Today"], ["week", "Week"], ["goals", "Goals"], ["ask", "Ask"]];
-  function E2Bench({ host, onClose, onLook, onSet }) {
+  const E2_KEYS_A = [["day", "The day", "Day"], ["needs", "Needs you", "Needs"], ["todo", "To-do", "To-do"], ["goals", "Goals", "Goals"], ["week", "Week", "Week"]];
+  const E2_KEYS_B = [["mix", "Your mix", "Mix"], ["counts", "Counts", "Counts"], ["outside", "Outside", "Outside"], ["kit", "Kit", "Kit"], ["more", "More", "More"]];
+  const E2_DRAWERS = {
+    day: ["The day", "l"],
+    needs: ["Needs you", "l"],
+    todo: ["To-do", "l"],
+    goals: ["Goals", "l"],
+    week: ["Week", "w"],
+    mix: ["Your mix", "r"],
+    counts: ["Count it", "r"],
+    outside: ["Outside", "r"],
+    kit: ["Kit", "r"],
+    more: ["More", "r"],
+    looks: ["Choose a place", "w"],
+    settings: ["Settings", "r"],
+    past: ["Past chats", "r"],
+    reply: ["Reply helper", "r"],
+    class: ["Class kit", "r"],
+    ice: ["Ice check", "r"],
+    timer: ["Focus timer", "r"],
+    notes: ["Notes", "r"]
+  };
+  const e2FirstName = (from) => String(from || "").replace(/<[^>]*>/g, "").replace(/["']/g, "").trim().split(/\s+/)[0] || "Someone";
+  function E2More({ host, open, close, small }) {
     const go = (fn) => () => {
-      onClose();
+      close();
       fn();
     };
     const rooms = [["Console", "Calls, inbox and schedule on the brass console", () => host.setView("ops")], ["Caption Studio", "Captions, filters, snippets, HTML viewer", () => {
       host.setStudioTool("captions");
       host.setView("studio");
     }], ["Projects", "Progress bars and links for each build", () => host.setView("projects")], ["Mission Control", "Boards and saved tasks", () => host.setView("mission")], ["Knowledge Graph", "How your sites, tools and files connect", () => host.setGraphOpen(true)], ["Signal Log", "What deserves your attention, ranked", () => host.setSignalOpen(true)]];
-    return /* @__PURE__ */ React.createElement(E2Sheet, { title: "Workshop", onClose }, /* @__PURE__ */ React.createElement("ul", { className: "e2-rooms" }, rooms.map(([name, line, run]) => /* @__PURE__ */ React.createElement("li", { key: name }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: go(run) }, /* @__PURE__ */ React.createElement("b", null, name), /* @__PURE__ */ React.createElement("small", null, line))))), /* @__PURE__ */ React.createElement("div", { className: "e2-acts" }, /* @__PURE__ */ React.createElement(E2Btn, { icon: "look", onClick: onLook }, "Change the look"), /* @__PURE__ */ React.createElement(E2Btn, { icon: "gear", onClick: onSet }, "Settings")), /* @__PURE__ */ React.createElement("p", { className: "e2-fine" }, "Everything from Ember 1.0 is here. Ember 2.0, build ", BUILD_STAMP, "."));
+    return /* @__PURE__ */ React.createElement("div", { className: "e2-more" }, small && /* @__PURE__ */ React.createElement("div", { className: "e2-kit" }, [...E2_KEYS_A.slice(4), ...E2_KEYS_B.slice(0, 4)].map(([id, label]) => /* @__PURE__ */ React.createElement("button", { key: id, type: "button", className: "e2-tile", onClick: () => open(id) }, /* @__PURE__ */ React.createElement("span", null, label)))), /* @__PURE__ */ React.createElement("div", { className: "e2-acts" }, /* @__PURE__ */ React.createElement(E2Btn, { icon: "look", onClick: () => open("looks") }, "Change the place"), /* @__PURE__ */ React.createElement(E2Btn, { icon: "gear", onClick: () => open("settings") }, "Settings"), /* @__PURE__ */ React.createElement(E2Btn, { icon: "sync", disabled: host.syncing, onClick: host.syncLive }, host.syncing ? "Syncing" : "Sync now")), /* @__PURE__ */ React.createElement("h3", null, "Workshop"), /* @__PURE__ */ React.createElement("ul", { className: "e2-rooms" }, rooms.map(([name, line, run]) => /* @__PURE__ */ React.createElement("li", { key: name }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: go(run) }, /* @__PURE__ */ React.createElement("b", null, name), /* @__PURE__ */ React.createElement("small", null, line))))), /* @__PURE__ */ React.createElement("p", { className: "e2-fine" }, "Everything from Ember 1.0 is here. Build ", BUILD_STAMP, "."));
   }
-  function E2Shell({ host }) {
-    const s = useE2(e2Settings), skin = useE2Skin(s, host.now), feeds = useE2Feeds(host), [sheet, setSheet] = useState(null), [low, setLow] = useState(false), now = host.now, v = host.voice;
-    e2Live.host = host;
-    useE2Sync();
-    useEffect(() => {
-      const f = () => setLow(scrollY > 260);
-      f();
-      window.addEventListener("scroll", f, { passive: true });
-      return () => window.removeEventListener("scroll", f);
-    }, [host.view]);
-    const close = () => setSheet(null), problem = host.syncProblems.length || Object.values(host.connStatus || {}).includes("offline");
-    const talking = v.open || v.conversation;
-    return /* @__PURE__ */ React.createElement("div", { className: "e2", "data-skin": skin.id, "data-light": Boolean(skin.light), "data-room": host.view, "data-talking": talking, "data-phase": e2Phase(v), "data-low": low }, /* @__PURE__ */ React.createElement("a", { className: "e2-skip", href: "#e2-main" }, "Skip to the page"), /* @__PURE__ */ React.createElement("div", { className: "e2-backdrop", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("i", null), /* @__PURE__ */ React.createElement("i", null), /* @__PURE__ */ React.createElement("i", null)), /* @__PURE__ */ React.createElement("header", { className: "e2-top" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-mark", onClick: () => host.setView("today"), "aria-label": "Ember, go to Today" }, /* @__PURE__ */ React.createElement("span", null, "Ember")), /* @__PURE__ */ React.createElement("nav", { className: "e2-tabs", "aria-label": "Rooms" }, E2_ROOMS.map(([id, label]) => /* @__PURE__ */ React.createElement("button", { key: id, type: "button", "aria-current": host.view === id ? "page" : void 0, onClick: () => host.setView(id) }, label))), /* @__PURE__ */ React.createElement("div", { className: "e2-tools" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-live", "data-state": host.syncing ? "busy" : problem ? "issue" : host.freshFeeds.length ? "live" : "none", onClick: host.syncLive, disabled: host.syncing, title: host.syncProblems.map((p) => p.text).join(". ") || "Sync calls, email and calendar" }, /* @__PURE__ */ React.createElement("i", null), host.syncing ? "Syncing" : host.freshFeeds.length === 3 ? "Live" : host.freshFeeds.length ? `${host.freshFeeds.length} of 3 live` : "Sync"), /* @__PURE__ */ React.createElement(E2Btn, { quiet: true, icon: "look", size: 22, label: "Change the look", onClick: () => setSheet("look") }), /* @__PURE__ */ React.createElement(E2Btn, { quiet: true, icon: "gear", size: 22, label: "Settings", onClick: () => setSheet("settings") }), /* @__PURE__ */ React.createElement(E2Btn, { quiet: true, icon: "bench", size: 22, label: "Workshop: every other room", onClick: () => setSheet("bench") }))), /* @__PURE__ */ React.createElement(E2TimerBar, { host }), /* @__PURE__ */ React.createElement("main", { id: "e2-main", className: "e2-main", tabIndex: -1 }, /* @__PURE__ */ React.createElement(E2Guard, { key: host.view, what: "This room" }, host.view === "today" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("h1", { className: "e2-sr" }, "Today"), /* @__PURE__ */ React.createElement(E2Today, { host, skin, now, feeds, onTool: (id) => {
-      if (id === "studio") {
+  function E2DrawerBody({ id, host, feeds, now, agenda, open, close, small }) {
+    const tool = (t) => {
+      if (t === "studio") {
         host.setStudioTool("captions");
         host.setView("studio");
-      } else setSheet(id);
-    } })), host.view === "week" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("h1", { className: "e2-sr" }, "Week"), /* @__PURE__ */ React.createElement(E2Week, { host, now, feeds })), host.view === "goals" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("h1", { className: "e2-sr" }, "Goals"), /* @__PURE__ */ React.createElement(E2Goals, { host })), host.view === "ask" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("h1", { className: "e2-sr" }, "Ask"), /* @__PURE__ */ React.createElement(E2Ask, { host })))), /* @__PURE__ */ React.createElement("div", { className: "e2-dock" }, /* @__PURE__ */ React.createElement("div", { className: "e2-voice", "data-on": talking }, (host.view !== "today" || low) && /* @__PURE__ */ React.createElement(E2Captions, { host }), /* @__PURE__ */ React.createElement("div", { ref: host.voiceSlot })), /* @__PURE__ */ React.createElement("nav", { className: "e2-bar", "aria-label": "Rooms and voice" }, E2_ROOMS.slice(0, 2).map(([id, label]) => /* @__PURE__ */ React.createElement("button", { key: id, type: "button", "aria-current": host.view === id ? "page" : void 0, onClick: () => host.setView(id) }, /* @__PURE__ */ React.createElement(E2Icon, { n: id, size: 22 }), /* @__PURE__ */ React.createElement("span", null, label))), /* @__PURE__ */ React.createElement(E2Orb, { host, skin: skin.id, small: true }), E2_ROOMS.slice(2).map(([id, label]) => /* @__PURE__ */ React.createElement("button", { key: id, type: "button", "aria-current": host.view === id ? "page" : void 0, onClick: () => host.setView(id) }, /* @__PURE__ */ React.createElement(E2Icon, { n: id, size: 22 }), /* @__PURE__ */ React.createElement("span", null, label))))), /* @__PURE__ */ React.createElement(E2ToastBar, null), sheet === "look" && /* @__PURE__ */ React.createElement(E2Sheet, { title: "Choose a look", onClose: close, wide: true }, /* @__PURE__ */ React.createElement(E2SkinPicker, null)), sheet === "settings" && /* @__PURE__ */ React.createElement(E2Settings, { host, onClose: close }), sheet === "bench" && /* @__PURE__ */ React.createElement(E2Bench, { host, onClose: close, onLook: () => setSheet("look"), onSet: () => setSheet("settings") }), /* @__PURE__ */ React.createElement(E2Guard, { key: sheet || "none", what: "This tool" }, /* @__PURE__ */ React.createElement(E2Tool, { id: sheet, host, onClose: close })));
+      } else open(t);
+    };
+    if (id === "day") return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(E2Plan, { host, feeds, agenda, now }), /* @__PURE__ */ React.createElement(E2Line, null));
+    if (id === "needs") return /* @__PURE__ */ React.createElement(E2Needs, { host, feeds });
+    if (id === "todo") return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(E2Top, { host }), /* @__PURE__ */ React.createElement(E2Rest, { host }), /* @__PURE__ */ React.createElement(E2Dump, null));
+    if (id === "goals") return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(E2StepBlock, { host }), /* @__PURE__ */ React.createElement(E2Goals, { host }));
+    if (id === "week") return /* @__PURE__ */ React.createElement(E2Week, { host, now, feeds });
+    if (id === "mix") return /* @__PURE__ */ React.createElement(E2Mixer, null);
+    if (id === "counts") return /* @__PURE__ */ React.createElement(E2Counts, null);
+    if (id === "outside") return /* @__PURE__ */ React.createElement(E2Outside, { now, onIce: () => open("ice") });
+    if (id === "kit") return /* @__PURE__ */ React.createElement(E2KitBlock, { onTool: tool });
+    if (id === "more") return /* @__PURE__ */ React.createElement(E2More, { host, open, close, small });
+    if (id === "looks") return /* @__PURE__ */ React.createElement(E2PlacePicker, null);
+    return /* @__PURE__ */ React.createElement(E2Inline.Provider, { value: true }, id === "settings" ? /* @__PURE__ */ React.createElement(E2Settings, { host, onClose: close }) : id === "past" ? /* @__PURE__ */ React.createElement(E2Past, { host, onClose: close }) : /* @__PURE__ */ React.createElement(E2Tool, { id, host, onClose: close }));
+  }
+  function E2Shell({ host }) {
+    const s = useE2(e2Settings), b = useE2(e2Board), cleared = useE2(e2Cleared), place = useE2Place(s), feeds = useE2Feeds(host), sh = useE2Shape(), now = host.now, v = host.voice;
+    const [drawer, setDrawer] = useState(null), [slots, setSlots] = useState({ l: null, r: null, w: null }), [tall, setTall] = useState(false);
+    const root = useRef(null), canvas = useRef(null), glass = useRef(null), panes = useRef({}), back = useRef(null);
+    e2Live.host = host;
+    useE2Sync();
+    const [held, setHeld] = useState(null);
+    useEffect(() => {
+      if (!window.__EMBER_STAGE_TEST) return void 0;
+      window.__emberPhase = setHeld;
+      return () => {
+        delete window.__emberPhase;
+      };
+    }, []);
+    const phase = held || e2PhaseNow(host), stage = useE2Stage({ root, canvas, glass }, place, phase, host);
+    const small = sh.shape === "tall" || sh.shape === "low", talking = v.open || v.conversation;
+    const sk = (name) => small ? `${name}-s` : name;
+    const open = (id) => {
+      if (!E2_DRAWERS[id]) return;
+      const slot2 = E2_DRAWERS[id][1];
+      if (!drawer) back.current = document.activeElement;
+      setSlots((x) => ({ ...x, [slot2]: id }));
+      setDrawer(id);
+    };
+    const close = () => {
+      var _a;
+      setDrawer(null);
+      const el = back.current;
+      back.current = null;
+      if (el == null ? void 0 : el.isConnected) (_a = el.focus) == null ? void 0 : _a.call(el, { preventScroll: true });
+    };
+    const flip = (id) => drawer === id ? close() : open(id);
+    const slot = drawer ? E2_DRAWERS[drawer][1] : null;
+    useEffect(() => {
+      var _a;
+      if (host.view === "week" || host.view === "goals") {
+        open(host.view);
+        host.setView("today");
+      } else if (host.view === "ask") {
+        setDrawer(null);
+        host.setView("today");
+        (_a = document.getElementById("e2-box")) == null ? void 0 : _a.focus({ preventScroll: true });
+      }
+    }, [host.view]);
+    useEffect(() => {
+      var _a;
+      if (drawer) {
+        (_a = panes.current[slot]) == null ? void 0 : _a.focus({ preventScroll: true });
+        return void 0;
+      }
+      const id = setTimeout(() => setSlots({ l: null, r: null, w: null }), 700);
+      return () => clearTimeout(id);
+    }, [drawer]);
+    useEffect(() => {
+      const key2 = (e) => {
+        var _a, _b;
+        if (e.key === "Escape" && !e.defaultPrevented && drawer && !((_b = (_a = e.target) == null ? void 0 : _a.closest) == null ? void 0 : _b.call(_a, '[role="dialog"]'))) {
+          e.preventDefault();
+          close();
+        }
+      };
+      window.addEventListener("keydown", key2);
+      return () => window.removeEventListener("keydown", key2);
+    }, [drawer]);
+    const today = e2DayKey(+now), agenda = e2Agenda(b, feeds.events.list, today), mins = e2MinutesNow(+now);
+    const line = e2NowLine(agenda, now, e2TopThree(b).find((x) => !x.done));
+    const next = agenda.find((x) => x.start && !x.done && e2ToMin(x.start) > mins), until = next ? e2ToMin(next.start) - mins : null;
+    const needs = e2NeedsSplit(e2NeedsList(feeds, cleared)), unknown = !feeds.calls.list.length && !feeds.emails.list.length && [feeds.calls, feeds.emails].every((f) => f.state === "none" || f.state === "off");
+    const goal = e2PickGoal(b);
+    const [clock, ap] = e2Clock(e2FromMin(mins)).split(" ");
+    const live = host.syncing ? "Syncing" : host.freshFeeds.length === 3 ? "Live" : host.freshFeeds.length ? `${host.freshFeeds.length} of 3 live` : "Tap to sync";
+    const key = ([id, label, short]) => /* @__PURE__ */ React.createElement("button", { key: id, type: "button", className: `e2-key k-${id}`, "data-stage-part": "key", "data-stage-id": `key-${id}`, "data-stage-lamp": drawer === id ? 1 : id === "needs" && needs.people.length ? 0.45 : 0, "aria-expanded": drawer === id, onClick: () => flip(id) }, /* @__PURE__ */ React.createElement("span", { className: "full" }, label), /* @__PURE__ */ React.createElement("span", { className: "short" }, short));
+    const pane = (name, hinge) => {
+      const id = slots[name], on = drawer != null && slot === name;
+      return /* @__PURE__ */ React.createElement("aside", { key: name, ref: (el) => {
+        panes.current[name] = el;
+      }, className: `e2-drawer ${name}`, "data-stage-part": sk("drawer"), "data-stage-id": `drawer-${name}`, "data-stage-hinge": small ? "bottom" : hinge, "data-stage-open": on ? "1" : "0", "data-tool": id || "none", "aria-label": id ? E2_DRAWERS[id][0] : void 0, "aria-hidden": !on, inert: on ? void 0 : "", tabIndex: -1 }, id && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("header", { className: "e2-drawer-head" }, /* @__PURE__ */ React.createElement("h2", null, E2_DRAWERS[id][0]), /* @__PURE__ */ React.createElement(E2Btn, { quiet: true, icon: "x", label: `Close ${E2_DRAWERS[id][0]}`, onClick: close })), /* @__PURE__ */ React.createElement("div", { className: "e2-drawer-body" }, /* @__PURE__ */ React.createElement(E2Guard, { key: id, what: "This tool" }, /* @__PURE__ */ React.createElement(E2DrawerBody, { id, host, feeds, now, agenda, open, close, small })))));
+    };
+    return /* @__PURE__ */ React.createElement(
+      "div",
+      {
+        ref: root,
+        className: "e2 e2-stage",
+        "data-place": place.id,
+        "data-shape": sh.shape,
+        "data-kb": sh.kb,
+        "data-phase": phase,
+        "data-voice-phase": v.phase,
+        "data-talking": talking,
+        "data-chat": host.chatMsgs.length > 0,
+        "data-tall": tall,
+        "data-drawer": slot || "none",
+        "data-stage": stage,
+        style: sh.kb ? { height: sh.h, top: sh.top } : void 0
+      },
+      /* @__PURE__ */ React.createElement("a", { className: "e2-skip", href: "#e2-box" }, "Skip to the text box"),
+      /* @__PURE__ */ React.createElement("h1", { className: "e2-sr" }, "Ember"),
+      /* @__PURE__ */ React.createElement("div", { className: "e2-still", "aria-hidden": "true" }),
+      /* @__PURE__ */ React.createElement("canvas", { key: place.id, ref: canvas, className: "e2-canvas", "aria-hidden": "true" }),
+      /* @__PURE__ */ React.createElement("div", { ref: glass, className: "e2-glass" }, /* @__PURE__ */ React.createElement("i", { className: "e2-console", "data-stage-part": "console", "data-stage-id": "console", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("i", { className: "e2-post l", "data-stage-part": "strut", "data-stage-id": "post-l", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("i", { className: "e2-post r", "data-stage-part": "strut", "data-stage-id": "post-r", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("div", { className: "e2-ember-box", "data-stage-box": "ember" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-orb e2-ember", "data-phase": phase, "data-voice-phase": v.phase, "aria-label": E2_ORB_SAY[phase], "aria-pressed": v.conversation, onClick: v.mouth }, /* @__PURE__ */ React.createElement("img", { className: "e2-hero-still", src: `${E2_STAGE_BASE}places/${place.id}/still-hero.webp`, alt: "", "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("span", { className: "e2-ember-say", "data-stage-part": "plate", "data-stage-id": "say", "aria-hidden": "true" }, E2_STATE_SAY[phase])), /* @__PURE__ */ React.createElement("div", { className: "e2-col l" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-read r-next", "data-stage-part": sk("reading"), "data-stage-id": "read-next", "data-stage-value": until == null ? 0 : e2Clamp(1 - until / 120, 0.04, 1), onClick: () => flip("day") }, /* @__PURE__ */ React.createElement("span", { className: "e2-read-top" }, "Next"), /* @__PURE__ */ React.createElement("strong", null, line.big), /* @__PURE__ */ React.createElement("small", null, line.small)), /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-read r-needs", "data-stage-part": sk("reading"), "data-stage-id": "read-needs", "data-stage-value": e2Clamp(needs.people.length / 6, 0, 1), onClick: () => flip("needs") }, /* @__PURE__ */ React.createElement("span", { className: "e2-read-top" }, "Needs you"), /* @__PURE__ */ React.createElement("strong", null, /* @__PURE__ */ React.createElement("b", { className: "e2-odo" }, unknown ? "\u2013" : needs.people.length), unknown ? "Not checked yet" : needs.people.length ? needs.people.slice(0, 2).map((n) => e2FirstName(n.x.from)).join(", ") + (needs.people.length > 2 ? ` +${needs.people.length - 2}` : "") : "Nobody is waiting"), /* @__PURE__ */ React.createElement("small", null, unknown ? "Sync to look" : needs.others.length ? `${needs.others.length} ${needs.others.length === 1 ? "other" : "others"} set aside` : "people first"))), /* @__PURE__ */ React.createElement("div", { className: "e2-col r" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-read r-step", "data-stage-part": sk("reading"), "data-stage-id": "read-step", onClick: () => flip("goals") }, /* @__PURE__ */ React.createElement("span", { className: "e2-read-top" }, "One small step"), /* @__PURE__ */ React.createElement("strong", null, goal ? goal.next || "Pick the next step" : "Name one goal"), /* @__PURE__ */ React.createElement("small", null, goal ? goal.name : "and keep the step this small")), /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-read r-now", "data-stage-part": sk("reading"), "data-stage-id": "read-now", "data-state": host.syncing ? "busy" : host.freshFeeds.length ? "live" : "none", onClick: host.syncLive, disabled: host.syncing, title: "Sync calls, email and calendar" }, /* @__PURE__ */ React.createElement("span", { className: "e2-read-top" }, now.toLocaleDateString("en-US", { timeZone: E2_TZ, weekday: "long" })), /* @__PURE__ */ React.createElement("strong", null, /* @__PURE__ */ React.createElement("b", { className: "e2-odo" }, clock.includes(":") ? clock : `${clock}:00`), ap), /* @__PURE__ */ React.createElement("small", null, now.toLocaleDateString("en-US", { timeZone: E2_TZ, month: "long", day: "numeric" }), " \xB7 ", live))), /* @__PURE__ */ React.createElement(E2TimerBar, { host }), /* @__PURE__ */ React.createElement(E2Window, { host, shape: sh.shape, tall, setTall, open }), /* @__PURE__ */ React.createElement("nav", { className: "e2-dock a", "aria-label": "Today's tools" }, E2_KEYS_A.map(key)), /* @__PURE__ */ React.createElement("nav", { className: "e2-dock b", "aria-label": "More tools" }, E2_KEYS_B.map(key)), pane("l", "left"), pane("r", "right"), pane("w", "top")),
+      /* @__PURE__ */ React.createElement(E2ToastBar, null)
+    );
   }
   const E2_CSS_BASE = `
 html[data-e2] { --e-r:12px; --e-gap:16px; --e-pad:16px; --e-lift:none; --e-disp:var(--e-body); --e-num:var(--e-disp); --e-hw:600; --e-hs:20px;
@@ -2685,80 +2909,169 @@ html.e2-locked, html.e2-locked body { overflow:hidden; } html.e2-locked .e2-orb 
 @media (prefers-reduced-motion:reduce) { .e2 *, .e2 *::before, .e2 *::after { animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; } }
 @media print { .e2-dock, .e2-top, .e2-toast { display:none; } }
 `;
-  const e2Contours = (() => {
-    const wave = (y, a, w) => `M-20 ${y}C${120 - a} ${y - 60 - a} ${260 + a} ${y + 70} 420 ${y + 10 - a}S${700 + a} ${y - 70} 860 ${y + 6}S1130 ${y + 50 + a} 1240 ${y - 30}`;
-    const lines = [90, 128, 160, 260, 330, 380, 520, 575, 612, 700].map((y, i) => `<path d='${wave(y, i * 9 % 40)}' stroke-width='${i % 4 ? 0.8 : 1.5}'/>`).join("");
-    return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='760' viewBox='0 0 1200 760' preserveAspectRatio='none'><path d='M0 0H1200V60C1060 110 980 20 840 44S600 150 470 92 210 20 0 86Z' fill='#e6dcb8'/><g fill='none' stroke='#6fa6c4' stroke-opacity='.55'>${lines}</g></svg>`)}")`;
-  })();
-  const E2_NEATLINE = "repeating-linear-gradient(90deg,#1c2b38 0 56px,#f6edd3 56px 112px)";
-  const E2_NEATLINE_V = "repeating-linear-gradient(180deg,#1c2b38 0 56px,#f6edd3 56px 112px)";
-  const E2_CSS_SKINS = `
-/* ================= FOUNDRY ================= */
-html[data-e2="foundry"] { --e-body:"Inter",system-ui,sans-serif; --e-disp:"Cinzel",Georgia,serif; --e-num:"Cinzel",Georgia,serif; --e-hw:700; --e-hs:19px; --e-mark:800 23px/1 "Cinzel",Georgia,serif; --e-mark-ls:.12em; --e-mark-c:#ffb27d;
-  --e-bg:#0a0705; --e-ink:#f6ead7; --e-soft:#c2ac8b; --e-head:#e9c98a; --e-line:#4d371f; --e-rule:#33251a; --e-hot:#ff7a3d; --e-hot-ink:#1d0a02; --e-hot-text:#ff9a63; --e-focus:#ffd089;
-  --e-card:linear-gradient(180deg,#1c130c,#120c07); --e-card-solid:#17100a; --e-edge:1px solid #80602f; --e-lift:inset 0 0 0 3px #0c0805,inset 0 0 0 4px #54401f,0 10px 26px rgba(0,0,0,.55); --e-r:7px; --e-br:5px; --e-ir:5px; --e-cr:5px; --e-pad:18px;
-  --e-key:linear-gradient(180deg,#33241a,#1a110a); --e-key-edge:1px solid #7c5b32; --e-in:#0a0604; --e-in-edge:1px solid #6a4d29; --e-ph:#a08c6f; --e-off:#33261a; --e-ok:#e0a63a; --e-ok-ink:#201300; --e-ok-text:#efbf63; --e-warn:#ff8a3d; --e-bad:#ff4d32; --e-slot:#050302; --e-cap:linear-gradient(180deg,#f1d08b,#94692c 48%,#5e3f17 52%,#c99a4e); --e-cap-line:#2b1a08; --e-bar:linear-gradient(180deg,#21160d,#0e0805); --e-bar-solid:#120b06; --e-mine:#4a2414; --e-alert:#7c1f10; --e-alert-ink:#ffe9dc; --e-toast:#f1d9ac; --e-toast-ink:#221405; --a-none:#8d7a61; }
-.e2[data-skin="foundry"] .e2-backdrop { background:radial-gradient(60% 46% at 50% 0,rgba(255,96,30,.2),transparent 70%),radial-gradient(50% 40% at 50% 105%,rgba(255,96,30,.22),transparent 70%),url(assets/ember/textures/iron-tile.svg); }
-.e2[data-skin="foundry"] .e2-block:not(.e2-hero)::before, .e2[data-skin="foundry"] .e2-block:not(.e2-hero)::after { content:""; position:absolute; left:9px; right:9px; height:7px; pointer-events:none; background:radial-gradient(circle at 3.5px 3.5px,#e7c27a 0 1.4px,#6d4a1e 1.8px 3.4px,transparent 3.8px),radial-gradient(circle at calc(100% - 3.5px) 3.5px,#e7c27a 0 1.4px,#6d4a1e 1.8px 3.4px,transparent 3.8px); }
-.e2[data-skin="foundry"] .e2-block::before { top:8px; } .e2[data-skin="foundry"] .e2-block::after { bottom:8px; }
-.e2[data-skin="foundry"] .e2-block > .e2-head { border-bottom:1px solid #54401f; padding-bottom:8px; box-shadow:0 1px 0 #000; } .e2[data-skin="foundry"] .e2-btn { box-shadow:inset 0 1px 0 rgba(255,222,160,.2),0 2px 5px rgba(0,0,0,.5); } .e2[data-skin="foundry"] .e2-btn.quiet { box-shadow:none; } .e2[data-skin="foundry"] .e2-btn.go { background:linear-gradient(180deg,#ffa765,#f0622a 55%,#c9431a); }
-.e2[data-skin="foundry"] .e2-check span { box-shadow:inset 0 0 0 2px #0a0604,inset 0 2px 5px #000; border-color:#b08d57; } .e2[data-skin="foundry"] .e2-check[aria-checked="true"] span { background:radial-gradient(circle at 50% 40%,#ffd98a,#f2762c 60%,#a52f0f); border-color:#e6b45c; }
-.e2[data-skin="foundry"] .e2-meter .lit { box-shadow:0 0 9px rgba(255,150,50,.6); } .e2[data-skin="foundry"] .e2-strip[data-quiet="true"] { background:rgba(255,122,61,.12); box-shadow:inset 0 0 0 1px #8a4a22; } .e2[data-skin="foundry"] .e2-mark span { background:linear-gradient(180deg,#ffd9a0,#ff7a3d); -webkit-background-clip:text; background-clip:text; color:transparent; }
-.e2[data-skin="foundry"] .e2-orb { width:min(54vw,226px); margin:-4px 0; } .e2[data-skin="foundry"] .e2-orb.small { width:84px; margin:0; } .e2[data-skin="foundry"] .e2-bar .e2-orb.small { margin-top:-34px; } .e2[data-skin="foundry"] .e2-orb img { z-index:2; }
-.e2-core, .e2-heat { position:absolute; inset:31%; border-radius:50%; z-index:3; } .e2-core { background:radial-gradient(circle at 50% 46%,#fff0c2 0 7%,#ffb648 20%,#ff5a1c 46%,#8c1b05 74%,#1b0502); } .e2-heat { inset:20%; background:radial-gradient(circle,rgba(255,140,50,.75),transparent 68%); mix-blend-mode:screen; animation:e2-heat 5s ease-in-out infinite; } @keyframes e2-heat { 50% { opacity:.35; transform:scale(.93); } }
-.e2-orb[data-phase="listening"] .e2-heat { animation-duration:1.2s; } .e2-orb[data-phase="speaking"] .e2-heat { animation-duration:.55s; } .e2-orb[data-phase="thinking"] .e2-core { animation:e2-turn 2.4s linear infinite; background:conic-gradient(#ffcf6b,#ff5a1c,#5d1203,#ff5a1c,#ffcf6b); }
+  const E2_CSS_STAGE = `
+html[data-e2="throne"] { --e-body:"Inter",system-ui,sans-serif; --e-disp:"Cinzel",Georgia,serif; --e-num:"Cinzel",Georgia,serif; --e-hw:700; --e-hs:18px;
+  --e-bg:#0a0705; --e-ink:#f6ead7; --e-soft:#cbb593; --e-head:#efd096; --e-line:#5a4022; --e-rule:#3a2a1a; --e-hot:#ff7a3d; --e-hot-ink:#1d0a02; --e-hot-text:#ffa36c; --e-focus:#ffd089;
+  --e-card:#17100a; --e-card-solid:#17100a; --e-sheet:#17100a; --e-edge:1px solid #80602f; --e-lift:none; --e-r:8px; --e-br:6px; --e-ir:6px; --e-cr:6px; --e-pad:14px;
+  --e-key:#2a1d13; --e-key-edge:1px solid #7c5b32; --e-in:#0a0604; --e-in-edge:1px solid #6a4d29; --e-ph:#a8946f; --e-off:#33261a; --e-ok:#e0a63a; --e-ok-ink:#201300; --e-ok-text:#efbf63; --e-warn:#ff8a3d; --e-bad:#ff4d32; --e-slot:#050302;
+  --e-cap:linear-gradient(180deg,#f1d08b,#94692c 48%,#5e3f17 52%,#c99a4e); --e-cap-line:#2b1a08; --e-mine:#4a2414; --e-alert:#7c1f10; --e-alert-ink:#ffe9dc; --e-toast:#f1d9ac; --e-toast-ink:#221405; --a-none:#8d7a61;
+  --still:url(assets/ember/stage/places/throne/still.webp); --hero-aspect:.7997; --hero-fit:.945;
+  --stage-window-frame:26px; --stage-window-s-frame:13px; --stage-reading-frame:18px; --stage-reading-s-frame:8px; --stage-drawer-frame:18px; --stage-drawer-s-frame:11px;
+  --s-plate:linear-gradient(180deg,rgba(28,18,11,.9),rgba(11,7,4,.93)); --s-brass:#9a7438; --s-brass-hi:#e2bd76; --s-brass-lo:#3a2611; --s-odo:#ffd9a0; }
 
-/* ================= LAKE CHART ================= */
-html[data-e2="chart"] { --e-scheme:light; --e-body:"Barlow",system-ui,sans-serif; --e-disp:"Libre Caslon Text",Georgia,serif; --e-num:"Barlow",system-ui,sans-serif; --e-hw:italic 400; --e-hs:23px; --e-mark:italic 700 25px/1 "Libre Caslon Text",Georgia,serif; --e-mark-c:#a5195f;
-  --e-bg:#cfe3ec; --e-ink:#1c2b38; --e-soft:#4c5c68; --e-line:#a99f80; --e-rule:#d6cba7; --e-hot:#a5195f; --e-hot-ink:#fff; --e-hot-text:#a5195f; --e-card:#f8f0d9; --e-edge:1.5px solid #1c2b38; --e-r:0px; --e-br:2px; --e-ir:2px; --e-cr:20px; --e-dr:50%; --e-key:#fffaea; --e-key-edge:1px solid #1c2b38; --e-in:#fffcf2; --e-in-edge:1px solid #8b8468; --e-off:#dccfa8; --e-ok:#1d6f8f; --e-ok-text:#175c77; --e-warn:#b8651b; --e-bad:#a5195f; --e-slot:#1c2b38; --e-cap:#a5195f; --e-cap-line:#fff; --e-cap-lift:none; --e-bar:#f6edd3; --e-bar-solid:#f6edd3; --e-mine:#cfe3ec; --e-alert:#a5195f; --e-alert-ink:#fff; --e-pad:16px;
-  --a-class:#2c62a8; --a-guide:#1f7a4d; --a-rent:#157a96; --a-sim:#66811b; --a-consult:#b8651b; --a-home:#a5195f; --a-none:#7d7a6c; }
-.e2[data-skin="chart"] .e2-backdrop { background:${e2Contours} 50% 0/max(1200px,100%) 760px repeat; } .e2[data-skin="chart"] .e2-top { border-bottom:0; } .e2[data-skin="chart"] .e2-top::after { content:""; position:absolute; left:0; right:0; bottom:-7px; height:7px; background:${E2_NEATLINE}; border:solid #1c2b38; border-width:1px 0; box-sizing:border-box; }
-.e2[data-skin="chart"][data-room="ask"] .e2-backdrop { background:linear-gradient(90deg,transparent calc(50% - 460px),#1c2b38 0 calc(50% - 458.5px),#f8f0d9 0 calc(50% + 458.5px),#1c2b38 0 calc(50% + 460px),transparent 0),${e2Contours} 50% 0/max(1200px,100%) 760px repeat; } .e2[data-skin="chart"] .e2-main { padding-top:8px; } .e2[data-skin="chart"] .e2-block > .e2-head { align-items:baseline; } .e2[data-skin="chart"] .e2-note { color:#a5195f; } .e2[data-skin="chart"] .e2-check span { border-color:#1c2b38; }
-.e2[data-skin="chart"] .e2-hero { background:rgba(248,240,217,.93); border:1.5px solid #1c2b38; outline:1px solid #1c2b38; outline-offset:-6px; padding:18px; } .e2[data-skin="chart"] .e2-clock { font-family:"Libre Caslon Text",Georgia,serif; } .e2[data-skin="chart"] .e2-date { font:italic 400 17px/1.2 "Libre Caslon Text",Georgia,serif; }
-.e2[data-skin="chart"] .e2-plan::before { background:none; border-left:2.5px dashed #a5195f; width:0; } .e2[data-skin="chart"] .e2-node { width:14px; height:14px; background:#f8f0d9; border:3px solid #a5195f; } .e2[data-skin="chart"] .e2-plan[data-past="true"] .e2-node { background:#a5195f; }
-.e2[data-skin="chart"] .e2-meter i { border-radius:0; border:1px solid #1c2b38; background:none; margin:1px 0; } .e2[data-skin="chart"] .e2-meter .lit { background:#3f93b5; } .e2[data-skin="chart"] .e2-meter .lit.warm { background:#1d6f8f; } .e2[data-skin="chart"] .e2-meter .lit.hot { background:#0f4c66; } .e2[data-skin="chart"] .e2-slot { width:1.5px; margin-left:-1px; } .e2[data-skin="chart"] .e2-cap { background:none; } .e2[data-skin="chart"] .e2-cap::after { left:5px; right:5px; top:0; height:24px; background:#a5195f; clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%); } .e2[data-skin="chart"] .e2-strip[data-quiet="true"] { background:#cfe3ec; border-radius:0; } .e2[data-skin="chart"] .e2-tape { font:italic 400 13px/1.15 "Libre Caslon Text",Georgia,serif; }
-.e2[data-skin="chart"] .e2-tile { border-color:#8b8468; } .o-land { fill:#f3e8c6; stroke:#1c2b38; stroke-width:2; } .o-water { fill:#dcebf1; stroke:#1c2b38; } .o-line { fill:none; stroke:#a5195f; stroke-width:1.2; } .o-ticks path { stroke:#1c2b38; stroke-width:1.2; } .o-dark { fill:#1c2b38; } .o-pale { fill:#f8f0d9; stroke:#1c2b38; stroke-width:.7; } .o-needle { fill:#a5195f; transform-origin:100px 100px; transform:rotate(28deg); animation:e2-sway 7s ease-in-out infinite; } .o-tail { fill:#fffaea; stroke:#a5195f; } .o-hub { fill:#e0b04a; stroke:#1c2b38; } @keyframes e2-sway { 50% { transform:rotate(18deg); } }
-.e2-orb[data-phase="listening"] .o-needle { animation-duration:1.4s; } .e2-orb[data-phase="speaking"] .o-needle { animation:e2-hunt .8s ease-in-out infinite; } .e2-orb[data-phase="thinking"] .o-needle { animation:e2-turn 1.6s linear infinite; } @keyframes e2-hunt { 25% { transform:rotate(58deg); } 75% { transform:rotate(-12deg); } }
-@media (min-width:1080px) { .e2[data-skin="chart"] { padding-left:18px; padding-right:18px; } .e2[data-skin="chart"]::before, .e2[data-skin="chart"]::after { content:""; position:fixed; top:0; bottom:0; width:8px; z-index:31; background:${E2_NEATLINE_V}; border:solid #1c2b38; border-width:0 1px; box-sizing:border-box; } .e2[data-skin="chart"]::before { left:0; } .e2[data-skin="chart"]::after { right:0; }
-  .e2[data-skin="chart"] .e2-hero { grid-template-columns:1fr auto 1.1fr; align-items:center; justify-items:start; text-align:left; gap:4px 34px; padding:22px 40px; } .e2[data-skin="chart"] .e2-when { display:block; } .e2[data-skin="chart"] .e2-clock { display:block; font-size:78px; } .e2[data-skin="chart"] .e2-date { font-size:24px; } .e2[data-skin="chart"] .e2-orb:not(.small) { grid-row:1/3; grid-column:2; width:216px; } .e2[data-skin="chart"] .e2-now { grid-column:3; grid-row:1/3; } .e2[data-skin="chart"] .e2-now strong { font-size:34px; } }
+.e2.e2-stage { position:fixed; inset:0; min-height:0; padding:0; overflow:hidden; background:#000; container-type:size; touch-action:manipulation; user-select:none; -webkit-user-select:none;
+  --m:14px; --rest:clamp(228px,32cqh,340px); --chat:clamp(310px,46cqh,500px); --win-h:var(--rest); --hold:var(--rest); --win-w:min(940px,62cqw); --col:calc((100% - var(--win-w)) / 2 - var(--m) * 2);
+  --wf:var(--stage-window-frame,26px); --rf:var(--stage-reading-frame,18px); --df:var(--stage-drawer-frame,18px); }
+.e2-stage[data-chat="true"] { --win-h:var(--chat); --hold:var(--chat); }
+.e2-stage[data-tall="true"] { --win-h:calc(100% - var(--m) * 2); --hold:var(--chat); }
+.e2-stage :is(.e2-thread,.e2-drawer-body,input,textarea,.e2-read strong) { user-select:text; -webkit-user-select:text; }
+.e2-still { position:absolute; inset:0; background:#070504 var(--still) 50% 42%/cover no-repeat; transition:opacity .7s; }
+.e2-canvas { position:absolute; inset:0; width:100%; height:100%; display:block; opacity:0; transition:opacity .6s; }
+.e2-stage[data-live] .e2-canvas { opacity:1; } .e2-stage[data-live] :is(.e2-still,.e2-hero-still) { opacity:0; }
+.e2-glass { position:absolute; inset:0; padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left); }
 
-/* ================= SOUNDBOARD ================= */
-html[data-e2="board"] { --e-body:"Barlow",system-ui,sans-serif; --e-disp:"Barlow Condensed","Arial Narrow",sans-serif; --e-num:"Barlow Condensed","Arial Narrow",sans-serif; --e-hw:600; --e-hs:21px; --e-mark:400 26px/1 "Permanent Marker","Barlow Condensed",cursive;
-  --e-bg:#141518; --e-ink:#eceef1; --e-soft:#a6abb4; --e-line:#3b3e45; --e-rule:#303339; --e-hot:#ffc53d; --e-hot-ink:#1b1400; --e-hot-text:#ffc53d; --e-card:linear-gradient(180deg,#2a2c31,#212327); --e-card-solid:#26282d; --e-edge:1px solid #0b0c0e; --e-lift:inset 0 1px 0 #42454d,0 8px 20px rgba(0,0,0,.45); --e-r:6px; --e-br:5px; --e-ir:4px; --e-cr:5px; --e-dr:2px; --e-ck:5px; --e-key:linear-gradient(180deg,#43464e,#30333a); --e-key-edge:1px solid #101114; --e-in:#131417; --e-in-edge:1px solid #45484f; --e-off:#3a3d44; --e-ok:#46d27a; --e-ok-ink:#04250f; --e-warn:#ffc53d; --e-bad:#ff4a3a; --e-slot:#060607; --e-cap:linear-gradient(180deg,#f3f4f6,#b9bdc5 46%,#888d97 54%,#d5d8de); --e-cap-line:#17181b; --e-bar:#1d1f23; --e-bar-solid:#1d1f23; --e-mine:#3a3d45; --e-alert:#ff4a3a; --e-alert-ink:#200400; --e-toast:#efe4c4; --e-toast-ink:#1c1a14; --e-fh:170px; --e-swr:4px; }
-.e2[data-skin="board"] .e2-backdrop { background:repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px),linear-gradient(180deg,#1d1f23,#121316); }
-.e2[data-skin="board"] .e2-block > .e2-head h2, .e2[data-skin="board"] .e2-sheet > .e2-head h2 { flex:none; background:#eee3c3; color:#1c1a14; font:400 17px/1 "Permanent Marker","Barlow Condensed",cursive; padding:7px 14px 6px 11px; transform:rotate(-.8deg); clip-path:polygon(0 0,3px 12%,0 25%,3px 38%,0 50%,3px 62%,0 75%,3px 88%,0 100%,100% 100%,calc(100% - 3px) 88%,100% 75%,calc(100% - 3px) 62%,100% 50%,calc(100% - 3px) 38%,100% 25%,calc(100% - 3px) 12%,100% 0); } .e2[data-skin="board"] .e2-sheet > .e2-head > .e2-btn { margin-left:auto; } .e2[data-skin="board"] .e2-mark span { color:#eee3c3; }
-.e2[data-skin="board"] .e2-btn, .e2[data-skin="board"] .e2-tile, .e2[data-skin="board"] .e2-chip { box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 2px 3px rgba(0,0,0,.45); } .e2[data-skin="board"] .e2-btn.quiet { box-shadow:none; } .e2[data-skin="board"] .e2-btn.go { background:linear-gradient(180deg,#ffd768,#f0ac14); box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 0 16px rgba(255,197,61,.3); }
-.e2[data-skin="board"] .e2-mixer { gap:0; background:#1a1b1f; border-radius:5px; box-shadow:inset 0 0 0 1px #0a0b0c,inset 0 3px 10px #000; } .e2[data-skin="board"] .e2-strip { border-radius:0; border-right:1px solid #0a0b0c; box-shadow:inset 1px 0 0 #2b2d33; padding:12px 3px 8px; } .e2[data-skin="board"] .e2-strip:last-child { border:0; } .e2[data-skin="board"] .e2-strip[data-quiet="true"] { background:linear-gradient(180deg,rgba(255,197,61,.16),transparent); } .e2[data-skin="board"] .e2-tape { background:#eee3c3; color:#1c1a14; font:400 11.5px/1.05 "Permanent Marker","Barlow Condensed",cursive; width:100%; min-height:34px; padding:3px 1px; transform:rotate(-1deg); hyphens:manual; }
-.e2[data-skin="board"] .e2-strip:nth-child(even) .e2-tape { transform:rotate(.9deg); } .e2[data-skin="board"] .e2-meter { width:14px; background:#060607; padding:2px; border-radius:2px; } .e2[data-skin="board"] .e2-meter i { background:#1f3326; } .e2[data-skin="board"] .e2-meter i.warm { background:#3b3115; } .e2[data-skin="board"] .e2-meter i.hot { background:#3d1713; } .e2[data-skin="board"] .e2-meter .lit { background:var(--e-ok); box-shadow:0 0 7px rgba(70,210,122,.55); } .e2[data-skin="board"] .e2-meter .lit.warm { background:var(--e-warn); box-shadow:0 0 7px rgba(255,197,61,.55); } .e2[data-skin="board"] .e2-meter .lit.hot { background:var(--e-bad); box-shadow:0 0 8px rgba(255,74,58,.7); }
-.e2[data-skin="board"] .e2-fader { background:repeating-linear-gradient(180deg,transparent 0 11px,#4b4f57 11px 12px) 50% 4px/22px calc(100% - 8px) no-repeat; } .e2[data-skin="board"] .e2-slot { width:6px; margin-left:-3px; } .e2[data-skin="board"] .e2-node { border-radius:2px; width:10px; height:10px; box-shadow:0 0 8px var(--a); } .e2[data-skin="board"] .e2-ring .bed { stroke:#0c0d0f; }
-.e2[data-skin="board"] .e2-orb { border-radius:10px; aspect-ratio:220/160; width:min(66vw,260px); } .e2[data-skin="board"] .e2-orb.small { width:72px; aspect-ratio:1; } .e2[data-skin="board"] .e2-orb-dot { border-radius:14px; background:radial-gradient(circle at 50% 30%,#ff7a68,#d92716); color:#fff; } .o-case { fill:#2c2e34; stroke:#0a0b0c; stroke-width:2; } .o-face { fill:#f0e2b6; } .o-arc { fill:none; stroke:#2b2418; stroke-width:2.4; } .o-red { fill:none; stroke:#cf2a1b; stroke-width:6; } .e2[data-skin="board"] .o-ticks path { stroke:#2b2418; stroke-width:2; } .e2[data-skin="board"] .o-ticks .hot { stroke:#cf2a1b; } .e2[data-skin="board"] .e2-orb text { font:600 17px "Barlow Condensed",sans-serif; fill:#2b2418; } .e2-orb .o-word { fill:#d5d8de!important; font-size:15px!important; letter-spacing:.08em; } .o-pin { stroke:#15120b; stroke-width:2.4; transform-origin:110px 132px; transform:rotate(-46deg); transition:transform .4s; } .o-lip { fill:#1b1c20; } .o-lamp { fill:#5b1a13; stroke:#0a0b0c; stroke-width:2; } .o-screws circle { fill:#8d929c; } .o-screws path { stroke:#2c2e34; stroke-width:2; }
-.e2-orb[data-phase="listening"] .o-lamp, .e2-orb[data-phase="speaking"] .o-lamp, .e2-orb[data-phase="open"] .o-lamp { fill:#ff4a3a; filter:drop-shadow(0 0 6px #ff4a3a); } .e2-orb[data-phase="listening"] .o-pin { animation:e2-vu 1.5s ease-in-out infinite; } .e2-orb[data-phase="speaking"] .o-pin { animation:e2-vu .62s ease-in-out infinite; } .e2-orb[data-phase="thinking"] .o-pin { transform:rotate(-8deg); } @keyframes e2-vu { 0%,100% { transform:rotate(-34deg); } 40% { transform:rotate(16deg); } 70% { transform:rotate(-6deg); } }
-@media (min-width:1080px) { html[data-e2="board"] { --e-fh:236px; } .e2[data-skin="board"] .e2-hero { background:var(--e-card); border:var(--e-edge); box-shadow:var(--e-lift); padding:20px; align-content:start; } .e2[data-skin="board"] .e2-when { display:block; text-align:left; } .e2[data-skin="board"] .e2-clock { font-size:64px; } .e2[data-skin="board"] .e2-date { display:block; } .e2[data-skin="board"] .e2-orb:not(.small) { width:290px; margin:10px 0; } .e2[data-skin="board"] .e2-asks { flex-wrap:wrap; justify-content:center; } .e2[data-skin="board"] .e2-strip { grid-template-columns:1fr 1.2fr; justify-items:end; padding:14px 8px 10px; } .e2[data-skin="board"] .e2-strip > .e2-fader { justify-self:start; } .e2[data-skin="board"] .e2-strip output { justify-self:center; font-size:26px; } .e2[data-skin="board"] .e2-tape { font-size:15px; } .e2[data-skin="board"] .e2-meter { width:20px; } .e2[data-skin="board"] .e2-fader { width:44px; } }
+/* Ember: the whole of her is the talk control */
+.e2-ember-box { position:absolute; left:calc(50% - var(--win-w) / 2); width:var(--win-w); top:8px; bottom:calc(var(--m) + var(--hold) + 4px); display:flex; justify-content:center; align-items:flex-start; pointer-events:none; }
+.e2-stage .e2-orb.e2-ember { flex:none; position:relative; width:auto; margin:0; height:calc(100% / var(--hero-fit,.945)); aspect-ratio:var(--hero-aspect,.8); border-radius:46% 46% 16% 16% / 30% 30% 10% 10%; pointer-events:auto; cursor:pointer; display:block; }
+.e2-hero-still { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; transition:opacity .7s,filter .5s; pointer-events:none; }
+.e2-ember-say { position:absolute; left:0; right:0; bottom:9px; margin:0 auto; width:max-content; max-width:92%; padding:6px 16px; font:700 12px/1.2 var(--e-disp); letter-spacing:.16em; text-transform:uppercase; color:#2a1808; text-shadow:0 1px 0 rgba(255,236,190,.45); white-space:nowrap; }
+.e2-stage[data-phase="error"] .e2-ember-say { color:#4a0d04; }
 
-/* ================= HIGH NOON ================= */
-html[data-e2="noon"] { --e-scheme:light; --e-body:"Archivo","Helvetica Neue",Arial,sans-serif; --e-hw:900; --e-hs:26px; --e-mark:900 26px/1 "Archivo","Arial Black",Arial,sans-serif; --e-bg:#fff; --e-ink:#0a0a0a; --e-soft:#3d3d3d; --e-line:#0a0a0a; --e-rule:#c9c9c9; --e-hot:#ff5a00; --e-hot-ink:#0a0a0a; --e-hot-text:#b83c00; --e-focus:#0050ff; --e-card:#fff; --e-edge:0 solid #0a0a0a; --e-r:0px; --e-br:0px; --e-ir:0px; --e-cr:0px; --e-dr:0px; --e-ck:0px; --e-ck-c:#0a0a0a; --e-pad:12px 0 16px; --e-gap:18px; --e-key:#fff; --e-key-edge:2.5px solid #0a0a0a; --e-in:#fff; --e-in-edge:2.5px solid #0a0a0a; --e-ph:#5a5a5a; --e-off:#d8d8d8; --e-ok:#0a0a0a; --e-warn:#ff5a00; --e-bad:#d62d00; --e-slot:#0a0a0a; --e-cap:#ff5a00; --e-cap-line:#0a0a0a; --e-cap-lift:0 0 0 2.5px #0a0a0a; --e-bar:#fff; --e-bar-solid:#fff; --e-mine:#0a0a0a; --e-mine-ink:#fff; --e-bub:0; --e-alert:#ff5a00; --e-alert-ink:#0a0a0a; --e-swr:0; --e-capstyle:butt; --e-sheet:#fff; --e-toast:#0a0a0a; --e-toast-ink:#fff;
-  --a-class:#0050ff; --a-guide:#007a3d; --a-rent:#0087a8; --a-sim:#5c7a00; --a-consult:#ff5a00; --a-home:#c4006a; --a-none:#8b8b8b; }
-.e2[data-skin="noon"] { font-weight:500; font-size:17px; word-spacing:.07em; } .e2[data-skin="noon"] :is(h2,h3,strong,.e2-btn,.e2-in,.e2-edit) { word-spacing:.12em; } .e2[data-skin="noon"] :is(.e2-fine,.e2-note,.e2-empty) { font-weight:500; } .e2[data-skin="noon"] :is(h2,.e2-now strong,.e2-step-next .e2-edit) { font-stretch:112%; letter-spacing:-.015em; } .e2[data-skin="noon"] .e2-top { border-bottom:5px solid #0a0a0a; } .e2[data-skin="noon"] .e2-bar { border-top:5px solid #0a0a0a; } .e2[data-skin="noon"] .e2-mark span { font-stretch:120%; letter-spacing:-.03em; }
-.e2[data-skin="noon"] .e2-block { border-top:6px solid #0a0a0a; } .e2[data-skin="noon"] .e2-hero { border-top:0; justify-items:start; text-align:left; } .e2[data-skin="noon"] .e2-when { flex-wrap:wrap; } .e2[data-skin="noon"] .e2-clock { font-size:min(25vw,104px); font-weight:900; font-stretch:100%; letter-spacing:-.055em; line-height:.86; } .e2[data-skin="noon"] .e2-clock small { font-size:.26em; letter-spacing:0; color:#0a0a0a; } .e2[data-skin="noon"] .e2-date { font-weight:700; } .e2[data-skin="noon"] .e2-now strong { font-size:30px; } .e2[data-skin="noon"] .e2-now > span { font-weight:600; font-size:19px; } .e2[data-skin="noon"] .e2-orb:not(.small) { justify-self:center; }
-.e2[data-skin="noon"] .e2-btn.go { border:2.5px solid #0a0a0a; font-weight:800; } .e2[data-skin="noon"] .e2-btn.quiet { color:#0a0a0a; } .e2[data-skin="noon"] .e2-btn:hover:not(:disabled), .e2[data-skin="noon"] .e2-chip:hover:not(:disabled) { filter:none; background:#ffe1cf; } .e2[data-skin="noon"] .e2-btn.go:hover:not(:disabled) { background:#ff7a33; } .e2[data-skin="noon"] .e2-chip { border-width:2.5px; font-weight:600; } .e2[data-skin="noon"] .e2-check span { width:28px; height:28px; border-width:3px; } .e2[data-skin="noon"] .e2-three .e2-edit { font-size:21px; font-weight:700; } .e2[data-skin="noon"] .e2-item { border-bottom-width:2px; }
-.e2[data-skin="noon"] .e2-node { width:14px; height:14px; } .e2[data-skin="noon"] .e2-plan::before { width:3px; } .e2[data-skin="noon"] .e2-plan time { font-size:16px; font-weight:800; } .e2[data-skin="noon"] .e2-facts dd { font-size:42px; font-weight:900; letter-spacing:-.04em; } .e2[data-skin="noon"] .e2-facts dd.words { font-size:22px; letter-spacing:-.01em; } .e2[data-skin="noon"] .e2-tile { border-width:2.5px; } .e2[data-skin="noon"] .e2-ring circle { stroke-width:7; } .e2[data-skin="noon"] .e2-meter { width:16px; } .e2[data-skin="noon"] .e2-meter i { border-radius:0; } .e2[data-skin="noon"] .e2-strip[data-quiet="true"] { background:#ffe1cf; border-radius:0; } .e2[data-skin="noon"] .e2-tabs button[aria-current] { border-width:0 0 6px; } .e2[data-skin="noon"] .e2-bar > button[aria-current] { color:#0a0a0a; text-decoration:underline; text-decoration-thickness:4px; text-underline-offset:5px; text-decoration-color:#ff5a00; }
-.e2[data-skin="noon"] :is(.e2-sheet,.e2-composer,.foreground-voice,.e2-caption) { border:3px solid #0a0a0a; } .e2[data-skin="noon"] .e2-hero .e2-caption { border:0; } .e2[data-skin="noon"] .e2-voice > .e2-caption { border-bottom:0; } .e2[data-skin="noon"] .e2-composer { box-shadow:none; } .e2[data-skin="noon"] .e2-dump { min-height:90px; } .o-disc { fill:#0a0a0a; } .o-sweep { fill:none; stroke:#ff5a00; stroke-width:12; stroke-dasharray:25 75; } .o-bars rect { fill:#fff; transform-origin:100px 100px; transform:scaleY(.18); }
-.e2-orb[data-phase="listening"] .o-sweep { stroke-dasharray:100 0; } .e2-orb[data-phase="thinking"] .o-sweep { animation:e2-turn2 1s linear infinite; transform-origin:100px 100px; } @keyframes e2-turn2 { from { transform:rotate(-90deg); } to { transform:rotate(270deg); } } .e2-orb[data-phase="listening"] .o-bars rect { animation:e2-bars 1.1s ease-in-out infinite; animation-delay:calc(var(--i)*.12s); } .e2-orb[data-phase="speaking"] .o-bars rect { animation:e2-bars .5s ease-in-out infinite; animation-delay:calc(var(--i)*.07s); } @keyframes e2-bars { 50% { transform:scaleY(1); } }
-@media (min-width:1080px) { html[data-e2="noon"] { --e-hs:32px; } .e2[data-skin="noon"] { --e-pad:14px 0 20px; --e-gap:26px; } .e2[data-skin="noon"] .e2-day { --e-pad:10px 0; } .e2[data-skin="noon"] .e2-rowset { column-gap:48px; } .e2[data-skin="noon"] .e2-seven { gap:14px; } .e2[data-skin="noon"] .e2-hero { grid-template-columns:auto 1fr auto; align-items:end; gap:10px 44px; padding:10px 0 4px; } .e2[data-skin="noon"] .e2-when { display:block; width:auto; } .e2[data-skin="noon"] .e2-clock { display:block; font-size:200px; } .e2[data-skin="noon"] .e2-date { display:block; font-size:24px; margin-top:16px; } .e2[data-skin="noon"] .e2-orb:not(.small) { grid-column:3; grid-row:1; width:210px; } .e2[data-skin="noon"] .e2-now { grid-column:2; grid-row:1; } .e2[data-skin="noon"] .e2-now strong { font-size:46px; line-height:1.02; } .e2[data-skin="noon"] .e2-now > span { font-size:24px; } .e2[data-skin="noon"] .e2-asks { grid-column:1/-1; } }
+/* readings: what matters now */
+.e2-col { position:absolute; top:calc(var(--m) + 8px); width:var(--col); display:flex; flex-direction:column; gap:16px; }
+.e2-col.l { left:var(--m); } .e2-col.r { right:var(--m); }
+.e2-stage .e2-read { display:grid; gap:3px; align-content:start; text-align:left; min-height:136px; padding:calc(var(--rf) + 9px) calc(var(--rf) + 11px) calc(var(--rf) + 10px); color:var(--e-ink); min-width:0; }
+.e2-read-top { font:700 12px/1.2 var(--e-disp); letter-spacing:.16em; text-transform:uppercase; color:var(--e-head); }
+.e2-read strong { font:600 18px/1.24 var(--e-body); overflow:hidden; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow-wrap:anywhere; }
+.e2-read small { font-size:14px; line-height:1.3; color:var(--e-soft); overflow:hidden; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; }
+.e2-odo { font:700 34px/1 var(--e-num); font-variant-numeric:tabular-nums; margin-right:10px; color:var(--s-odo); vertical-align:-3px; text-shadow:0 0 14px rgba(255,140,50,.45); }
+.e2-read.r-now strong { font-size:15px; color:var(--e-soft); } .e2-read.r-now[data-state="busy"] .e2-odo { animation:e2-blink 1s ease-in-out infinite; }
+.e2-stage .e2-read:disabled { opacity:1; }
 
-/* ================= NIGHT DRIVE ================= */
-html[data-e2="night"] { --e-body:"Saira","Helvetica Neue",Arial,sans-serif; --e-disp:"Saira Extra Condensed","Arial Narrow",sans-serif; --e-num:"Saira Extra Condensed","Arial Narrow",sans-serif; --e-hw:600; --e-hs:25px; --e-mark:800 32px/1 "Saira Extra Condensed","Arial Narrow",sans-serif; --e-mark-c:#ff4a26;
-  --e-bg:#000; --e-ink:#f4dcc0; --e-soft:#b08e6c; --e-head:#ffb21f; --e-line:#4a2712; --e-rule:#2a1609; --e-hot:#ffb21f; --e-hot-ink:#1a0d00; --e-hot-text:#ffb21f; --e-card:#070302; --e-card-solid:#0a0503; --e-edge:1px solid #43210e; --e-r:3px; --e-br:3px; --e-ir:3px; --e-cr:3px; --e-dr:1px; --e-key:#160a04; --e-key-edge:1px solid #633515; --e-in:#050201; --e-in-edge:1px solid #633515; --e-off:#2b150a; --e-ok:#ff5a1f; --e-ok-ink:#1a0600; --e-ok-text:#ff8a4d; --e-warn:#ff8c1a; --e-bad:#ff2d16; --e-slot:#3a1c0c; --e-cap:#ffb21f; --e-cap-line:#1a0d00; --e-cap-lift:0 0 14px rgba(255,178,31,.45); --e-bar:#000; --e-bar-solid:#000; --e-mine:#2a1207; --e-alert:#c21f0c; --e-alert-ink:#fff1e6; --e-toast:#ffb21f; --e-toast-ink:#1a0d00; --e-swr:3px; --e-knob:#f4dcc0;
-  --a-class:#ffd27a; --a-guide:#ff9b2e; --a-rent:#ff7a45; --a-sim:#e3b23c; --a-consult:#ff4a26; --a-home:#d98a6a; --a-none:#7d6047; }
-.e2[data-skin="night"] .e2-backdrop { background:radial-gradient(70% 38% at 80% -6%,rgba(255,80,20,.16),transparent 70%); } .e2[data-skin="night"] .e2-block:not(.e2-hero)::before { content:""; position:absolute; left:-1px; top:-1px; width:64px; height:3px; background:linear-gradient(90deg,#ff3b1f,#ffb21f); }
-.e2[data-skin="night"] .e2-hero { justify-items:stretch; text-align:left; gap:2px; } .e2[data-skin="night"] .e2-when { align-items:flex-end; } .e2[data-skin="night"] .e2-clock { font-size:min(34vw,150px); font-weight:700; line-height:.76; color:#ffb21f; letter-spacing:-.01em; } .e2[data-skin="night"] .e2-clock small { font-size:.24em; color:#ff4a26; } .e2[data-skin="night"] .e2-date { font:600 20px/1.1 var(--e-disp); text-align:right; } .e2-date span { white-space:nowrap; }
-.e2[data-skin="night"] .e2-orb:not(.small) { width:100%; max-width:none; aspect-ratio:320/134; border-radius:0; overflow:hidden; } .e2[data-skin="night"] .e2-orb:not(.small)::before { content:""; position:absolute; left:0; right:0; top:64.2%; height:1.5px; background:#ffb21f; } .e2[data-skin="night"] .e2-orb.small .e2-orb-dot { background:radial-gradient(circle at 50% 100%,#ffc53d,#ff4a1f 60%,#b81508); color:#1a0600; } .e2[data-skin="night"] .e2-now strong { font-size:36px; line-height:1; color:#fff0dc; } .e2[data-skin="night"] .e2-now > span { font:600 23px/1.1 var(--e-disp); color:#ff8c4d; }
-.o-horizon { stroke:#ffb21f; stroke-width:1.4; } .o-road path { stroke:#ff4a26; stroke-width:1.4; fill:none; } .o-road .o-dash { stroke:#ffb21f; stroke-width:3; stroke-dasharray:7 9; } .o-cut rect { fill:#000; } .o-sun { transform-origin:160px 112px; animation:e2-heat2 6s ease-in-out infinite; } @keyframes e2-heat2 { 50% { transform:scale(.965); } } .e2-orb[data-phase="listening"] .o-sun { animation-duration:1.3s; } .e2-orb[data-phase="speaking"] .o-sun { animation:e2-sunup .7s ease-in-out infinite; } @keyframes e2-sunup { 50% { transform:scale(1.12); } } .e2-orb:not([data-phase="idle"]) .o-dash { animation:e2-dash .7s linear infinite; } @keyframes e2-dash { to { stroke-dashoffset:-16; } }
-.e2[data-skin="night"] .e2-btn { font:600 19px/1 var(--e-disp); } .e2[data-skin="night"] .e2-btn.small { font-size:17px; } .e2[data-skin="night"] .e2-tabs button { font:600 22px/1 var(--e-disp); } .e2[data-skin="night"] .e2-three .e2-edit { font:600 25px/1.08 var(--e-disp); } .e2[data-skin="night"] .e2-step-next .e2-edit { font-size:31px; line-height:1.05; } .e2[data-skin="night"] .e2-plan time { font-size:21px; color:#ffb21f; } .e2[data-skin="night"] .e2-facts dd { font-size:52px; line-height:.95; color:#ffb21f; } .e2[data-skin="night"] .e2-facts dd.words { font-size:28px; line-height:1.2; } .e2[data-skin="night"] .e2-facts u { font-size:.44em; color:#ff8c4d; } .e2[data-skin="night"] .e2-node { border-radius:1px; width:10px; height:10px; } .e2[data-skin="night"] .e2-ring b { font-size:32px; } .e2[data-skin="night"] .e2-big-picks b { font-size:60px; color:#ffb21f; } .e2[data-skin="night"] .e2-goal-top h2 { font-size:34px; line-height:1.05; } .e2[data-skin="night"] .e2-timer b { font-size:36px; }
-.e2[data-skin="night"] .e2-meter { width:18px; } .e2[data-skin="night"] .e2-meter i { border-radius:0; transform:skewY(-14deg); } .e2[data-skin="night"] .e2-strip output { font-size:30px; color:#ffb21f; } .e2[data-skin="night"] .e2-strip[data-quiet="true"] { background:linear-gradient(180deg,rgba(255,74,38,.2),transparent); border-radius:0; } .e2[data-skin="night"] .e2-tape { font:600 16px/1 var(--e-disp); } .e2[data-skin="night"] .e2-bar > button:not(.e2-orb) { font:600 16px/1 var(--e-disp); } .e2[data-skin="night"] .chat-text h3 { font-size:1.4em; color:#ffb21f; }
-@media (min-width:1080px) { .e2[data-skin="night"] { --e-gap:12px; } .e2[data-skin="night"] .e2-hero { grid-template-columns:auto minmax(0,1fr); gap:0 40px; align-items:end; } .e2[data-skin="night"] .e2-when { display:block; width:auto; grid-row:1/4; } .e2[data-skin="night"] .e2-clock { display:block; font-size:300px; line-height:.74; } .e2[data-skin="night"] .e2-date { display:block; max-width:none; text-align:left; font-size:34px; margin-top:26px; } .e2[data-skin="night"] .e2-orb:not(.small) { grid-column:2; aspect-ratio:auto; height:178px; } .e2[data-skin="night"] .e2-now { grid-column:2; min-height:78px; margin-top:12px; } .e2[data-skin="night"] .e2-now strong { font-size:50px; } .e2[data-skin="night"] .e2-asks { grid-column:2; } }
+/* the text window */
+.e2-win { position:absolute; left:calc(50% - var(--win-w) / 2); width:var(--win-w); bottom:var(--m); height:var(--win-h); display:flex; flex-direction:column; gap:8px; padding:var(--wf); min-height:0; }
+.e2-rail { position:relative; z-index:1; flex:none; display:flex; align-items:center; gap:8px; height:30px; }
+.e2-rail.top { margin:calc(var(--wf) * -1 - 2px) 14px 0; } .e2-rail.bottom { margin:0 14px calc(var(--wf) * -1 - 2px); }
+.e2-rail-gap { flex:1; min-width:0; }
+.e2-stage .e2-pin { flex:none; height:30px; padding:0 12px; display:inline-flex; align-items:center; gap:6px; font:600 13px/1 var(--e-body); letter-spacing:.01em; color:var(--e-ink); white-space:nowrap; cursor:pointer; }
+.e2-pin.sq { width:32px; padding:0; justify-content:center; font-family:var(--e-disp); } .e2-pin.sq.big { font-size:17px; } .e2-size { display:inline-flex; gap:6px; }
+.e2-pin[aria-pressed="true"] { color:var(--s-odo); text-shadow:0 0 10px rgba(255,150,60,.7); }
+.e2-pin.pick span { color:var(--e-soft); font-weight:500; } .e2-pin.pick select { appearance:none; -webkit-appearance:none; background:none; border:0; padding:0 2px; margin:0; max-width:170px; font:inherit; color:inherit; cursor:pointer; text-overflow:ellipsis; }
+.e2-stage select option { background:#1a120b; color:#f6ead7; }
+.e2-hint { font-size:13px; color:var(--e-soft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; padding:3px 10px; border-radius:4px; background:rgba(8,5,3,.72); }
+.e2-win .e2-thread { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; display:flex; flex-direction:column; gap:14px; padding:4px 12px 2px; scrollbar-width:thin; scrollbar-color:#7a5a30 transparent; --e-read:18px; outline-offset:-2px; }
+.e2-win[data-size="0"] .e2-thread { --e-read:16px; } .e2-win[data-size="2"] .e2-thread { --e-read:21px; } .e2-win[data-size="3"] .e2-thread { --e-read:25px; }
+.e2-win .e2-try { gap:10px; align-content:start; } .e2-win .e2-try p { font-size:17px; line-height:1.4; margin:0; max-width:none; color:var(--e-soft); }
+.e2-win .e2-try .e2-hello { font:700 22px/1.15 var(--e-disp); letter-spacing:.04em; color:var(--e-head); }
+.e2-win .e2-chips { margin:2px 0 0; } .e2-win .e2-asked p { font-size:var(--e-read); } .e2-win .e2-caption { margin-top:auto; padding:6px 0 0; }
+.e2-voice-slot:empty { display:none; } .e2-stage .e2-voice-slot .foreground-voice { margin:0; padding:6px 10px; background:rgba(8,5,3,.6); border:1px solid var(--e-line); border-radius:8px; box-shadow:none; }
+.e2-compose { flex:none; display:flex; align-items:flex-end; gap:10px; }
+.e2-stage .e2-box { flex:1; min-width:0; min-height:54px; max-height:42cqh; padding:14px 16px; font:400 17px/1.45 var(--e-body); color:var(--e-ink); background:rgba(5,3,2,.78); border:1px solid #8a6535; border-radius:8px; resize:none; box-shadow:inset 0 2px 12px #000,0 1px 0 rgba(255,220,160,.14); }
+.e2-box::placeholder { color:var(--e-ph); opacity:1; } .e2-stage .e2-box:focus { outline:none; border-color:#ffb46b; box-shadow:inset 0 2px 12px #000,0 0 0 2px rgba(255,150,70,.6),0 0 28px rgba(255,120,40,.34); }
+.e2-stage .e2-send { flex:none; min-width:96px; height:54px; padding:0 18px; font:700 15px/1 var(--e-disp); letter-spacing:.12em; text-transform:uppercase; color:#fff1dd; text-shadow:0 1px 2px rgba(0,0,0,.8); text-align:center; }
+.e2-stage .e2-send:disabled { opacity:.62; }
+
+/* the dock: ten keys, two chests */
+.e2-dock { position:absolute; bottom:var(--m); width:var(--col); height:var(--rest); display:grid; grid-template-rows:repeat(5,minmax(0,1fr)); gap:8px; }
+.e2-dock.a { left:var(--m); } .e2-dock.b { right:var(--m); }
+.e2-stage .e2-key { display:flex; align-items:center; min-width:0; padding:0 12px 0 34px; font:600 15px/1.1 var(--e-body); letter-spacing:.03em; color:var(--e-ink); white-space:nowrap; overflow:hidden; }
+.e2-key .short { display:none; } .e2-key[aria-expanded="true"] { color:var(--s-odo); }
+.e2-console { position:absolute; left:-40px; right:-40px; bottom:-40px; height:calc(var(--m) + var(--rest) + 62px); pointer-events:none; }
+.e2-post { position:absolute; top:-40px; bottom:calc(var(--m) + var(--rest) + 14px); width:14px; pointer-events:none; } .e2-post.l { left:calc(var(--m) + 24px); } .e2-post.r { right:calc(var(--m) + 24px); }
+
+/* drawers: every tool swings out and nothing leaves the page */
+.e2-drawer { position:absolute; top:var(--m); bottom:calc(var(--m) + var(--rest) + 14px); width:clamp(372px,31cqw,480px); display:flex; flex-direction:column; padding:var(--df); outline:none; min-height:0; }
+.e2-drawer.l { left:var(--m); } .e2-drawer.r { right:var(--m); } .e2-drawer.w { left:calc(50% - min(1060px,82cqw) / 2); width:min(1060px,82cqw); }
+.e2-stage:not([data-live]) .e2-drawer[data-stage-open="0"] { display:none; }
+.e2-drawer-head { flex:none; display:flex; align-items:center; gap:10px; min-height:46px; padding:2px 2px 6px 14px; border-bottom:1px solid var(--e-line); }
+.e2-drawer-head h2 { flex:1; font:700 19px/1.2 var(--e-disp); letter-spacing:.07em; color:var(--e-head); }
+.e2-drawer-body { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:14px 14px 18px; display:grid; gap:20px; align-content:start; scrollbar-width:thin; scrollbar-color:#7a5a30 transparent; }
+.e2-drawer .e2-block { background:none; border:0; box-shadow:none; padding:0; border-radius:0; } .e2-drawer .e2-goalroom, .e2-drawer .e2-inline, .e2-drawer .e2-more { display:grid; gap:18px; min-width:0; }
+.e2-drawer[data-tool="day"] [data-block="plan"] > .e2-head h2, .e2-drawer[data-tool="needs"] [data-block="needs"] > .e2-head h2, .e2-drawer[data-tool="mix"] [data-block="mix"] > .e2-head h2, .e2-drawer[data-tool="counts"] [data-block="counts"] > .e2-head h2, .e2-drawer[data-tool="outside"] [data-block="out"] > .e2-head h2, .e2-drawer[data-tool="kit"] [data-block="kit"] > .e2-head h2 { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.e2-drawer:not(.w) :is(.e2-row2,.e2-goals,.e2-seven) { grid-template-columns:minmax(0,1fr); } .e2-drawer .e2-skin-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.e2-drawer .e2-inline > section { padding:2px 0 16px; border-bottom:1px solid var(--e-line); } .e2-drawer .e2-inline > section:last-child { border:0; } .e2-drawer h3 { font:var(--e-hw) 17px/1.3 var(--e-disp); color:var(--e-head); margin:6px 0 4px; }
+.e2-others { color:var(--e-soft); } .e2-needs.quiet { opacity:.86; }
+.e2-stage .e2-mini { aspect-ratio:8/5; object-fit:cover; background:#120c07; height:auto; }
+.e2-stage .e2-timer { position:absolute; top:var(--m); left:calc(50% - 160px); width:320px; border:1px solid var(--e-line); border-radius:8px; z-index:3; }
+.e2-stage .e2-toast { position:absolute; bottom:calc(var(--m) + var(--win-h) + 14px); z-index:20; }
+.e2-stage .e2-veil { position:absolute; } .e2-stage .e2-sheet { box-shadow:inset 0 0 0 2px #2b1b0d,inset 0 0 0 5px var(--s-brass),inset 0 0 0 6px var(--s-brass-lo),0 18px 50px rgba(0,0,0,.7); border:0; padding:6px; }
+
+/* still: the same furniture, painted plainly, until the engine draws it (and where it cannot) */
+.e2-stage:not([data-live]) :is(.e2-win,.e2-drawer) { background:var(--s-plate); border-radius:13px; box-shadow:inset 0 0 0 2px #2b1b0d,inset 0 0 0 calc(var(--wf) - 5px) var(--s-brass),inset 0 0 0 calc(var(--wf) - 3px) var(--s-brass-hi),inset 0 0 0 var(--wf) var(--s-brass-lo),0 12px 34px rgba(0,0,0,.62); }
+.e2-stage:not([data-live]) .e2-drawer { box-shadow:inset 0 0 0 2px #2b1b0d,inset 0 0 0 calc(var(--df) - 5px) var(--s-brass),inset 0 0 0 calc(var(--df) - 3px) var(--s-brass-hi),inset 0 0 0 var(--df) var(--s-brass-lo),0 16px 44px rgba(0,0,0,.7); }
+.e2-stage:not([data-live]) .e2-read { background:var(--s-plate); border-radius:11px; box-shadow:inset 0 0 0 2px #2b1b0d,inset 0 0 0 calc(var(--rf) - 4px) var(--s-brass),inset 0 0 0 calc(var(--rf) - 2px) var(--s-brass-hi),inset 0 0 0 var(--rf) var(--s-brass-lo),0 10px 28px rgba(0,0,0,.6); }
+.e2-stage:not([data-live]) :is(.e2-key,.e2-pin) { background:linear-gradient(180deg,#3a2a1b,#1a110a); border-radius:7px; box-shadow:inset 0 0 0 1px #2b1b0d,inset 0 0 0 3px var(--s-brass),inset 0 0 0 4px var(--s-brass-lo),0 3px 8px rgba(0,0,0,.6); }
+.e2-stage:not([data-live]) .e2-send { background:linear-gradient(180deg,#d9622c,#8f2c0e); border-radius:8px; box-shadow:inset 0 0 0 1px #2b1b0d,inset 0 0 0 4px #b5713c,inset 0 0 0 5px #3a1a0a,0 3px 9px rgba(0,0,0,.6); }
+.e2-stage:not([data-live]) .e2-ember-say { background:linear-gradient(180deg,#e9c680,#a87c3c); border-radius:4px; box-shadow:0 2px 6px rgba(0,0,0,.6),inset 0 0 0 1px #5e3f17; }
+.e2-stage:not([data-live]) .e2-console { background:linear-gradient(180deg,#2a1e15,#0c0806 30%); box-shadow:inset 0 2px 0 #6a5236,0 -10px 30px rgba(0,0,0,.5); }
+.e2-stage:not([data-live]) .e2-post { background:linear-gradient(90deg,#3a2a1b,#8a6a3c 40%,#2a1d12); }
+.e2-stage:not([data-live]) .e2-key[aria-expanded="true"] { box-shadow:inset 0 0 0 1px #2b1b0d,inset 0 0 0 3px #ffb46b,0 0 14px rgba(255,130,50,.5); }
+.e2-stage:not([data-live])[data-phase="listening"] .e2-hero-still { filter:brightness(.8) saturate(.8); } .e2-stage:not([data-live])[data-phase="thinking"] .e2-hero-still { filter:brightness(1.08) saturate(1.2); }
+.e2-stage:not([data-live])[data-phase="speaking"] .e2-hero-still { filter:brightness(1.28) saturate(1.3); } .e2-stage:not([data-live])[data-phase="error"] .e2-hero-still { filter:brightness(.5) saturate(.3); }
+
+/* ---- a squarer window: the window runs the full width and the keys become one row under it ---- */
+.e2-stage[data-shape="square"] { --win-w:calc(100% - var(--m) * 2); --rest:clamp(214px,27cqh,280px); --chat:clamp(300px,44cqh,480px); --key-h:46px; --dock:calc(var(--key-h) + 10px); --col:clamp(178px,22cqw,240px); }
+.e2-stage[data-shape="square"] .e2-win { bottom:calc(var(--m) + var(--dock)); }
+.e2-stage[data-shape="square"][data-tall="true"] { --win-h:calc(100% - var(--m) * 2 - var(--dock)); }
+.e2-stage[data-shape="square"] .e2-ember-box { left:0; width:100%; bottom:calc(var(--m) + var(--dock) + var(--hold) + 4px); }
+.e2-stage[data-shape="square"] .e2-dock { height:var(--key-h); width:calc(50% - var(--m) - 4px); grid-template-rows:none; grid-template-columns:repeat(5,minmax(0,1fr)); }
+.e2-stage[data-shape="square"] .e2-key { padding:0 6px 0 27px; font-size:14px; }
+.e2-stage[data-shape="square"] .e2-console { height:calc(var(--m) + var(--dock) + var(--rest) + 62px); }
+.e2-stage[data-shape="square"] .e2-post { bottom:calc(var(--m) + var(--dock) + var(--rest) + 14px); }
+.e2-stage[data-shape="square"] .e2-drawer { bottom:calc(var(--m) + var(--dock) + var(--rest) + 14px); width:clamp(340px,45cqw,470px); }
+.e2-stage[data-shape="square"] .e2-drawer.w { left:var(--m); width:calc(100% - var(--m) * 2); }
+.e2-stage[data-shape="square"] .e2-drawer .e2-seven { grid-template-columns:repeat(2,minmax(0,1fr)); } .e2-stage[data-shape="square"] .e2-drawer .e2-skin-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.e2-stage[data-shape="square"] .e2-toast { bottom:calc(var(--m) + var(--dock) + var(--win-h) + 14px); }
+.e2-stage[data-shape="square"] .e2-hint { display:none; }
+
+/* ---- small screens: thinner frames, bigger targets ---- */
+.e2-stage:is([data-shape="tall"],[data-shape="low"]) { --m:8px; --key-h:50px; --read-h:70px; --wf:var(--stage-window-s-frame,13px); --rf:var(--stage-reading-s-frame,8px); --df:var(--stage-drawer-s-frame,11px); }
+.e2-stage:is([data-shape="tall"],[data-shape="low"]) .e2-col { flex-direction:row; gap:6px; height:var(--read-h); }
+.e2-stage:is([data-shape="tall"],[data-shape="low"]) .e2-read { flex:1; min-height:0; padding:calc(var(--rf) + 4px) calc(var(--rf) + 6px); gap:1px; align-content:center; }
+.e2-stage:is([data-shape="tall"],[data-shape="low"]) .e2-read strong { font-size:14px; line-height:1.2; -webkit-line-clamp:2; } .e2-stage:is([data-shape="tall"],[data-shape="low"]) .e2-read small, .e2-stage:is([data-shape="tall"],[data-shape="low"]) .r-now { display:none; }
+.e2-stage:is([data-shape="tall"],[data-shape="low"]) .e2-read-top { font-size:12px; letter-spacing:.1em; } .e2-stage:is([data-shape="tall"],[data-shape="low"]) .e2-odo { font-size:19px; margin-right:6px; vertical-align:-1px; }
+.e2-stage:is([data-shape="tall"],[data-shape="low"]) .e2-win { width:auto; height:auto; gap:6px; }
+.e2-stage:is([data-shape="tall"],[data-shape="low"]) .e2-rail { height:44px; gap:6px; } .e2-stage:is([data-shape="tall"],[data-shape="low"]) .e2-rail.top { margin:calc(var(--wf) * -1 - 4px) 4px -6px; } .e2-stage:is([data-shape="tall"],[data-shape="low"]) .e2-rail.bottom { margin:-6px 4px calc(var(--wf) * -1 - 4px); }
+.e2-stage:is([data-shape="tall"],[data-shape="low"]) .e2-pin { height:44px; padding:0 10px; font-size:14px; flex:0 1 auto; min-width:0; overflow:hidden; } .e2-stage:is([data-shape="tall"],[data-shape="low"]) .e2-pin.sq { width:44px; flex:none; }
+.e2-stage:is([data-shape="tall"],[data-shape="low"]) .e2-pin.pick span, .e2-stage:is([data-shape="tall"],[data-shape="low"]) .e2-hint { display:none; } .e2-stage:is([data-shape="tall"],[data-shape="low"]) .e2-pin.pick select { max-width:104px; }
+.e2-stage:is([data-shape="tall"],[data-shape="low"]) .e2-win .e2-thread { padding:2px 6px; gap:10px; --e-read:17px; } .e2-stage:is([data-shape="tall"],[data-shape="low"]) .e2-win .e2-try p { font-size:16px; } .e2-stage:is([data-shape="tall"],[data-shape="low"]) .e2-win .e2-try .e2-hello { font-size:19px; }
+.e2-stage:is([data-shape="tall"],[data-shape="low"]) .e2-box { font-size:17px; padding:12px 12px; min-height:50px; } .e2-stage:is([data-shape="tall"],[data-shape="low"]) .e2-send { min-width:76px; height:50px; padding:0 10px; }
+.e2-stage:is([data-shape="tall"],[data-shape="low"]) .e2-dock { height:var(--key-h); grid-template-rows:none; gap:6px; }
+.e2-stage:is([data-shape="tall"],[data-shape="low"]) .e2-dock.a { grid-template-columns:repeat(4,minmax(0,1fr)); } .e2-stage:is([data-shape="tall"],[data-shape="low"]) .e2-dock.b { grid-template-columns:minmax(0,1fr); }
+.e2-stage:is([data-shape="tall"],[data-shape="low"]) :is(.k-week,.k-mix,.k-counts,.k-outside,.k-kit,.e2-post) { display:none; }
+.e2-stage:is([data-shape="tall"],[data-shape="low"]) .e2-key { padding:0 4px 0 24px; font-size:14px; } .e2-stage:is([data-shape="tall"],[data-shape="low"]) .e2-key .full { display:none; } .e2-stage:is([data-shape="tall"],[data-shape="low"]) .e2-key .short { display:inline; }
+.e2-stage:is([data-shape="tall"],[data-shape="low"]) .e2-drawer { left:6px; right:6px; width:auto; bottom:-2px; padding-bottom:calc(var(--df) + env(safe-area-inset-bottom)); } .e2-stage:is([data-shape="tall"],[data-shape="low"]) .e2-drawer .e2-skin-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.e2-stage:is([data-shape="tall"],[data-shape="low"]) .e2-ember-say { font-size:12px; padding:5px 12px; bottom:4px; letter-spacing:.12em; }
+.e2-stage:is([data-shape="tall"],[data-shape="low"]) .e2-timer { left:var(--m); right:var(--m); width:auto; }
+
+/* ---- a phone held upright: Ember on top, readings in a row, the window, then five keys ---- */
+.e2-stage[data-shape="tall"] { --ember-h:38%; --top:env(safe-area-inset-top,0px); --bot:env(safe-area-inset-bottom,0px); }
+.e2-stage[data-shape="tall"][data-chat="true"] { --ember-h:30%; } .e2-stage[data-shape="tall"][data-tall="true"] { --ember-h:17%; }
+.e2-stage[data-shape="tall"] .e2-ember-box { left:0; width:100%; top:var(--top); bottom:auto; height:var(--ember-h); }
+.e2-stage[data-shape="tall"] .e2-col { top:calc(var(--top) + var(--ember-h) + 6px); }
+.e2-stage[data-shape="tall"] .e2-col.l { width:calc((100% - var(--m) * 2 - 12px) * 2 / 3 + 6px); } .e2-stage[data-shape="tall"] .e2-col.r { width:calc((100% - var(--m) * 2 - 12px) / 3); }
+.e2-stage[data-shape="tall"] .e2-win { left:var(--m); right:var(--m); top:calc(var(--top) + var(--ember-h) + var(--read-h) + 14px); bottom:calc(var(--m) + var(--key-h) + 10px + var(--bot)); }
+.e2-stage[data-shape="tall"] .e2-dock { bottom:calc(var(--m) + var(--bot)); } .e2-stage[data-shape="tall"] .e2-dock.a { width:calc((100% - var(--m) * 2 - 24px) * 4 / 5 + 18px); } .e2-stage[data-shape="tall"] .e2-dock.b { width:calc((100% - var(--m) * 2 - 24px) / 5); }
+.e2-stage[data-shape="tall"] .e2-console { height:calc(var(--m) + var(--key-h) + 56px + var(--bot)); }
+.e2-stage[data-shape="tall"] .e2-drawer { top:calc(var(--top) + 11%); }
+.e2-stage[data-shape="tall"] .e2-toast { bottom:calc(var(--m) + var(--key-h) + 20px + var(--bot)); }
+.e2-stage[data-shape="tall"] .e2-rail.top .e2-size { display:none; }
+.e2-stage[data-kb="true"] { --ember-h:22%; } .e2-stage[data-kb="true"] :is(.e2-col,.e2-dock,.e2-console) { display:none; }
+.e2-stage[data-shape="tall"][data-kb="true"] .e2-win { top:calc(var(--top) + var(--ember-h) + 6px); bottom:var(--m); }
+
+/* ---- a phone on its side: Ember on the left, everything else on the right ---- */
+.e2-stage[data-shape="low"] { --m:6px; --key-h:44px; --read-h:56px; --left:35%; }
+.e2-stage[data-shape="low"] .e2-ember-box { left:0; width:var(--left); top:0; bottom:0; }
+.e2-stage[data-shape="low"] .e2-col { top:var(--m); } .e2-stage[data-shape="low"] .e2-col.l { left:calc(var(--left) + 4px); width:calc((100% - var(--left) - 4px - var(--m) - 12px) * 2 / 3 + 6px); } .e2-stage[data-shape="low"] .e2-col.r { width:calc((100% - var(--left) - 4px - var(--m) - 12px) / 3); }
+.e2-stage[data-shape="low"] .e2-win { left:calc(var(--left) + 4px); right:var(--m); top:calc(var(--m) + var(--read-h) + 8px); bottom:calc(var(--m) + var(--key-h) + 8px); }
+.e2-stage[data-shape="low"][data-tall="true"] .e2-win { top:var(--m); } .e2-stage[data-shape="low"][data-tall="true"] .e2-col { display:none; }
+.e2-stage[data-shape="low"] .e2-dock.a { left:calc(var(--left) + 4px); width:calc((100% - var(--left) - 4px - var(--m) - 24px) * 4 / 5 + 18px); } .e2-stage[data-shape="low"] .e2-dock.b { width:calc((100% - var(--left) - 4px - var(--m) - 24px) / 5); }
+.e2-stage[data-shape="low"] .e2-console { left:calc(var(--left) - 6px); height:calc(var(--m) + var(--key-h) + 52px); }
+.e2-stage[data-shape="low"] .e2-drawer { top:6px; left:6px; right:auto; width:min(66%,600px); } .e2-stage[data-shape="low"] .e2-drawer.r { left:auto; right:6px; }
+.e2-stage[data-shape="low"] .e2-win .e2-try p:not(.e2-hello) { display:none; }
+.e2-stage[data-shape="low"] .e2-toast { bottom:calc(var(--m) + var(--key-h) + 14px); }
 `;
-  const E2_CSS = E2_CSS_BASE + E2_CSS_SKINS;
+  const E2_CSS = E2_CSS_BASE + E2_CSS_STAGE;
   const MCP_SERVERS = [
     // The browser requests names only. The Worker owns destinations, credentials,
     // and read-only toolsets, so client code cannot redirect or expand access.
@@ -3229,7 +3542,7 @@ READ ONLY \u2014 never modify files. BLUF answers. Name the doc(s) you pulled fr
       { time: "2:00 PM", title: "Pontoon turnover", detail: "SLIP 3" }
     ]
   };
-  const BUILD_STAMP = "2026-12-23 09:11Z".startsWith("__") ? "dev" : "2026-12-23 09:11Z";
+  const BUILD_STAMP = "2026-12-23 09:43Z".startsWith("__") ? "dev" : "2026-12-23 09:43Z";
   const API_ENDPOINT = typeof window !== "undefined" && window.EMBER_API_PROXY || "/api/messages";
   const STATUS_ENDPOINT = /\/messages$/.test(API_ENDPOINT) ? API_ENDPOINT.replace(/\/messages$/, "/connectors/status") : "/api/connectors/status";
   const OPS_FEEDS = [
