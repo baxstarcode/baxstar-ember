@@ -39,11 +39,11 @@ html[data-e2="engine"] { --e-body:"Inter",system-ui,sans-serif; --e-disp:"Cinzel
 
 /* ---- a computer, wide or squarer: the bay ---- */
 .e2-stage[data-place="engine"]:is([data-shape="wide"],[data-shape="square"]) { --floor:calc(var(--m) + var(--dock,0px) + var(--rest) + 6px); }
-.e2-stage[data-place="engine"][data-shape="wide"] { --m:18px; --rest:clamp(206px,26cqh,300px); --chat:clamp(310px,46cqh,500px); --win-w:min(1000px,60cqw); --col:calc((100cqw - var(--win-w)) / 2 - var(--m) * 2);
+.e2-stage[data-place="engine"][data-shape="wide"] { --m:18px; --rest:clamp(206px,26cqh,300px); --chat:clamp(310px,46cqh,500px); --win-w:min(1000px,56cqw); --col:calc((100cqw - var(--win-w)) / 2 - var(--m) * 2);
   --wing-top:min(calc(min(var(--col) * .958,253px) - 4cqh + 6px),21cqh); }
 .e2-stage[data-place="engine"][data-shape="square"] { --m:16px; --rest:clamp(214px,25cqh,290px); --chat:clamp(300px,38cqh,420px); --col:clamp(178px,21cqw,230px); --wing-top:min(calc(min(var(--col) * .958,253px) - 2.4cqh + 6px),18cqh); }
 .e2-stage[data-place="engine"]:is([data-shape="wide"],[data-shape="square"]) .e2-console { height:calc(var(--floor) + 40px); }
-.e2-stage[data-place="engine"]:is([data-shape="wide"],[data-shape="square"]) .e2-col { top:var(--wing-top); bottom:calc(var(--floor) + 12px); display:grid; }
+.e2-stage[data-place="engine"]:is([data-shape="wide"],[data-shape="square"]) .e2-col { top:var(--wing-top); bottom:calc(var(--floor) + 16px + var(--rest) * .11); display:grid; }
 .e2-stage[data-place="engine"]:is([data-shape="wide"],[data-shape="square"]) .e2-col.l { grid-auto-rows:1fr; }
 .e2-stage[data-place="engine"]:is([data-shape="wide"],[data-shape="square"]) .e2-col.r { grid-template-columns:1fr 1fr; grid-template-rows:auto auto 1fr; justify-items:center; }
 .e2-stage[data-place="engine"]:is([data-shape="wide"],[data-shape="square"]) .e2-read { min-height:0; }
@@ -55,8 +55,22 @@ html[data-e2="engine"] { --e-body:"Inter",system-ui,sans-serif; --e-disp:"Cinzel
 .e2-stage[data-place="engine"][data-shape="wide"] .e2-read small { font-size:clamp(14px,.95cqw,17px); } .e2-stage[data-place="engine"][data-shape="wide"] .e2-read.r-now strong { font-size:clamp(15px,1cqw,19px); }
 .e2-stage[data-place="engine"][data-shape="wide"] .e2-odo { font-size:clamp(30px,2cqw,38px); } .e2-stage[data-place="engine"][data-shape="wide"] .e2-read.r-now .e2-odo { font-size:max(18px,min(calc((var(--col) - 110px) / 3.6),clamp(30px,2cqw,38px))); }
 .e2-stage[data-place="engine"][data-shape="square"] .e2-read.r-now .e2-odo { font-size:max(18px,min(calc((var(--col) - 96px) / 3.5),30px)); }
-/* the keys: a glass tube at the near end of each plate, and on a long plate a lever at the far end */
-.e2-stage[data-place="engine"][data-shape="wide"] .e2-key { padding:0 46px 0 38px; font-size:clamp(15px,1cqw,18px); } .e2-stage[data-place="engine"][data-shape="wide"] .e2-key-v { display:block; }
+/* The keys. In a computer's wide window they stand in the console, five each side of the text window: each a module with a glass
+   tube on top and a lever under it, both drawn by the scene. --th is the tube's height by the scene's own sum (0.39 of the module's
+   height, at most 1.75 of its width); its foot stands 0.27 of the way down the module, so its tip reaches over the console's edge.
+   A key with something behind it shows its figure in the tube. Elsewhere a key is a small plate with a tube at its near end. */
+.e2-stage[data-place="engine"][data-shape="wide"] { --kw:calc((var(--col) - 24px) / 5); --th:min(calc(var(--rest) * .39),calc(var(--kw) * 1.75)); }
+.e2-stage[data-place="engine"][data-shape="wide"] .e2-chest { grid-template-rows:none; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; }
+.e2-stage[data-place="engine"][data-shape="wide"] .e2-key { position:relative; flex-direction:column; justify-content:flex-end; padding:0 0 9px; font-size:clamp(12px,.88cqw,15px); letter-spacing:0; overflow:visible; }
+.e2-stage[data-place="engine"][data-shape="wide"] .e2-key .full { display:none; } .e2-stage[data-place="engine"][data-shape="wide"] .e2-key .short { display:inline; }
+.e2-stage[data-place="engine"][data-shape="wide"] .e2-key-v { display:flex; align-items:center; justify-content:center; position:absolute; left:0; right:0; top:calc(var(--rest) * .27 - var(--th) * .835); height:calc(var(--th) * .5); margin:0; padding:0; }
+.e2-stage[data-place="engine"][data-shape="wide"] .e2-key .e2-odo { font-size:calc(var(--th) * .4); gap:0; }
+.e2-stage[data-place="engine"][data-shape="wide"] .e2-key .e2-odo:has(i:nth-child(2)) { font-size:calc(var(--th) * .27); }
+.e2-stage[data-place="engine"][data-shape="wide"] .e2-key .e2-odo:has(i:nth-child(3)) { font-size:max(12px,calc(var(--th) * .2)); }
+.e2-stage[data-place="engine"][data-shape="wide"] .e2-key .e2-odo i { min-width:0; padding:0; overflow:visible; border-radius:0; background:none; box-shadow:none; }
+.e2-stage[data-place="engine"][data-shape="wide"] .e2-key .e2-odo span { text-shadow:0 0 calc(var(--th) * .13) rgba(255,140,40,.95),0 0 3px rgba(255,190,110,.9); }
+.e2-stage[data-place="engine"][data-shape="wide"] .e2-key-v u { font-size:max(12px,calc(var(--th) * .16)); margin-left:1px; vertical-align:0; align-self:flex-start; }
+.e2-stage[data-place="engine"][data-shape="wide"]:not([data-live]) .e2-key-v { top:10px; }
 .e2-stage[data-place="engine"][data-shape="square"] .e2-key { padding:0 5px 0 31px; }
 @container (max-width:1560px) { .e2-stage[data-place="engine"][data-shape="wide"] .e2-hint { display:none; } }
 /* squarer: the window is as wide as the page, so the columns end above it however tall it is; the big window leaves the readings alone, and she steps aside for the drawer */

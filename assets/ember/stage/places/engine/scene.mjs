@@ -262,9 +262,9 @@ void main(){
 /* Spare parts, many to a draw: wheels and gears that turn, needles, rods, tubes, and the light they give. */
 const MECH_VS = `
 in vec4 aA;      // centre x, y on its plane (px); half width, half height
-in vec4 aB;      // corner (-1..1), turn (radians), kind: 0 a piece the room lights, 1 light only, 3 a piece that glows by itself
+in vec4 aB;      // corner (-1..1), turn (radians), kind: 0 a piece the room lights, 1 light only, 2 shade only, 3 a piece that glows by itself
 in vec4 aC;      // its place on the sheet: x, y, w, h (0..1)
-in vec2 aD;      // strength; for a lit piece how much the lamp overhead shows on it, for light its colour (0 tube, 1 eye red, 2 fire)
+in vec2 aD;      // strength; for a lit piece how much the lamp overhead shows on it, for light its colour (0 tube, 1 eye red, 2 fire), for a piece that glows 1 makes it a lamp's glass
 uniform mat4 uM; uniform vec2 uView;
 out vec2 vUV; out vec2 vS; out vec2 vW; out vec3 vK;
 void main(){
@@ -281,7 +281,13 @@ void main(){
   vec4 t = texture(uTex, vUV);
   if (vK.x > 0.5 && vK.x < 1.5) { vec3 tint = vK.z < 0.5 ? vec3(1.0, 0.62, 0.25) : vK.z < 1.5 ? vec3(1.0, 0.16, 0.06) : vec3(1.0, 0.44, 0.12); o = vec4(t.rgb*tint*vK.y, 0.0); return; }
   if (t.a < 0.004) discard;
-  if (vK.x > 2.5) { o = t*vK.y; return; }
+  if (vK.x > 1.5 && vK.x < 2.5) { o = vec4(0.0, 0.0, 0.0, t.a*vK.y); return; }
+  if (vK.x > 2.5) {
+    if (vK.z < 0.5) { o = t*vK.y; return; }
+    // a lamp's glass: what is bright in its picture glows amber, the rest is dark glass; its brass foot is left to the room's light
+    float l = dot(t.rgb/max(t.a, 0.001), vec3(0.3, 0.55, 0.15)), bulb = 1.0 - smoothstep(0.46, 0.54, vS.y);
+    o = vec4(t.a*mix(vec3(0.07, 0.048, 0.03), vec3(1.7, 0.98, 0.40), pow(l, 5.5)), t.a)*vK.y*bulb; return;
+  }
   vec3 glow = vec3(0.0);
   for (int i = 0; i < 4; i++) { vec2 d = (uLP[i].xy - vW)/uLP[i].w; glow += uLC[i].rgb/(1.0 + dot(d, d)*3.0); }
   vec3 c = t.rgb*(uLook.x*(1.0 - vK.z*0.32*vS.y) + glow*0.34) + t.rgb*vec3(1.0, 0.1, 0.05)*uLook.y*0.4;
@@ -349,6 +355,8 @@ export default {
     reading: { ...brass, radius: 9, frame: 14, bevel: 5, bead: 3.6, rivet: { pitch: 42, r: 2.6, inset: 7.4, kind: 1 }, gusset: { len: 30, bolt: 3.2 }, fill: glass(0.86, 1.4), shadow: { y: 8, blur: 22, a: 0.7 } },
     drawer: { ...brass, radius: 11, frame: 18, bevel: 6, bead: 4.5, rivet: { pitch: 50, r: 3, inset: 10, kind: 1 }, gusset: { len: 44, bolt: 4.2 }, fill: { kind: "glass", color: [0.13, 0.095, 0.066], opacity: 0.972, sheen: 0.8 }, shadow: { y: 16, blur: 44, a: 0.8 } },
     key: { ...brass, radius: 6, frame: 6, bevel: 3.4, bead: 1.6, fill: { kind: "plate", color: [0.30, 0.29, 0.28], extra: 1 }, press: true },
+    // a key that stands in the console (a computer's wide window): a dark module that carries a tube and a lever
+    module: { ...brass, rough: 0.6, radius: 7, frame: 5, bevel: 3, bead: 1.4, fill: { kind: "plate", color: [0.21, 0.20, 0.19], extra: 1 }, press: true },
     chip: { ...brass, rough: 0.46, radius: 6, frame: 4.4, bevel: 3, bead: 1.3, fill: { kind: "enamel", color: [0.09, 0.066, 0.048] }, press: true },
     go: { metal: "copper", rough: 0.42, wear: 0.85, patina: 0.35, radius: 8, frame: 6, bevel: 3.6, bead: 1.8, fill: { kind: "enamel", color: [0.60, 0.16, 0.05] }, press: true },
     bezel: { ...brass, wear: 0.8, patina: 0.9, radius: 0, frame: 9, bevel: 4, bead: 2.2, rivet: { pitch: 96, r: 2.4, inset: 4.6, kind: 1 }, fill: { kind: "none" } },
@@ -364,7 +372,7 @@ export default {
   /* Where the page's boxes and columns stand in a wide window, by the sums of the stylesheet (93-place-engine.jsx): only for the
      still picture of the room (scripts/stage/stills.py), which has no page to measure. */
   stillLayout(w, h) {
-    const cl = (a, x, b) => Math.min(b, Math.max(a, x)), m = 18, rest = cl(206, 0.26 * h, 300), winW = Math.min(1000, 0.6 * w), col = (w - winW) / 2 - 2 * m;
+    const cl = (a, x, b) => Math.min(b, Math.max(a, x)), m = 18, rest = cl(206, 0.26 * h, 300), winW = Math.min(1000, 0.56 * w), col = (w - winW) / 2 - 2 * m;
     const top = Math.min(Math.min(col * 0.958, 253) - 0.04 * h + 6, 0.21 * h), floor = m + rest + 6, now = cl(96, 0.135 * h, 150), dial = Math.min(col / 2 - 8, cl(92, 0.15 * h, 170)), gap = cl(10, 0.018 * h, 16);
     const P = (id, skin, x, y, pw, ph) => ({ id, skin, x, y, w: pw, h: ph }), rx = w - m - col;
     return { view: [w, h], boxes: { ember: [w / 2 - winW / 2, 8, winW, h - 8 - (m + rest + 4)] },
@@ -374,6 +382,7 @@ export default {
 
   /* The side walls stand at an angle, and so does everything the page hangs on them. */
   arrange(parts, boxes, view) {
+    for (const p of parts) if (p.skin === "key" && p.h > p.w * 1.6) p.skin = "module";
     const deg = TILT[view.shape]; if (!deg) return;
     for (const p of parts) {
       if (!/^(read-|dial-)/.test(p.id)) continue;
@@ -515,14 +524,32 @@ export default {
       if (id.slice(0, 4) !== "key-") continue;
       const p = f.part(id); i++;
       if (!p || p.show < 0.02) continue;
-      const long = p.w > 150, th = Math.min(p.h - 6, 46, long ? 99 : p.w * 0.42), tw = th * 100 / 178, tx = p.x + (long ? 9 : 5) + tw / 2, ty = p.y + p.h / 2 - 1 + p.press * 1.5;
       const flick = f.reduced ? 1 : 0.9 + 0.1 * noise1(f.t * 9, i) * (0.5 + 0.5 * noise1(f.t * 23, i + 9));
       const chase = f.reduced ? 0 : work * Math.max(0, Math.sin(f.t * 5.2 - i * 0.85)) ** 6;
       const lvl = clamp((0.3 + 1.5 * p.lamp ** 0.7 + 0.55 * chase) * flick * (0.45 + 0.55 * Math.min(1, room + 0.25)) * (1 - 0.8 * clamp(f.ch.alarm)), 0, 1.25) * p.show;
+      const on = clamp((p.lamp - 0.6) / 0.3);
+      if (p.h > p.w * 1.6) {
+        // A key that stands: a module of the console. Its tube stands on top and reaches over the console's edge; a key
+        // with something behind it shows its figure in the tube (the page writes the figure, the glass here stays dark for
+        // it), any other glows by its filament. Under the tube its lever, thrown while its drawer is open.
+        if (p.lit < 0.99) st.fig[id] = p.lit > 0.05;
+        const fig = st.fig[id], k = p.w, H = p.h, th = Math.min(0.39 * H, 1.75 * k), tw = th * 100 / 178, cx = p.x + k / 2, dy = p.press * 2, ty = p.y + 0.27 * H - th / 2 + dy;
+        const glowing = clamp((0.62 + 0.9 * p.lamp ** 0.7 + 0.5 * chase) * flick * (0.45 + 0.55 * Math.min(1, room + 0.25)) * (1 - 0.8 * clamp(f.ch.alarm)), 0, 1.3) * p.show;
+        put(B, cx, ty, tw / 2, th / 2, 0, 0, AT.tubeDark, p.show, 0);
+        put(B, cx, ty, tw / 2, th / 2, 0, 3, AT.tubeDark, p.show, 1);                                       // dark amber glass
+        if (fig) put(B, cx, ty - th * 0.085, tw * 0.42, th * 0.30, 0, 2, AT.glow, 0.6 * p.show, 0);         // and darker still behind its figure
+        else put(B, cx, ty, tw / 2, th / 2, 0, 3, AT.tubeLit, Math.min(1, glowing), 1);                     // its filament alight
+        put(B, cx, ty - th * 0.08, th * 0.92, th * 0.92, 0, 1, AT.glow, glowing * (fig ? 0.22 : 0.46), 0);
+        const lh = Math.min(0.26 * H, 1.05 * k), lw = lh * 90 / 108, ly = p.y + 0.585 * H + dy;
+        put(B, cx, ly, lw / 2, lh / 2, 0, 0, AT.leverUp, p.show * (1 - on), 0); put(B, cx, ly, lw / 2, lh / 2, 0, 0, AT.leverDown, p.show * on, 0);
+        const nr = clamp(k * 0.065, 2.4, 4.6); for (const sx of [-1, 1]) put(B, cx + sx * (k / 2 - nr - 6), p.y + 0.405 * H + dy, nr, nr, i * 1.7 * sx, 0, AT.nut, p.show, 0);
+        continue;
+      }
+      const long = p.w > 150, th = Math.min(p.h - 6, 46, long ? 99 : p.w * 0.42), tw = th * 100 / 178, tx = p.x + (long ? 9 : 5) + tw / 2, ty = p.y + p.h / 2 - 1 + p.press * 1.5;
       put(B, tx, ty, tw / 2, th / 2, 0, 0, AT.tubeDark, p.show, 0);
       put(B, tx, ty, tw / 2, th / 2, 0, 3, AT.tubeLit, Math.min(1, lvl), 0);
       put(B, tx, ty - th * 0.08, th * 1.1, th * 1.1, 0, 1, AT.glow, lvl * 0.42, 0);
-      if (long) { const lh = Math.min(p.h - 4, 44), lw = lh * 90 / 108, on = clamp((p.lamp - 0.6) / 0.3); put(B, p.x + p.w - 7 - lw / 2, ty, lw / 2, lh / 2, 0, 0, AT.leverUp, p.show * (1 - on), 0); put(B, p.x + p.w - 7 - lw / 2, ty, lw / 2, lh / 2, 0, 0, AT.leverDown, p.show * on, 0); }
+      if (long) { const lh = Math.min(p.h - 4, 44), lw = lh * 90 / 108; put(B, p.x + p.w - 7 - lw / 2, ty, lw / 2, lh / 2, 0, 0, AT.leverUp, p.show * (1 - on), 0); put(B, p.x + p.w - 7 - lw / 2, ty, lw / 2, lh / 2, 0, 0, AT.leverDown, p.show * on, 0); }
     }
     if (!B.n) return;
     f.push({ prog: "mech", target: "scene", mesh: { dyn: B.a.subarray(0, B.n * 84), attrs: ATTRS, count: B.n * 6 }, blend: "premul", tex: { uTex: "parts" },
@@ -532,7 +559,7 @@ export default {
   setup(core) {
     const sp = (x = 0) => ({ x, v: 0 }), scene = core.scene;
     const st = scene.st = { phi: 0, speed: 1, valve: 0, fore: 0, foreT: 0, flick: 1, steam: 0, room: sp(1), wheels: [0, 0, 0], wheelL: [0, 0], wheelR: [0, 0], needles: Array.from({ length: 8 }, () => sp(0.3)),
-      wall: [0, 1], back: batch(8), chest: batch(4), wingL: batch(8), wingR: batch(16), keys: batch(52) };
+      wall: [0, 1], back: batch(8), chest: batch(4), wingL: batch(8), wingR: batch(16), keys: batch(84), fig: {} };
     scene.grade = { ...GRADE, lift: GRADE.lift.slice(), gain: GRADE.gain.slice() };
     scene.ambient = scene.ambient.slice(); scene.sky = scene.sky.slice();
     const R = () => { const b = core.box("ember"); return b ? heroRect(b, core.view.shape, core.view) : null; };
