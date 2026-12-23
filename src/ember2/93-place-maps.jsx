@@ -83,7 +83,7 @@ html[data-e2="maps"] { --e-body:"Spectral",Georgia,"Times New Roman",serif; --e-
 
 /* His boards, hung on the panels between each lamp and her ring. --u is one pixel of the room's picture on the screen (the sums of lay() in the scene). */
 .e2-stage[data-place="maps"][data-shape="wide"] { --u:calc(max(100cqw / 2720,100cqh / 1530) * 1.015); --wall-x:calc(50cqw - var(--u) * 1000 + 6px); --wall-w:clamp(176px,calc(50cqw - 45cqh - 4px - var(--wall-x)),244px); }
-.e2-walls { display:contents; } .e2-wallside { position:absolute; top:calc(var(--m) + var(--hang) + 12px); width:var(--wall-w); height:calc(100cqh - var(--hold) - var(--hang) - var(--m) * 2 - 64px); display:flex; flex-direction:column; gap:12px; pointer-events:none; } .e2-wallside.l { left:var(--wall-x); } .e2-wallside.r { right:var(--wall-x); } .e2-wallside[data-full] { display:none; }
+.e2-walls { display:contents; } .e2-wallside { position:absolute; top:calc(var(--m) + var(--hang) + 12px); width:var(--wall-w); height:calc(100cqh - var(--hold) - var(--hang) - var(--m) * 2 - 64px); display:flex; flex-direction:column; gap:12px; pointer-events:none; } .e2-wallside.l { left:var(--wall-x); } .e2-wallside.r { right:var(--wall-x); }
 .e2-hung { flex:none; display:flex; flex-direction:column; align-items:stretch; gap:2px; padding:15px 16px 14px!important; text-align:left; color:var(--e-ink); pointer-events:auto; cursor:pointer; }
 .e2-hung-head { display:flex; align-items:center; gap:8px; color:var(--e-head); } .e2-hung-head b { font:400 16px/1.15 var(--e-disp); letter-spacing:.03em; } .e2-hung .e2-wall-art { width:22px; height:22px; }
 .e2-hung strong { font:600 14.5px/1.25 var(--e-body); } .e2-hung small { font-size:13px; line-height:1.25; color:var(--e-soft); }
