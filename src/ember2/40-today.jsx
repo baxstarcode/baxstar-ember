@@ -211,19 +211,20 @@ function E2Reply({ host, about, kind, start = "", onUse }) {
 }
 function E2Need({ n, host }) {
   const [open, setOpen] = useState(false), { x, type } = n, tel = type === "call" ? e2Phone(x.from) : null, link = type === "email" ? gmailLink(x.id) : null;
+  const who = String(x.from || "").replace(/\s*<[^<>]*>\s*$/, "").replace(/^"(.*)"$/, "$1").trim() || x.from || "Unknown";      // the name alone; the address is on its title and still goes into a draft
   const body = type === "call" ? x.vm || x.note || "Missed call, no voicemail." : x.subject || "(no subject line)";
   return <li className="e2-need" data-type={type}>
     <E2Icon n={type === "call" ? "phone" : "mail"} size={18} />
-    <div className="e2-need-text"><strong>{x.from || "Unknown"}</strong><small>{[x.time, type === "call" && x.line].filter(Boolean).join(" · ")}</small><p>{body}</p>
+    <div className="e2-need-text"><strong title={x.from && x.from !== who ? x.from : undefined}>{who}</strong><small>{[x.time, type === "call" && x.line].filter(Boolean).join(" · ")}</small><p>{body}</p>
       <div className="e2-acts">
         {n.reply !== false && <E2Btn small go={!open} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "Close draft" : "Draft a reply"}</E2Btn>}
         {tel && <a className="e2-btn small" href={`tel:${tel}`}>Call</a>}
         {link && <a className="e2-btn small" href={link} target="_blank" rel="noopener noreferrer">Open</a>}
-        <E2Btn small onClick={() => { e2Do.addLine(`${type === "call" ? "Call back" : "Answer"} ${x.from}`); }}>To-do</E2Btn>
+        <E2Btn small onClick={() => { e2Do.addLine(`${type === "call" ? "Call back" : "Answer"} ${who}`); }}>To-do</E2Btn>
       </div>
       {open && n.reply !== false && <E2Reply host={host} kind={type === "call" ? "text" : "email"} about={type === "call" ? `From ${x.from} (${x.line || "business"} line): ${x.vm || "They called and left no message."}` : `Email from ${x.from}. Subject: ${x.subject}. (Only the subject line is known.)`} onUse={type === "call" ? <a className="e2-btn small" href="https://app.quo.com" target="_blank" rel="noopener noreferrer">Open Quo</a> : link && <a className="e2-btn small" href={link} target="_blank" rel="noopener noreferrer">Open the email</a>} />}
     </div>
-    <E2Btn quiet icon="check" size={20} label={`Clear ${x.from || "this"}`} onClick={() => { e2Cleared.set((c) => ({ ...Object.fromEntries(Object.entries(c).filter(([, t]) => Date.now() - t < 4 * 86400000)), [n.key]: Date.now() })); e2Say("Cleared from Today. It is still in " + (type === "call" ? "Quo." : "Gmail."), false); }} />
+    <E2Btn quiet icon="check" size={20} label={`Clear ${x.from ? who : "this"}`} onClick={() => { e2Cleared.set((c) => ({ ...Object.fromEntries(Object.entries(c).filter(([, t]) => Date.now() - t < 4 * 86400000)), [n.key]: Date.now() })); e2Say("Cleared from Today. It is still in " + (type === "call" ? "Quo." : "Gmail."), false); }} />
   </li>;
 }
 const e2NeedsList = (feeds, cleared) => [...feeds.calls.list.map((x) => ({ type: "call", x })), ...feeds.emails.list.map((x) => ({ type: "email", x }))].map((n) => ({ ...n, key: e2NeedKey(n.type, n.x) })).filter((n) => !cleared[n.key]);
