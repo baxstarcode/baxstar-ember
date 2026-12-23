@@ -1161,8 +1161,8 @@ if ("serviceWorker" in navigator) {
     return e2Sync;
   }
   const e2Live = { host: null, open: null, looksAt: 0 };
-  const E2_PLACE_NAMES = { engine: /^(?:the )?engine ?room$|^(?:the )?engine$|^(?:the )?boiler room$|^(?:the )?machine room$|^brass$|^steampunk$/, throne: /^(?:the )?(?:furnace )?throne(?: room)?$|^(?:the )?furnace$|^foundry$/, icehouse: /^(?:the )?ice ?(?:house|shack|cabin|shanty)$|^(?:the )?fish ?house$/, valves: /^(?:the )?valve room$|^(?:the )?amp room$/, train: /^(?:the )?night train$|^(?:the )?locomotive$/, clock: /^(?:the )?clock tower$/, maps: /^(?:the )?(?:map|chart) room$|^(?:the )?orrery$/, deep: /^the deep$|^(?:the )?submarine$/, cipher: /^(?:the )?cipher(?: desk| room| machine)?$|^(?:the )?code room$|^(?:the )?typewriter$/, footlights: /^(?:the )?footlights$|^(?:the )?theat(?:er|re)$/ };
-  const E2_PLACE_WORDS = "engine ?room|boiler room|machine room|engine|furnace throne|throne room|throne|furnace|foundry|brass|steampunk|ice ?house|ice shack|ice cabin|ice shanty|fish ?house|valve room|amp room|night train|locomotive|clock tower|map room|chart room|orrery|the deep|submarine|cipher desk|cipher room|cipher machine|cipher|code room|typewriter|footlights|theater|theatre";
+  const E2_PLACE_NAMES = { silo: /^(?:the )?(?:(?:missile|cold war|nuclear) )?silo$|^(?:the )?(?:(?:missile|launch|cold war) )?bunker$|^(?:the )?launch (?:control(?: (?:center|room))?|room)$|^(?:the )?cold war(?: (?:one|look|room|skin))?$/, engine: /^(?:the )?engine ?room$|^(?:the )?engine$|^(?:the )?boiler room$|^(?:the )?machine room$|^brass$|^steampunk$/, throne: /^(?:the )?(?:furnace )?throne(?: room)?$|^(?:the )?furnace$|^foundry$/, icehouse: /^(?:the )?ice ?(?:house|shack|cabin|shanty)$|^(?:the )?fish ?house$/, valves: /^(?:the )?valve room$|^(?:the )?amp room$/, train: /^(?:the )?night train$|^(?:the )?locomotive$/, clock: /^(?:the )?clock tower$/, maps: /^(?:the )?(?:map|chart) room$|^(?:the )?orrery$/, deep: /^the deep$|^(?:the )?submarine$/, cipher: /^(?:the )?cipher(?: desk| room| machine)?$|^(?:the )?code room$|^(?:the )?typewriter$/, footlights: /^(?:the )?footlights$|^(?:the )?theat(?:er|re)$/ };
+  const E2_PLACE_WORDS = "missile silo|cold war silo|silo|launch control center|launch control|launch room|bunker|cold war|engine ?room|boiler room|machine room|engine|furnace throne|throne room|throne|furnace|foundry|brass|steampunk|ice ?house|ice shack|ice cabin|ice shanty|fish ?house|valve room|amp room|night train|locomotive|clock tower|map room|chart room|orrery|the deep|submarine|cipher desk|cipher room|cipher machine|cipher|code room|typewriter|footlights|theater|theatre";
   const E2_LOOK_NOUN = "(?:skins?|looks?|themes?|interfaces?|appearance|skin or (?:look|theme)|look or (?:skin|theme))";
   const E2_LOOK_WORD = /\b(?:skins?|looks?|themes?|interfaces?|rooms?|appearance)\b/;
   const E2_LOOK_WHOSE = "(?:(?:your|the|my|ember's|a|an|some|other|another|different|new|all|all of|of|available|own) )*";
@@ -1186,6 +1186,13 @@ if ("serviceWorker" in navigator) {
     return { mins: Math.round(mins), rest };
   }
   const E2_COMMANDS = [
+    // Asking for one of the two men in The Silo
+    [/^(?:(?:let me |i want to |i need to )?(?:talk|speak) (?:to|with)|get(?: me)?|put(?: me through to| on)?|give me|switch to|call|where(?:'s| is)) (?:the |my )?(commander|deputy)$|^(?:the )?(commander|deputy)$/, (m, dry) => {
+      const id = m[1] || m[2];
+      if (!e2PlaceNow().crew) return null;
+      if (!dry) e2CrewCall(id);
+      return dry ? "ok" : E2_CREW[id].hello;
+    }],
     // Timer
     [/^(?:start|set|run|give me)(?: me)?(?: up)?(?: (?:a|an|the|my|another))? ?(.*?) ?(?:focus )?(?:timer|focus(?: session)?)(?: (.+))?$/, (m, dry) => {
       var _a;
@@ -1414,7 +1421,7 @@ if ("serviceWorker" in navigator) {
   function e2Intent(q, { dry = false } = {}) {
     const heard = String(q || "").trim();
     if (!heard || heard.length > 600) return null;
-    const text = heard.replace(/[’‘]/g, "'").replace(/^(?:hey |ok(?:ay)? |hi )?(?:ember[, ]+)?(?:(?:can|could|would|will) you )?(?:please )?/i, "").replace(/(?:,? please| for me)?[.!?\s]*$/i, "");
+    const text = heard.replace(/[’‘]/g, "'").replace(/^(?:hey |ok(?:ay)? |hi )?(?:(?:ember|commander|deputy)[, ]+)?(?:(?:can|could|would|will) you )?(?:please )?/i, "").replace(/(?:,? please| for me)?[.!?\s]*$/i, "");
     const low = text.toLowerCase();
     for (const [re, run] of E2_COMMANDS) {
       const m = re.exec(low);
@@ -1829,7 +1836,8 @@ Never say you can't change your look or your voice, and never add these lines fo
     { id: "maps", built: true, name: "The Map Room", line: "A chart room at night. She is the sun of a brass orrery that really turns, a machine in the cabinet draws the tide, and you write on the chart.", bar: "#070504", fonts: "family=IM+Fell+English+SC&family=Spectral:wght@400;500;600;700", hinge: "right" },
     { id: "deep", built: true, name: "The Deep", line: "The bridge of a brass submarine on the bottom of a northern lake. She is the helm, walleye and pike swim past the one great porthole, and you write on the plotting glass.", bar: "#030706", fonts: "family=Allerta+Stencil&family=Barlow:wght@400;500;600;700", hinge: "right" },
     { id: "cipher", built: true, name: "The Cipher Desk", line: "A brass cipher machine in a code room at night. She is its crown, the paper in it is yours to type on, and every key you press moves it.", bar: "#08090a", fonts: "family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Oswald:wght@400;500;600", hinge: "right" },
-    { id: "footlights", built: true, name: "The Footlights", line: "An old theatre seen from the wings. She stands in the limelight with the house beyond; beside you the fly wall works: sheaves, a counterweight, the winch.", bar: "#070504", fonts: "family=Alfa+Slab+One&family=Zilla+Slab:wght@600;700", hinge: "top" }
+    { id: "footlights", built: true, name: "The Footlights", line: "An old theatre seen from the wings. She stands in the limelight with the house beyond; beside you the fly wall works: sheaves, a counterweight, the winch.", bar: "#070504", fonts: "family=Alfa+Slab+One&family=Zilla+Slab:wght@600;700", hinge: "top" },
+    { id: "silo", built: true, crew: true, name: "The Silo", line: "Launch control, sixty feet down, some time in the Cold War. Two tired officers on camera, green screens, red keys, and a hand that slides a floppy disk in when they go to work.", bar: "#040705", fonts: "family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&family=Overpass+Mono:wght@400;500;600;700", hinge: "right" }
   ];
   const E2_PLACE_PARTS = {};
   const E2_STAGE_BASE = `${typeof window !== "undefined" && window.EMBER_ASSET_ROOT || "assets/ember"}/stage/`;
@@ -1867,6 +1875,10 @@ Never say you can't change your look or your voice, and never add these lines fo
   const e2Phase = (v) => v.phase === "playing" ? "speaking" : ["starting", "listening"].includes(v.phase) ? "listening" : v.busy ? "thinking" : v.conversation ? "open" : "idle";
   const E2_ORB_SAY = { speaking: "Interrupt Ember", listening: "Stop listening", thinking: "Stop Ember", open: "Stop the conversation", idle: "Talk to Ember", error: "Talk to Ember" };
   const E2_STATE_SAY = { speaking: "Speaking. Tap to cut in", listening: "Listening", thinking: "Thinking", open: "Your turn", idle: "Tap to talk", error: "That did not work. Tap to try again" };
+  const E2_CREW_ORB_SAY = { speaking: "Interrupt the crew", listening: "Stop listening", thinking: "Stop the crew", open: "Stop the conversation", idle: "Talk to the crew", error: "Talk to the crew" };
+  const E2_CREW_STATE_SAY = { speaking: "Transmitting. Tap to cut in", listening: "Receiving", thinking: "Decoding", open: "Go ahead", idle: "Tap to talk", error: "No copy. Tap to try again" };
+  const e2OrbSay = (place, phase) => (place.crew ? E2_CREW_ORB_SAY : E2_ORB_SAY)[phase];
+  const e2StateSay = (place, phase) => (place.crew ? E2_CREW_STATE_SAY : E2_STATE_SAY)[phase];
   function e2PhaseNow(host) {
     const v = host.voice, p = e2Phase(v);
     if (p !== "idle") return p;
@@ -2039,6 +2051,66 @@ Never say you can't change your look or your voice, and never add these lines fo
     const s = useE2(e2Settings), on = e2Place(s.skin);
     return /* @__PURE__ */ React.createElement("div", { className: brief ? "e2-skins brief" : "e2-skins" }, /* @__PURE__ */ React.createElement("div", { className: "e2-skin-grid", role: "radiogroup", "aria-label": "Place" }, E2_PLACES.filter((p) => p.built).map((p) => /* @__PURE__ */ React.createElement("button", { key: p.id, type: "button", role: "radio", "aria-checked": on.id === p.id, className: "e2-skin", "data-pick": p.id, onClick: () => e2SetPlace(p.id) }, /* @__PURE__ */ React.createElement("img", { className: "e2-mini", src: `${E2_STAGE_BASE}places/${p.id}/thumb.jpg`, alt: "", width: "480", height: "300", loading: "lazy" }), /* @__PURE__ */ React.createElement("b", null, p.name), !brief && /* @__PURE__ */ React.createElement("small", null, p.line))), /* @__PURE__ */ React.createElement("a", { className: "e2-skin", href: "/classic/", "data-pick": "classic" }, /* @__PURE__ */ React.createElement("svg", { viewBox: "0 0 160 100", className: "e2-mini", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("rect", { width: "160", height: "100", fill: "#070604" }), /* @__PURE__ */ React.createElement("rect", { x: "4", y: "4", width: "152", height: "12", rx: "2", fill: "#17100b", stroke: "#63431f" }), /* @__PURE__ */ React.createElement("rect", { x: "4", y: "20", width: "38", height: "56", rx: "2", fill: "#0d0c0a", stroke: "#5f4428" }), /* @__PURE__ */ React.createElement("rect", { x: "118", y: "20", width: "38", height: "56", rx: "2", fill: "#0d0c0a", stroke: "#5f4428" }), /* @__PURE__ */ React.createElement("circle", { cx: "80", cy: "40", r: "17", fill: "#ff4d32", opacity: ".85" }), /* @__PURE__ */ React.createElement("circle", { cx: "80", cy: "40", r: "17", fill: "none", stroke: "#b08d57", strokeWidth: "5" }), /* @__PURE__ */ React.createElement("rect", { x: "48", y: "64", width: "64", height: "12", rx: "2", fill: "#120c0c", stroke: "#63431f" }), [0, 1, 2, 3, 4, 5].map((i) => /* @__PURE__ */ React.createElement("rect", { key: i, x: 6 + i * 25, y: "82", width: "22", height: "14", rx: "2", fill: "#2a1b0e", stroke: "#7c5b32" }))), /* @__PURE__ */ React.createElement("b", null, "Original Ember 1.0"), !brief && /* @__PURE__ */ React.createElement("small", null, "The app exactly as it was before. It opens in this window and keeps your chats. Come back through your Ember bookmark or icon."))), !brief && /* @__PURE__ */ React.createElement("p", { className: "e2-fine" }, "Say \u201Cchange your look\u201D any time, or \u201Cshow me another one\u201D."));
   }
+  const E2_CREW = {
+    commander: {
+      id: "commander",
+      title: "The commander",
+      label: "Commander",
+      voice: "elevenlabs-michael",
+      hello: "Commander here. Go ahead.",
+      manner: "You answer as the commander of a two-man launch crew, deep in a Cold War missile silo on a long quiet shift. Gruff, unhurried, dead calm and dry; short flat sentences, like a man who has read the checklist ten thousand times."
+    },
+    deputy: {
+      id: "deputy",
+      title: "The deputy",
+      label: "Deputy",
+      voice: "elevenlabs-jerry",
+      hello: "Deputy. What do you need?",
+      manner: "You answer as the deputy of a two-man launch crew, deep in a Cold War missile silo. You run the communications console, so messages, calendars, calls and anything looked up come in over your wire. Gruff, a little rough and short on sleep, quick, loyal and wry."
+    }
+  };
+  const E2_CREW_RULES = " It is only a manner of speaking: you are still Brady\u2019s assistant, with the same tools and the same limits. One dry turn of phrase inside the answer is welcome when the news is ordinary. It never adds a sentence, never blurs or dresses up a fact, and is left out when the subject is safety, health, money trouble, an upset customer or anyone having a hard time. Never speak of a real launch, attack or order, and never swear.";
+  const E2_CREW_STAY_MS = 3 * 60 * 1e3;
+  const e2CrewStore = /* @__PURE__ */ (() => {
+    let v = { who: "commander", named: 0 };
+    const subs = /* @__PURE__ */ new Set();
+    return { get: () => v, sub: (f) => {
+      subs.add(f);
+      return () => subs.delete(f);
+    }, set: (n) => {
+      v = n;
+      subs.forEach((f) => f());
+    } };
+  })();
+  const e2PlaceNow = () => e2Place(typeof window !== "undefined" && window.__EMBER_PLACE || e2Settings.get().skin);
+  function e2CrewCalled(words) {
+    const m = /^(?:(?:hey|ok|okay|hi|yo|alright|and|so)[, ]+)?(?:the )?(commander|deputy)\b(?!'s|’s)|[, ]+(commander|deputy)[.?! ]*$/i.exec(String(words || "").trim());
+    return m ? (m[1] || m[2]).toLowerCase() : null;
+  }
+  function e2CrewFor(words) {
+    if (!e2PlaceNow().crew) return null;
+    const q = String(words || "").trim(), now = e2CrewStore.get(), called = e2CrewCalled(q);
+    if (!q) return E2_CREW[now.who];
+    if (called) return E2_CREW[called];
+    if (now.named && Date.now() - now.named < E2_CREW_STAY_MS) return E2_CREW[now.who];
+    return E2_CREW[liveDataNeed(q) || WEB_REQUEST.test(q) || WEATHER_Q.test(q) ? "deputy" : "commander"];
+  }
+  const e2CrewNow = () => e2CrewFor("");
+  function e2CrewTurn(words) {
+    const man = e2CrewFor(words);
+    if (!man || !String(words || "").trim()) return man;
+    const was = e2CrewStore.get(), named = e2CrewCalled(words) || was.named && Date.now() - was.named < E2_CREW_STAY_MS ? Date.now() : 0;
+    e2CrewStore.set({ who: man.id, named });
+    return man;
+  }
+  const e2CrewCall = (id) => {
+    if (E2_CREW[id]) e2CrewStore.set({ who: id, named: Date.now() });
+  };
+  const e2CrewManner = (words) => {
+    const man = e2CrewFor(words);
+    return man ? `
+Manner: ${man.manner}${E2_CREW_RULES}` : "";
+  };
   const E2_FEED_KEEP_MS = 16 * 36e5;
   const e2FeedCache = e2Store("ember2-feeds", () => ({}), (x) => x && typeof x === "object" && !Array.isArray(x) ? x : null);
   const e2Cleared = e2Store("ember2-cleared", () => ({}), (x) => x && typeof x === "object" && !Array.isArray(x) ? x : null);
@@ -2704,7 +2776,7 @@ On contested political questions, give the strongest fair case for more than one
     var _a, _b;
     if (m.role === "user") return /* @__PURE__ */ React.createElement("div", { className: "e2-asked", "data-message-id": m.id, "data-role": "user", "data-status": m.status }, /* @__PURE__ */ React.createElement("p", null, m.content), m.id === host.lastChatUserId && !host.thinking && /* @__PURE__ */ React.createElement(E2Btn, { small: true, quiet: true, onClick: () => host.sendCommand(void 0, { retryId: m.id }) }, "Try again"));
     const state = { streaming: "Writing\u2026", stopped: "Stopped, not saved", truncated: "Cut off at the length limit", error: "Did not finish" }[m.status];
-    return /* @__PURE__ */ React.createElement("article", { className: "e2-answer", "data-message-id": m.id, "data-role": "assistant", "data-status": m.status, "data-local": Boolean(m.local), "data-last": last }, m.content ? /* @__PURE__ */ React.createElement(ChatText, { text: m.content }) : /* @__PURE__ */ React.createElement("p", { className: "e2-wait", role: "status" }, /* @__PURE__ */ React.createElement("i", null), /* @__PURE__ */ React.createElement("i", null), /* @__PURE__ */ React.createElement("i", null), /* @__PURE__ */ React.createElement("span", { className: "e2-sr" }, "Ember is thinking")), ((_a = m.actions) == null ? void 0 : _a.length) > 0 && /* @__PURE__ */ React.createElement("ul", { className: "e2-did" }, m.actions.map((a) => /* @__PURE__ */ React.createElement("li", { key: a }, /* @__PURE__ */ React.createElement(E2Icon, { n: "check", size: 16 }), a))), ((_b = m.sources) == null ? void 0 : _b.length) > 0 && /* @__PURE__ */ React.createElement("div", { className: "e2-sources" }, /* @__PURE__ */ React.createElement("h3", null, m.sourceLabel || "Sources"), /* @__PURE__ */ React.createElement("ol", null, m.sources.map(({ url, title }) => /* @__PURE__ */ React.createElement("li", { key: url }, /* @__PURE__ */ React.createElement("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, title, /* @__PURE__ */ React.createElement("small", null, new URL(url).hostname.replace(/^www\./, ""))))))), /* @__PURE__ */ React.createElement("footer", null, state && /* @__PURE__ */ React.createElement("span", null, state), m.status === "complete" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(E2Btn, { small: true, quiet: true, icon: host.copiedChatId === m.id ? "check" : "copy", onClick: () => host.copyChat(m) }, host.copiedChatId === m.id ? "Copied" : "Copy"), !m.local && /* @__PURE__ */ React.createElement(E2Btn, { small: true, quiet: true, icon: "plus", onClick: () => e2Do.note(m.content) }, "Keep as a note")), m.model && /* @__PURE__ */ React.createElement("span", { className: "e2-by" }, modelName(m.model)), m.local && /* @__PURE__ */ React.createElement("span", { className: "e2-by" }, "Answered on this device")));
+    return /* @__PURE__ */ React.createElement("article", { className: "e2-answer", "data-message-id": m.id, "data-role": "assistant", "data-status": m.status, "data-local": Boolean(m.local), "data-last": last }, m.content ? /* @__PURE__ */ React.createElement(ChatText, { text: m.content }) : /* @__PURE__ */ React.createElement("p", { className: "e2-wait", role: "status" }, /* @__PURE__ */ React.createElement("i", null), /* @__PURE__ */ React.createElement("i", null), /* @__PURE__ */ React.createElement("i", null), /* @__PURE__ */ React.createElement("span", { className: "e2-sr" }, "Ember is thinking")), ((_a = m.actions) == null ? void 0 : _a.length) > 0 && /* @__PURE__ */ React.createElement("ul", { className: "e2-did" }, m.actions.map((a) => /* @__PURE__ */ React.createElement("li", { key: a }, /* @__PURE__ */ React.createElement(E2Icon, { n: "check", size: 16 }), a))), ((_b = m.sources) == null ? void 0 : _b.length) > 0 && /* @__PURE__ */ React.createElement("div", { className: "e2-sources" }, /* @__PURE__ */ React.createElement("h3", null, m.sourceLabel || "Sources"), /* @__PURE__ */ React.createElement("ol", null, m.sources.map(({ url, title }) => /* @__PURE__ */ React.createElement("li", { key: url }, /* @__PURE__ */ React.createElement("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, title, /* @__PURE__ */ React.createElement("small", null, new URL(url).hostname.replace(/^www\./, ""))))))), /* @__PURE__ */ React.createElement("footer", null, m.by && E2_CREW[m.by] && /* @__PURE__ */ React.createElement("span", { className: "e2-by" }, E2_CREW[m.by].label), state && /* @__PURE__ */ React.createElement("span", null, state), m.status === "complete" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(E2Btn, { small: true, quiet: true, icon: host.copiedChatId === m.id ? "check" : "copy", onClick: () => host.copyChat(m) }, host.copiedChatId === m.id ? "Copied" : "Copy"), !m.local && /* @__PURE__ */ React.createElement(E2Btn, { small: true, quiet: true, icon: "plus", onClick: () => e2Do.note(m.content) }, "Keep as a note")), m.model && /* @__PURE__ */ React.createElement("span", { className: "e2-by" }, modelName(m.model)), m.local && /* @__PURE__ */ React.createElement("span", { className: "e2-by" }, "Answered on this device")));
   }
   const e2AgoText = (t) => {
     if (!t) return "";
@@ -2724,7 +2796,7 @@ On contested political questions, give the strongest fair case for more than one
   const E2_EFFORT_SAY = { low: "Low, quickest", medium: "Medium", high: "High", xtra: "Extra high, slowest" };
   function E2Window({ host, shape, tall, setTall, open }) {
     var _a;
-    const s = useE2(e2Settings), [deep, setDeep] = useState(false), box = useRef(null), thread = useRef(null), pinned = useRef(true);
+    const s = useE2(e2Settings), crew = Boolean(e2PlaceNow().crew), [deep, setDeep] = useState(false), box = useRef(null), thread = useRef(null), pinned = useRef(true);
     const size = e2Clamp((_a = s.textSize) != null ? _a : 1, 0, 3), msgs = host.chatMsgs, tail = msgs.at(-1), v = host.voice, small = shape === "tall" || shape === "low";
     const m = e2MinutesNow(+host.now), hello = m < 300 ? "Still up." : m < 720 ? "Good morning." : m < 1020 ? "Good afternoon." : "Good evening.";
     const aim = useRef(0);
@@ -2764,7 +2836,7 @@ On contested political questions, give the strongest fair case for more than one
     React.useLayoutEffect(() => {
       if (!host.room) host.voiceSlot(slot.current);
     }, [host.room]);
-    return /* @__PURE__ */ React.createElement("section", { className: "e2-win", "data-stage-part": small ? "window-s" : "window", "data-stage-id": "window", "data-stage-box": "window", "data-size": size, "aria-label": "Talk with Ember" }, /* @__PURE__ */ React.createElement("div", { className: "e2-rail top" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-pin", "data-stage-part": "chip", "data-stage-id": "chip-past", onClick: () => open("past") }, "Past chats"), msgs.length > 0 && /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-pin", "data-stage-part": "chip", "data-stage-id": "chip-new", disabled: host.thinking, onClick: host.newChat }, "New chat"), /* @__PURE__ */ React.createElement("span", { className: "e2-rail-gap" }), /* @__PURE__ */ React.createElement("span", { className: "e2-sizes", role: "group", "aria-label": "Reading size" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-pin sq", "data-stage-part": "chip", "data-stage-id": "chip-small", "aria-label": "Smaller text", disabled: size <= 0, onClick: () => e2Settings.set((x) => ({ ...x, textSize: size - 1 })) }, "A"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-pin sq big", "data-stage-part": "chip", "data-stage-id": "chip-big", "aria-label": "Larger text", disabled: size >= 3, onClick: () => e2Settings.set((x) => ({ ...x, textSize: size + 1 })) }, "A")), tall && !small && /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-pin", "data-stage-part": "chip", "data-stage-id": "chip-talk", "aria-pressed": Boolean(v.conversation), onClick: v.mouth }, v.conversation ? "Stop talking" : "Talk"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-pin", "data-stage-part": "chip", "data-stage-id": "chip-tall", "aria-pressed": tall, onClick: () => setTall(!tall) }, tall ? "Smaller window" : "Bigger window")), /* @__PURE__ */ React.createElement("div", { className: "e2-thread", ref: thread, onScroll: seen, role: "region", "aria-label": "Conversation", "aria-busy": host.thinking, tabIndex: 0 }, !msgs.length && /* @__PURE__ */ React.createElement("div", { className: "e2-try" }, /* @__PURE__ */ React.createElement("p", null, /* @__PURE__ */ React.createElement("b", { className: "e2-hello" }, hello), /* @__PURE__ */ React.createElement("span", { className: "e2-below" }, " Type below, or tap Ember and talk.")), /* @__PURE__ */ React.createElement("div", { className: "e2-chips" }, E2_ASKS.map(([id, label]) => /* @__PURE__ */ React.createElement("button", { key: id, type: "button", className: "e2-chip", disabled: host.thinking || !host.chatReady, onClick: () => host.runPrompt(id) }, label)), !small && /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-chip", disabled: !host.chatReady, onClick: () => host.sendCommand(E2_TRY[2]) }, E2_TRY[2]))), msgs.map((x, i) => /* @__PURE__ */ React.createElement(E2Message, { key: x.id, m: x, host, last: i === msgs.length - 1 })), host.chatConnectors && /* @__PURE__ */ React.createElement("p", { className: "e2-fine", role: "status" }, host.chatConnectors), host.chatError && /* @__PURE__ */ React.createElement("p", { className: "e2-alert", role: "alert" }, host.chatError), host.chatFeedback && /* @__PURE__ */ React.createElement("p", { className: "e2-fine", role: "status" }, host.chatFeedback), /* @__PURE__ */ React.createElement(E2Captions, { host })), /* @__PURE__ */ React.createElement("span", { className: "e2-sr", role: "status" }, host.thinking ? "Ember is replying." : (tail == null ? void 0 : tail.status) === "complete" && tail.role === "assistant" ? "Reply complete." : ""), /* @__PURE__ */ React.createElement(E2TimerBar, { host }), /* @__PURE__ */ React.createElement("div", { className: "e2-voice-slot", ref: slot }), /* @__PURE__ */ React.createElement("form", { className: "e2-compose", onSubmit: (e) => {
+    return /* @__PURE__ */ React.createElement("section", { className: "e2-win", "data-stage-part": small ? "window-s" : "window", "data-stage-id": "window", "data-stage-box": "window", "data-size": size, "aria-label": "Talk with Ember" }, /* @__PURE__ */ React.createElement("div", { className: "e2-rail top" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-pin", "data-stage-part": "chip", "data-stage-id": "chip-past", onClick: () => open("past") }, "Past chats"), msgs.length > 0 && /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-pin", "data-stage-part": "chip", "data-stage-id": "chip-new", disabled: host.thinking, onClick: host.newChat }, "New chat"), /* @__PURE__ */ React.createElement("span", { className: "e2-rail-gap" }), /* @__PURE__ */ React.createElement("span", { className: "e2-sizes", role: "group", "aria-label": "Reading size" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-pin sq", "data-stage-part": "chip", "data-stage-id": "chip-small", "aria-label": "Smaller text", disabled: size <= 0, onClick: () => e2Settings.set((x) => ({ ...x, textSize: size - 1 })) }, "A"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-pin sq big", "data-stage-part": "chip", "data-stage-id": "chip-big", "aria-label": "Larger text", disabled: size >= 3, onClick: () => e2Settings.set((x) => ({ ...x, textSize: size + 1 })) }, "A")), tall && !small && /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-pin", "data-stage-part": "chip", "data-stage-id": "chip-talk", "aria-pressed": Boolean(v.conversation), onClick: v.mouth }, v.conversation ? "Stop talking" : "Talk"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-pin", "data-stage-part": "chip", "data-stage-id": "chip-tall", "aria-pressed": tall, onClick: () => setTall(!tall) }, tall ? "Smaller window" : "Bigger window")), /* @__PURE__ */ React.createElement("div", { className: "e2-thread", ref: thread, onScroll: seen, role: "region", "aria-label": "Conversation", "aria-busy": host.thinking, tabIndex: 0 }, !msgs.length && /* @__PURE__ */ React.createElement("div", { className: "e2-try" }, /* @__PURE__ */ React.createElement("p", null, /* @__PURE__ */ React.createElement("b", { className: "e2-hello" }, hello), /* @__PURE__ */ React.createElement("span", { className: "e2-below" }, " ", crew ? "Type below, or tap the screen and talk." : "Type below, or tap Ember and talk.")), /* @__PURE__ */ React.createElement("div", { className: "e2-chips" }, E2_ASKS.map(([id, label]) => /* @__PURE__ */ React.createElement("button", { key: id, type: "button", className: "e2-chip", disabled: host.thinking || !host.chatReady, onClick: () => host.runPrompt(id) }, label)), !small && /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-chip", disabled: !host.chatReady, onClick: () => host.sendCommand(E2_TRY[2]) }, E2_TRY[2]))), msgs.map((x, i) => /* @__PURE__ */ React.createElement(E2Message, { key: x.id, m: x, host, last: i === msgs.length - 1 })), host.chatConnectors && /* @__PURE__ */ React.createElement("p", { className: "e2-fine", role: "status" }, host.chatConnectors), host.chatError && /* @__PURE__ */ React.createElement("p", { className: "e2-alert", role: "alert" }, host.chatError), host.chatFeedback && /* @__PURE__ */ React.createElement("p", { className: "e2-fine", role: "status" }, host.chatFeedback), /* @__PURE__ */ React.createElement(E2Captions, { host })), /* @__PURE__ */ React.createElement("span", { className: "e2-sr", role: "status" }, host.thinking ? "Ember is replying." : (tail == null ? void 0 : tail.status) === "complete" && tail.role === "assistant" ? "Reply complete." : ""), /* @__PURE__ */ React.createElement(E2TimerBar, { host }), /* @__PURE__ */ React.createElement("div", { className: "e2-voice-slot", ref: slot }), /* @__PURE__ */ React.createElement("form", { className: "e2-compose", onSubmit: (e) => {
       e.preventDefault();
       send();
     } }, /* @__PURE__ */ React.createElement(
@@ -2776,7 +2848,7 @@ On contested political questions, give the strongest fair case for more than one
         rows,
         value: host.command,
         "aria-label": "Ask Ember",
-        placeholder: deep ? "What should Ember dig into?" : small ? "Ask Ember anything" : "Ask Ember anything. Enter sends.",
+        placeholder: deep ? `What should ${crew ? "they" : "Ember"} dig into?` : `Ask ${crew ? "the crew" : "Ember"} anything${small ? "" : ". Enter sends."}`,
         enterKeyHint: "send",
         onFocus: () => {
           if (host.voice.conversation) host.voice.stop("Switched to typed chat.");
@@ -2845,7 +2917,7 @@ On contested political questions, give the strongest fair case for more than one
   }
   function E2Settings({ host, onClose }) {
     const s = useE2(e2Settings), b = useE2(e2Board), v = host.voice, set = (p) => e2Settings.set((x) => ({ ...x, ...p })), busy = v.busy || v.conversation || host.thinking;
-    return /* @__PURE__ */ React.createElement(E2Sheet, { title: "Settings", onClose, wide: true }, /* @__PURE__ */ React.createElement("section", null, /* @__PURE__ */ React.createElement("h3", null, "Ember\u2019s look"), /* @__PURE__ */ React.createElement(E2PlacePicker, { brief: true })), /* @__PURE__ */ React.createElement("section", null, /* @__PURE__ */ React.createElement("h3", null, "Voice"), /* @__PURE__ */ React.createElement("div", { className: "e2-row2" }, /* @__PURE__ */ React.createElement(E2Pick, { label: "Who answers out loud", value: host.voiceBrain, onChange: host.setVoiceBrain }, host.voiceBrains.map((k) => /* @__PURE__ */ React.createElement("option", { key: k, value: k }, E2_BRAIN_SAY[k] || k))), /* @__PURE__ */ React.createElement("div", { className: "e2-voice-pick" }, /* @__PURE__ */ React.createElement(E2Pick, { label: "Ember\u2019s voice", value: host.spokenVoice, disabled: busy, onChange: host.setSpokenVoice }, EMBER_VOICES.map(([k, name]) => /* @__PURE__ */ React.createElement("option", { key: k, value: k }, VOICE_SAYS[k] ? `${name}, ${VOICE_SAYS[k]}` : name)), /* @__PURE__ */ React.createElement("option", { value: EMBER_VOICE }, "Aria, her voice before")), /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-btn", disabled: busy || !v.production, onClick: () => v.phase === "playing" ? v.stop("Stopped.") : v.sample() }, v.phase === "playing" ? "Stop" : v.phase === "preparing" ? "One moment" : "Hear it"))), v.standIn && /* @__PURE__ */ React.createElement("p", { className: "e2-fine", role: "status" }, ELEVENLABS_VOICES.get(v.standIn), " didn\u2019t answer, so another voice is standing in. It is tried again within 10 minutes."), /* @__PURE__ */ React.createElement(E2Switch, { on: host.voiceFast, disabled: busy, onChange: host.setVoiceFast, note: "On: Ember starts thinking while you finish, and only opens the accounts your question needs." }, "Fast replies"), /* @__PURE__ */ React.createElement(E2Switch, { on: host.talkOver === "on", onChange: (on) => host.setTalkOver(on ? "on" : "off"), note: v.talkOverState === "unsupported" ? "This browser can\u2019t listen while Ember talks. Tap the orb to interrupt." : "Start talking and Ember stops. Works in Chrome on a computer." }, "Talk over Ember")), /* @__PURE__ */ React.createElement("section", null, /* @__PURE__ */ React.createElement("h3", null, "Typed answers"), /* @__PURE__ */ React.createElement("div", { className: "e2-row2" }, /* @__PURE__ */ React.createElement(E2Pick, { label: "Model", value: host.chatModel, disabled: host.thinking, onChange: host.setChatModel }, host.models.map((m) => /* @__PURE__ */ React.createElement("option", { key: m.id, value: m.id }, m.name))), /* @__PURE__ */ React.createElement(E2Pick, { label: "Effort", value: host.chatEffort, disabled: host.thinking, onChange: host.setChatEffort }, Object.entries(EFFORT).map(([k, e]) => /* @__PURE__ */ React.createElement("option", { key: k, value: k }, { low: "Low, quickest", medium: "Medium", high: "High", xtra: "Extra high, slowest" }[k] || e.label))))), /* @__PURE__ */ React.createElement("section", null, /* @__PURE__ */ React.createElement("h3", null, "Opening"), /* @__PURE__ */ React.createElement(E2Pick, { label: "Ember opens on", value: s.start || "today", onChange: (start) => set({ start }) }, /* @__PURE__ */ React.createElement("option", { value: "today" }, "Today"), /* @__PURE__ */ React.createElement("option", { value: "ops" }, "The console"))), /* @__PURE__ */ React.createElement("section", null, /* @__PURE__ */ React.createElement("h3", null, "Parts of your work"), /* @__PURE__ */ React.createElement("p", { className: "e2-fine" }, "These are the channels on your mix. Rename them to fit."), /* @__PURE__ */ React.createElement("div", { className: "e2-checks" }, b.areas.map((a) => /* @__PURE__ */ React.createElement("label", { key: a.id, className: "e2-field" }, /* @__PURE__ */ React.createElement("span", { className: "e2-sr" }, "Name"), /* @__PURE__ */ React.createElement("input", { className: "e2-in", defaultValue: a.name, "aria-label": `Name for ${a.name}`, onBlur: (e) => {
+    return /* @__PURE__ */ React.createElement(E2Sheet, { title: "Settings", onClose, wide: true }, /* @__PURE__ */ React.createElement("section", null, /* @__PURE__ */ React.createElement("h3", null, "Ember\u2019s look"), /* @__PURE__ */ React.createElement(E2PlacePicker, { brief: true })), /* @__PURE__ */ React.createElement("section", null, /* @__PURE__ */ React.createElement("h3", null, "Voice"), /* @__PURE__ */ React.createElement("div", { className: "e2-row2" }, /* @__PURE__ */ React.createElement(E2Pick, { label: "Who answers out loud", value: host.voiceBrain, onChange: host.setVoiceBrain }, host.voiceBrains.map((k) => /* @__PURE__ */ React.createElement("option", { key: k, value: k }, E2_BRAIN_SAY[k] || k))), /* @__PURE__ */ React.createElement("div", { className: "e2-voice-pick" }, /* @__PURE__ */ React.createElement(E2Pick, { label: "Ember\u2019s voice", value: host.spokenVoice, disabled: busy, onChange: host.setSpokenVoice }, EMBER_VOICES.map(([k, name]) => /* @__PURE__ */ React.createElement("option", { key: k, value: k }, VOICE_SAYS[k] ? `${name}, ${VOICE_SAYS[k]}` : name)), /* @__PURE__ */ React.createElement("option", { value: EMBER_VOICE }, "Aria, her voice before")), /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-btn", disabled: busy || !v.production, onClick: () => v.phase === "playing" ? v.stop("Stopped.") : v.sample() }, v.phase === "playing" ? "Stop" : v.phase === "preparing" ? "One moment" : "Hear it"))), e2PlaceNow().crew && /* @__PURE__ */ React.createElement("div", { className: "e2-acts" }, /* @__PURE__ */ React.createElement("p", { className: "e2-fine" }, "In The Silo two men answer instead of Ember."), Object.values(E2_CREW).map((man) => /* @__PURE__ */ React.createElement("button", { key: man.id, type: "button", className: "e2-btn", disabled: busy || !v.production, onClick: () => v.sample(man.voice) }, "Hear ", man.title.toLowerCase()))), v.standIn && /* @__PURE__ */ React.createElement("p", { className: "e2-fine", role: "status" }, ELEVENLABS_VOICES.get(v.standIn), " didn\u2019t answer, so another voice is standing in. It is tried again within 10 minutes."), /* @__PURE__ */ React.createElement(E2Switch, { on: host.voiceFast, disabled: busy, onChange: host.setVoiceFast, note: "On: Ember starts thinking while you finish, and only opens the accounts your question needs." }, "Fast replies"), /* @__PURE__ */ React.createElement(E2Switch, { on: host.talkOver === "on", onChange: (on) => host.setTalkOver(on ? "on" : "off"), note: v.talkOverState === "unsupported" ? "This browser can\u2019t listen while Ember talks. Tap the orb to interrupt." : "Start talking and Ember stops. Works in Chrome on a computer." }, "Talk over Ember")), /* @__PURE__ */ React.createElement("section", null, /* @__PURE__ */ React.createElement("h3", null, "Typed answers"), /* @__PURE__ */ React.createElement("div", { className: "e2-row2" }, /* @__PURE__ */ React.createElement(E2Pick, { label: "Model", value: host.chatModel, disabled: host.thinking, onChange: host.setChatModel }, host.models.map((m) => /* @__PURE__ */ React.createElement("option", { key: m.id, value: m.id }, m.name))), /* @__PURE__ */ React.createElement(E2Pick, { label: "Effort", value: host.chatEffort, disabled: host.thinking, onChange: host.setChatEffort }, Object.entries(EFFORT).map(([k, e]) => /* @__PURE__ */ React.createElement("option", { key: k, value: k }, { low: "Low, quickest", medium: "Medium", high: "High", xtra: "Extra high, slowest" }[k] || e.label))))), /* @__PURE__ */ React.createElement("section", null, /* @__PURE__ */ React.createElement("h3", null, "Opening"), /* @__PURE__ */ React.createElement(E2Pick, { label: "Ember opens on", value: s.start || "today", onChange: (start) => set({ start }) }, /* @__PURE__ */ React.createElement("option", { value: "today" }, "Today"), /* @__PURE__ */ React.createElement("option", { value: "ops" }, "The console"))), /* @__PURE__ */ React.createElement("section", null, /* @__PURE__ */ React.createElement("h3", null, "Parts of your work"), /* @__PURE__ */ React.createElement("p", { className: "e2-fine" }, "These are the channels on your mix. Rename them to fit."), /* @__PURE__ */ React.createElement("div", { className: "e2-checks" }, b.areas.map((a) => /* @__PURE__ */ React.createElement("label", { key: a.id, className: "e2-field" }, /* @__PURE__ */ React.createElement("span", { className: "e2-sr" }, "Name"), /* @__PURE__ */ React.createElement("input", { className: "e2-in", defaultValue: a.name, "aria-label": `Name for ${a.name}`, onBlur: (e) => {
       const name = e2Clip(e.target.value, 24);
       if (name && name !== a.name) e2Change((x) => e2Put(x, "areas", { id: a.id, name }));
     } }))))), /* @__PURE__ */ React.createElement("section", null, /* @__PURE__ */ React.createElement("h3", null, "Where your board is kept"), /* @__PURE__ */ React.createElement(E2SyncPanel, null)), /* @__PURE__ */ React.createElement("section", null, /* @__PURE__ */ React.createElement("h3", null, "Going back"), /* @__PURE__ */ React.createElement("p", { className: "e2-fine" }, "The original Ember is one tap away and unchanged."), /* @__PURE__ */ React.createElement("a", { className: "e2-btn", href: "/classic/" }, "Open Ember 1.0")));
@@ -3106,7 +3178,7 @@ On contested political questions, give the strongest fair case for more than one
       /* @__PURE__ */ React.createElement("h1", { className: "e2-sr" }, "Ember"),
       /* @__PURE__ */ React.createElement("div", { className: "e2-still", "aria-hidden": "true" }),
       /* @__PURE__ */ React.createElement("canvas", { key: `${place.id}.${tries}`, ref: canvas, className: "e2-canvas", "aria-hidden": "true" }),
-      /* @__PURE__ */ React.createElement("div", { ref: glass, className: "e2-glass" }, /* @__PURE__ */ React.createElement("i", { className: "e2-console", "data-stage-part": "console", "data-stage-id": "console", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("i", { className: "e2-post l", "data-stage-part": "strut", "data-stage-id": "post-l", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("i", { className: "e2-post r", "data-stage-part": "strut", "data-stage-id": "post-r", "aria-hidden": "true" }), E2_PLACE_PARTS[place.id] && React.createElement(E2_PLACE_PARTS[place.id], { host, shape: sh.shape, small, phase, drawer, tall, open, flip }), /* @__PURE__ */ React.createElement("div", { className: "e2-ember-box", "data-stage-box": "ember" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-orb e2-ember", "data-phase": phase, "data-voice-phase": v.phase, "aria-label": E2_ORB_SAY[phase], "aria-pressed": v.conversation, onClick: v.mouth }, /* @__PURE__ */ React.createElement("img", { className: "e2-hero-still", src: `${E2_STAGE_BASE}places/${place.id}/still-hero.webp`, alt: "", "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("span", { className: "e2-ember-say", "data-stage-part": "plate", "data-stage-id": "say", "aria-hidden": "true" }, E2_STATE_SAY[phase])), /* @__PURE__ */ React.createElement("div", { className: "e2-col l" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-read r-next", "data-stage-part": sk("reading"), "data-stage-id": "read-next", "data-stage-value": until == null ? 0 : e2Clamp(1 - until / 120, 0.04, 1), onClick: () => flip("day") }, /* @__PURE__ */ React.createElement("span", { className: "e2-read-top" }, "Next", line.when && /* @__PURE__ */ React.createElement("i", { className: "e2-when" }, " \xB7 ", line.when)), /* @__PURE__ */ React.createElement("strong", null, line.big), /* @__PURE__ */ React.createElement("small", null, /* @__PURE__ */ React.createElement("span", { className: "full" }, line.small), /* @__PURE__ */ React.createElement("span", { className: "short" }, line.tiny))), /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-read r-needs", "data-stage-part": sk("reading"), "data-stage-id": "read-needs", "data-stage-value": e2Clamp(needs.people.length / 6, 0, 1), onClick: () => flip("needs") }, /* @__PURE__ */ React.createElement("span", { className: "e2-read-top" }, "Needs you"), /* @__PURE__ */ React.createElement("strong", null, /* @__PURE__ */ React.createElement(E2Odo, { text: unknown ? "\u2013" : needs.people.length }), /* @__PURE__ */ React.createElement("span", { className: "full" }, unknown ? "Not checked yet" : needs.people.length ? e2WhoNeeds(needs.people) : "Nobody is waiting"), /* @__PURE__ */ React.createElement("span", { className: "short" }, unknown ? "Not yet" : needs.people.length ? e2WhoNeeds(needs.people, true) : "No one")), /* @__PURE__ */ React.createElement("small", null, /* @__PURE__ */ React.createElement("span", { className: "full" }, unknown ? "Sync to look" : aside), /* @__PURE__ */ React.createElement("span", { className: "short" }, unknown ? "Sync to look" : needs.others.length ? `${needs.others.length} set aside` : "people first"))), /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-read r-step", "data-stage-part": sk("reading"), "data-stage-id": "read-step", onClick: () => flip("goals") }, /* @__PURE__ */ React.createElement("span", { className: "e2-read-top" }, small ? "Small step" : "One small step"), /* @__PURE__ */ React.createElement("strong", null, goal ? goal.next || "Pick the next step" : "Name one goal"), /* @__PURE__ */ React.createElement("small", null, /* @__PURE__ */ React.createElement("span", { className: "full" }, goal ? goal.name : "and keep it small"), /* @__PURE__ */ React.createElement("span", { className: "short" }, goal ? goal.name : "keep it small")))), /* @__PURE__ */ React.createElement("div", { className: "e2-col r" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-read r-now", "data-stage-part": sk("reading"), "data-stage-id": "read-now", "data-state": host.syncing ? "busy" : host.freshFeeds.length ? "live" : "none", onClick: host.syncLive, disabled: host.syncing, title: "Sync calls, email and calendar" }, /* @__PURE__ */ React.createElement("span", { className: "e2-read-top" }, now.toLocaleDateString("en-US", { timeZone: E2_TZ, weekday: "long" })), /* @__PURE__ */ React.createElement("strong", null, /* @__PURE__ */ React.createElement(E2Odo, { text: clock.includes(":") ? clock : `${clock}:00` }), ap), /* @__PURE__ */ React.createElement("small", null, now.toLocaleDateString("en-US", { timeZone: E2_TZ, month: "long", day: "numeric" }), " \xB7 ", live)), /* @__PURE__ */ React.createElement("span", { className: "e2-dial d-fire", "data-stage-part": "dial", "data-stage-id": "dial-fire", "data-stage-feed": "fire", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("b", null, "Fire")), /* @__PURE__ */ React.createElement("span", { className: "e2-dial d-clock", "data-stage-part": "clock", "data-stage-id": "dial-clock", "data-stage-value": mins, "aria-hidden": "true" })), /* @__PURE__ */ React.createElement(E2Window, { host, shape: sh.shape, tall, setTall, open }), /* @__PURE__ */ React.createElement("nav", { className: "e2-chest a", "aria-label": "Today's tools" }, E2_KEYS_A.map(key)), /* @__PURE__ */ React.createElement("nav", { className: "e2-chest b", "aria-label": "More tools" }, E2_KEYS_B.map(key)), /* @__PURE__ */ React.createElement("aside", { ref: pane, className: "e2-drawer", "data-stage-part": sk("drawer"), "data-stage-id": "drawer", "data-stage-hinge": small ? "fade" : place.hinge || "right", "data-stage-open": drawer ? "1" : "0", "data-tool": shown || "none", "aria-label": shown ? E2_DRAWERS[shown] : void 0, "aria-hidden": !drawer, inert: drawer ? void 0 : "", tabIndex: -1 }, shown && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("header", { className: "e2-drawer-head" }, /* @__PURE__ */ React.createElement("h2", null, E2_DRAWERS[shown]), /* @__PURE__ */ React.createElement(E2Btn, { quiet: true, icon: "x", label: `Close ${E2_DRAWERS[shown]}`, onClick: close })), /* @__PURE__ */ React.createElement("div", { className: "e2-drawer-body" }, /* @__PURE__ */ React.createElement(E2Guard, { key: shown, what: "This tool" }, /* @__PURE__ */ React.createElement(E2DrawerBody, { id: shown, host, feeds, now, agenda, open, close, small })))))),
+      /* @__PURE__ */ React.createElement("div", { ref: glass, className: "e2-glass" }, /* @__PURE__ */ React.createElement("i", { className: "e2-console", "data-stage-part": "console", "data-stage-id": "console", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("i", { className: "e2-post l", "data-stage-part": "strut", "data-stage-id": "post-l", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("i", { className: "e2-post r", "data-stage-part": "strut", "data-stage-id": "post-r", "aria-hidden": "true" }), E2_PLACE_PARTS[place.id] && React.createElement(E2_PLACE_PARTS[place.id], { host, shape: sh.shape, small, phase, drawer, tall, open, flip }), /* @__PURE__ */ React.createElement("div", { className: "e2-ember-box", "data-stage-box": "ember" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-orb e2-ember", "data-phase": phase, "data-voice-phase": v.phase, "aria-label": e2OrbSay(place, phase), "aria-pressed": v.conversation, onClick: v.mouth }, /* @__PURE__ */ React.createElement("img", { className: "e2-hero-still", src: `${E2_STAGE_BASE}places/${place.id}/still-hero.webp`, alt: "", "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("span", { className: "e2-ember-say", "data-stage-part": "plate", "data-stage-id": "say", "aria-hidden": "true" }, e2StateSay(place, phase))), /* @__PURE__ */ React.createElement("div", { className: "e2-col l" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-read r-next", "data-stage-part": sk("reading"), "data-stage-id": "read-next", "data-stage-value": until == null ? 0 : e2Clamp(1 - until / 120, 0.04, 1), onClick: () => flip("day") }, /* @__PURE__ */ React.createElement("span", { className: "e2-read-top" }, "Next", line.when && /* @__PURE__ */ React.createElement("i", { className: "e2-when" }, " \xB7 ", line.when)), /* @__PURE__ */ React.createElement("strong", null, line.big), /* @__PURE__ */ React.createElement("small", null, /* @__PURE__ */ React.createElement("span", { className: "full" }, line.small), /* @__PURE__ */ React.createElement("span", { className: "short" }, line.tiny))), /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-read r-needs", "data-stage-part": sk("reading"), "data-stage-id": "read-needs", "data-stage-value": e2Clamp(needs.people.length / 6, 0, 1), onClick: () => flip("needs") }, /* @__PURE__ */ React.createElement("span", { className: "e2-read-top" }, "Needs you"), /* @__PURE__ */ React.createElement("strong", null, /* @__PURE__ */ React.createElement(E2Odo, { text: unknown ? "\u2013" : needs.people.length }), /* @__PURE__ */ React.createElement("span", { className: "full" }, unknown ? "Not checked yet" : needs.people.length ? e2WhoNeeds(needs.people) : "Nobody is waiting"), /* @__PURE__ */ React.createElement("span", { className: "short" }, unknown ? "Not yet" : needs.people.length ? e2WhoNeeds(needs.people, true) : "No one")), /* @__PURE__ */ React.createElement("small", null, /* @__PURE__ */ React.createElement("span", { className: "full" }, unknown ? "Sync to look" : aside), /* @__PURE__ */ React.createElement("span", { className: "short" }, unknown ? "Sync to look" : needs.others.length ? `${needs.others.length} set aside` : "people first"))), /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-read r-step", "data-stage-part": sk("reading"), "data-stage-id": "read-step", onClick: () => flip("goals") }, /* @__PURE__ */ React.createElement("span", { className: "e2-read-top" }, small ? "Small step" : "One small step"), /* @__PURE__ */ React.createElement("strong", null, goal ? goal.next || "Pick the next step" : "Name one goal"), /* @__PURE__ */ React.createElement("small", null, /* @__PURE__ */ React.createElement("span", { className: "full" }, goal ? goal.name : "and keep it small"), /* @__PURE__ */ React.createElement("span", { className: "short" }, goal ? goal.name : "keep it small")))), /* @__PURE__ */ React.createElement("div", { className: "e2-col r" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-read r-now", "data-stage-part": sk("reading"), "data-stage-id": "read-now", "data-state": host.syncing ? "busy" : host.freshFeeds.length ? "live" : "none", onClick: host.syncLive, disabled: host.syncing, title: "Sync calls, email and calendar" }, /* @__PURE__ */ React.createElement("span", { className: "e2-read-top" }, now.toLocaleDateString("en-US", { timeZone: E2_TZ, weekday: "long" })), /* @__PURE__ */ React.createElement("strong", null, /* @__PURE__ */ React.createElement(E2Odo, { text: clock.includes(":") ? clock : `${clock}:00` }), ap), /* @__PURE__ */ React.createElement("small", null, now.toLocaleDateString("en-US", { timeZone: E2_TZ, month: "long", day: "numeric" }), " \xB7 ", live)), /* @__PURE__ */ React.createElement("span", { className: "e2-dial d-fire", "data-stage-part": "dial", "data-stage-id": "dial-fire", "data-stage-feed": "fire", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("b", null, "Fire")), /* @__PURE__ */ React.createElement("span", { className: "e2-dial d-clock", "data-stage-part": "clock", "data-stage-id": "dial-clock", "data-stage-value": mins, "aria-hidden": "true" })), /* @__PURE__ */ React.createElement(E2Window, { host, shape: sh.shape, tall, setTall, open }), /* @__PURE__ */ React.createElement("nav", { className: "e2-chest a", "aria-label": "Today's tools" }, E2_KEYS_A.map(key)), /* @__PURE__ */ React.createElement("nav", { className: "e2-chest b", "aria-label": "More tools" }, E2_KEYS_B.map(key)), /* @__PURE__ */ React.createElement("aside", { ref: pane, className: "e2-drawer", "data-stage-part": sk("drawer"), "data-stage-id": "drawer", "data-stage-hinge": small ? "fade" : place.hinge || "right", "data-stage-open": drawer ? "1" : "0", "data-tool": shown || "none", "aria-label": shown ? E2_DRAWERS[shown] : void 0, "aria-hidden": !drawer, inert: drawer ? void 0 : "", tabIndex: -1 }, shown && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("header", { className: "e2-drawer-head" }, /* @__PURE__ */ React.createElement("h2", null, E2_DRAWERS[shown]), /* @__PURE__ */ React.createElement(E2Btn, { quiet: true, icon: "x", label: `Close ${E2_DRAWERS[shown]}`, onClick: close })), /* @__PURE__ */ React.createElement("div", { className: "e2-drawer-body" }, /* @__PURE__ */ React.createElement(E2Guard, { key: shown, what: "This tool" }, /* @__PURE__ */ React.createElement(E2DrawerBody, { id: shown, host, feeds, now, agenda, open, close, small })))))),
       /* @__PURE__ */ React.createElement("i", { className: "e2-bezel", "data-stage-part": "bezel", "data-stage-id": "bezel", "data-stage-fixed": "", "aria-hidden": "true" }),
       /* @__PURE__ */ React.createElement(E2ToastBar, null)
     );
@@ -4113,6 +4185,109 @@ html[data-e2="maps"] { --e-body:"Spectral",Georgia,"Times New Roman",serif; --e-
 `);
   E2_PLACE_PARTS.maps = E2Hung;
   E2_CSS_PLACES.push(`
+html[data-e2="silo"] { --e-body:"Barlow",system-ui,sans-serif; --e-disp:"Barlow Condensed","Arial Narrow",sans-serif; --e-num:"Overpass Mono","Courier New",monospace; --e-hs:19px;
+  --e-bg:#040705; --e-ink:#dcf7e2; --e-soft:#a5c9b0; --e-head:#ffc266; --e-line:#2f4a3a; --e-rule:#1c2f24; --e-hot:#ff5a3c; --e-hot-ink:#1c0703; --e-hot-text:#ff9580; --e-focus:#ffd27a;
+  --e-card:#0a130e; --e-card-solid:#0a130e; --e-sheet:#0a130e; --e-edge:1px solid #48655a; --e-r:6px; --e-br:4px; --e-ir:4px; --e-cr:4px; --e-pad:14px;
+  --e-key:#122019; --e-key-edge:1px solid #456152; --e-in:#030705; --e-in-edge:1px solid #3f5c4b; --e-ph:#9dbba8; --e-off:#17251e; --e-ok:#5fe08a; --e-ok-ink:#03150a; --e-ok-text:#8ff0ad; --e-warn:#ffb648; --e-bad:#ff5a48; --e-slot:#020403;
+  --e-cap:linear-gradient(#cfd8cf,#7c8a80 48%,#4a564e 52%,#aab6ac); --e-cap-line:#10181b; --e-mine:transparent; --e-mine-ink:#ffc266; --e-alert:#7c1f10; --e-alert-ink:#ffe9dc; --e-toast:#dcf7e2; --e-toast-ink:#06140c;
+  --still:url(assets/ember/stage/places/silo/still.webp);
+  --stage-window-frame:18px; --stage-window-s-frame:10px; --stage-reading-frame:11px; --stage-reading-s-frame:6px; --stage-drawer-frame:15px; --stage-drawer-s-frame:9px;
+  --s-plate:linear-gradient(rgba(6,13,9,.96),rgba(3,7,5,.97)); --s-brass:#73897a; --s-brass-hi:#a9bfae; --s-brass-lo:#222e26; --s-odo:#ffb648; --s-wheel:linear-gradient(#030504,#101b14 50%,#030504); --s-wheel-edge:#30463a; --ph:#a9ffc4; }
+.e2-stage[data-place="silo"]:has(.silo-wait) .e2-glass { visibility:hidden; }
+.e2-stage[data-place="silo"] .e2-still { --rs:max(100cqw / 2100,100cqh / 1175); --ry:7.3cqh; background-size:calc(var(--rs) * 1880) auto; background-position:50% calc(var(--ry) - var(--rs) * 85.8); }
+.e2-stage[data-place="silo"][data-shape="square"] .e2-still { --rs:max(100cqw / 1700,100cqh / 1650); --ry:calc(clamp(92px,10.4cqh,104px) + 36px); }
+.e2-stage[data-place="silo"][data-shape="tall"] .e2-still { --rs:max(100cqw / 1080,100cqh / 2350); --ry:58px; }
+`);
+  const E2_SILO = `${E2_STAGE_BASE}places/silo/`;
+  function e2SiloErrand(q) {
+    if (WEATHER_Q.test(q)) return "weather";
+    if (WEB_REQUEST.test(q)) return "web";
+    return { calendar: "schedule", email: "mail", "calls and texts": "calls", files: "files", messages: "today" }[liveDataNeed(q)] || "misc";
+  }
+  function E2SiloParts({ host, shape, small, phase, drawer, tall }) {
+    const crew = useE2(e2CrewStore), v = host.voice, clips = useRef({}), last = useRef(0), [, redraw] = useState(0), [css, setCss] = useState(0);
+    const still = matchMedia("(prefers-reduced-motion:reduce)").matches, active = phase !== "idle" && phase !== "error";
+    const tell = (kind, value) => {
+      if (window.__emberStage) window.__emberStage.signal(kind, value);
+    };
+    const heard = phase === "listening" && v.draft && e2CrewFor(v.draft), who = heard ? heard.id : crew.who, lead = active && who;
+    const grow = !still && !tall && !(drawer && shape === "square");
+    const loop = (id) => lead === id ? phase === "speaking" ? "talk" : phase === "thinking" ? "work" : "look" : lead && phase === "speaking" ? "look" : "work";
+    useEffect(() => {
+      const id = setTimeout(() => setCss((c) => c || 2), 300);
+      return () => clearTimeout(id);
+    }, []);
+    useEffect(() => {
+      if (still) return void 0;
+      let dead = false;
+      const d = document.querySelector(".e2-stage").dataset;
+      (async () => {
+        for (const n of ["cmd-work", "dep-work", "cmd-look", "dep-look", "cmd-talk", "dep-talk"]) {
+          while (!dead && !((d.live != null || d.stage === "none") && d.phase === "idle" && !d.turn)) await new Promise((r) => setTimeout(r, 500));
+          const res = dead ? null : await fetch(`${E2_SILO}${n}.mp4`).catch(() => null);
+          if (!res || !res.ok) return;
+          const url = URL.createObjectURL(new Blob([await res.blob()], { type: "video/mp4" }));
+          if (dead) {
+            URL.revokeObjectURL(url);
+            return;
+          }
+          clips.current[E2_SILO + n] = url;
+          redraw((x) => x + 1);
+        }
+      })();
+      const seen = () => redraw((x) => x + 1);
+      document.addEventListener("visibilitychange", seen);
+      return () => {
+        dead = true;
+        document.removeEventListener("visibilitychange", seen);
+        Object.values(clips.current).forEach((u) => URL.revokeObjectURL(u));
+        clips.current = {};
+      };
+    }, []);
+    useEffect(() => {
+      tell("crew", who);
+      tell("forward", lead && grow ? 1 : 0);
+    });
+    const thinking = phase === "thinking";
+    useEffect(() => {
+      if (!thinking) return void 0;
+      const asked = [...host.chatMsgs].reverse().find((m) => m.role === "user"), kind = e2SiloErrand(v.conversation && v.draft || asked && asked.content || v.draft || "");
+      const id = setTimeout(() => {
+        if (Date.now() - last.current > 4e3) {
+          last.current = Date.now();
+          tell("disk", kind);
+        }
+      }, kind === "misc" && !window.__EMBER_STAGE_TEST ? 700 : 0);
+      return () => clearTimeout(id);
+    }, [thinking]);
+    useEffect(() => {
+      if (!active || phase === "open") tell("done", 1);
+    }, [phase]);
+    useEffect(() => {
+      let raf = 0;
+      const t0 = performance.now(), slow = still || window.__EMBER_STAGE_TEST;
+      const step = () => {
+        if (window.__emberStage) window.__emberStage.relayout();
+        if (!slow && performance.now() - t0 < 720) raf = requestAnimationFrame(step);
+      };
+      step();
+      return () => cancelAnimationFrame(raf);
+    }, [lead, grow, shape, Boolean(drawer), css]);
+    const call = (id) => {
+      const same = lead === id;
+      e2CrewCall(id);
+      if (!active || same) v.mouth();
+    };
+    const z = host.now.toISOString(), show = still || host.room || document.hidden ? {} : clips.current;
+    const said = phase === "speaking" && !tall && (v.phrase || window.__EMBER_STAGE_TEST && window.__emberSaid), box = document.querySelector(".e2-ember-box");
+    const cam = (id, side, under) => {
+      const man = E2_CREW[id], f = `${E2_SILO}${id === "deputy" ? "dep" : "cmd"}-`, it = loop(id), on = lead === id && !under && (grow || "lit"), clip = !under && show[f + it];
+      return /* @__PURE__ */ React.createElement("button", { key: side, type: "button", className: `silo-cam ${side}`, "data-fwd": on, "data-under": under ? "" : void 0, "data-stage-part": small ? "monitor-s" : "monitor", "data-stage-id": `cam-${side}`, style: window.__EMBER_STAGE_TEST ? { transition: "none" } : void 0, "aria-label": `Talk to ${man.title.toLowerCase()}`, "aria-pressed": on !== false, onClick: () => call(id) }, /* @__PURE__ */ React.createElement("span", { className: "silo-tube", style: { backgroundImage: `url(${f}${it}.jpg),url(${f}work.jpg)` } }, clip && /* @__PURE__ */ React.createElement("video", { key: it, src: clip, autoPlay: true, muted: true, playsInline: true, loop: true, "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("span", { className: "silo-tag", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("b", null, side === "r" ? "Cam 2" : "Cam 1"), man.label, /* @__PURE__ */ React.createElement("time", null, z.slice(11, 13), z.slice(14, 16), "Z")));
+    };
+    return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("link", { rel: "stylesheet", href: `${E2_SILO}place.css?v=${encodeURIComponent(BUILD_STAMP)}`, onLoad: () => setCss(1) }), !css && /* @__PURE__ */ React.createElement("i", { className: "silo-wait" }), css === 1 && /* @__PURE__ */ React.createElement(React.Fragment, null, said && box && ReactDOM.createPortal(/* @__PURE__ */ React.createElement("p", { className: "silo-phrase", "aria-hidden": "true" }, said), box), small ? cam(lead || crew.who, "one") : /* @__PURE__ */ React.createElement(React.Fragment, null, cam(drawer && lead === "deputy" ? "deputy" : "commander", "l", tall && shape === "square"), cam("deputy", "r", Boolean(drawer))), /* @__PURE__ */ React.createElement("div", { className: "silo-board", "data-stage-part": small ? "board-s" : "board", "data-stage-id": "defcon", role: "img", "aria-label": "Defense condition 3" }, /* @__PURE__ */ React.createElement("b", null, "Defcon"), /* @__PURE__ */ React.createElement("small", null, "Days since last end of the world: 0"), [5, 4, 3, 2, 1].map((n) => /* @__PURE__ */ React.createElement("i", { key: n, "data-on": n === 3 ? "" : void 0 }, n))), /* @__PURE__ */ React.createElement("i", { className: "silo-bay", "data-stage-box": "bay", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("i", { "data-stage-part": small ? "bay-s" : "bay", "data-stage-id": "bay" }))));
+  }
+  E2_PLACE_PARTS.silo = E2SiloParts;
+  E2_CSS_PLACES.push(`
 html[data-e2="train"] { --e-body:"Barlow","Inter",system-ui,sans-serif; --e-disp:"Oswald","Barlow Condensed","Arial Narrow",sans-serif; --e-num:"Oswald","Arial Narrow",sans-serif; --e-hw:500; --e-hs:20px;
   --e-bg:#070605; --e-ink:#f5eddb; --e-soft:#d6cab2; --e-head:#eccb8c; --e-line:#4d4437; --e-rule:#342d24; --e-hot:#ff8f3f; --e-hot-ink:#1d0d02; --e-hot-text:#ffb074; --e-focus:#ffd9a0;
   --e-card:#13100d; --e-card-solid:#13100d; --e-sheet:#13100d; --e-edge:1px solid #675840; --e-lift:none; --e-r:7px; --e-br:5px; --e-ir:5px; --e-cr:5px; --e-pad:14px;
@@ -4825,7 +5000,7 @@ READ ONLY \u2014 never modify files. BLUF answers. Name the doc(s) you pulled fr
       { time: "2:00 PM", title: "Pontoon turnover", detail: "SLIP 3" }
     ]
   };
-  const BUILD_STAMP = "2026-12-23 20:26Z".startsWith("__") ? "dev" : "2026-12-23 20:26Z";
+  const BUILD_STAMP = "2026-12-23 23:35Z".startsWith("__") ? "dev" : "2026-12-23 23:35Z";
   const API_ENDPOINT = typeof window !== "undefined" && window.EMBER_API_PROXY || "/api/messages";
   const STATUS_ENDPOINT = /\/messages$/.test(API_ENDPOINT) ? API_ENDPOINT.replace(/\/messages$/, "/connectors/status") : "/api/connectors/status";
   const OPS_FEEDS = [
@@ -5225,6 +5400,7 @@ Weather rules: answer weather, wind and outdoor-conditions questions only from t
         saved.sourceLabel = ["Sources", "Pages opened", "Search results"].includes(m.sourceLabel) ? m.sourceLabel : "Sources";
       }
       if (m.role === "assistant") {
+        if (m.by === "commander" || m.by === "deputy") saved.by = m.by;
         if (m.local === true) saved.local = true;
         const actions = Array.isArray(m.actions) ? m.actions.filter((a) => typeof a === "string" && a.trim()).slice(0, 6).map((a) => a.trim().slice(0, 160)) : [];
         if (actions.length) saved.actions = actions;
@@ -5894,11 +6070,18 @@ Weather rules: answer weather, wind and outdoor-conditions questions only from t
     const [state, setState] = useState({ ear: "ready", open: false, conversation: false, phase: "idle", note: "Tap the mouth to talk.", draft: "", answer: "", phrase: "", phraseKey: 0, wake: "off", audioReady: false, partial: false, standIn: "" });
     const audioRef = useRef(null), options = useRef(null);
     options.current = { onSend, onSpeculate, saves, onDraft, blocked, enabled, spokenVoice, fast, talkOver };
-    const voiceName = () => ELEVENLABS_VOICES.get(options.current.spokenVoice) || "Aria";
+    const voiceNow = () => {
+      const man = c.sample ? null : e2CrewNow();
+      return c.sample || (man ? c.turnVoice || man.voice : options.current.spokenVoice);
+    };
+    const voiceName = () => {
+      var _a;
+      return (c.sample ? null : (_a = e2CrewNow()) == null ? void 0 : _a.title) || ELEVENLABS_VOICES.get(voiceNow()) || "Aria";
+    };
     async function requestSpeech(text, signal) {
       var _a;
       const ask = (voice, stop2) => fetch("/api/tts", { method: "POST", credentials: "same-origin", redirect: "error", signal: stop2, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, voice }) });
-      const wanted = options.current.spokenVoice, standIn = VOICE_STAND_IN[wanted];
+      const wanted = voiceNow(), standIn = VOICE_STAND_IN[wanted];
       if (!standIn) return ask(wanted, signal);
       if (!(Date.now() < (c.voiceRest[wanted] || 0))) {
         const slow = new AbortController(), stop2 = () => slow.abort(), timer2 = setTimeout(stop2, VOICE_WAIT_MS);
@@ -5926,13 +6109,13 @@ Weather rules: answer weather, wind and outdoor-conditions questions only from t
       const status = response.status;
       if (response.ok) {
         if (response.standIn) return;
-        if (ELEVENLABS_VOICES.has(options.current.spokenVoice) && response.headers.get("X-Ember-TTS-Provider") !== "elevenlabs") {
+        if (ELEVENLABS_VOICES.has(voiceNow()) && response.headers.get("X-Ember-TTS-Provider") !== "elevenlabs") {
           throw new Error("ElevenLabs is unavailable. Choose Aria to read your reply.");
         }
         return;
       }
       if (status === 401 || status === 403) throw new Error("Sign in to Ember again to play the reply.");
-      if (status === 503 && ELEVENLABS_VOICES.has(options.current.spokenVoice)) throw new Error("ElevenLabs is unavailable. Choose Aria to read your reply.");
+      if (status === 503 && ELEVENLABS_VOICES.has(voiceNow())) throw new Error("ElevenLabs is unavailable. Choose Aria to read your reply.");
       throw new Error(`${voiceName()}\u2019s speech service returned HTTP ${status}. Your reply is saved; retry speech when ready.`);
     }
     const control = useRef({ live: true, conversation: false, partial: false, epoch: 0, audioEpoch: 0, rec: null, mic: "off", phase: "idle", draft: "", answer: "", interrupted: false, request: null, timers: {}, url: "", blob: null, active: false, wake: null, wakeEpoch: 0, phrases: [], phraseIndex: -1, phraseKey: 0, stream: null, voiceRest: {}, ctx: null, web: null, out: null, trace: null, turns: 0, replyEndedAt: 0, spec: "", specDropped: 0, ear: null, micStream: null, saying: [] });
@@ -6897,6 +7080,7 @@ Weather rules: answer weather, wind and outdoor-conditions questions only from t
     }
     async function speak(turn = false, source) {
       const full = typeof source === "string" ? source : c.answer;
+      if (source !== VOICE_SAMPLE) c.sample = "";
       if (!full || c.rec || c.request || !production || document.hidden) return;
       const epoch = ++c.epoch;
       keepAwake();
@@ -6923,7 +7107,7 @@ Weather rules: answer weather, wind and outdoor-conditions questions only from t
       const whole = full === c.answer && !(part == null ? void 0 : part.capped);
       c.phrases = emberPhrases(spoken);
       c.saying = [spoken];
-      if (c.blob && c.blobVoice === options.current.spokenVoice && !part && whole) {
+      if (c.blob && c.blobVoice === voiceNow() && !part && whole) {
         await playReply(epoch);
         return;
       }
@@ -6940,7 +7124,7 @@ Weather rules: answer weather, wind and outdoor-conditions questions only from t
         if (blob.size < 200 || blob.size > 2 * 1024 * 1024) throw new Error("The speech audio was empty or invalid. Your reply is saved.");
         if (!c.live || epoch !== c.epoch) return;
         c.blob = blob;
-        c.blobVoice = options.current.spokenVoice;
+        c.blobVoice = voiceNow();
         c.request = null;
         mark("first-clip-ready");
         await playReply(epoch);
@@ -6958,7 +7142,7 @@ Weather rules: answer weather, wind and outdoor-conditions questions only from t
       }
     }
     async function send() {
-      var _a;
+      var _a, _b;
       if (c.rec || c.request || options.current.blocked || !c.draft.trim() || !production || document.hidden) {
         dropSpeculation();
         return;
@@ -6976,6 +7160,8 @@ Weather rules: answer weather, wind and outdoor-conditions questions only from t
       }
       const epoch = ++c.epoch, controller = new AbortController();
       c.request = controller;
+      c.sample = "";
+      c.turnVoice = ((_a = e2CrewTurn(c.draft)) == null ? void 0 : _a.voice) || "";
       c.answer = "";
       c.blob = null;
       c.rest = "";
@@ -7007,7 +7193,7 @@ Weather rules: answer weather, wind and outdoor-conditions questions only from t
             }
           },
           onVoiceMeta: ({ headers, restart, ...meta }) => {
-            var _a2, _b;
+            var _a2, _b2;
             if (headers) {
               mark("reply-headers");
               return;
@@ -7019,7 +7205,7 @@ Weather rules: answer weather, wind and outdoor-conditions questions only from t
             if (c.trace) c.trace.reply = { ...c.trace.reply || {}, ...meta };
             if (meta.tool) {
               mark("tool-result");
-              if (((_b = c.stream) == null ? void 0 : _b.epoch) === epoch) c.stream.lookups = (c.stream.lookups || 0) + 1;
+              if (((_b2 = c.stream) == null ? void 0 : _b2.epoch) === epoch) c.stream.lookups = (c.stream.lookups || 0) + 1;
             }
           }
         });
@@ -7039,7 +7225,7 @@ Weather rules: answer weather, wind and outdoor-conditions questions only from t
         patch({ answer: result });
         const caveat = result.endsWith(LIVE_CAVEAT) ? LIVE_CAVEAT : "";
         const body = caveat ? result.slice(0, -caveat.length).trimEnd() : result;
-        if (((_a = c.stream) == null ? void 0 : _a.epoch) === epoch && (c.stream.streamed || c.stream.clips.length)) {
+        if (((_b = c.stream) == null ? void 0 : _b.epoch) === epoch && (c.stream.streamed || c.stream.clips.length)) {
           feedSpeech(epoch, c.stream.streamed ? heard.text : body, true, c.stream.streamed ? heard.base : 0, caveat);
         }
         if (c.spokeEpoch !== epoch) {
@@ -7191,8 +7377,9 @@ Weather rules: answer weather, wind and outdoor-conditions questions only from t
       send,
       speak,
       // One line in the chosen voice, so he can judge it by ear. A voice that was resting is asked again.
-      sample: () => {
+      sample: (key) => {
         c.voiceRest = {};
+        c.sample = typeof key === "string" ? key : options.current.spokenVoice;
         speak(false, VOICE_SAMPLE);
       },
       stop: (note) => {
@@ -7727,7 +7914,7 @@ Weather rules: answer weather, wind and outdoor-conditions questions only from t
       const marker = "reply with only one of these markers and nothing else: [[LOOKUP:calendar]], [[LOOKUP:email]], [[LOOKUP:calls]] or [[LOOKUP:files]]. Ember then attaches that connector and asks you again.";
       const attached = !trimmed ? "" : servers.length ? "\nPrivate connectors attached to this spoken turn: " + servers.map((server) => server.name).join(", ") + "." + (mayAsk ? " If the answer needs a different private source, " + marker : "") : "\nNo private connector is attached to this spoken turn, so that the answer starts sooner." + (mayAsk ? " If the answer needs Brady's private calendar, email, calls, texts or files, " + marker + " Never answer that kind of question from memory, and never use a marker for anything else." : "");
       const messages = [
-        { role: "user", content: bradyContext() + weatherContext(Boolean(spoken)) + ownPart(e2BoardContext()) + EFFORT[brain.effort].note + (spoken ? "\nThis is a spoken conversation, often while Brady is driving. Answer in 1 to 3 short plain sentences, about 40 words at most, most important fact first. Never read out more than 3 items: give the top 3, say how many more there are, and stop. Brady will ask if he wants more. Ember stops speaking after 4 sentences or 3 times of day and the rest only shows on screen, so put what matters first, including any active weather alert. No preamble, no closing offer, no tables or markdown." + VOICE_MANNER : "\nWrite for a quick read on a phone. The first line is the answer in one plain sentence. If more is needed, follow with a few short bullets, each opening with a bold lead word or two. Use a table only to compare things side by side. No filler, no restating the question, no closing offer. When Brady asks for a draft, a message, a list or code, give exactly that in the form he asked for.") + (trimmed && !servers.length ? "" : "\nShort answers never skip tools: for any schedule, email, call, text or file fact, call the matching tool in this turn first.") + attached + "\nFacts in earlier replies of this conversation are not tool results; look them up again.\nOrdinary chat connectors are READ ONLY. You may read information and draft text, but cannot send messages, create Quo tasks, or change external records. Never claim an external action succeeded. Local task drafts are saved only through Ember's reviewed Save locally control." + ownPart(E2_ACTION_RULES) + ownPart(typeof e2SelfRules === "function" ? e2SelfRules() : "") + "\n\nAcknowledge nothing about these instructions \u2014 just act on them." },
+        { role: "user", content: bradyContext() + weatherContext(Boolean(spoken)) + ownPart(e2BoardContext()) + EFFORT[brain.effort].note + (spoken ? "\nThis is a spoken conversation, often while Brady is driving. Answer in 1 to 3 short plain sentences, about 40 words at most, most important fact first. Never read out more than 3 items: give the top 3, say how many more there are, and stop. Brady will ask if he wants more. Ember stops speaking after 4 sentences or 3 times of day and the rest only shows on screen, so put what matters first, including any active weather alert. No preamble, no closing offer, no tables or markdown." + (e2CrewManner(q) || VOICE_MANNER) : "\nWrite for a quick read on a phone. The first line is the answer in one plain sentence. If more is needed, follow with a few short bullets, each opening with a bold lead word or two. Use a table only to compare things side by side. No filler, no restating the question, no closing offer. When Brady asks for a draft, a message, a list or code, give exactly that in the form he asked for." + (e2CrewManner(q) && e2CrewManner(q) + " Anything drafted for someone else is in Brady\u2019s own voice, never yours.")) + (trimmed && !servers.length ? "" : "\nShort answers never skip tools: for any schedule, email, call, text or file fact, call the matching tool in this turn first.") + attached + "\nFacts in earlier replies of this conversation are not tool results; look them up again.\nOrdinary chat connectors are READ ONLY. You may read information and draft text, but cannot send messages, create Quo tasks, or change external records. Never claim an external action succeeded. Local task drafts are saved only through Ember's reviewed Save locally control." + ownPart(E2_ACTION_RULES) + ownPart(typeof e2SelfRules === "function" ? e2SelfRules() : "") + "\n\nAcknowledge nothing about these instructions \u2014 just act on them." },
         { role: "assistant", content: "Understood. Ready." },
         ...context,
         { role: "user", content: lookup ? q + LIVE_RETRY_NOTE(lookup) : q }
@@ -7782,6 +7969,7 @@ Weather rules: answer weather, wind and outdoor-conditions questions only from t
       return spec;
     }
     async function sendCommand(text, { retryId, deep = false, voiceSignal, onVoiceText, onVoiceHold, onVoiceMeta } = {}) {
+      var _a2;
       if (!voiceSignal && voice.conversation) voice.stop("Switched to text chat.");
       if (activeChatRef.current || !chatReady || (voiceSignal == null ? void 0 : voiceSignal.aborted)) return null;
       if (!retryId) freshChatIfIdle();
@@ -7794,13 +7982,13 @@ Weather rules: answer weather, wind and outdoor-conditions questions only from t
       if (!q) return null;
       const before = retryId ? current.slice(0, retryIndex) : current;
       const userMsg = retryId ? current[retryIndex] : { id: chatId(), role: "user", content: q, status: "complete" };
-      const assistantId = chatId();
+      const assistantId = chatId(), by = (_a2 = e2CrewTurn(q)) == null ? void 0 : _a2.id;
       const local = retryId ? null : e2Intent(q);
       if (local == null ? void 0 : local.reply) {
         takeSpeculation("", null, before);
         const reply = String(local.reply);
         chatPinnedRef.current = true;
-        updateChat(() => [...before, userMsg, { id: assistantId, role: "assistant", content: reply, status: "complete", model: void 0, local: true }]);
+        updateChat(() => [...before, userMsg, { id: assistantId, role: "assistant", content: reply, status: "complete", model: void 0, local: true, ...by && { by } }]);
         setChatError("");
         setChatConnectors("");
         setChatFeedback("");
@@ -7821,7 +8009,7 @@ Weather rules: answer weather, wind and outdoor-conditions questions only from t
         if (isCurrent()) updateChat((items) => items.map((m) => m.id === assistantId ? { ...m, ...patch } : m));
       };
       chatPinnedRef.current = true;
-      updateChat(() => [...before, userMsg, { id: assistantId, role: "assistant", content: "", status: "streaming" }]);
+      updateChat(() => [...before, userMsg, { id: assistantId, role: "assistant", content: "", status: "streaming", ...by && { by } }]);
       setThinking(true);
       setChatError("");
       setChatConnectors("");
@@ -7982,8 +8170,8 @@ Weather rules: answer weather, wind and outdoor-conditions questions only from t
         let done = [];
         if (raw.trim() && (!written || answer.includes(written))) {
           const savedBefore = retryId && current.slice(retryIndex + 1).some((m) => {
-            var _a2;
-            return (_a2 = m.actions) == null ? void 0 : _a2.length;
+            var _a3;
+            return (_a3 = m.actions) == null ? void 0 : _a3.length;
           });
           const took = e2TakeActions(raw, { run: !savedBefore && e2AskedToSave(q), app: !savedBefore && e2AskedOfApp(q) }) || {};
           done = Array.isArray(took.done) ? took.done : [];

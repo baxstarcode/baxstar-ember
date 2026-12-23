@@ -7,8 +7,8 @@
 
 const e2Live = { host: null, open: null, looksAt: 0 };   // set by the 2.0 shell on every render
 
-const E2_PLACE_NAMES = { engine: /^(?:the )?engine ?room$|^(?:the )?engine$|^(?:the )?boiler room$|^(?:the )?machine room$|^brass$|^steampunk$/, throne: /^(?:the )?(?:furnace )?throne(?: room)?$|^(?:the )?furnace$|^foundry$/, icehouse: /^(?:the )?ice ?(?:house|shack|cabin|shanty)$|^(?:the )?fish ?house$/, valves: /^(?:the )?valve room$|^(?:the )?amp room$/, train: /^(?:the )?night train$|^(?:the )?locomotive$/, clock: /^(?:the )?clock tower$/, maps: /^(?:the )?(?:map|chart) room$|^(?:the )?orrery$/, deep: /^the deep$|^(?:the )?submarine$/, cipher: /^(?:the )?cipher(?: desk| room| machine)?$|^(?:the )?code room$|^(?:the )?typewriter$/, footlights: /^(?:the )?footlights$|^(?:the )?theat(?:er|re)$/ };
-const E2_PLACE_WORDS = "engine ?room|boiler room|machine room|engine|furnace throne|throne room|throne|furnace|foundry|brass|steampunk|ice ?house|ice shack|ice cabin|ice shanty|fish ?house|valve room|amp room|night train|locomotive|clock tower|map room|chart room|orrery|the deep|submarine|cipher desk|cipher room|cipher machine|cipher|code room|typewriter|footlights|theater|theatre"
+const E2_PLACE_NAMES = { silo: /^(?:the )?(?:(?:missile|cold war|nuclear) )?silo$|^(?:the )?(?:(?:missile|launch|cold war) )?bunker$|^(?:the )?launch (?:control(?: (?:center|room))?|room)$|^(?:the )?cold war(?: (?:one|look|room|skin))?$/, engine: /^(?:the )?engine ?room$|^(?:the )?engine$|^(?:the )?boiler room$|^(?:the )?machine room$|^brass$|^steampunk$/, throne: /^(?:the )?(?:furnace )?throne(?: room)?$|^(?:the )?furnace$|^foundry$/, icehouse: /^(?:the )?ice ?(?:house|shack|cabin|shanty)$|^(?:the )?fish ?house$/, valves: /^(?:the )?valve room$|^(?:the )?amp room$/, train: /^(?:the )?night train$|^(?:the )?locomotive$/, clock: /^(?:the )?clock tower$/, maps: /^(?:the )?(?:map|chart) room$|^(?:the )?orrery$/, deep: /^the deep$|^(?:the )?submarine$/, cipher: /^(?:the )?cipher(?: desk| room| machine)?$|^(?:the )?code room$|^(?:the )?typewriter$/, footlights: /^(?:the )?footlights$|^(?:the )?theat(?:er|re)$/ };
+const E2_PLACE_WORDS = "missile silo|cold war silo|silo|launch control center|launch control|launch room|bunker|cold war|engine ?room|boiler room|machine room|engine|furnace throne|throne room|throne|furnace|foundry|brass|steampunk|ice ?house|ice shack|ice cabin|ice shanty|fish ?house|valve room|amp room|night train|locomotive|clock tower|map room|chart room|orrery|the deep|submarine|cipher desk|cipher room|cipher machine|cipher|code room|typewriter|footlights|theater|theatre"
 // "Change your skin", "what looks do you have", "how do I change the skin", "do you know how to change your look".
 // The thing asked about has to be Ember's own look, so nothing may follow the noun: "change the look of my website" is for the model.
 const E2_LOOK_NOUN = "(?:skins?|looks?|themes?|interfaces?|appearance|skin or (?:look|theme)|look or (?:skin|theme))", E2_LOOK_WORD = /\b(?:skins?|looks?|themes?|interfaces?|rooms?|appearance)\b/;
@@ -36,6 +36,11 @@ function e2Dur(text) {
 
 /* [pattern, what to do]. The function returns the reply; it only runs for real. */
 const E2_COMMANDS = [
+  // Asking for one of the two men in The Silo
+  [/^(?:(?:let me |i want to |i need to )?(?:talk|speak) (?:to|with)|get(?: me)?|put(?: me through to| on)?|give me|switch to|call|where(?:'s| is)) (?:the |my )?(commander|deputy)$|^(?:the )?(commander|deputy)$/, (m, dry) => {
+    const id = m[1] || m[2]; if (!e2PlaceNow().crew) return null;
+    if (!dry) e2CrewCall(id); return dry ? "ok" : E2_CREW[id].hello;
+  }],
   // Timer
   [/^(?:start|set|run|give me)(?: me)?(?: up)?(?: (?:a|an|the|my|another))? ?(.*?) ?(?:focus )?(?:timer|focus(?: session)?)(?: (.+))?$/, (m, dry) => {
     const before = m[1] ? e2Dur(m[1]) : null, after = m[2] ? e2Dur(m[2]) : null;
@@ -223,7 +228,7 @@ function e2Intent(q, { dry = false } = {}) {
   const heard = String(q || "").trim();
   if (!heard || heard.length > 600) return null;
   // A question about the world or a request to write something is never a command.
-  const text = heard.replace(/[’‘]/g, "'").replace(/^(?:hey |ok(?:ay)? |hi )?(?:ember[, ]+)?(?:(?:can|could|would|will) you )?(?:please )?/i, "").replace(/(?:,? please| for me)?[.!?\s]*$/i, "");
+  const text = heard.replace(/[’‘]/g, "'").replace(/^(?:hey |ok(?:ay)? |hi )?(?:(?:ember|commander|deputy)[, ]+)?(?:(?:can|could|would|will) you )?(?:please )?/i, "").replace(/(?:,? please| for me)?[.!?\s]*$/i, "");
   const low = text.toLowerCase();
   for (const [re, run] of E2_COMMANDS) {
     const m = re.exec(low);

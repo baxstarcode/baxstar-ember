@@ -48,7 +48,7 @@ export const tool = (server, id = "t1") => [
   { type: "content_block_start", index: 2, content_block: { type: "mcp_tool_result", tool_use_id: id, is_error: false, content: [] } },
 ];
 
-export async function mount({ userAgent = LINUX_CHROME, provider, ttsMs = 5, speech, secondsPerChar = 0.002, prefs = {}, getUserMedia, intent, dryRun = false, trackThrows = false } = {}) {
+export async function mount({ userAgent = LINUX_CHROME, provider, ttsMs = 5, speech, secondsPerChar = 0.002, prefs = {}, getUserMedia, intent, dryRun = false, trackThrows = false, crew } = {}) {
   const log = { shown: [], calls: [], tts: [], ttsRefused: [], traces: [], recs: [], tracks: [], plays: [], micOpenDuringPlay: 0, playEnds: 0 };
   class Recognition {
     start(track) {
@@ -128,6 +128,7 @@ export async function mount({ userAgent = LINUX_CHROME, provider, ttsMs = 5, spe
     URL: Object.assign(function (...a) { return new URL(...a); }, { createObjectURL: () => "blob:clip", revokeObjectURL() {} }),
     useState, useRef, useEffect, e2Intent, e2BoardContext: () => "BOARD CONTEXT", E2_ACTION_RULES: "ACTION RULES", e2IsNew: (v) => ["today", "week", "goals", "ask"].includes(v),
     e2AskedToSave: () => true, e2AskedOfApp: () => true,
+    e2CrewNow: () => crew?.now() || null, e2CrewTurn: (q) => crew?.turn(q) || null, e2CrewManner: (q) => crew ? `\nManner: ${crew.for(q).id}` : "",
     e2TakeActions: (raw) => ({ text: raw.split("\n").filter((l) => !l.trim().startsWith("@@")).join("\n").trim(), done: raw.split("\n").filter((l) => l.trim().startsWith("@@")).map((l) => l.trim().slice(2).trim()) }),
     bradyContext: () => "CONTEXT", weatherContext: () => "", weatherAge: () => 0, loadWeather: async () => {}, API_ENDPOINT: "/api/messages",
     persist: (key, value) => storage.set(key, JSON.parse(JSON.stringify(value))), degradedChatNote: () => "degraded", PREFS: prefs,

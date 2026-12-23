@@ -75,7 +75,7 @@ drawn) are set on `.e2.e2-stage`. A place's CSS hangs its layout on them. The sa
 
 ---
 
-## 2. The ten places
+## 2. The eleven places
 
 Each is a different place with its own composition, light, materials, type and motion, not a recolour. Lines that
 start "Rests on" give the owner's own words or known tastes the choice stands on; anything marked *guess* is the
@@ -494,6 +494,54 @@ builder's bet.
   counterweight and a length of rope into one sheet of parts. The timber of the desk, the sill and the end post
   is the wall picture's own head beam. Pieces only this place has: `E2FootlightsParts` in
   `93-place-footlights.jsx` (four spaces the scene draws in).
+
+### 11. The Silo `silo`
+
+Launch control, sixty feet down, some time in the Cold War. In place of Ember two officers answer (the crew:
+`35-crew.jsx`), each on his own camera. Rests on the owner's ask for a look to show people: dark, a little
+cryptic, a missile silo with two officers whose faces are seen, green screens, toggle switches, red launch keys, a
+status board blinking 3, and a real 8-inch disk slid into a drive by a hand; "real estate is key".
+
+- **Composition.** The capsule is a photograph seen down its middle, the blast door dead centre under a turning
+  red lamp, racks of lamps down both walls (each lamp is worked by itself from a map, `lamps.webp`). In front of
+  it stands the scope unit, a second photograph; its round tube is the talk control and the scene draws what it
+  shows. The readings hang as a rail along the top, either side of the door. A monitor hangs under each end of
+  the rail. Along the foot: the status board and ten keys, the terminal (the text window), and the drive bay in
+  the right corner.
+- **The tube says what the wire is doing.** At rest a sweep with a few returns; listening, a trace that moves on
+  "heard" events, never on a sound level; thinking, five-letter groups typed out in a dot font; speaking, a carrier
+  ring with the words being said in its dark middle (HTML, `.silo-phrase`); no copy, snow. The state word sits on
+  the dark foot of the glass.
+- **Two men, two monitors.** Each is a button with a name ("Talk to the commander"). A tap gives that man the
+  floor (`e2CrewCall`) and does what the scope does. The one with the floor comes forward: on a computer his
+  monitor grows to about twice its size, down and inward over the machine, never over the tube, the readings, the
+  terminal, the keys, the board or a drawer; with a drawer open (it covers the right-hand monitor) he is shown on
+  the left one; on a phone there is one small monitor, the man with the floor. Where nothing may move the window
+  only lights up. Their pictures are six silent film loops (work, look, talk for each man: `loops_silo.sh`),
+  fetched whole after the scene is up and never during a turn, kept as blobs, with a still behind each. A film
+  is in the page only where it is seen: not under a drawer, not while a room covers the page, not where motion
+  is reduced. **Lips are not matched to words and nothing claims they are**: it is a small monitor with scan lines.
+- **The disk.** When a turn goes to work the page tells the scene (`signal("disk", label)`): a lookup at once,
+  any other turn after 700 ms of thinking, never twice within four seconds. A hand in a blue sleeve brings an
+  8-inch disk in from the corner, pushes it home, thumbs the bar and leaves (1.8 s); the lamp in the bar lights
+  and flickers while the thinking lasts; when the answer is whole (`signal("done")`) the disk comes out an inch,
+  and is taken away later or pushed back in if the same kind of errand comes again. The label on the disk says
+  what the errand is (mail, schedule, calls, weather, files, web, today, misc), in marker. The disk is moved in
+  its own plane by a homography baked from the drive's photograph; the slot clips it. The hand never delays an
+  answer. With reduced motion the disk is simply in.
+- **Its own stylesheet.** The page has a ceiling on its weight (1190 KB) that was all but reached before this
+  place. So only the colour tokens and the still's position are in the page (`93-place-silo.jsx`); everything
+  else is `assets/ember/stage/places/silo/place.css`, asked for when the place is on, shipped by
+  `scripts/stage-pages.mjs` and counted in the place's budget with the films. The furniture stays out of sight
+  until it is in (300 ms at most).
+- **Honest to the period, and to nobody in particular.** Invented faces, no unit patches, seals, code words or
+  procedure; no brand lettering. Small jokes for people who look: "DO NOT DISTURB" in marker on the eight-ton
+  door, "Days since last end of the world: 0" on the status board, "IT STILL WORKS" on label tape over the drive.
+- **Made by** `scripts/stage/bake_silo.py` (pictures) and `scripts/stage/loops_silo.sh` (films). Pieces only this
+  place has: `E2SiloParts`. The scene answers `drive()` so the browser check can see where the disk is.
+- **The drive bay** stands a fifth of the console's height above it in a wide window (`--up` in the stylesheet), so
+  the disk going in is seen; it steps down while a drawer hangs over it. A work lamp over it comes up for the hand.
+- **Not checked by a machine:** the films. The check's browser cannot play H.264, so its pictures show the stills.
 
 ---
 

@@ -166,9 +166,9 @@ function E2Shell({ host }) {
       <i className="e2-post l" data-stage-part="strut" data-stage-id="post-l" aria-hidden="true" /><i className="e2-post r" data-stage-part="strut" data-stage-id="post-r" aria-hidden="true" />
       {E2_PLACE_PARTS[place.id] && React.createElement(E2_PLACE_PARTS[place.id], { host, shape: sh.shape, small, phase, drawer, tall, open, flip })}
       <div className="e2-ember-box" data-stage-box="ember">
-        <button type="button" className="e2-orb e2-ember" data-phase={phase} data-voice-phase={v.phase} aria-label={E2_ORB_SAY[phase]} aria-pressed={v.conversation} onClick={v.mouth}>
+        <button type="button" className="e2-orb e2-ember" data-phase={phase} data-voice-phase={v.phase} aria-label={e2OrbSay(place, phase)} aria-pressed={v.conversation} onClick={v.mouth}>
           <img className="e2-hero-still" src={`${E2_STAGE_BASE}places/${place.id}/still-hero.webp`} alt="" aria-hidden="true" /></button>
-        <span className="e2-ember-say" data-stage-part="plate" data-stage-id="say" aria-hidden="true">{E2_STATE_SAY[phase]}</span>
+        <span className="e2-ember-say" data-stage-part="plate" data-stage-id="say" aria-hidden="true">{e2StateSay(place, phase)}</span>
       </div>
       {/* what matters now: the three readings stay together, and no drawer of a computer-sized page covers them */}
       <div className="e2-col l">

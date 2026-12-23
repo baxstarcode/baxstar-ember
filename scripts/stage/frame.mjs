@@ -6,6 +6,7 @@
      node scripts/stage/frame.mjs --place throne --size 1440x900 --phase idle --t 8 --out /tmp/f.json
      options: --layout file.json  --scale 1  --tier desk|phone  --pointer 0.7,0.3  --phrase "words"
               --drawer left|right|none  --messages 0|1
+              --signals disk=weather@0.2,done@2   what the page tells the place while the asked state runs: kind=value@seconds
      for stills (scripts/stage/stills.py uses these):
               --hero 440          her whole picture alone, 440 px wide; the view becomes her picture
               --only plate|hero   keep only those draws of the scene: a draw belongs to its `layer` if the scene gave it one, else to its program
@@ -62,7 +63,10 @@ for (let i = 0; i < 90; i++) { if (ptr.length === 2) core.pointer(ptr[0] * w, pt
 core.setPhase(phase);
 if (phase === "speaking") core.signal("phrase", arg("phrase", "Your next thing is the staff meeting at eight, in one hour and thirty five minutes."));
 const steps = Math.round(T * 30);
+// a place's own signals (see its scene.signal), each given once at its time
+const told = arg("signals", "").split(",").filter(Boolean).map((one) => { const [what, at] = one.split("@"), [kind, value = "1"] = what.split("="); return { kind, value: /^-?[\d.]+$/.test(value) ? +value : value, at: +at || 0 }; });
 for (let i = 0; i < steps; i++) {
+  for (const one of told) if (!one.sent && i / 30 >= one.at) { one.sent = true; core.signal(one.kind, one.value); }
   if (phase === "listening" && i % 9 === 0) core.signal("heard", 1);
   if (phase === "thinking" && i % 5 === 0) core.signal("delta", 12);
   if (ptr.length === 2) core.pointer(ptr[0] * w, ptr[1] * h, false);

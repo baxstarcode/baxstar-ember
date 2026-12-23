@@ -44,6 +44,9 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // cross-origin (API proxy, fonts) → network
+  // A video player asks for a piece of a file at a time. The cache cannot hold a piece, and Safari
+  // refuses a whole file in answer to one, so these go straight to the network.
+  if (req.headers.has("range")) return;
 
   const isNavigation = req.mode === "navigate";
 
