@@ -1,10 +1,10 @@
 build: wrote index.html — self-contained, no CDN
   react + react-dom  139.2KB  (inlined, was fetched from unpkg)
-  compiled app       952.3KB  (was 956.1KB of JSX compiled in-browser)
+  compiled app       967.2KB  (was 972.0KB of JSX compiled in-browser)
   tailwind css       12.7KB
-  total              1106.1KB
+  total              1121.1KB
 PASS cipher 987x963: the stage draws
-NOTE cipher 987x963 speed here: the stage was ready 1565 ms after the page was asked for, a frame took 49 and 39 ms, 3 s into the run
+NOTE cipher 987x963 speed here: the stage was ready 1237 ms after the page was asked for, a frame took 39 and 44 ms, 3 s into the run
 PASS cipher 987x963: no shader or draw errors
 PASS cipher 987x963: the page does not scroll
 PASS cipher 987x963: the text box, send, the three readings and the frame controls are all on screen
@@ -19,9 +19,9 @@ NOTE cipher 987x963 Ember: her picture 1115x627 px, her face 256x439 px (46% of 
 PASS cipher 987x963: words are 4.5:1 or better against what is behind them
 PASS cipher 987x963: no page errors
 PASS cipher 987x963: each state of hers looks different from every other
-NOTE cipher 987x963 state differences (mean of 255): idle/listening 37.5, idle/thinking 29.9, idle/speaking 32.6, idle/error 42.4, listening/thinking 45.6, listening/speaking 40.6, listening/error 17.6, thinking/speaking 28.4, thinking/error 47.8, speaking/error 38.8
+NOTE cipher 987x963 state differences (mean of 255): idle/listening 37.4, idle/thinking 31.9, idle/speaking 34.2, idle/error 42.2, listening/thinking 46.3, listening/speaking 41.6, listening/error 17.5, thinking/speaking 28.3, thinking/error 47.4, speaking/error 37.9
 PASS cipher 987x963: the view turns when the pointer crosses the screen
-NOTE cipher 987x963 pointer left against right, mean difference over her box (of 255): 37.1
+NOTE cipher 987x963 pointer left against right, mean difference over her box (of 255): 36.9
 PASS cipher 987x963: a typed answer lands with its first line in view
 PASS cipher 987x963: the answer is readable where it lands
 PASS cipher 987x963: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
@@ -86,7 +86,7 @@ PASS cipher 987x963: Escape closes More
 PASS cipher 987x963: the picker shows a real picture of each place that exists, and the original Ember
 PASS cipher 987x963: places that are not built stay out of the picker
 PASS cipher 1440x900: the stage draws
-NOTE cipher 1440x900 speed here: the stage was ready 897 ms after the page was asked for, a frame took 38 and 51 ms, 71 s into the run
+NOTE cipher 1440x900 speed here: the stage was ready 688 ms after the page was asked for, a frame took 22 and 52 ms, 55 s into the run
 PASS cipher 1440x900: no shader or draw errors
 PASS cipher 1440x900: the page does not scroll
 PASS cipher 1440x900: the text box, send, the three readings and the frame controls are all on screen
@@ -101,9 +101,9 @@ NOTE cipher 1440x900 Ember: her picture 959x539 px, her face 221x377 px (42% of 
 PASS cipher 1440x900: words are 4.5:1 or better against what is behind them
 PASS cipher 1440x900: no page errors
 PASS cipher 1440x900: each state of hers looks different from every other
-NOTE cipher 1440x900 state differences (mean of 255): idle/listening 37.6, idle/thinking 28.0, idle/speaking 31.5, idle/error 41.1, listening/thinking 44.7, listening/speaking 39.9, listening/error 16.6, thinking/speaking 27.4, thinking/error 46.0, speaking/error 37.8
+NOTE cipher 1440x900 state differences (mean of 255): idle/listening 37.6, idle/thinking 26.6, idle/speaking 30.3, idle/error 41.4, listening/thinking 44.3, listening/speaking 39.2, listening/error 16.8, thinking/speaking 26.6, thinking/error 46.2, speaking/error 38.3
 PASS cipher 1440x900: the view turns when the pointer crosses the screen
-NOTE cipher 1440x900 pointer left against right, mean difference over her box (of 255): 41.1
+NOTE cipher 1440x900 pointer left against right, mean difference over her box (of 255): 41.2
 PASS cipher 1440x900: a typed answer lands with its first line in view
 PASS cipher 1440x900: the answer is readable where it lands
 PASS cipher 1440x900: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
@@ -168,7 +168,7 @@ PASS cipher 1440x900: Escape closes More
 PASS cipher 1440x900: the picker shows a real picture of each place that exists, and the original Ember
 PASS cipher 1440x900: places that are not built stay out of the picker
 PASS cipher 1728x990: the stage draws
-NOTE cipher 1728x990 speed here: the stage was ready 1344 ms after the page was asked for, a frame took 17 and 55 ms, 144 s into the run
+NOTE cipher 1728x990 speed here: the stage was ready 996 ms after the page was asked for, a frame took 27 and 51 ms, 109 s into the run
 PASS cipher 1728x990: no shader or draw errors
 PASS cipher 1728x990: the page does not scroll
 PASS cipher 1728x990: the text box, send, the three readings and the frame controls are all on screen
@@ -183,7 +183,7 @@ NOTE cipher 1728x990 Ember: her picture 1079x607 px, her face 248x425 px (43% of
 PASS cipher 1728x990: words are 4.5:1 or better against what is behind them
 PASS cipher 1728x990: no page errors
 PASS cipher 1920x1080: the stage draws
-NOTE cipher 1920x1080 speed here: the stage was ready 1933 ms after the page was asked for, a frame took 16 and 55 ms, 157 s into the run
+NOTE cipher 1920x1080 speed here: the stage was ready 1595 ms after the page was asked for, a frame took 19 and 46 ms, 118 s into the run
 PASS cipher 1920x1080: no shader or draw errors
 PASS cipher 1920x1080: the page does not scroll
 PASS cipher 1920x1080: the text box, send, the three readings and the frame controls are all on screen
@@ -198,7 +198,7 @@ NOTE cipher 1920x1080 Ember: her picture 1170x658 px, her face 269x461 px (43% o
 PASS cipher 1920x1080: words are 4.5:1 or better against what is behind them
 PASS cipher 1920x1080: no page errors
 PASS cipher 1280x720: the stage draws
-NOTE cipher 1280x720 speed here: the stage was ready 558 ms after the page was asked for, a frame took 42 and 44 ms, 171 s into the run
+NOTE cipher 1280x720 speed here: the stage was ready 473 ms after the page was asked for, a frame took 46 and 47 ms, 128 s into the run
 PASS cipher 1280x720: no shader or draw errors
 PASS cipher 1280x720: the page does not scroll
 PASS cipher 1280x720: the text box, send, the three readings and the frame controls are all on screen
@@ -213,7 +213,7 @@ NOTE cipher 1280x720 Ember: her picture 728x409 px, her face 167x287 px (40% of 
 PASS cipher 1280x720: words are 4.5:1 or better against what is behind them
 PASS cipher 1280x720: no page errors
 PASS cipher 1512x796: the stage draws
-NOTE cipher 1512x796 speed here: the stage was ready 1209 ms after the page was asked for, a frame took 41 and 48 ms, 180 s into the run
+NOTE cipher 1512x796 speed here: the stage was ready 843 ms after the page was asked for, a frame took 38 and 49 ms, 134 s into the run
 PASS cipher 1512x796: no shader or draw errors
 PASS cipher 1512x796: the page does not scroll
 PASS cipher 1512x796: the text box, send, the three readings and the frame controls are all on screen
@@ -228,7 +228,7 @@ NOTE cipher 1512x796 Ember: her picture 828x466 px, her face 190x326 px (41% of 
 PASS cipher 1512x796: words are 4.5:1 or better against what is behind them
 PASS cipher 1512x796: no page errors
 PASS cipher 390x844: the stage draws
-NOTE cipher 390x844 speed here: the stage was ready 422 ms after the page was asked for, a frame took 19 and 50 ms, 190 s into the run
+NOTE cipher 390x844 speed here: the stage was ready 469 ms after the page was asked for, a frame took 15 and 48 ms, 141 s into the run
 PASS cipher 390x844: no shader or draw errors
 PASS cipher 390x844: the page does not scroll
 PASS cipher 390x844: the text box, send, the three readings and the frame controls are all on screen
@@ -244,7 +244,7 @@ NOTE cipher 390x844 Ember: her picture 671x378 px, her face 154x264 px (31% of t
 PASS cipher 390x844: words are 4.5:1 or better against what is behind them
 PASS cipher 390x844: no page errors
 PASS cipher 390x844: each state of hers looks different from every other
-NOTE cipher 390x844 state differences (mean of 255): idle/listening 35.2, idle/thinking 23.5, idle/speaking 27.6, idle/error 38.8, listening/thinking 41.4, listening/speaking 37.7, listening/error 15.1, thinking/speaking 21.9, thinking/error 43.6, speaking/error 36.9
+NOTE cipher 390x844 state differences (mean of 255): idle/listening 35.3, idle/thinking 22.3, idle/speaking 26.1, idle/error 39.0, listening/thinking 41.3, listening/speaking 36.8, listening/error 15.0, thinking/speaking 21.6, thinking/error 43.7, speaking/error 36.8
 PASS cipher 390x844: a typed answer lands with its first line in view
 PASS cipher 390x844: the answer is readable where it lands
 PASS cipher 390x844: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
@@ -277,7 +277,7 @@ PASS cipher 390x844: Escape closes More
 PASS cipher 390x844: the picker shows a real picture of each place that exists, and the original Ember
 PASS cipher 390x844: places that are not built stay out of the picker
 PASS cipher 430x932: the stage draws
-NOTE cipher 430x932 speed here: the stage was ready 541 ms after the page was asked for, a frame took 47 and 45 ms, 264 s into the run
+NOTE cipher 430x932 speed here: the stage was ready 468 ms after the page was asked for, a frame took 19 and 48 ms, 180 s into the run
 PASS cipher 430x932: no shader or draw errors
 PASS cipher 430x932: the page does not scroll
 PASS cipher 430x932: the text box, send, the three readings and the frame controls are all on screen
@@ -293,7 +293,7 @@ NOTE cipher 430x932 Ember: her picture 740x416 px, her face 170x292 px (31% of t
 PASS cipher 430x932: words are 4.5:1 or better against what is behind them
 PASS cipher 430x932: no page errors
 PASS cipher 844x390: the stage draws
-NOTE cipher 844x390 speed here: the stage was ready 410 ms after the page was asked for, a frame took 18 and 47 ms, 276 s into the run
+NOTE cipher 844x390 speed here: the stage was ready 414 ms after the page was asked for, a frame took 44 and 44 ms, 188 s into the run
 PASS cipher 844x390: no shader or draw errors
 PASS cipher 844x390: the page does not scroll
 PASS cipher 844x390: the text box, send, the three readings and the frame controls are all on screen
@@ -346,28 +346,48 @@ PASS cipher: a plan opens to edit
 PASS cipher: Escape closes the sheet first, the drawer stays
 PASS cipher: weather and ice are there
 PASS cipher: settings open on the page
+PASS cipher: every look is in Settings with its picture, the one in use marked
+PASS cipher: no name in it is cut
+PASS cipher: “can you change your skin?” shows the looks
+PASS cipher: “show me another one” goes to another look
 PASS cipher: the voice panel exists once, with the one player
 PASS cipher: a tap on Ember does not move the page
 PASS cipher: tapping Ember starts a conversation
 PASS cipher: in a voice turn the window's own parts stay inside it
 PASS cipher: the voice controls stay inside the window
-PASS cipher: the console is still whole
-PASS cipher: and leads back to the one page
+PASS cipher: Caption Studio opens inside the page, without the old frame
+PASS cipher: its way back is in sight and has the focus
+PASS cipher: the voice panel comes along
+PASS cipher: Back to Ember leads back to the one page
+PASS cipher: Projects and Mission Control open inside the page too
+PASS cipher: the browser's own Back closes the room and stays in Ember
+PASS cipher: the console is still whole, inside the page
+PASS cipher: Escape leads back too, with the voice panel in its place
 PASS cipher: the board survives a reload
 PASS cipher: no page errors while using it
 PASS cipher: in a voice turn the stage draws at most 30 frames a second
 PASS cipher: in a voice turn the page's own work for one frame stays under 50 ms
 PASS cipher: in a voice turn no main-thread task runs over 50 ms
-NOTE cipher pacing on the software renderer: at rest 1.0 frames a second, 1.96 ms of page work a frame (peak 1.4), long tasks none; in a voice turn 0.5 frames a second, 1.69 ms a frame (peak 1.4), long tasks none
+NOTE cipher pacing on the software renderer: at rest 2.0 frames a second, 1.67 ms of page work a frame (peak 2.8), long tasks none; in a voice turn 0.7 frames a second, 1.68 ms a frame (peak 4.3), long tasks none
 PASS cipher 1440x900: long titles are cut at a whole line
+PASS cipher 1440x900: the Next title is smaller than the others
+PASS cipher 1440x900: no suggestion is cut by the talk window
 PASS cipher 1440x900: and with an answer showing too
 PASS cipher 1512x796: long titles are cut at a whole line
+PASS cipher 1512x796: the Next title is smaller than the others
+PASS cipher 1512x796: no suggestion is cut by the talk window
 PASS cipher 1512x796: and with an answer showing too
 PASS cipher 1280x720: long titles are cut at a whole line
+PASS cipher 1280x720: the Next title is smaller than the others
+FAIL cipher 1280x720: no suggestion is cut by the talk window :: What should I work on next?
 PASS cipher 1280x720: and with an answer showing too
 PASS cipher 987x963: long titles are cut at a whole line
+PASS cipher 987x963: the Next title is smaller than the others
+PASS cipher 987x963: no suggestion is cut by the talk window
 PASS cipher 987x963: and with an answer showing too
 PASS cipher 390x844: long titles are cut at a whole line
+PASS cipher 390x844: the Next title is smaller than the others
+PASS cipher 390x844: no suggestion is cut by the talk window
 PASS cipher 390x844: and with an answer showing too
 PASS cipher 1440x900: with nothing loaded the page says so and shows no zeros
 PASS cipher 1440x900: nothing from a sample feed is shown
@@ -383,6 +403,7 @@ PASS cipher 390x844: with nothing loaded the page says so and shows no zeros
 PASS cipher 390x844: nothing from a sample feed is shown
 PASS cipher 390x844: the empty page still has everything on screen
 PASS cipher 390x844: no errors with every service down
+PASS cipher 390x844: Caption Studio fits the phone, with the way back in sight
 PASS cipher 390x844: without WebGL the page is a still scene that works
 PASS cipher 390x844: and the still of her is where she will be
 PASS cipher 390x844: and its words are readable
@@ -394,7 +415,7 @@ PASS a place can be changed by asking, and the new one draws
 PASS the place survives a reload
 PASS no errors changing places
 PASS index.html grew by 150 KB at most (it was 1,009,150 bytes)
-NOTE index.html bytes: 1132754
+NOTE index.html bytes: 1148054
 PASS engine: a computer loads at most 3.5 MB for this place
 PASS engine: a phone loads at most 1.8 MB for this place
 NOTE engine bytes: {"code":144886,"firstPaint":134004,"computer":928382,"phone":333380}
@@ -426,4 +447,6 @@ PASS footlights: a computer loads at most 3.5 MB for this place
 PASS footlights: a phone loads at most 1.8 MB for this place
 NOTE footlights bytes: {"code":140140,"firstPaint":141382,"computer":1142190,"phone":359590}
 
-387 of 387 passed.
+407 of 408 passed.
+Failed:
+- cipher 1280x720: no suggestion is cut by the talk window
