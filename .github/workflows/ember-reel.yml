@@ -1,0 +1,36 @@
+# Temporary, on its own branch only: films each look in a real browser, frame by frame. Made-up data only.
+name: ember-reel
+on:
+  push:
+    branches: [ember-reel]
+permissions:
+  contents: write
+jobs:
+  reel:
+    strategy:
+      fail-fast: false
+      matrix:
+        place: [engine, throne, icehouse, valves, train, clock, maps, deep, cipher, footlights]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v6
+        with: { node-version: '22', cache: npm }
+      - run: npm ci
+      - run: npx --no-install playwright install --with-deps chromium
+      - run: npm run build:pages
+      - run: EMBER_PLACES=${{ matrix.place }} EMBER_SHOTS=frames node .devtest/reel.mjs
+      - run: |
+          command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q ffmpeg)
+          ffmpeg -v error -y -framerate 24 -i frames/f-%04d.jpg -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -movflags +faststart ${{ matrix.place }}.mp4
+          ls -la *.mp4
+      - name: Keep it on the ember3-shots branch
+        env: { TOKEN: '${{ github.token }}' }
+        run: |
+          for try in $(seq 1 14); do
+            rm -rf pics; git clone -q --depth 1 --branch ember3-shots "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" pics
+            mkdir -p pics/reel; cp ${{ matrix.place }}.mp4 pics/reel/
+            (cd pics && git add -A && git -c user.name=ember-ci -c user.email=ci@users.noreply.github.com commit -qm "Film of ${{ matrix.place }}" && git push -q origin ember3-shots) && break || sleep $((RANDOM % 9 + 2))
+          done
