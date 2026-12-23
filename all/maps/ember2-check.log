@@ -1,10 +1,10 @@
 build: wrote index.html — self-contained, no CDN
   react + react-dom  139.2KB  (inlined, was fetched from unpkg)
-  compiled app       952.3KB  (was 956.1KB of JSX compiled in-browser)
+  compiled app       967.2KB  (was 972.0KB of JSX compiled in-browser)
   tailwind css       12.7KB
-  total              1106.1KB
+  total              1121.1KB
 PASS maps 987x963: the stage draws
-NOTE maps 987x963 speed here: the stage was ready 2561 ms after the page was asked for, a frame took 24 and 48 ms, 4 s into the run
+NOTE maps 987x963 speed here: the stage was ready 2239 ms after the page was asked for, a frame took 41 and 48 ms, 3 s into the run
 PASS maps 987x963: no shader or draw errors
 PASS maps 987x963: the page does not scroll
 PASS maps 987x963: the text box, send, the three readings and the frame controls are all on screen
@@ -21,7 +21,7 @@ PASS maps 987x963: no page errors
 PASS maps 987x963: each state of hers looks different from every other
 NOTE maps 987x963 state differences (mean of 255): idle/listening 29.8, idle/thinking 23.6, idle/speaking 28.0, idle/error 29.3, listening/thinking 24.4, listening/speaking 44.7, listening/error 17.6, thinking/speaking 32.6, thinking/error 23.9, speaking/error 39.3
 PASS maps 987x963: the view turns when the pointer crosses the screen
-NOTE maps 987x963 pointer left against right, mean difference over her box (of 255): 26.6
+NOTE maps 987x963 pointer left against right, mean difference over her box (of 255): 26.8
 PASS maps 987x963: a typed answer lands with its first line in view
 PASS maps 987x963: the answer is readable where it lands
 PASS maps 987x963: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
@@ -86,7 +86,7 @@ PASS maps 987x963: Escape closes More
 PASS maps 987x963: the picker shows a real picture of each place that exists, and the original Ember
 PASS maps 987x963: places that are not built stay out of the picker
 PASS maps 1440x900: the stage draws
-NOTE maps 1440x900 speed here: the stage was ready 2153 ms after the page was asked for, a frame took 48 and 45 ms, 120 s into the run
+NOTE maps 1440x900 speed here: the stage was ready 1636 ms after the page was asked for, a frame took 44 and 44 ms, 101 s into the run
 PASS maps 1440x900: no shader or draw errors
 PASS maps 1440x900: the page does not scroll
 PASS maps 1440x900: the text box, send, the three readings and the frame controls are all on screen
@@ -101,9 +101,9 @@ NOTE maps 1440x900 Ember: her picture 454x568 px, her face 273x398 px (44% of th
 PASS maps 1440x900: words are 4.5:1 or better against what is behind them
 PASS maps 1440x900: no page errors
 PASS maps 1440x900: each state of hers looks different from every other
-NOTE maps 1440x900 state differences (mean of 255): idle/listening 28.4, idle/thinking 23.2, idle/speaking 27.2, idle/error 27.7, listening/thinking 23.8, listening/speaking 42.3, listening/error 17.3, thinking/speaking 31.5, thinking/error 23.0, speaking/error 36.1
+NOTE maps 1440x900 state differences (mean of 255): idle/listening 28.1, idle/thinking 21.6, idle/speaking 27.2, idle/error 28.0, listening/thinking 23.1, listening/speaking 42.5, listening/error 18.2, thinking/speaking 31.1, thinking/error 23.5, speaking/error 38.4
 PASS maps 1440x900: the view turns when the pointer crosses the screen
-NOTE maps 1440x900 pointer left against right, mean difference over her box (of 255): 25.5
+NOTE maps 1440x900 pointer left against right, mean difference over her box (of 255): 25.8
 PASS maps 1440x900: a typed answer lands with its first line in view
 PASS maps 1440x900: the answer is readable where it lands
 PASS maps 1440x900: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
@@ -168,7 +168,7 @@ PASS maps 1440x900: Escape closes More
 PASS maps 1440x900: the picker shows a real picture of each place that exists, and the original Ember
 PASS maps 1440x900: places that are not built stay out of the picker
 PASS maps 1728x990: the stage draws
-NOTE maps 1728x990 speed here: the stage was ready 2432 ms after the page was asked for, a frame took 45 and 44 ms, 245 s into the run
+NOTE maps 1728x990 speed here: the stage was ready 2008 ms after the page was asked for, a frame took 40 and 48 ms, 207 s into the run
 PASS maps 1728x990: no shader or draw errors
 PASS maps 1728x990: the page does not scroll
 PASS maps 1728x990: the text box, send, the three readings and the frame controls are all on screen
@@ -183,7 +183,7 @@ NOTE maps 1728x990 Ember: her picture 502x628 px, her face 301x439 px (44% of th
 PASS maps 1728x990: words are 4.5:1 or better against what is behind them
 PASS maps 1728x990: no page errors
 PASS maps 1920x1080: the stage draws
-NOTE maps 1920x1080 speed here: the stage was ready 2744 ms after the page was asked for, a frame took 41 and 48 ms, 268 s into the run
+NOTE maps 1920x1080 speed here: the stage was ready 2207 ms after the page was asked for, a frame took 39 and 52 ms, 226 s into the run
 PASS maps 1920x1080: no shader or draw errors
 PASS maps 1920x1080: the page does not scroll
 PASS maps 1920x1080: the text box, send, the three readings and the frame controls are all on screen
@@ -198,7 +198,7 @@ NOTE maps 1920x1080 Ember: her picture 550x687 px, her face 330x481 px (45% of t
 PASS maps 1920x1080: words are 4.5:1 or better against what is behind them
 PASS maps 1920x1080: no page errors
 PASS maps 1280x720: the stage draws
-NOTE maps 1280x720 speed here: the stage was ready 1115 ms after the page was asked for, a frame took 21 and 48 ms, 293 s into the run
+NOTE maps 1280x720 speed here: the stage was ready 852 ms after the page was asked for, a frame took 44 and 44 ms, 253 s into the run
 PASS maps 1280x720: no shader or draw errors
 PASS maps 1280x720: the page does not scroll
 PASS maps 1280x720: the text box, send, the three readings and the frame controls are all on screen
@@ -213,7 +213,7 @@ NOTE maps 1280x720 Ember: her picture 348x435 px, her face 209x305 px (42% of th
 PASS maps 1280x720: words are 4.5:1 or better against what is behind them
 PASS maps 1280x720: no page errors
 PASS maps 1512x796: the stage draws
-NOTE maps 1512x796 speed here: the stage was ready 1898 ms after the page was asked for, a frame took 49 and 43 ms, 307 s into the run
+NOTE maps 1512x796 speed here: the stage was ready 1617 ms after the page was asked for, a frame took 42 and 44 ms, 266 s into the run
 PASS maps 1512x796: no shader or draw errors
 PASS maps 1512x796: the page does not scroll
 PASS maps 1512x796: the text box, send, the three readings and the frame controls are all on screen
@@ -228,7 +228,7 @@ NOTE maps 1512x796 Ember: her picture 399x499 px, her face 240x350 px (44% of th
 PASS maps 1512x796: words are 4.5:1 or better against what is behind them
 PASS maps 1512x796: no page errors
 PASS maps 390x844: the stage draws
-NOTE maps 390x844 speed here: the stage was ready 777 ms after the page was asked for, a frame took 40 and 49 ms, 324 s into the run
+NOTE maps 390x844 speed here: the stage was ready 652 ms after the page was asked for, a frame took 37 and 44 ms, 280 s into the run
 PASS maps 390x844: no shader or draw errors
 PASS maps 390x844: the page does not scroll
 PASS maps 390x844: the text box, send, the three readings and the frame controls are all on screen
@@ -244,7 +244,7 @@ NOTE maps 390x844 Ember: her picture 321x401 px, her face 193x281 px (33% of the
 PASS maps 390x844: words are 4.5:1 or better against what is behind them
 PASS maps 390x844: no page errors
 PASS maps 390x844: each state of hers looks different from every other
-NOTE maps 390x844 state differences (mean of 255): idle/listening 26.0, idle/thinking 22.2, idle/speaking 29.9, idle/error 29.9, listening/thinking 24.2, listening/speaking 39.8, listening/error 19.4, thinking/speaking 31.1, thinking/error 27.9, speaking/error 40.5
+NOTE maps 390x844 state differences (mean of 255): idle/listening 26.0, idle/thinking 22.2, idle/speaking 29.9, idle/error 30.0, listening/thinking 24.2, listening/speaking 39.8, listening/error 19.8, thinking/speaking 31.1, thinking/error 28.0, speaking/error 41.0
 PASS maps 390x844: a typed answer lands with its first line in view
 PASS maps 390x844: the answer is readable where it lands
 PASS maps 390x844: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
@@ -277,7 +277,7 @@ PASS maps 390x844: Escape closes More
 PASS maps 390x844: the picker shows a real picture of each place that exists, and the original Ember
 PASS maps 390x844: places that are not built stay out of the picker
 PASS maps 430x932: the stage draws
-NOTE maps 430x932 speed here: the stage was ready 721 ms after the page was asked for, a frame took 39 and 49 ms, 441 s into the run
+NOTE maps 430x932 speed here: the stage was ready 601 ms after the page was asked for, a frame took 39 and 45 ms, 366 s into the run
 PASS maps 430x932: no shader or draw errors
 PASS maps 430x932: the page does not scroll
 PASS maps 430x932: the text box, send, the three readings and the frame controls are all on screen
@@ -293,7 +293,7 @@ NOTE maps 430x932 Ember: her picture 354x443 px, her face 212x310 px (33% of the
 PASS maps 430x932: words are 4.5:1 or better against what is behind them
 PASS maps 430x932: no page errors
 PASS maps 844x390: the stage draws
-NOTE maps 844x390 speed here: the stage was ready 624 ms after the page was asked for, a frame took 39 and 44 ms, 464 s into the run
+NOTE maps 844x390 speed here: the stage was ready 626 ms after the page was asked for, a frame took 42 and 45 ms, 386 s into the run
 PASS maps 844x390: no shader or draw errors
 PASS maps 844x390: the page does not scroll
 PASS maps 844x390: the text box, send, the three readings and the frame controls are all on screen
@@ -346,28 +346,48 @@ PASS maps: a plan opens to edit
 PASS maps: Escape closes the sheet first, the drawer stays
 PASS maps: weather and ice are there
 PASS maps: settings open on the page
+PASS maps: every look is in Settings with its picture, the one in use marked
+PASS maps: no name in it is cut
+PASS maps: “can you change your skin?” shows the looks
+PASS maps: “show me another one” goes to another look
 PASS maps: the voice panel exists once, with the one player
 PASS maps: a tap on Ember does not move the page
 PASS maps: tapping Ember starts a conversation
 PASS maps: in a voice turn the window's own parts stay inside it
 PASS maps: the voice controls stay inside the window
-PASS maps: the console is still whole
-PASS maps: and leads back to the one page
+PASS maps: Caption Studio opens inside the page, without the old frame
+PASS maps: its way back is in sight and has the focus
+PASS maps: the voice panel comes along
+PASS maps: Back to Ember leads back to the one page
+PASS maps: Projects and Mission Control open inside the page too
+PASS maps: the browser's own Back closes the room and stays in Ember
+PASS maps: the console is still whole, inside the page
+PASS maps: Escape leads back too, with the voice panel in its place
 PASS maps: the board survives a reload
 PASS maps: no page errors while using it
 PASS maps: in a voice turn the stage draws at most 30 frames a second
 PASS maps: in a voice turn the page's own work for one frame stays under 50 ms
 PASS maps: in a voice turn no main-thread task runs over 50 ms
-NOTE maps pacing on the software renderer: at rest 0.3 frames a second, 2.37 ms of page work a frame (peak 3.2), long tasks none; in a voice turn 0.5 frames a second, 3.01 ms a frame (peak 5.4), long tasks none
+NOTE maps pacing on the software renderer: at rest 0.0 frames a second, 2.89 ms of page work a frame (peak 0), long tasks none; in a voice turn 0.5 frames a second, 2.39 ms a frame (peak 1.6), long tasks none
 PASS maps 1440x900: long titles are cut at a whole line
+PASS maps 1440x900: the Next title is smaller than the others
+PASS maps 1440x900: no suggestion is cut by the talk window
 PASS maps 1440x900: and with an answer showing too
 PASS maps 1512x796: long titles are cut at a whole line
+PASS maps 1512x796: the Next title is smaller than the others
+PASS maps 1512x796: no suggestion is cut by the talk window
 PASS maps 1512x796: and with an answer showing too
 PASS maps 1280x720: long titles are cut at a whole line
+PASS maps 1280x720: the Next title is smaller than the others
+FAIL maps 1280x720: no suggestion is cut by the talk window :: What did I miss | Triage inbox | Brief tomorrow | What should I work on next?
 PASS maps 1280x720: and with an answer showing too
 PASS maps 987x963: long titles are cut at a whole line
+PASS maps 987x963: the Next title is smaller than the others
+PASS maps 987x963: no suggestion is cut by the talk window
 PASS maps 987x963: and with an answer showing too
 PASS maps 390x844: long titles are cut at a whole line
+PASS maps 390x844: the Next title is smaller than the others
+PASS maps 390x844: no suggestion is cut by the talk window
 PASS maps 390x844: and with an answer showing too
 PASS maps 1440x900: with nothing loaded the page says so and shows no zeros
 PASS maps 1440x900: nothing from a sample feed is shown
@@ -383,6 +403,7 @@ PASS maps 390x844: with nothing loaded the page says so and shows no zeros
 PASS maps 390x844: nothing from a sample feed is shown
 PASS maps 390x844: the empty page still has everything on screen
 PASS maps 390x844: no errors with every service down
+PASS maps 390x844: Caption Studio fits the phone, with the way back in sight
 PASS maps 390x844: without WebGL the page is a still scene that works
 PASS maps 390x844: and the still of her is where she will be
 PASS maps 390x844: and its words are readable
@@ -394,7 +415,7 @@ PASS a place can be changed by asking, and the new one draws
 PASS the place survives a reload
 PASS no errors changing places
 PASS index.html grew by 150 KB at most (it was 1,009,150 bytes)
-NOTE index.html bytes: 1132754
+NOTE index.html bytes: 1148054
 PASS engine: a computer loads at most 3.5 MB for this place
 PASS engine: a phone loads at most 1.8 MB for this place
 NOTE engine bytes: {"code":144886,"firstPaint":134004,"computer":928382,"phone":333380}
@@ -426,4 +447,6 @@ PASS footlights: a computer loads at most 3.5 MB for this place
 PASS footlights: a phone loads at most 1.8 MB for this place
 NOTE footlights bytes: {"code":140140,"firstPaint":141382,"computer":1142190,"phone":359590}
 
-387 of 387 passed.
+407 of 408 passed.
+Failed:
+- maps 1280x720: no suggestion is cut by the talk window
