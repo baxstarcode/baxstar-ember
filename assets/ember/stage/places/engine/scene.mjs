@@ -580,12 +580,12 @@ export default {
     core.emitter({ kind: 1, max: 70, layer: "mid", depth: 0.85, fadeIn: 0.2, fadeOut: 0.35, warm: 80,
       rate: (f) => (R() ? 3 + 20 * f.ch.work + 15 * f.ch.alarm : 0),
       spawn(f) { const r = R(), side = f.random() < 0.5 ? -1 : 1, p = at(r, ...lower(CHIN[0] + side * (455 + 60 * f.random()), 1200 + 50 * f.random()));
-        return { x: p[0], y: p[1], vx: side * (8 + 22 * f.random()), vy: -(18 + 30 * f.random()), drag: 0.25, life: 3.0 + 2.6 * f.random(), size: r[2] * (0.04 + 0.035 * f.random()), grow: r[2] * (0.045 + 0.03 * f.ch.work), spin: (f.random() - 0.5) * 0.5, turn: f.random() * 6, color: [0.66, 0.60, 0.53], a: 0.24 + 0.1 * f.random() + 0.04 * f.ch.work, seed: f.random() }; } });
+        return { x: p[0], y: p[1], vx: side * (8 + 22 * f.random()), vy: -(18 + 30 * f.random()), drag: 0.25, life: 3.0 + 2.6 * f.random(), size: r[2] * (0.04 + 0.035 * f.random()), grow: r[2] * (0.045 + 0.03 * f.ch.work), spin: (f.random() - 0.5) * 0.5, turn: f.random() * 6, color: [0.66, 0.60, 0.53], a: 0.24 + 0.1 * f.random() - 0.11 * f.ch.work, seed: f.random() }; } });
     // a jet from each valve beside her jaw while she works
-    core.emitter({ kind: 1, max: 60, layer: "mid", depth: 0.6, fadeIn: 0.1, fadeOut: 0.3, warm: 0,
+    core.emitter({ kind: 1, max: 40, layer: "mid", depth: 0.6, fadeIn: 0.1, fadeOut: 0.3, warm: 0,
       rate: (f) => (R() ? 30 * Math.max(0, f.ch.work - 0.2) + 10 * f.ch.alarm : 0),
       spawn(f) { const r = R(), side = f.random() < 0.5 ? -1 : 1, q = at(r, CHIN[0], 900), [wy, kw] = st.wall, p = [q[0] + side * 570 * (r[2] / HERO) * kw, wy + (q[1] - wy) * kw];
-        return { x: p[0], y: p[1], vx: side * (30 + 40 * f.random()), vy: -(50 + 60 * f.random()), drag: 0.9, life: 1.2 + 1.2 * f.random(), size: r[2] * 0.022, grow: r[2] * 0.085, spin: (f.random() - 0.5), turn: f.random() * 6, color: [0.76, 0.70, 0.63], a: 0.2 + 0.1 * f.random(), seed: f.random() }; } });
+        return { x: p[0], y: p[1], vx: side * (30 + 40 * f.random()), vy: -(50 + 60 * f.random()), drag: 0.9, life: 1.2 + 1.2 * f.random(), size: r[2] * 0.022, grow: r[2] * 0.058, spin: (f.random() - 0.5), turn: f.random() * 6, color: [0.76, 0.70, 0.63], a: 0.13 + 0.08 * f.random(), seed: f.random() }; } });
     // embers that float up past her face, and dust in the light near the glass
     core.emitter({ kind: 0, max: 40, layer: "front", depth: 1.25, streak: 0.004, fadeIn: 0.15, fadeOut: 0.55, warm: 120,
       rate: () => (R() ? 2.6 : 0),
