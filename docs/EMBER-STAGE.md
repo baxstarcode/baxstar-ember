@@ -92,18 +92,31 @@ builder's bet.
   aside: her box narrows to the space between the readings and the drawer, and she glides there.
 - **Tall.** Ember fills the top two fifths; three readings; the window; five keys.
 - **Ember.** Center. **Text window.** Under her, wide.
-- **What moves.** Idle: the furnace breathes, embers drift up, her head follows the pointer, she blinks.
-  Listening: the fire drops low, her eyes go to full, her head tilts and holds still. Thinking: the gear on her
-  temple spins, steam rolls off the collar, her eyes scan, the fire needle climbs and trembles. Speaking: her jaw
-  moves with the syllables of the phrase she is on, sparks burst from the furnace, the needle kicks. Error: the
-  fire dies to embers, the eyes gutter, a red light comes up from below, steam bursts.
+- **The wall at her back.** No longer a soft dark hall: a riveted engine wall the width of the screen, with an
+  arch behind her head and a vertical steam engine at each shoulder. Its riveted plates repeat outward, so the
+  readings and dials are bolted to plate, not hung in the dark.
+- **What works at rest.** On each side: a flywheel turning on its bearing, a crosshead sliding in its guide with
+  the piston rod above it and the connecting rod down to the crank pin, a governor whose balls swing out with
+  speed, a hand wheel on the steam line, three gauge needles. With them, as before: the furnace breathes, embers
+  drift up, her head follows the pointer, she blinks.
+- **Her states are the whole hall's.** Listening: the engines drop to a crawl, the governors' balls hang, the fire
+  drops low, her eyes go to full, her head tilts and holds still. Thinking: the engines run at more than three
+  times their pace, the governors fly out, the hand wheels open, needles climb, the gear on her temple spins,
+  steam rolls off the collar. Speaking: the engines run with her voice, her jaw moves with the syllables, sparks
+  burst from the furnace, the needles kick. Error: both engines stop where they are, the fire dies to embers, the
+  eyes gutter, a red light comes up from below, steam bursts.
 - **Light.** One source: the furnace. Red to amber on black. Brass catches it and the hall's skylights.
 - **Type.** Cinzel capitals for labels and numerals, Inter for reading.
 - **Rests on.** His words: "center stage ... the biggest possible skull and a wider text window below"; the build he
   called "this is the version" (reactor core, instrument panels, full brass frame, corner clock faces, big
   numerals); blacks, red-to-amber glow, brass, one accent.
-- **Made of.** Hall plate, skull bust with a transparent background, a "fire roaring" edit of the same bust, a depth
-  map edit. Jaw and throat masks traced by hand in `scripts/stage/bake_throne.py`.
+- **Made of.** Skull bust with a transparent background, a "fire roaring" edit of the same bust, a depth map edit;
+  jaw and throat masks traced by hand in `scripts/stage/bake_throne.py`. The wall is one more generated picture
+  (one engine, mirrored for the other side), baked by `scripts/stage/bake_throne_wall.py`: the flywheel is cut out
+  as a sprite and the ground behind it filled, the crosshead's slot, the rods and the governor are cleared, the
+  needles are taken off the gauges. The place's `wall` program draws the picture and, on it, everything that
+  moves, from one crank angle: the wheel (its light kept in place), the pin, the connecting rod, the crosshead,
+  the rod, the governor's arms and balls, the needles, the hand wheel.
 
 ### 2. The Ice House (built) `icehouse`
 - **The place.** A fish house on the lake at night. Ember is the stove: a potbelly with a brass skull for a door.
@@ -241,23 +254,48 @@ builder's bet.
 - **Made of.** Bridge plate with the porthole cut out, an underwater plate behind it, helm hero, fish sprites,
   a caustics shader like the Ice House's water.
 
-### 8. The Cipher Desk `cipher`
-- **The place.** A wooden desk under one lamp, and on it a typing machine with rotors and a lamp board.
-- **Wide.** Seen from the chair. The machine fills the lower middle. Paper rises out of it up the middle of the
-  screen. Readings are index cards pinned left; keys are the drawer pulls of the desk.
-- **Square.** The same, closer: the machine and its paper fill the screen.
-- **Tall.** The lamp board on top, the paper, the keyboard row, keys.
-- **Ember.** Center: the machine. Its lamp board is her face, two lamps for eyes.
-  **Text window.** Center, above her: the paper is the conversation, and the box he types in is the keyboard row.
-- **What moves.** Idle: the lamp sways a little, dust in its light, one lamp of the board glows and fades.
-  Listening: the rotors stop, the eye lamps go to full. Thinking: rotors turn, lamps run across the board. Speaking:
-  her answer is struck onto the paper letter by letter, type bars moving and the carriage stepping, lamps flashing
-  under the letters. Error: a type bar jams up, the board goes dark but for one red lamp.
-- **Light.** One green-shaded lamp, dark room. **Type.** Typewriter for her, his own words in pencil hand.
-- **Rests on.** Owner likes technology and history; his words: "I need a text window to type in". *Guess*: a
-  cipher machine.
-- **Made of.** Desk plate, machine hero with depth, type-bar sprites. Text stays HTML: the "strike" is a per-letter
-  reveal with a short offset, never a picture of text.
+### 8. The Cipher Desk (built) `cipher`
+- **The place.** A code room at night: two banks of glass-fronted cabinets full of code wheels, flywheels and
+  leather belts at the sides, one lamp over the middle. Under the lamp a great brass cipher and typing machine.
+- **Ember.** She is the crown of the machine: a brass skull as wide as the machine itself, lamp eyes, two tape
+  reels at her temples, eight rotor wheels in two banks at her cheeks, and under her jaw the lamp board (two rows
+  of twelve), which is her face's lower half. Her jaw is the machine's own.
+- **Text window.** The paper. It rises out of the machine's carriage right under her, cream, dark ink, very
+  readable; what he asked is in red ink with a rule at its left, her answers in black. The box he types in is the
+  bottom line of the same sheet, in red, with a rule under it. All text that has arrived is on the page at once;
+  nothing waits for an animation.
+- **Typing is the pleasure.** Each key he presses throws a type bar from the basket up to the platen, steps the
+  carriage and its pointer along the ivory scale, turns a ribbon spool, lights the lamp of that letter on her
+  board and steps a rotor wheel (every sixth notch carries to the next). Sending returns the carriage: the lever
+  swings, the platen knobs turn, the rotors take a turn each.
+- **Wide.** Crown in the middle over the paper; three compact plates down the left (next, needs you, one small
+  step), the time and two dials on the right; the ten keys are round typewriter keys in one row under the paper.
+- **Square (his window).** The crown as large as the height allows; four plates sit on the machine's body (two
+  each side of her jaw); the paper full width under her; the keys in one row.
+- **Tall.** The crown fills the top (her skull the width of the phone), the paper under it with a slim platen,
+  five keys as pills.
+- **What works at rest.** Two tape reels turn and feed punched tape over four rollers; eight rotor wheels tick on
+  like a counter; thirty code drums turn in the cabinets, each row at its own speed; two flywheels; two belts with
+  their lacing running; a wandering lamp on the board; dust in the lamp's light.
+- **Her states are the whole room's.** Listening: everything in the room stops, the lamp over the desk dims, her
+  eye lamps go to full and the board shows a level meter of his voice. Thinking: the wheels and belts run at more
+  than four times their pace, light comes up inside the cabinets row by row, a comet of lamps chases round the
+  board, the rotors spin. Speaking: her jaw moves with the syllables, lamps flash in patterns, type bars fly, the
+  lamp over the desk lifts with her voice. Error: the room stops dead, the lamp gutters, one red lamp burns on the
+  board, the light on her turns red.
+- **Light.** One lamp over the desk, warm; the lamp board and her eyes; cool spill from the cabinets' glass.
+- **Type.** Courier Prime on the paper, Oswald for labels and numerals.
+- **Rests on.** His words: "I need a text window to type in"; owner likes technology and history. *Guess*: that a
+  machine he types on, which answers on the same paper, is the right frame for that sentence.
+- **Made of.** Two generated pictures (the crown on a clear background with its "lamps on" edit and a depth edit;
+  the room), baked by `scripts/stage/bake_cipher.py`: jaw and bite traced by hand, the middle of the room cut out
+  behind her. Three programs of the place's own: `hero` (the crown: reels and rollers turn inside their rims with
+  the slow light kept in place, rotor teeth scroll round a cylinder, each lamp is relit from the "on" picture by
+  its own level, the jaw is a second pass over a procedural throat), `room` (drums, flywheels, belt lacing) and
+  `desk` (the strip between her and the paper: basket, type bars in flight, ribbon spools, platen, scale and
+  pointer, return lever; all drawn, not painted, so they can move). The paper is the furniture's own paper fill.
+  A capture-phase listener on the text box sends each key to the stage as the signal `key`; the engine passes
+  signals to a place that asks for them (`scene.signal`).
 
 ### 9. The Footlights `footlights`
 - **The place.** A theater seen from the wings: boards, ropes, the dark house beyond the footlights.

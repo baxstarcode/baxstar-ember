@@ -34,6 +34,7 @@ uniform vec4 uTone;      // gain, blur level of the wall, how much the room's li
 uniform vec3 uTint; uniform vec4 uFog; uniform vec3 uFogC; uniform vec4 uHaze;
 uniform vec4 uEng[2];    // an engine: its crank's angle, the height of its crosshead, the turn of its governor, how far the balls stand out
 uniform vec4 uGauge[2];  // its three needles and the turn of its valve wheel
+uniform vec4 uChain;     // how far each engine's chain has run, in px of the picture
 const vec2 SRC = vec2(2720.0, 1530.0);
 vec2 rot(vec2 d, float a){ float c = cos(a), s = sin(a); return vec2(d.x*c - d.y*s, d.x*s + d.y*c); }
 float seg(vec2 p, vec2 a, vec2 b){ vec2 pa = p - a, ba = b - a; float h = clamp(dot(pa, ba)/dot(ba, ba), 0.0, 1.0); return length(pa - ba*h); }
@@ -51,6 +52,17 @@ void main(){
   vec4 E = right ? uEng[1] : uEng[0], G = right ? uGauge[1] : uGauge[0];
   vec2 smp = src; { vec2 dv = e - vec2(486.7, 828.0); float rv = length(dv);      // the valve wheel turns in its own place
     if (rv < 47.0) { dv = rot(dv, -G.w*(1.0 - smoothstep(43.0, 47.0, rv))); smp = vec2(right ? 2718.0 - (486.7 + dv.x) : 486.7 + dv.x, 828.0 + dv.y); } }
+  { // the chain: two runs and the two sprockets it goes round. Nothing is taken from more than one link away, so the wall stays whole
+    float tr = right ? uChain.y : uChain.x, ph = mod(tr, 41.0), xr = 952.0 + 0.03*(e.y - 740.0);
+    vec2 T = vec2(902.0, 715.0), Bm = vec2(905.0, 1225.0), dT = e - T, dB = e - Bm, q = e; float rT = length(dT), rB = length(dB);
+    if (e.y >= 715.0 && e.y <= 1225.0 && abs(e.x - xr) < 12.0) q = vec2(e.x - 0.03*ph, e.y - ph);                      // the run going down
+    else if (e.y >= 715.0 && e.y < 1010.0 && abs(e.x - 862.0) < 12.0) q = vec2(e.x, e.y + ph);                         // the run coming up
+    else if (e.y < 715.0 && rT > 33.0 && rT < 58.0) q = T + rot(dT, -ph/45.0);                                         // over the top sprocket
+    else if (e.y > 1225.0 && rB > 38.0 && rB < 66.0) q = Bm + rot(dB, -ph/52.0);                                       // under the bottom one
+    else if (rT < 52.0) q = T + rot(dT, -(rT < 33.0 ? tr : mod(tr, 20.5))/45.0);                                       // the sprockets: the body, and the teeth that show
+    else if (rB < 64.0) q = Bm + rot(dB, -(rB < 38.0 ? tr : mod(tr, 20.5))/52.0);
+    if (q != e) smp = vec2(right ? 2718.0 - q.x : q.x, q.y);
+  }
   vec3 c = textureLod(uTex, smp/SRC, uTone.y).rgb;
   if (e.x > 400.0 && e.x < 960.0) {
     float yC = E.y;
@@ -229,7 +241,8 @@ export default {
       uTint: [1 + 0.2 * alarm, 0.97 - 0.1 * alarm, 0.92 - 0.14 * alarm], uFog: [0.09 + 0.05 * heat + 0.05 * f.ch.work, 1.1, 0.018, 0.9], uFogC: [0.16, 0.105, 0.07],
       uHaze: r ? [fu[0], fu[1] - r[3] * 0.2, r[2] * 0.6, 0.05 * (0.4 + heat)] : [0, 0, 1, 0],
       uEng: [th, crosshead(th), E ? E.gov : 0, E ? E.spread.x : 0.42, e2, crosshead(e2), E ? E.gov * 0.93 + 1 : 1, E ? E.spread.x : 0.42],
-      uGauge: [needle(0), needle(1), needle(2), E ? E.valve[0].x : 0, needle(3), needle(4), needle(5), E ? E.valve[1].x : 0] } }).clear = [0, 0, 0, 0];
+      uGauge: [needle(0), needle(1), needle(2), E ? E.valve[0].x : 0, needle(3), needle(4), needle(5), E ? E.valve[1].x : 0],
+      uChain: [th * 60, e2 * 60, 0, 0] } }).clear = [0, 0, 0, 0];
     if (!r) return;
     f.hero({ rect: r, size: HERO, tex: "hero", blaze: "blaze", aux: "aux", innerTex: "inner",
       depth: 0.34, distance: 2.4, pivot: [0.5, 0.36, 0.25], turn: 1,
