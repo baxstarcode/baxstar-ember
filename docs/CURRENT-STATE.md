@@ -1,5 +1,24 @@
 # Ember — Current State
 
+**December 23, 2026 · Ember, one page, ten looks.** Built on `2a03ee3`. Deployment ids are in the
+Ember Handoff Log. Brady turned down the December 22 looks and asked for a three-dimensional, film-like
+steampunk page with deep detail, one page if possible, a text window to type in and ten interfaces.
+
+- **One page.** Ember center stage, a wide text window under her, three readings of what matters now, and
+  every tool in a drawer on the same page. No page scrolls. Typing anywhere starts a message.
+- **Ten looks.** The Engine Room (opens first), The Furnace Throne, The Ice House, The Valve Room, The Night
+  Train, The Clock Tower, The Map Room, The Deep, The Cipher Desk and The Footlights. More, Change the look, or
+  say its name. "Original Ember 1.0" is one more choice.
+- **How it is drawn.** A small WebGL2 engine with no library, one scene file for each look. Pictures are cut into
+  parts and depth, and the machinery is drawn and moves. See [EMBER-STAGE.md](EMBER-STAGE.md).
+- **Voice.** Unchanged since December 22. How it got fast, and one file other apps can copy:
+  [VOICE-ENGINE.md](VOICE-ENGINE.md).
+- **Checks.** Every look at eight window sizes with real clicks, contrast measured on the picture, pacing in a
+  voice turn. Those run on a software renderer.
+- **Rollback.** Pages deployment `188e345c`, branch `snapshot/ember-2.0-first-looks`. Saved data is the same.
+
+**PROVISIONAL.** Safari and iPhone. Frame rate on a phone's own graphics chip. Voice speed on a real iPhone.
+
 **December 22, 2026 · Ember 2.0.** Built on `ea2f518` (Pages `9f393b3f`, Worker
 `57f2eeed`). Deployment ids for this version are in the Ember Handoff Log. Brady
 asked for more function and power, voice kept and made faster, easier results, useful
@@ -9,7 +28,7 @@ the original preserved.
 - **Rooms.** Today, Week, Goals and Ask replace the dashboard as the first screen. The
   old rooms (console, Caption Studio, Projects, Signal Log, Mission Control) are under
   Workshop, unchanged. Ember opens on Today unless Settings says otherwise.
-- **Looks.** Foundry, Lake Chart, Soundboard, High Noon and Night Drive, each with its
+- **Looks (replaced on December 23).** Foundry, Lake Chart, Soundboard, High Noon and Night Drive, each with its
   own layout, plus "Original Ember 1.0", which opens the untouched page at `/classic/`.
 - **Voice.** Same voices, controls and recovery. She starts on the answer while the
   pause is still being confirmed, opens only the accounts a question needs, and speaks

@@ -314,3 +314,32 @@ const e2GCal = ({ title, day, start, end, details }) => {
   return "https://calendar.google.com/calendar/render?" + p;
 };
 const e2Phone = (s) => { const d = String(s || "").replace(/\D/g, ""); return d.length === 10 ? "+1" + d : d.length === 11 && d[0] === "1" ? "+" + d : null; };
+
+/* ---------- needs you: people first ----------
+   Calls and emails come in one list. A person who wrote or called goes first. Store ads,
+   receipts and anything sent from an address nobody reads go behind a quiet "N others",
+   and never get a "Draft a reply" button. Pure: no clock, no storage. */
+const E2_NOREPLY = /(?:^|[^a-z])(?:no|do)[-_. ]?(?:not[-_. ]?)?reply|mailer-daemon|postmaster|^bounces?(?:$|[+.\-])|^notif(?:y|ications?)$|^alerts?$|^auto(?:mated|confirm)?$/i;
+const E2_BULK_LOCAL = /^(?:news(?:letter)?s?|marketing|promos?|promotions?|deals?|offers?|sales?|rewards?|updates?|digest|store|shop|team|hello|hi|info|e?mail|orders?|receipts?|billing|accounts?|service|members?|club|community|events?|welcome|announce(?:ments?)?)$/i;
+const E2_BULK_NAME = /\b(?:newsletter|rewards?|deals?|outfitters?|superstore|marketing|promotions?|weekly ad|daily digest)\b|\.com\b/i;
+const E2_PROMO = /\d{1,2}\s?% off|\bsave (?:up to )?\$?\d|\bcoupon|\bpromo code|free shipping|limited[- ]time|last chance|ends (?:tonight|today|soon)|clearance|black friday|cyber monday|new arrivals|back in stock|shop now|unsubscribe|\bnewsletter\b|weekly (?:ad|digest)|order confirm|has shipped|out for delivery|your (?:receipt|statement) (?:is|from)|verify your email|password reset|security alert/i;
+const E2_PERSONAL_MAIL = /@(?:gmail|googlemail|yahoo|outlook|hotmail|icloud|me|mac|aol|live|msn|proton|protonmail|pm|fastmail|comcast|charter|att|verizon)\.[a-z.]+$/i;
+function e2NeedKind(type, x) {
+  const from = String(x?.from || ""), addr = (from.match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/) || [""])[0].toLowerCase();
+  const local = addr.split("@")[0], name = from.replace(/<[^>]*>/g, " ").replace(addr, " ").replace(/["']/g, "").trim();
+  if (type === "call") return /\bspam\b|\bscam\b|telemarket|robo ?call|potential fraud/i.test(`${from} ${x?.note || ""}`) ? "robot" : "person";
+  if (E2_NOREPLY.test(local) || E2_NOREPLY.test(name)) return "robot";
+  const personal = E2_PERSONAL_MAIL.test(addr);
+  if (!personal && (E2_BULK_LOCAL.test(local) || E2_BULK_NAME.test(name) || E2_PROMO.test(String(x?.subject || "")))) return "ad";
+  return "person";
+}
+/* list: [{ type: "call" | "email", x }] -> { people, others }, each row with kind and reply (may a reply be drafted). */
+function e2NeedsSplit(list) {
+  const people = [], others = [];
+  for (const n of Array.isArray(list) ? list : []) {
+    if (!n || !n.x) continue;
+    const kind = e2NeedKind(n.type, n.x), row = { ...n, kind, reply: kind === "person" };
+    (kind === "person" ? people : others).push(row);
+  }
+  return { people, others };
+}

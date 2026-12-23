@@ -1,9 +1,11 @@
 # Baxstar Ember
 
-**Ember 2.0 (December 22, 2026):** opens on Today, a page of the day's plan, top 3, one
-small step, calls and email that need an answer, a mixer for the parts of the week and a kit
-of quick tools. Five looks to choose from, faster voice, and the original kept whole at
-`/classic/`. Start with [docs/EMBER-2.md](docs/EMBER-2.md).
+**Ember, one page (December 23, 2026):** Ember center stage, a wide text window under her, three
+readings of what matters now, and every tool (the day, needs you, to-do, goals, week, mix, counts,
+weather and ice, kit) opening as a drawer on the same page. The page is drawn as a place by a small
+stage engine, and there are ten of them to pick from, each with its own room, machinery and layout:
+The Engine Room opens first. Faster voice, and the original kept whole at `/classic/`. Start with [docs/EMBER-STAGE.md](docs/EMBER-STAGE.md) and
+[docs/EMBER-2.md](docs/EMBER-2.md).
 
 Brady Baxter's desktop-first AI command center for Baxstar Fishing and Lakes Golf
 Simulator. Ember combines daily operating feeds, a high-functioning Claude thread,

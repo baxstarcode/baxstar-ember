@@ -58,6 +58,11 @@ const files = [
   "assets/ember/textures/iron-tile.svg",
 ];
 
+// The stage: the engine and one folder per place. Everything in assets/ember/stage that a browser
+// loads is public; originals, bake scripts and notes live elsewhere and never land in that folder.
+const stage = (dir) => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap((e) => e.isDirectory() ? stage(`${dir}/${e.name}`) : /\.(mjs|webp|jpg)$/.test(e.name) ? [`${dir}/${e.name}`] : []);
+files.push(...stage("assets/ember/stage"));
+
 fs.rmSync(DIST, { recursive: true, force: true });
 fs.mkdirSync(DIST, { recursive: true });
 

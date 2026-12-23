@@ -1,50 +1,75 @@
-// Ember 2.0 in a real browser: the four rooms, every skin, phone and desktop.
-//   node .devtest/ember2-check.mjs                 checks
-//   EMBER_SHOTS=dir node .devtest/ember2-check.mjs checks, then a picture of every screen
+// Ember's one page in a real browser: every place, every window size, the real clicks.
+//   node .devtest/ember2-check.mjs                    checks
+//   EMBER_SHOTS=dir node .devtest/ember2-check.mjs    checks, then a picture of every screen and the measured layouts
+//   EMBER_PLACES=throne EMBER_SIZES=1440x900 ...      a part of it (a branch can also name sizes in .devtest/only-sizes.txt while it is being built)
+//   EMBER_CHECK_MINUTES=37                             the checks stop themselves after this long, so a slow run still keeps its pictures
+// WebGL runs on the software renderer here, at about one frame a second. So this file cannot say how fast a
+// real graphics card draws the stage. What it does measure in a voice turn, on the real clock: the page's own
+// work for a frame, and that no main-thread task runs long. The 30-a-second rule itself is a unit test
+// (.devtest/ember2-logic.test.mjs), because it is arithmetic.
 // All people, numbers, messages and events here are made up.
-import { mkdirSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright";
 import { createChatTestServer } from "./chat-test-server.mjs";
 
-const SHOTS = process.env.EMBER_SHOTS || "", ONLY = process.env.EMBER_SKINS?.split(",");
-const SKINS = ["foundry", "chart", "board", "noon", "night"].filter((s) => !ONLY || ONLY.includes(s));
-const NOW = new Date("2026-12-22T16:40:00Z"); // 10:40 AM in Detroit Lakes
-const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }, DESK = { viewport: { width: 1440, height: 900 } };
-const app = await createChatTestServer(), browser = await chromium.launch(), failures = []; let count = 0;
+const SHOTS = process.env.EMBER_SHOTS || "", ROOT = new URL("../", import.meta.url);
+const stageSrc = readFileSync(new URL("src/ember2/30-stage.jsx", ROOT), "utf8");
+const BUILT = [...stageSrc.matchAll(/\{ id: "(\w+)", built: true/g)].map((m) => m[1]);
+const SCENES = Object.fromEntries(await Promise.all(BUILT.map(async (p) => [p, (await import(new URL(`assets/ember/stage/places/${p}/scene.mjs`, ROOT).href)).default])));
+const PLACES = BUILT.filter((p) => !process.env.EMBER_PLACES || process.env.EMBER_PLACES.split(",").includes(p));
+const onlySizes = new URL(".devtest/only-sizes.txt", ROOT), SIZE_NAMES = (process.env.EMBER_SIZES || (existsSync(onlySizes) ? readFileSync(onlySizes, "utf8").replace(/\s+/g, "") : "")).split(",").filter(Boolean);
+const SIZES = [["987x963", 987, 963], ["1440x900", 1440, 900], ["1728x990", 1728, 990], ["1920x1080", 1920, 1080], ["1280x720", 1280, 720], ["390x844", 390, 844, 1], ["430x932", 430, 932, 1], ["844x390", 844, 390, 1]]
+  .map(([name, width, height, phone]) => ({ name, width, height, phone: Boolean(phone) })).filter((s) => !SIZE_NAMES.length || SIZE_NAMES.includes(s.name));
+const MAIN = ["1440x900", "987x963", "390x844"];          // the sizes that get every state and every drawer pictured
+const size = (name) => SIZES.find((s) => s.name === name) || SIZES[0];
+const NOW = new Date("2026-12-22T16:40:00Z"); // 10:40 AM Central
+const app = await createChatTestServer(), failures = []; let count = 0;
+const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--enable-webgl"] });
+// A run that the job's own time limit cuts off keeps nothing, not even its log. So the checks stop themselves first and say where they were.
+const LIMIT = Number(process.env.EMBER_CHECK_MINUTES || 37), began = Date.now();
+setTimeout(() => { console.log(`FAIL the checks finish inside ${LIMIT} minutes :: stopped after ${count} checks; what was pictured so far is kept`); process.exit(1); }, LIMIT * 60000).unref();
 const check = (label, ok, extra = "") => { count++; if (!ok) failures.push(label); console.log(`${ok ? "PASS" : "FAIL"} ${label}${extra !== "" && !ok ? ` :: ${extra}` : ""}`); };
+const note = (label, value) => console.log(`NOTE ${label}: ${typeof value === "string" ? value : JSON.stringify(value)}`);
 
 const day = (n) => new Date(Date.parse("2026-12-22T12:00:00Z") + n * 864e5).toISOString().slice(0, 10), T = NOW.getTime(), H = 3600e3, D = 24 * H;
-const board = () => ({
-  v: 1, gone: {}, lines: { [day(-1)]: { text: "Two houses ready before lunch.", u: 1 }, [day(-2)]: { text: "Said no to one thing. Felt good.", u: 1 } },
-  items: [
-    { id: "a", text: "Grade the Unit 4 quizzes", area: "class", day: day(0), top: true, t: T, u: 1 }, { id: "b", text: "Send the audit proposal", area: "consult", day: day(0), top: true, t: T, u: 1 }, { id: "c", text: "Charge the auger batteries", area: "rent", day: day(0), top: true, done: T - H, t: T, u: 1 },
-    { id: "d", text: "Order tip-ups", area: "guide", day: day(0), t: T, u: 1 }, { id: "e", text: "Check the bay 2 projector", area: "sim", day: day(-1), t: T, u: 1 }, { id: "f", text: "Learn one slide lick", area: "home", day: null, t: T, u: 1 },
-  ],
-  blocks: [{ id: "p1", title: "Gym", day: day(-1), start: "06:00", end: "06:45", area: "home", rep: [1, 2, 4], doneOn: [day(0)], u: 1 }, { id: "p2", title: "Write the bell ringer", day: day(0), start: "12:15", end: "12:45", area: "class", u: 1 }, { id: "p3", title: "Swap augers", day: day(2), start: "07:00", end: "09:00", area: "rent", u: 1 }],
-  goals: [{ id: "g1", name: "Three steady consulting clients", why: "Work that uses what I am best at.", area: "consult", next: "Text one past client a thank you", steps: Array.from({ length: 9 }, (_, i) => ({ t: T - i * 1.4 * D, text: `Step ${9 - i}` })).reverse(), u: 1 },
-    { id: "g2", name: "Play a full set again", why: "", area: "home", next: "Tune the guitar and leave it out", steps: [{ t: T - 3 * D, text: "New strings" }], u: 1 }],
-  counters: [{ id: "water", name: "Water", unit: "glasses", target: 8, step: 1, log: { [day(0)]: { n: 3, u: 1 } }, order: 0, u: 1 }, { id: "reach", name: "People contacted", unit: "today", target: 2, step: 1, log: { [day(0)]: { n: 2, u: 1 } }, order: 1, u: 1 }, { id: "move", name: "Movement", unit: "min", target: 30, step: 10, log: { [day(0)]: { n: 20, u: 1 } }, order: 2, u: 1 }],
-  areas: [["class", "Class", 5], ["guide", "Guiding", 2], ["rent", "Rentals", 4], ["sim", "Golf sim", 3], ["consult", "AI work", 5], ["home", "Home", 3]].map(([id, name, want], order) => ({ id, name, want, order, u: 1 })),
-  moves: Object.entries({ class: 4, guide: 1, rent: 5, sim: 2, consult: 1, home: 3 }).flatMap(([area, n]) => Array.from({ length: n }, (_, i) => ({ id: area + i, t: T - i * D * 0.9 - H, area, text: "done", u: 1 }))),
-  ice: [{ id: "i", lake: "North landing", inches: 7.5, clear: true, t: T - D, u: 1 }], notes: [{ id: "n", text: "Heater two needs a new hose", t: T - D, u: 1 }],
-});
-const feeds = {
-  voicemails: [{ from: "(218) 555-0142", line: "Pontoon", time: "9:52 AM", note: "", vm: "Hi, we have an ice house Saturday for four people. Could we get in an hour early to set up? Thanks." }, { from: "(701) 555-0177", line: "Fishing", time: "8:20 AM", note: "Missed, no voicemail left.", vm: "" }],
-  emails: [{ from: "Sam Rivera", time: "9:31 AM", subject: "Can we move the Thursday call to Friday?", id: "18f0a1b2c3d4e5f6" }, { from: "Sample Supply Co", time: "7:05 AM", subject: "Your auger blades shipped", id: "18f0a1b2c3d4e5f7" }],
-  events: [{ time: "8:00 AM", start: "2026-12-22T08:00:00-06:00", title: "Staff meeting", detail: "Library", link: "https://calendar.google.com/calendar/event?eid=a" }, { time: "1:00 PM", start: "2026-12-22T13:00:00-06:00", title: "Ice house turnover", detail: "House 3", link: "https://calendar.google.com/calendar/event?eid=b" }, { time: "3:30 PM", start: "2026-12-22T15:30:00-06:00", title: "Client call", detail: "", link: "https://calendar.google.com/calendar/event?eid=c" }, { time: "7:30 AM", start: "2026-12-23T07:30:00-06:00", title: "Bay check", detail: "", link: "https://calendar.google.com/calendar/event?eid=d" }],
+const areas = [["class", "Class", 5], ["guide", "Guiding", 2], ["rent", "Rentals", 4], ["sim", "Golf sim", 3], ["consult", "AI work", 5], ["home", "Home", 3]].map(([id, name, want], order) => ({ id, name, want, order, u: 1 }));
+const BOARDS = {
+  // what the owner most likely has on a normal day: a couple of to-dos and little else
+  likely: () => ({ v: 1, gone: {}, lines: {}, items: [{ id: "a", text: "Grade the Unit 4 quizzes", area: "class", day: day(0), top: true, t: T, u: 1 }, { id: "b", text: "Order tip-ups", area: "guide", day: day(0), t: T, u: 1 }], blocks: [], goals: [], counters: [], areas, moves: [], ice: [], notes: [] }),
+  full: () => ({
+    v: 1, gone: {}, lines: { [day(-1)]: { text: "Two houses ready before lunch.", u: 1 }, [day(-2)]: { text: "Said no to one thing. Felt good.", u: 1 } },
+    items: [{ id: "a", text: "Grade the Unit 4 quizzes", area: "class", day: day(0), top: true, t: T, u: 1 }, { id: "b", text: "Send the audit proposal", area: "consult", day: day(0), top: true, t: T, u: 1 }, { id: "c", text: "Charge the auger batteries", area: "rent", day: day(0), top: true, done: T - H, t: T, u: 1 },
+      { id: "d", text: "Order tip-ups", area: "guide", day: day(0), t: T, u: 1 }, { id: "e", text: "Check the bay 2 projector", area: "sim", day: day(-1), t: T, u: 1 }, { id: "f", text: "Learn one slide lick", area: "home", day: null, t: T, u: 1 }],
+    blocks: [{ id: "p1", title: "Gym", day: day(-1), start: "06:00", end: "06:45", area: "home", rep: [1, 2, 4], doneOn: [day(0)], u: 1 }, { id: "p2", title: "Write the bell ringer", day: day(0), start: "12:15", end: "12:45", area: "class", u: 1 }, { id: "p3", title: "Swap augers", day: day(2), start: "07:00", end: "09:00", area: "rent", u: 1 }],
+    goals: [{ id: "g1", name: "Three steady consulting clients", why: "Work that uses what I am best at.", area: "consult", next: "Text one past client a thank you", steps: Array.from({ length: 9 }, (_, i) => ({ t: T - i * 1.4 * D, text: `Step ${9 - i}` })).reverse(), u: 1 },
+      { id: "g2", name: "Play a full set again", why: "", area: "home", next: "Tune the guitar and leave it out", steps: [{ t: T - 3 * D, text: "New strings" }], u: 1 }],
+    counters: [{ id: "water", name: "Water", unit: "glasses", target: 8, step: 1, log: { [day(0)]: { n: 3, u: 1 } }, order: 0, u: 1 }, { id: "reach", name: "People contacted", unit: "today", target: 2, step: 1, log: { [day(0)]: { n: 2, u: 1 } }, order: 1, u: 1 }, { id: "move", name: "Movement", unit: "min", target: 30, step: 10, log: { [day(0)]: { n: 20, u: 1 } }, order: 2, u: 1 }],
+    areas, moves: Object.entries({ class: 4, guide: 1, rent: 5, sim: 2, consult: 1, home: 3 }).flatMap(([area, n]) => Array.from({ length: n }, (_, i) => ({ id: area + i, t: T - i * D * 0.9 - H, area, text: "done", u: 1 }))),
+    ice: [{ id: "i", lake: "North landing", inches: 7.5, clear: true, t: T - D, u: 1 }], notes: [{ id: "n", text: "Heater two needs a new hose", t: T - D, u: 1 }],
+  }),
 };
-const weather = { place: "Detroit Lakes, MN", source: "National Weather Service", fetchedAt: NOW.toISOString(), updatedAt: NOW.toISOString(), alertsChecked: true, alerts: [], periods: [{ name: "Today", day: true, temp: 14, unit: "F", wind: "NW 10 to 15 mph", pop: 10, short: "Mostly sunny", detail: "Mostly sunny, with a high near 14. Northwest wind 10 to 15 mph." }], hours: [{ at: NOW.toISOString(), temp: 9, wind: "NW 13 mph", pop: 5, short: "Mostly sunny" }] };
-const ANSWER = "Yes, **8 inches of new, clear ice** is enough for a side-by-side by the Minnesota DNR guide.\n\n- **On foot:** 4 inches\n- **Snowmobile or small ATV:** 5 to 7 inches\n- **Side-by-side:** 7 to 8 inches\n\n## Before you drive out\n1. Drill a hole every 150 feet.\n2. Count white ice as half.\n\n| Load | Clear ice | White ice |\n| --- | --- | --- |\n| Walking | 4 in | 8 in |\n| Side-by-side | 7 to 8 in | 14 to 16 in |\n\n[DNR ice guide](https://www.dnr.state.mn.us/safety/ice/travel.html)";
+const events = [{ time: "8:00 AM", start: "2026-12-22T08:00:00-06:00", title: "Staff meeting", detail: "Library", link: "https://calendar.google.com/calendar/event?eid=a" }, { time: "1:00 PM", start: "2026-12-22T13:00:00-06:00", title: "Ice house turnover", detail: "House 3", link: "https://calendar.google.com/calendar/event?eid=b" }, { time: "3:30 PM", start: "2026-12-22T15:30:00-06:00", title: "Client call", detail: "", link: "https://calendar.google.com/calendar/event?eid=c" }];
+const FEEDS = {
+  likely: { voicemails: [], events, emails: [{ from: "Northwoods Outfitters <deals@northwoods.example>", time: "7:05 AM", subject: "40% off augers this weekend only", id: "18f0a1b2c3d4e5f7" }, { from: "Dana Whitfield <dana.whitfield@mail.example>", time: "9:31 AM", subject: "Can we move Thursday to 4?", id: "18f0a1b2c3d4e5f6" }, { from: "no-reply@parcels.example", time: "6:40 AM", subject: "Your order has shipped", id: "18f0a1b2c3d4e5f8" }] },
+  full: { events, voicemails: [{ from: "(218) 555-0142", line: "Pontoon", time: "9:52 AM", note: "", vm: "Hi, we have an ice house Saturday for four people. Could we get in an hour early to set up? Thanks." }, { from: "(701) 555-0177", line: "Fishing", time: "8:20 AM", note: "Missed, no voicemail left.", vm: "" }],
+    emails: [{ from: "Sam Rivera <sam@riverabuilders.example>", time: "9:31 AM", subject: "Can we move the Thursday call to Friday?", id: "18f0a1b2c3d4e5f6" }, { from: "Sample Supply Co <orders@samplesupply.example>", time: "7:05 AM", subject: "Your auger blades shipped", id: "18f0a1b2c3d4e5f7" }] },
+};
+const weather = { place: "Detroit Lakes, MN", source: "National Weather Service", fetchedAt: NOW.toISOString(), updatedAt: NOW.toISOString(), alertsChecked: true, alerts: [], periods: [{ name: "Today", day: true, temp: 14, unit: "F", wind: "NW 10 to 15 mph", pop: 10, short: "Mostly sunny", detail: "Mostly sunny, with a high near 14. Northwest wind 10 to 15 mph." }], hours: [{ at: NOW.toISOString(), temp: 9, wind: "NW 12 mph", pop: 5, short: "Sunny" }] };
+const ANSWER = "Yes, **8 inches of new, clear ice** is enough for a side-by-side by the Minnesota DNR guide.\n\n- **On foot:** 4 inches\n- **Snowmobile or small ATV:** 5 to 7 inches\n- **Side-by-side:** 7 to 8 inches\n\n## Before you drive out\n1. Drill a hole every 150 feet.\n2. Count white ice as half.\n\n| Load | Clear ice | White ice |\n| --- | --- | --- |\n| Walking | 4 in | 8 in |\n| Side-by-side | 7 to 8 in | 14 to 16 in |";
 
-async function open(options, { skin, seed = true, api = true, settings = {}, hash = "" } = {}) {
-  const context = await browser.newContext({ ...options, serviceWorkers: "block", timezoneId: "America/Chicago", locale: "en-US" }), page = await context.newPage(), errors = [], asked = [];
+async function open(sz, { place = PLACES[0], board = "likely", api = true, settings = {}, gl = true, reduce = false, freeze = true, clock = true } = {}) {
+  const context = await browser.newContext({ viewport: { width: sz.width, height: sz.height }, ...(sz.phone ? { deviceScaleFactor: 2, isMobile: true, hasTouch: true } : sz.dsf ? { deviceScaleFactor: sz.dsf } : {}), serviceWorkers: "block", timezoneId: "America/Chicago", locale: "en-US", reducedMotion: reduce ? "reduce" : "no-preference" });
+  const page = await context.newPage(), errors = [], asked = [], hold = { wait: null, fail: false };
   page.on("pageerror", (e) => errors.push(e.message));
-  page.on("console", (m) => { if (m.type() === "error" && !/fonts\.g|Failed to load resource/.test(m.text())) errors.push(m.text()); });
-  await page.clock.install({ time: NOW });
-  await page.addInitScript(({ b, s, api }) => {
+  page.on("console", (m) => { if (m.type() === "error" && !/fonts\.g|Failed to load resource|GroupMarkerNotSet|GPU stall/.test(m.text())) errors.push(m.text()); });
+  // A fixed time for every page but the pacing one. The fake clock also fakes animation frames, so nothing about speed is measured under it.
+  if (clock) await page.clock.install({ time: NOW });
+  await page.addInitScript(({ b, s, api, place, gl, test }) => {
     if (api) window.__EMBER_AUTOSYNC_TEST = true;
+    window.__EMBER_STAGE_TEST = test; window.__EMBER_PLACE = place;
+    if (!gl) { const real = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (kind, ...rest) { return /webgl/.test(kind) ? null : real.call(this, kind, ...rest); }; }
     if (!sessionStorage.seeded) { sessionStorage.seeded = 1; if (b) localStorage.setItem("ember2-board", JSON.stringify(b)); localStorage.setItem("ember2-settings", JSON.stringify(s)); }
-  }, { b: seed ? board() : null, s: { ...(skin ? { skin } : {}), ...settings }, api });
+  }, { b: BOARDS[board] ? BOARDS[board]() : null, s: settings, api, place: settings.skin ? null : place, gl, test: { freeze, scale: sz.phone ? 2 : 1 } });
   await page.route("**/api/**", async (route) => {
     const url = new URL(route.request().url()).pathname, json = (body, status = 200) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
     if (!api) return json({ error: "off" }, 503);
@@ -53,145 +78,451 @@ async function open(options, { skin, seed = true, api = true, settings = {}, has
     if (url.endsWith("/board")) return json({ error: "not_configured" }, 503);
     if (url.endsWith("/messages")) {
       const body = route.request().postDataJSON(), q = JSON.stringify(body.messages.at(-1).content); asked.push(body);
+      const feeds = FEEDS[board] || FEEDS.likely;
       const say = (text, servers = []) => json({ id: "m", model: body.model, stop_reason: "end_turn", content: [...servers.flatMap((s) => [{ type: "mcp_tool_use", id: s, name: "read", server_name: s, input: {} }, { type: "mcp_tool_result", tool_use_id: s, is_error: false, content: [] }]), { type: "text", text }] });
       if (/ONLY valid JSON/.test(q)) return say(JSON.stringify(feeds), ["quo", "gmail", "calendar"]);
       if (/ONLY JSON/.test(q)) return say(JSON.stringify({ events: feeds.events.map((e) => ({ ...e, end: e.start.replace(/T(\d\d)/, (_, h) => `T${String(+h + 1).padStart(2, "0")}`) })) }), ["calendar"]);
-      if (/reply text message|reply email/.test(q)) return say("Hi! An hour early works if the house is turned over by then. I will text you Saturday morning to confirm.");
+      if (/reply text message|reply email/.test(q)) return say("Hi Dana,\nThursday at 4 works. See you then.");
       if (/smaller first piece/.test(q)) return say("Find one past client’s number");
-      if (/next 5 small steps/.test(q)) return say("List three past clients\nText one of them\nWrite one result in two lines\nAsk for one introduction\nBook one call");
+      if (hold.fail) return json({ error: { type: "overloaded_error", message: "Overloaded" } }, 529);
+      if (hold.wait) await hold.wait;
       return say(ANSWER);
     }
     return json({});
   });
-  await page.goto(app.url + hash);
-  return { page, context, errors, asked };
+  await page.goto(app.url);
+  await page.waitForSelector(".e2-stage");
+  return { page, context, errors, asked, hold, sz };
 }
-const settle = (page) => page.evaluate(() => document.fonts.ready.then(() => Promise.all([...document.images].map((i) => i.decode?.().catch(() => {}))))).then(() => page.waitForTimeout(350));
-const fits = (page) => page.evaluate(() => {
-  const w = innerWidth, wide = document.documentElement.scrollWidth - w, out = [], tiny = [], small = [];
-  for (const el of document.querySelectorAll(".e2 *")) {
-    const r = el.getBoundingClientRect(), cs = getComputedStyle(el); if (!r.width || !r.height || cs.visibility === "hidden" || el.closest("svg,.e2-sr,.e2-backdrop,.foreground-voice[hidden],.e2-asks,.chat-table,.e2-skip,.e2-toast")) continue;
-    if (r.right > w + 1.5 || r.left < -1.5) out.push(el.className || el.tagName);
-    if ([...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && parseFloat(cs.fontSize) < 11.4) tiny.push(`${el.className || el.tagName} ${cs.fontSize}`);
-    if (el.matches("button,a,select,input:not([type=checkbox]):not([type=file])") && Math.min(r.height, 99) < 28 && !el.matches(".e2-link,.chat-text a,.e2-sources a,.e2-pick select")) small.push(`${el.className || el.tagName} ${Math.round(r.height)}`);
-  }
-  return { wide, out: [...new Set(out)].slice(0, 6), tiny: [...new Set(tiny)].slice(0, 6), small: [...new Set(small)].slice(0, 6) };
-});
-const shot = async (page, name, fullPage = false) => { if (!SHOTS) return; mkdirSync(SHOTS, { recursive: true }); await settle(page); await page.screenshot({ path: `${SHOTS}/${name}.jpg`, type: "jpeg", quality: 74, fullPage }); };
-const nav = (page, name) => page.locator(".e2-bar button:visible, .e2-tabs button:visible").filter({ hasText: new RegExp(`^${name}$`) }).first().click();
+// Every picture on the page is waited for. One that loads lazily and lies out of view (the lower places in the picker, once there are
+// three or more, on a phone) would never come and the wait would never end: so it is asked for first, and no picture is waited on for ever.
+const fonts = (page) => page.evaluate(() => document.fonts.ready.then(() => Promise.all([...document.images].map((i) => { if (i.loading === "lazy") i.loading = "eager"; return Promise.race([Promise.resolve(i.decode?.()).catch(() => {}), new Promise((r) => setTimeout(r, 10000))]); }))));
+// the engine is frozen in these pages: it moves and draws only when asked, so a picture is of a finished frame
+const live = async (page) => { await page.waitForFunction(() => window.__emberStage || window.__emberStageError || document.querySelector('.e2-stage[data-stage="none"]'), null, { timeout: 60000 }); return page.evaluate(() => (window.__emberStage ? "live" : window.__emberStageError || "none")); };
+const paint = (page, settle = 1.5) => page.evaluate((s) => (window.__emberStage ? window.__emberStage.renderOnce({ settle: s }) : null), settle);
+const calm = (page) => page.waitForTimeout(220);
+const shot = async (page, name, settle = 1.5) => { if (!SHOTS) return; mkdirSync(SHOTS, { recursive: true }); await fonts(page); await calm(page); await paint(page, settle); await page.screenshot({ path: `${SHOTS}/${name}.jpg`, type: "jpeg", quality: 84, timeout: 45000 }); };
+const force = async (page, phase, phrase) => { await page.evaluate(([p, words]) => { window.__emberPhase?.(p); if (words) window.__emberStage?.signal("phrase", words); }, [phase, phrase || ""]); await calm(page); };
 
-// Each part runs in its own page and reports for itself, so one failure never hides the rest.
-const part = async (name, run) => { try { await run(); } catch (error) { check(`${name} ran to the end`, false, error.message.split("\n").slice(0, 7).join(" / ")); if (SHOTS && last.page) await shot(last.page, `stuck-${name.replace(/\W+/g, "-")}`).catch(() => {}); } };
-const last = {};
-try {
-  /* ---------- using it ---------- */
-  await part("using it", async () => {
-    const { page, context, errors, asked } = await open(PHONE, { skin: "foundry" }); last.page = page; page.setDefaultTimeout(12000);
-    await page.getByText("Could we get in an hour early").waitFor();
-    check("calls and email load by themselves", await page.locator(".e2-need").count() === 4);
-    check("the day mixes his plans with Google Calendar in order", (await page.locator(".e2-course").first().innerText()).replace(/\s+/g, " ").search(/Gym.*Staff meeting.*Write the bell ringer.*Ice house turnover.*Client call/) >= 0);
-    check("the top line is the next thing", /Write the bell ringer/.test(await page.locator(".e2-now").innerText()));
-    const box = page.getByLabel("Everything on your mind, one thing per line");
-    await box.fill("call the bank tomorrow at 10\nbuy hand warmers\nmaybe repaint the sign");
-    check("the brain dump previews how it will sort", /Tomorrow 10 AM/.test(await page.locator(".e2-sorted").innerText()));
-    await page.getByRole("button", { name: "Sort all 3" }).click();
-    check("sorting empties the box and says what it did", await box.inputValue() === "" && /Sorted 3/.test(await page.locator(".e2-toast").innerText()));
-    await page.reload(); await page.waitForSelector(".e2-hero");
-    check("the board survives a reload", /Buy hand warmers/.test(await page.locator('[data-block="list"]').innerText()));
-    check("the last sync shows while the new one loads", await page.locator(".e2-need").count() > 0);
-    await page.getByRole("checkbox", { name: "Done: Send the audit proposal" }).click();
-    check("ticking a to-do lights its channel", /2/.test(await page.locator('.e2-strip[data-area="consult"] output').innerText()));
-    await page.locator(".e2-toast button").click();
-    check("undo brings it back", await page.getByRole("checkbox", { name: "Done: Send the audit proposal" }).count() === 1);
-    await page.locator('[data-block="step"]').getByRole("button", { name: "Smaller" }).click();
-    await page.getByText("Find one past client’s number").first().waitFor();
-    await page.locator('[data-block="step"]').getByRole("button", { name: "Did it" }).click();
-    check("a small step counts toward the goal", await page.evaluate(() => JSON.parse(localStorage.getItem("ember2-board")).goals.reduce((n, g) => n + g.steps.length, 0)) === 11);
-    const need = page.locator(".e2-need").first(); await need.getByRole("button", { name: "Draft a reply" }).click();
-    await page.waitForFunction(() => /An hour early works/.test(document.querySelector(".e2-reply textarea")?.value || ""));
-    check("a reply is drafted in place and nothing is sent", !asked.some((b) => b.mcp_servers?.length && /reply text message/.test(JSON.stringify(b.messages))));
-    await need.getByRole("button", { name: "Clear" }).click();
-    check("clearing a call takes it off Today", await page.locator(".e2-need").count() === 3);
-    await page.locator('[data-block="kit"]').getByRole("button", { name: "Focus timer" }).click();
-    await page.getByRole("dialog").getByRole("button", { name: /^25/ }).click();
-    check("the focus timer shows on every room", /24:5|25:00/.test(await page.locator(".e2-timer").innerText()));
-    await nav(page, "Week"); check("the timer follows him", await page.locator(".e2-timer").count() === 1);
-    await page.getByLabel("Type a plan").fill("lunch with Sam Thursday noon"); await page.getByRole("button", { name: "Add", exact: true }).click();
-    check("a typed plan lands on its day", /Lunch with Sam/.test(await page.locator(".e2-day").nth(2).innerText()));
-    await page.getByRole("button", { name: /Load Google Calendar/ }).click(); await page.getByText("Google Calendar as of").waitFor();
-    check("the week loads from Google Calendar", /Bay check/.test(await page.locator(".e2-day").nth(1).innerText()));
-    await page.getByRole("button", { name: "Lunch with Sam" }).click();
-    const google = await page.getByRole("dialog").getByRole("link", { name: "Add to Google" }).getAttribute("href");
-    check("Add to Google opens a filled-in event", /dates=20261224T120000%2F20261224T130000/.test(google), google);
-    await page.keyboard.press("Escape"); check("Escape closes a sheet", await page.getByRole("dialog").count() === 0);
-    await nav(page, "Goals"); await page.getByLabel("New goal").fill("Run a spring ice-out event"); await page.getByRole("button", { name: "Add", exact: true }).click();
-    check("a goal can be added", await page.locator('[data-block="goal"]').count() === 3);
-    await page.locator('[data-block="goal"]').first().getByRole("button", { name: "Break it down" }).click(); await page.getByRole("button", { name: "Text one of them" }).click();
-    check("break it down sets the next step and keeps the rest", await page.evaluate(() => JSON.parse(localStorage.getItem("ember2-board")).items.some((x) => x.text === "Book one call" && x.day === null)));
-    await nav(page, "Ask"); await page.getByLabel("Ask Ember", { exact: true }).fill("Is 8 inches enough for a side-by-side?"); await page.locator(".e2-composer").getByRole("button", { name: "Ask", exact: true }).click();
-    await page.locator(".e2-answer table").waitFor();
-    check("an answer has its lead line, bullets, heading and table", await page.locator(".e2-answer h3").count() === 1 && await page.locator(".e2-answer li").count() === 5);
-    await page.getByLabel("Ask Ember", { exact: true }).fill("add salt the steps to my list"); await page.keyboard.press("Enter"); await page.getByText("Answered on this device").waitFor();
-    check("a command is answered without the model", /Added: Salt the steps/.test(await page.locator(".e2-thread").innerText()));
-    await page.getByRole("button", { name: "New chat" }).click(); await page.getByRole("button", { name: "Past chats" }).click();
-    await page.getByRole("dialog").getByRole("button", { name: /Is 8 inches enough/ }).first().click();
-    check("a past chat opens again", await page.locator(".e2-answer table").count() === 1);
-    await page.getByRole("button", { name: "Change the look" }).click(); await page.getByRole("radio", { name: /Lake Chart/ }).click();
-    check("a look applies at once", await page.locator('.e2[data-skin="chart"]').count() === 1);
-    check("the original Ember is in the picker", await page.getByRole("link", { name: /Original Ember 1.0/ }).getAttribute("href") === "/classic/");
-    await page.keyboard.press("Escape"); await page.reload(); await page.waitForSelector(".e2");
-    check("the look survives a reload", await page.locator('.e2[data-skin="chart"]').count() === 1);
-    await page.getByRole("button", { name: /Workshop/ }).click(); await page.getByRole("button", { name: /^Console/ }).click(); await page.waitForSelector(".main-grid");
-    check("the console is still whole", await page.locator(".reactor-stage, .scope-bezel").count() > 0 && await page.locator(".console-dock").count() === 1);
-    await page.getByRole("button", { name: "TODAY", exact: true }).click(); check("and leads back to Today", await page.locator(".e2-hero").count() === 1);
-    check("no page errors while using it", errors.length === 0, errors.join(" | "));
-    await context.close();
+/* Her face: where the scene draws it, worked out from the page's own box for her. It must be whole on the screen,
+   under nothing, and a tap on it must reach her. */
+const face = async (page, place) => {
+  const { box, shape, w, h, covers } = await page.evaluate(() => {
+    const root = document.querySelector(".e2-stage"), el = root.querySelector(".e2-ember-box"); let x = 0, y = 0, n = el;
+    while (n && n !== root) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }
+    const covers = [...root.querySelectorAll('.e2-drawer[data-stage-open="1"]'), ...(root.dataset.tall === "true" ? [root.querySelector(".e2-win")] : [])].map((c) => { const r = c.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; });
+    return { box: { x, y, w: el.offsetWidth, h: el.offsetHeight }, shape: root.dataset.shape, w: innerWidth, h: innerHeight, covers };
   });
-  await Promise.all([
-  /* ---------- what he sees the first time ---------- */
-  part("first open", async () => {
-    const { page, context, errors } = await open(PHONE, { seed: false, api: false });
-    await page.waitForSelector(".e2-hero");
-    check("Ember opens on Today in the Foundry look", await page.locator('.e2[data-skin="foundry"][data-room="today"]').count() === 1);
-    const text = await page.locator(".e2-main").innerText();
-    check("starter goals say they are examples", /example/i.test(text));
-    check("nothing from the console's sample feed is shown", !/Fair Hills|3-day pontoon|SAMPLE/i.test(text));
-    check("unloaded feeds say so", /not loaded/i.test(text), text.slice(0, 200));
-    check("no errors with every service down", errors.length === 0, errors.join(" | "));
-    await context.close();
-  }),
-  /* ---------- voice from any room ---------- */
-  part("voice", async () => {
-    const { page, context, errors } = await open(PHONE, { skin: "night" });
-    await page.addInitScript(() => { window.webkitSpeechRecognition = window.SpeechRecognition = class { start() { setTimeout(() => this.onstart?.(), 5); } stop() { setTimeout(() => this.onend?.(), 5); } abort() { this.stop(); } }; });
-    await page.reload(); await page.waitForSelector(".e2-hero");
-    check("the voice panel exists once", await page.locator(".foreground-voice").count() === 1 && await page.locator("audio").count() === 1);
-    await page.evaluate(() => { document.querySelector("audio").dataset.same = "yes"; });
-    await page.locator(".e2-hero .e2-orb").click(); await page.waitForSelector('.e2[data-talking="true"]');
-    check("the orb starts a conversation", await page.locator(".foreground-voice:not([hidden])").count() === 1);
-    await nav(page, "Goals"); check("the same player moves with him between rooms", await page.locator('audio[data-same="yes"]').count() === 1 && await page.locator(".foreground-voice:not([hidden])").count() === 1);
-    check("voice controls stay on screen", await page.locator(".foreground-voice").evaluate((el) => { const r = el.getBoundingClientRect(); return r.top > 0 && r.bottom <= innerHeight; }));
-    await shot(page, "night-phone-voice");
-    check("no page errors in voice", errors.length === 0, errors.join(" | "));
-    await context.close();
-  })]);
-  /* ---------- every look, both sizes ---------- */
-  for (const [size, options] of [["phone", PHONE], ["desktop", DESK]]) await Promise.all(SKINS.map((skin) => part(`${skin} ${size}`, async () => {
-    const { page, context, errors } = await open(options, { skin }); page.setDefaultTimeout(9000);
-    await page.getByText("Could we get in an hour early").first().waitFor(); await settle(page);
-    const seen = async (room) => { const f = await fits(page); check(`${skin} ${size} ${room}: nothing runs off the side`, f.wide <= 1 && !f.out.length, JSON.stringify([f.wide, f.out])); check(`${skin} ${size} ${room}: text and targets are big enough`, !f.tiny.length && !f.small.length, JSON.stringify([f.tiny, f.small])); };
-    await seen("today"); await shot(page, `${skin}-${size}-today`); await shot(page, `${skin}-${size}-today-full`, true);
-    for (const room of ["Week", "Goals", "Ask"]) {
-      await nav(page, room);
-      if (room === "Ask") { await page.getByLabel("Ask Ember", { exact: true }).fill("Is 8 inches enough for a side-by-side?"); await page.keyboard.press("Enter"); await page.locator(".e2-answer table").waitFor(); }
-      await seen(room.toLowerCase()); await shot(page, `${skin}-${size}-${room.toLowerCase()}`);
+  const sc = SCENES[place], r = sc.heroRect(box, shape, { w, h }), f = sc.face, q = [r[0] + f[0] * r[2], r[1] + f[1] * r[3], r[0] + (f[0] + f[2]) * r[2], r[1] + (f[1] + f[3]) * r[3]];
+  const hit = await page.evaluate(([x, y]) => Boolean(document.elementFromPoint(x, y)?.closest(".e2-orb.e2-ember")), [(q[0] + q[2]) / 2, (q[1] + q[3]) / 2]);
+  return { rect: q.map(Math.round), size: [Math.round(q[2] - q[0]), Math.round(q[3] - q[1])], hero: [Math.round(r[2]), Math.round(r[3])], share: Math.round((q[3] - q[1]) / h * 100),
+    inView: q[0] >= -2 && q[1] >= -2 && q[2] <= w + 2 && q[3] <= h + 2, covered: covers.some((c) => q[0] < c[2] - 2 && q[2] > c[0] + 2 && q[1] < c[3] - 2 && q[3] > c[1] + 2), hit };
+};
+/* Words of the page that lie under the open drawer or the big window and can still be seen. There must be none,
+   because the stage draws that glass below the page's words. */
+const bleed = (page) => page.evaluate(() => {
+  const root = document.querySelector(".e2-stage"), covers = [...root.querySelectorAll('.e2-drawer[data-stage-open="1"]'), ...(root.dataset.tall === "true" ? [root.querySelector(".e2-win")] : [])], out = [];
+  for (const c of covers) {
+    const o = c.getBoundingClientRect(), walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      const el = n.parentElement; if (!n.textContent.trim() || c.contains(el) || el.closest(".e2-sr,.e2-skip,.e2-toast,.e2-veil,script,style,option")) continue;
+      const g = document.createRange(); g.selectNodeContents(n); const r = g.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2 || !(r.left < o.right - 3 && r.right > o.left + 3 && r.top < o.bottom - 3 && r.bottom > o.top + 3)) continue;
+      let seen = getComputedStyle(el).visibility !== "hidden";
+      for (let k = el; seen && k && k !== root; k = k.parentElement) { const cs = getComputedStyle(k); if (cs.display === "none" || parseFloat(cs.opacity) < 0.05) seen = false; }
+      for (let k = el.parentElement; seen && k && k !== root; k = k.parentElement) { if (getComputedStyle(k).overflowY !== "visible") { const b = k.getBoundingClientRect(); if (r.bottom <= b.top + 1 || r.top >= b.bottom - 1 || r.right <= b.left + 1 || r.left >= b.right - 1) seen = false; } }
+      if (seen) out.push(`${el.className || el.tagName} "${n.textContent.trim().slice(0, 22)}"`);
     }
-    await page.getByRole("button", { name: "Change the look" }).click(); await seen("picker"); if (skin === SKINS[0] || size === "phone") await shot(page, `${skin}-${size}-picker`); await page.keyboard.press("Escape");
-    if (skin === "foundry" || skin === "chart") { await page.getByRole("button", { name: "Settings", exact: true }).click(); await seen("settings"); await shot(page, `${skin}-${size}-settings`); await page.keyboard.press("Escape"); await nav(page, "Today"); for (const t of ["Reply helper", "Class kit", "Ice check", "Focus timer"]) { await page.locator('[data-block="kit"]').getByRole("button", { name: t }).click(); await seen(t); if (size === "phone") await shot(page, `${skin}-${size}-${t.toLowerCase().replace(" ", "-")}`); await page.keyboard.press("Escape"); } }
-    check(`${skin} ${size}: no page errors`, errors.length === 0, errors.join(" | "));
-    await context.close();
-  })));
-} catch (error) { check("the run finished", false, error.message.split("\n").slice(0, 6).join(" / ")); }
-finally { await browser.close(); await app.close(); }
-console.log(`\n${count - failures.length}/${count} checks passed`);
-if (failures.length) { console.log("FAILED:\n- " + failures.join("\n- ")); process.exitCode = 1; }
+  }
+  return [...new Set(out)].slice(0, 6);
+});
+/* The three readings that are not whole on the screen and in sight. */
+const lost = (page) => page.evaluate(() => [".r-next", ".r-needs", ".r-step"].filter((sel) => { const el = document.querySelector(sel), r = el.getBoundingClientRect(), cs = getComputedStyle(el); return cs.visibility === "hidden" || cs.display === "none" || r.width < 40 || r.top < -2 || r.left < -2 || r.bottom > innerHeight + 2 || r.right > innerWidth + 2; }));
+
+/* ----- measuring the picture: a second page decodes screenshots so nothing has to be installed ----- */
+const probe = await (await browser.newContext()).newPage();
+const load = (buf) => probe.evaluate(async (b64) => { const img = new Image(); img.src = "data:image/png;base64," + b64; await img.decode(); const c = document.createElement("canvas"); c.width = img.width; c.height = img.height; const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(img, 0, 0); window.pic = g.getImageData(0, 0, c.width, c.height); window.old = window.old || {}; return [c.width, c.height]; }, buf.toString("base64"));
+const lum = (rects, k) => probe.evaluate(([rects, k]) => rects.map(([x, y, w, h]) => {
+  const p = window.pic, L = [], lin = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+  for (let j = Math.max(0, Math.floor(y * k)); j < Math.min(p.height, Math.ceil((y + h) * k)); j++) for (let i = Math.max(0, Math.floor(x * k)); i < Math.min(p.width, Math.ceil((x + w) * k)); i++) { const o = (j * p.width + i) * 4; L.push(0.2126 * lin(p.data[o]) + 0.7152 * lin(p.data[o + 1]) + 0.0722 * lin(p.data[o + 2])); }
+  L.sort((a, b) => a - b); const at = (q) => L[Math.min(L.length - 1, Math.floor(q * L.length))] ?? 0;
+  return { lo: at(0.1), mid: at(0.5), hi: at(0.9), n: L.length };      // a tenth may be a spark crossing or the rim of the piece; the rest is what the word is read against
+}), [rects, k]);
+const keep = (name) => probe.evaluate((n) => { window.old[n] = window.pic; }, name);
+const differ = (a, b, [x, y, w, h], k) => probe.evaluate(([a, b, x, y, w, h, k]) => { const A = window.old[a], B = window.old[b]; let sum = 0, n = 0; h += Math.min(0, y); w += Math.min(0, x); x = Math.max(0, x); y = Math.max(0, y); for (let j = Math.floor(y * k); j < Math.min(A.height, (y + h) * k); j += 2) for (let i = Math.floor(x * k); i < Math.min(A.width, (x + w) * k); i += 2) { const o = (j * A.width + i) * 4; sum += Math.abs(A.data[o] - B.data[o]) + Math.abs(A.data[o + 1] - B.data[o + 1]) + Math.abs(A.data[o + 2] - B.data[o + 2]); n += 3; } return sum / Math.max(1, n); }, [a, b, x, y, w, h, k]);
+/* Contrast of real words against what is really behind them: the words are hidden for one screenshot, and each
+   word's colour is compared with the brightest (or darkest) tenth of the pixels under its letters. */
+async function contrast(page, sz, selectors) {
+  const once = await measure(page, sz, selectors); if (!once.some((w) => w.ratio < 4.5)) return once;
+  // On a starved machine a picture can be taken a moment before the words are hidden. A real fault shows twice, so a low one is measured again.
+  await page.waitForTimeout(600); const twice = await measure(page, sz, selectors);
+  return twice.map((w, i) => (once[i] && once[i].sel === w.sel && once[i].text === w.text && once[i].ratio > w.ratio ? once[i] : w));
+}
+async function measure(page, sz, selectors) {
+  const words = await page.evaluate((sels) => {
+    const out = [], rgb = (s) => (s.match(/[\d.]+/g) || []).map(Number);
+    for (const sel of sels) for (const el of document.querySelectorAll(sel)) {
+      const node = [...el.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim()) || (el.matches("textarea,select,input") ? el : null); if (!node) continue;
+      let r = node.nodeType === 3 ? (() => { const g = document.createRange(); g.selectNodeContents(node); return g.getBoundingClientRect(); })() : (() => { const b = el.getBoundingClientRect(), fs = parseFloat(getComputedStyle(el).fontSize), pl = parseFloat(getComputedStyle(el).paddingLeft), pt = el.matches("textarea") ? parseFloat(getComputedStyle(el).paddingTop) : (b.height - fs * 1.2) / 2; return new DOMRect(b.left + pl, b.top + pt, Math.min(b.width - pl * 2, fs * 9), fs * 1.2); })();
+      const cs = getComputedStyle(el); if (r.width < 4 || r.height < 4 || cs.visibility === "hidden" || r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) continue;
+      // what can be seen of it: a word that runs on under an ellipsis, or out of a scroller, is measured only where it shows
+      let [x0, y0, x1, y1] = [r.left, r.top, r.right, r.bottom];
+      for (let n = el; n && n !== document.documentElement; n = n.parentElement) { const o = getComputedStyle(n); if (o.overflowX !== "visible" || o.overflowY !== "visible") { const b = n.getBoundingClientRect(); x0 = Math.max(x0, b.left); y0 = Math.max(y0, b.top); x1 = Math.min(x1, b.right); y1 = Math.min(y1, b.bottom); } }
+      if (x1 - x0 < 4 || y1 - y0 < r.height * 0.7) continue;
+      // the letters themselves: a line is taller than its letters
+      const trim = (y1 - y0) * 0.12; r = new DOMRect(x0, y0 + trim, x1 - x0, y1 - y0 - trim * 2);
+      let alpha = 1; for (let n = el; n && n.nodeType === 1; n = n.parentElement) alpha *= parseFloat(getComputedStyle(n).opacity);
+      const col = el.matches("textarea") && !el.value ? rgb(getComputedStyle(el, "::placeholder").color) : rgb(cs.color);
+      out.push({ sel, text: (el.matches("select") ? el.selectedOptions[0]?.textContent : el.value || el.textContent || "").trim().slice(0, 26), rect: [r.left, r.top, r.width, r.height], color: col, alpha: alpha * (col[3] ?? 1), size: parseFloat(cs.fontSize) });
+    }
+    return out;
+  }, selectors);
+  // The picture under the words must be a finished frame at every size. When the stage has just gone live its canvas is still
+  // fading in over the still (0.6 s), and a measurement taken in that fade reads the still through the glass: so the fade is
+  // switched off here, a frame is drawn, and the picture is taken only once the canvas is fully there.
+  const style = await page.addStyleTag({ content: "*,*::placeholder,*::before,*::after{color:transparent!important;text-shadow:none!important;caret-color:transparent!important;-webkit-text-fill-color:transparent!important}.e2-canvas,.e2-still,.e2-hero-still{transition:none!important}" });
+  await paint(page, 0);
+  await page.waitForFunction(() => { const st = document.querySelector(".e2-stage"); if (!st || st.dataset.live == null) return true; const c = st.querySelector(".e2-canvas"), k = st.querySelector(".e2-still"); return c && getComputedStyle(c).opacity === "1" && (!k || getComputedStyle(k).opacity === "0"); }, null, { timeout: 5000 }).catch(() => {});
+  await paint(page, 0); await load(await page.screenshot({ type: "png", timeout: 45000 })); await style.evaluate((n) => n.remove());
+  const k = sz.phone ? 2 : 1, under = await lum(words.map((w) => w.rect), k), lin = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+  return words.map((w, i) => {
+    const u = under[i], mid = Math.sqrt(u.mid) * 255, mix = (c) => c * w.alpha + mid * (1 - w.alpha), L = 0.2126 * lin(mix(w.color[0])) + 0.7152 * lin(mix(w.color[1])) + 0.0722 * lin(mix(w.color[2]));
+    return { ...w, ratio: L > u.mid ? (L + 0.05) / (u.hi + 0.05) : (u.lo + 0.05) / (L + 0.05) };
+  });
+}
+const WORDS = [".e2-read-top", ".e2-when", ".e2-read strong", ".e2-read small", ".e2-read small span", ".e2-odo span", ".e2-key span", ".e2-pin", ".e2-pin.pick select", ".e2-box", ".e2-send", ".e2-win .e2-try p", ".e2-win .e2-chip", ".e2-ember-say", ".e2-hint", ".e2-answer p", ".e2-answer li", ".e2-asked p", ".e2-drawer-head h2", ".e2-drawer-body h2", ".e2-drawer-body p", ".e2-drawer-body strong", ".e2-drawer-body small", ".e2-drawer-body .e2-btn"];
+
+/* What must be on the screen, whole, at rest. */
+const resting = (page) => page.evaluate(() => {
+  const w = innerWidth, h = innerHeight, see = (sel) => [...document.querySelectorAll(sel)].filter((el) => { const r = el.getBoundingClientRect(), cs = getComputedStyle(el); return r.width > 2 && r.height > 2 && cs.visibility !== "hidden" && cs.display !== "none"; });
+  const inside = (el) => { const r = el.getBoundingClientRect(); return r.left >= -1.5 && r.top >= -1.5 && r.right <= w + 1.5 && r.bottom <= h + 1.5; };
+  const onTop = (el) => { const r = el.getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return Boolean(hit && (el.contains(hit) || hit.contains(el))); };
+  const must = { ember: ".e2-orb.e2-ember", box: "#e2-box", send: ".e2-send", next: ".r-next", needs: ".r-needs", step: ".r-step", window: ".e2-win", model: '.e2-pin.pick select[aria-label="Model"]', effort: '.e2-pin.pick select[aria-label="Effort"]', deep: '[data-stage-id="chip-deep"]', past: '[data-stage-id="chip-past"]' };
+  const out = { scrollY: document.documentElement.scrollHeight - h, scrollX: document.documentElement.scrollWidth - w, missing: [], cut: [], covered: [], open: [], tiny: [], small: [], outside: [], overlap: [] };
+  for (const [name, sel] of Object.entries(must)) { const el = see(sel)[0]; if (!el) { out.missing.push(name); continue; } if (name === "ember") continue; if (!inside(el)) out.cut.push(name); else if (!onTop(el)) out.covered.push(name); }
+  out.keys = see(".e2-key").length; out.keysCut = see(".e2-key").filter((el) => !inside(el) || !onTop(el)).map((el) => el.className);
+  out.open = see("textarea, input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=hidden]), [contenteditable=true]").map((el) => el.id || el.getAttribute("aria-label") || el.className);
+  for (const el of see(".e2-stage *")) {
+    if (el.closest("svg,.e2-sr,.e2-skip,.e2-toast,.foreground-voice[hidden],.e2-console,.e2-post,.e2-still,canvas,[aria-hidden=true]:not(.e2-ember-say)")) continue;
+    const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+    if (r.right > w + 1.5 || r.left < -1.5 || r.bottom > h + 1.5 || r.top < -1.5) { if (!el.closest(".e2-thread,.e2-drawer-body,.e2-orb") && !el.matches(".e2-glass,.e2-ember-box,.e2-bezel")) out.outside.push(el.className || el.tagName); }
+    if ([...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && parseFloat(cs.fontSize) < 11.9) out.tiny.push(`${el.className || el.tagName} ${cs.fontSize}`);
+    if (matchMedia("(pointer:coarse)").matches && el.matches("button,a,select") && Math.min(r.height, r.width) < 40 && !el.closest(".chat-text,.e2-sources")) out.small.push(`${el.className || el.tagName} ${Math.round(r.width)}x${Math.round(r.height)}`);
+  }
+  const parts = [[".e2-win", "window"], [".e2-chest.a", "keys A"], [".e2-chest.b", "keys B"], [".e2-col.l", "readings L"], [".e2-col.r", "readings R"]].map(([sel, name]) => [see(sel)[0]?.getBoundingClientRect(), name]).filter(([r]) => r);
+  for (let i = 0; i < parts.length; i++) for (let j = i + 1; j < parts.length; j++) { const [a, an] = parts[i], [b, bn] = parts[j]; if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) out.overlap.push(`${an} over ${bn}`); }
+  const box = see("#e2-box")[0];
+  out.boxFont = box ? parseFloat(getComputedStyle(box).fontSize) : 0; out.boxWidth = box ? Math.round(box.getBoundingClientRect().width) : 0;
+  for (const k of ["tiny", "small", "outside"]) out[k] = [...new Set(out[k])].slice(0, 6);
+  return out;
+});
+
+const part = async (name, run) => { try { await run(); } catch (error) { check(`${name} ran to the end`, false, error.message.split("\n").slice(0, 6).join(" / ")); } };
+
+try {
+  for (const place of PLACES) {
+    /* ---------- the resting page at every size, with the board he most likely has ---------- */
+    for (const sz of SIZES) await part(`${place} at ${sz.name}`, async () => {
+      const t0 = Date.now(), { page, context, errors } = await open(sz, { place, board: "likely" }); page.setDefaultTimeout(15000);
+      const state = await live(page), ready = Date.now() - t0;
+      check(`${place} ${sz.name}: the stage draws`, state === "live", state);
+      await page.locator(".r-needs").filter({ hasText: "Dana" }).waitFor();
+      await paint(page, 2); await calm(page);
+      // how long this machine's software renderer needs for this place: a slow place makes every picture and the whole run slow
+      const took = []; for (let i = 0; i < 2; i++) { const t = Date.now(); await paint(page, 0); took.push(Date.now() - t); }
+      note(`${place} ${sz.name} speed here`, `the stage was ready ${ready} ms after the page was asked for, a frame took ${took.join(" and ")} ms, ${Math.round((Date.now() - began) / 1000)} s into the run`);
+      const stats = await page.evaluate(() => window.__emberStage?.stats());
+      check(`${place} ${sz.name}: no shader or draw errors`, Boolean(stats) && stats.errors.length === 0, JSON.stringify(stats?.errors));
+      const r = await resting(page);
+      check(`${place} ${sz.name}: the page does not scroll`, r.scrollY <= 0 && r.scrollX <= 0, `${r.scrollX}x${r.scrollY}`);
+      const fc = await face(page, place);
+      check(`${place} ${sz.name}: the text box, send, the three readings and the frame controls are all on screen`, !r.missing.length && !r.cut.length && !r.covered.length, JSON.stringify({ missing: r.missing, cut: r.cut, covered: r.covered }));
+      check(`${place} ${sz.name}: Ember's face is whole on the screen, under nothing, and a tap on it reaches her`, fc.inView && !fc.covered && fc.hit, JSON.stringify(fc));
+      check(`${place} ${sz.name}: the keys are on screen`, r.keys === (sz.phone ? 5 : 10) && !r.keysCut.length, `${r.keys} ${r.keysCut}`);
+      check(`${place} ${sz.name}: exactly one open text box`, r.open.length === 1 && r.open[0] === "e2-box", r.open.join(", "));
+      const told = (await page.locator(".e2-key-v").evaluateAll((els) => els.filter((el) => el.offsetWidth > 0).map((el) => el.innerText.replace(/\s+/g, ""))));
+      if (["engine", "throne"].includes(place) && (await page.locator(".e2-stage").getAttribute("data-shape")) === "wide") check(`${place} ${sz.name}: keys with something behind them show a figure, and none shows a zero`, told.length >= 2 && told.every((t) => /[1-9]/.test(t)), told.join(" "));
+      check(`${place} ${sz.name}: the box is wide and its text is 16px or more`, r.boxFont >= 16 && r.boxWidth >= (sz.phone ? Math.min(sz.width, 520) * 0.5 : 420), `${r.boxFont}px ${r.boxWidth}w`);
+      check(`${place} ${sz.name}: nothing pokes out of the window`, !r.outside.length, r.outside.join(", "));
+      check(`${place} ${sz.name}: the window, keys and readings do not sit on each other`, !r.overlap.length, r.overlap.join(", "));
+      check(`${place} ${sz.name}: no words under 12px`, !r.tiny.length, r.tiny.join(", "));
+      if (sz.phone) check(`${place} ${sz.name}: every target is at least 40px`, !r.small.length, r.small.join(", "));
+      note(`${place} ${sz.name} Ember`, `her picture ${fc.hero.join("x")} px, her face ${fc.size.join("x")} px (${fc.share}% of the height); draws ${stats?.draws}, canvas ${stats?.size?.join("x")}, 16-bit ${stats?.float}, tier ${stats?.tier}`);
+      const low = (await contrast(page, sz, WORDS)).filter((w) => w.ratio < 4.5);
+      check(`${place} ${sz.name}: words are 4.5:1 or better against what is behind them`, !low.length, low.slice(0, 5).map((w) => `${w.sel} "${w.text}" ${w.ratio.toFixed(2)}`).join(" | "));
+      if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); writeFileSync(`${SHOTS}/layout-${place}-${sz.name}.json`, JSON.stringify(await page.evaluate(() => window.__emberStage?.layout()))); }
+      await shot(page, `${place}-${sz.name}-1-rest`, 2);
+      check(`${place} ${sz.name}: no page errors`, errors.length === 0, errors.join(" | "));
+
+      if (MAIN.includes(sz.name)) {
+        const eb = await page.locator(".e2-ember-box").boundingBox(), k = sz.phone ? 2 : 1, area = [eb.x, eb.y, eb.width, eb.height];
+        // her states. Voice needs a microphone, so here the state is set by hand; "thinking" and "error" are also reached for real further down.
+        for (const [phase, words] of [["idle"], ["listening"], ["thinking"], ["speaking", "Your next thing is the ice house turnover at one, in two hours and twenty minutes."], ["error"]]) {
+          await force(page, phase, words); await paint(page, 2.4); await load(await page.screenshot({ type: "png", timeout: 45000 })); await keep(phase);
+          if (phase !== "idle") await shot(page, `${place}-${sz.name}-2-${phase}`, 0);
+        }
+        const names = ["idle", "listening", "thinking", "speaking", "error"], gaps = [];
+        for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) gaps.push([`${names[i]}/${names[j]}`, await differ(names[i], names[j], area, k)]);
+        check(`${place} ${sz.name}: each state of hers looks different from every other`, gaps.every(([, d]) => d > 2.2), gaps.map(([n, d]) => `${n} ${d.toFixed(1)}`).join(", "));
+        note(`${place} ${sz.name} state differences (mean of 255)`, gaps.map(([n, d]) => `${n} ${d.toFixed(1)}`).join(", "));
+        await force(page, null);
+        // three dimensions: the view turns with the pointer, and near things move more than far ones
+        if (!sz.phone) {
+          for (const [side, x] of [["left", 0.05], ["right", 0.95]]) { await page.mouse.move(sz.width * x, sz.height * 0.4); await paint(page, 2.6); await load(await page.screenshot({ type: "png", timeout: 45000 })); await keep(`look-${side}`); await shot(page, `${place}-${sz.name}-2-look-${side}`, 0); }
+          const turn = await differ("look-left", "look-right", area, k);
+          check(`${place} ${sz.name}: the view turns when the pointer crosses the screen`, turn > 3, turn.toFixed(1));
+          note(`${place} ${sz.name} pointer left against right, mean difference over her box (of 255)`, turn.toFixed(1));
+          await page.mouse.move(sz.width * 0.5, sz.height * 0.45); await paint(page, 2);
+        }
+        // a conversation in the window
+        await page.locator("#e2-box").fill("Is 8 inches enough for a side-by-side?"); await page.keyboard.press("Enter");
+        await page.locator(".e2-answer table").waitFor(); await calm(page);
+        check(`${place} ${sz.name}: a typed answer lands with its first line in view`, await page.evaluate(() => { const t = document.querySelector(".e2-thread").getBoundingClientRect(), p = document.querySelector(".e2-answer p").getBoundingClientRect(); return p.top >= t.top - 2 && p.top < t.bottom - 16; }));
+        const lowChat = (await contrast(page, sz, [".e2-answer p", ".e2-answer li", ".e2-asked p", ".e2-answer td", ".e2-answer h3"])).filter((w) => w.ratio < 4.5);
+        check(`${place} ${sz.name}: the answer is readable where it lands`, !lowChat.length, lowChat.slice(0, 4).map((w) => `${w.sel} "${w.text}" ${w.ratio.toFixed(2)}`).join(" | "));
+        const chat = await resting(page), fa = await face(page, place);
+        check(`${place} ${sz.name}: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page`, fa.inView && !fa.covered && !chat.cut.length && !chat.missing.length && chat.scrollY <= 0, JSON.stringify({ cut: chat.cut, missing: chat.missing, face: fa.rect }));
+        await shot(page, `${place}-${sz.name}-3-answer`);
+        // the big window: nothing shows through it, the readings stay, and there is still a way to talk
+        await page.getByRole("button", { name: "Bigger window" }).click(); await calm(page); await calm(page);
+        const through = await bleed(page), gone = await lost(page);
+        check(`${place} ${sz.name}: nothing of the page shows through the big window`, !through.length, through.join(" | "));
+        const talkWay = sz.phone ? (await face(page, place)).hit : await page.getByRole("button", { name: "Talk", exact: true }).count() === 1;      // on a phone she stays in view above the big window
+        check(`${place} ${sz.name}: with the big window open the three readings and a way to talk are still there`, !gone.length && talkWay && await page.locator("#e2-box").isVisible(), `${gone.join(", ")} talk ${talkWay}`);
+        await shot(page, `${place}-${sz.name}-3-answer-big`);
+        await page.getByRole("button", { name: "Smaller window" }).click(); await page.getByRole("button", { name: "New chat" }).click(); await calm(page);
+        // every drawer
+        for (const [id, label] of sz.phone ? [["day", "Day"], ["needs", "Needs"], ["todo", "To-do"], ["goals", "Goals"], ["more", "More"]] : [["day", "The day"], ["needs", "Needs you"], ["todo", "To-do"], ["goals", "Goals"], ["week", "Week"], ["mix", "Your mix"], ["counts", "Counts"], ["outside", "Outside"], ["kit", "Kit"], ["more", "More"]]) {
+          await page.locator(`.e2-key.k-${id}`).click(); await page.locator(`.e2-drawer[data-stage-open="1"][data-tool="${id}"]`).waitFor(); await calm(page);
+          const ok = await page.locator('.e2-drawer[data-stage-open="1"]').evaluate((el) => { const r = el.getBoundingClientRect(); return getComputedStyle(el).visibility !== "hidden" && r.left >= -3 && r.right <= innerWidth + 3 && r.top >= -3 && r.height > 200 && document.documentElement.scrollHeight <= innerHeight; });
+          check(`${place} ${sz.name}: the ${label} key opens its drawer on the page`, ok);
+          await calm(page);
+          const seep = await bleed(page), fd = await face(page, place), hid = await lost(page);
+          check(`${place} ${sz.name}: nothing of the page shows through the ${label} drawer`, !seep.length, seep.join(" | "));
+          check(`${place} ${sz.name}: with ${label} open, Ember's face and the three readings are still in view`, fd.inView && !fd.covered && fd.hit && !hid.length, JSON.stringify({ face: fd.rect, covered: fd.covered, hit: fd.hit, hid }));
+          if (!sz.phone) check(`${place} ${sz.name}: with ${label} open, the text box is still there to type in`, await page.locator("#e2-box").isVisible());
+          if (["day", "needs", "mix", "week", "more", "goals"].includes(id)) {
+            const lowD = (await contrast(page, sz, [".e2-drawer-head h2", ".e2-drawer-body h2", ".e2-drawer-body p", ".e2-drawer-body strong", ".e2-drawer-body small", ".e2-drawer-body .e2-btn", ".e2-drawer-body li", ".e2-drawer-body label"])).filter((w) => w.ratio < 4.5);
+            check(`${place} ${sz.name}: words in the ${label} drawer are readable`, !lowD.length, lowD.slice(0, 4).map((w) => `${w.sel} "${w.text}" ${w.ratio.toFixed(2)}`).join(" | "));
+            await shot(page, `${place}-${sz.name}-4-${id}`);
+          }
+          await page.keyboard.press("Escape"); await page.locator('.e2-drawer[data-stage-open="1"]').waitFor({ state: "detached" }).catch(() => {}); await calm(page);
+          check(`${place} ${sz.name}: Escape closes ${label}`, await page.locator('.e2-drawer[data-stage-open="1"]').count() === 0);
+        }
+        await page.locator(".e2-key.k-more").click(); await page.getByRole("button", { name: "Change the look" }).click(); await page.locator('.e2-drawer[data-tool="looks"][data-stage-open="1"]').waitFor(); await fonts(page); await calm(page);
+        check(`${place} ${sz.name}: the picker shows a real picture of each place that exists, and the original Ember`, await page.locator(".e2-skin img").evaluateAll((list, n) => list.length === n && list.every((i) => i.complete && i.naturalWidth > 100), BUILT.length) && await page.getByRole("link", { name: /Original Ember 1.0/ }).getAttribute("href") === "/classic/");
+        check(`${place} ${sz.name}: places that are not built stay out of the picker`, await page.locator(".e2-skin[data-pick]").count() === BUILT.length + 1);
+        await shot(page, `${place}-${sz.name}-4-places`);
+        await page.keyboard.press("Escape");
+      }
+      await context.close();
+    });
+
+    /* ---------- using it, on a computer, with a full board ---------- */
+    await part(`${place}: using it`, async () => {
+      const sz = size("1440x900"), { page, context, errors, asked, hold } = await open(sz, { place, board: "full" }); page.setDefaultTimeout(15000);
+      await live(page); await page.locator(".r-needs").filter({ hasText: "Sam" }).waitFor(); await paint(page, 1);
+      check(`${place}: the next thing and the time to it are read out`, /Write the bell ringer/.test(await page.locator(".r-next").innerText()) && /12:15 PM, in 1 hr 35 min|in 1 h/.test(await page.locator(".r-next").innerText()), await page.locator(".r-next").innerText());
+      check(`${place}: needs you counts people, not machines`, /^\s*NEEDS YOU\s*3/i.test((await page.locator(".r-needs").innerText()).replace(/\n/g, " ")) && /1 other set aside/.test(await page.locator(".r-needs").innerText()), await page.locator(".r-needs").innerText());
+      check(`${place}: the one small step is read out`, /Text one past client a thank you|Tune the guitar/.test(await page.locator(".r-step").innerText()), await page.locator(".r-step").innerText());
+      // typing
+      await page.mouse.click(700, 300 > sz.height ? 10 : 8); await page.keyboard.press("Escape");
+      await page.evaluate(() => document.activeElement?.blur()); await page.keyboard.press("/");
+      check(`${place}: "/" puts the cursor in the box`, await page.evaluate(() => document.activeElement?.id === "e2-box") && await page.locator("#e2-box").inputValue() === "");
+      await page.evaluate(() => document.activeElement?.blur()); await page.keyboard.type("Is 8 inches");
+      check(`${place}: just typing lands in the box`, await page.locator("#e2-box").inputValue() === "Is 8 inches", await page.locator("#e2-box").inputValue());
+      const h0 = (await page.locator("#e2-box").boundingBox()).height;
+      await page.keyboard.press("Shift+Enter"); await page.keyboard.type("enough for a side-by-side?"); await page.keyboard.press("Shift+Enter"); await page.keyboard.type("Asking for Saturday.");
+      const grown = (await page.locator("#e2-box").boundingBox()).height;
+      check(`${place}: Shift+Enter breaks the line and the box grows`, (await page.locator("#e2-box").inputValue()).split("\n").length === 3 && grown > h0 + 20 && asked.filter((b) => /side-by-side/.test(JSON.stringify(b.messages))).length === 0, `${h0} -> ${grown}`);
+      let release; hold.wait = new Promise((r) => { release = r; });
+      await page.keyboard.press("Enter");
+      await page.locator('.e2-stage[data-phase="thinking"]').waitFor();
+      check(`${place}: Enter sends, and she is thinking while the answer is on its way`, await page.locator(".e2-asked").count() === 1 && await page.locator("#e2-box").inputValue() === "");
+      check(`${place}: the plate under her says so`, /Thinking/i.test(await page.locator(".e2-ember-say").innerText()));
+      release(); hold.wait = null; await page.locator(".e2-answer table").waitFor();
+      check(`${place}: her answer appears in the same window, above the box`, await page.evaluate(() => { const t = document.querySelector(".e2-win .e2-thread"), a = t.querySelector(".e2-answer"), tr = t.getBoundingClientRect(), b = document.querySelector("#e2-box").getBoundingClientRect(), w = document.querySelector(".e2-win").getBoundingClientRect(); return Boolean(a) && tr.top >= w.top && tr.bottom <= b.top + 2 && tr.left >= w.left && tr.right <= w.right && tr.height > 100; }));
+      check(`${place}: an answer has its lead line, bullets, heading and table`, await page.locator(".e2-answer h3").count() === 1 && await page.locator(".e2-answer li").count() === 5);
+      check(`${place}: answer text is 16px or more`, await page.locator(".e2-answer p").first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize)) >= 16);
+      await page.getByRole("button", { name: "Larger text" }).click();
+      check(`${place}: the reading size changes from the frame`, await page.locator(".e2-answer p").first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize)) >= 20);
+      await page.locator("#e2-box").fill("add salt the steps to my list"); await page.keyboard.press("Enter"); await page.getByText("Answered on this device").waitFor();
+      check(`${place}: a command is answered without the model`, /Added: Salt the steps/.test(await page.locator(".e2-thread").innerText()));
+      // model, effort, deep search, past chats: on the window's frame
+      const frame = await page.evaluate(() => { const w = document.querySelector(".e2-win").getBoundingClientRect(), f = parseFloat(getComputedStyle(document.querySelector(".e2-win")).paddingTop); return ["chip-model", "chip-effort", "chip-deep", "chip-past"].map((id) => { const r = document.querySelector(`[data-stage-id="${id}"]`).getBoundingClientRect(), mid = r.top + r.height / 2; return (mid > w.top - 4 && mid < w.top + f + 4) || (mid < w.bottom + 4 && mid > w.bottom - f - 4); }); });
+      check(`${place}: model, effort, deep search and past chats sit on the window's frame`, frame.every(Boolean), frame.join(","));
+      const models = await page.locator('select[aria-label="Model"] option').evaluateAll((o) => o.map((x) => x.value));
+      await page.locator('select[aria-label="Model"]').selectOption(models.at(-1)); await page.locator('select[aria-label="Effort"]').selectOption("low");
+      await page.getByRole("button", { name: "Deep search" }).click();
+      check(`${place}: deep search is a switch on the frame`, await page.getByRole("button", { name: "Deep search" }).getAttribute("aria-pressed") === "true" && /dig into/.test(await page.locator("#e2-box").getAttribute("placeholder")));
+      await page.getByRole("button", { name: "Deep search" }).click(); await page.locator("#e2-box").fill("Compare three ice augers"); await page.keyboard.press("Enter");
+      await page.waitForFunction(() => document.querySelectorAll(".e2-answer table").length === 2);
+      const sent = asked.filter((b) => /Compare three ice augers/.test(JSON.stringify(b.messages))).at(-1);
+      check(`${place}: the picked model is the one asked`, sent?.model === models.at(-1), `${sent?.model} vs ${models.at(-1)}`);
+      await page.getByRole("button", { name: "New chat" }).click(); await page.getByRole("button", { name: "Past chats" }).click(); await page.locator('.e2-drawer[data-tool="past"][data-stage-open="1"]').waitFor(); await calm(page);
+      await page.locator(".e2-drawer").getByRole("button", { name: /Is 8 inches/ }).first().click();
+      check(`${place}: a past chat opens again in the window`, await page.locator(".e2-answer table").count() >= 1);
+      await page.getByRole("button", { name: "New chat" }).click();
+      // an answer that fails
+      hold.fail = true; await page.locator("#e2-box").fill("What is on tomorrow?"); await page.keyboard.press("Enter");
+      await page.locator('.e2-stage[data-phase="error"]').waitFor({ timeout: 30000 });
+      check(`${place}: when an answer fails she shows it and the page says why`, await page.locator(".e2-win .e2-alert").count() === 1 && /did not work/i.test(await page.locator(".e2-ember-say").innerText()));
+      await shot(page, `${place}-1440x900-5-real-error`);
+      hold.fail = false; await page.getByRole("button", { name: "New chat" }).click();
+      // tools, each without leaving the page
+      await page.locator(".e2-key.k-needs").click(); await page.locator('.e2-drawer[data-tool="needs"][data-stage-open="1"]').waitFor(); await calm(page);
+      check(`${place}: people come first in Needs you`, await page.locator(".e2-drawer .e2-needs:not(.quiet) .e2-need").count() === 3 && /1 other: ads and automatic mail/.test(await page.locator(".e2-others").innerText()));
+      await page.locator(".e2-others").click();
+      check(`${place}: a machine never gets "Draft a reply"`, await page.locator(".e2-needs.quiet .e2-need").count() === 1 && await page.locator(".e2-needs.quiet").getByRole("button", { name: "Draft a reply" }).count() === 0);
+      await page.locator(".e2-needs:not(.quiet) .e2-need").nth(2).getByRole("button", { name: "Draft a reply" }).click();
+      await page.waitForFunction(() => /Thursday at 4 works/.test(document.querySelector(".e2-reply textarea")?.value || ""));
+      check(`${place}: a reply is drafted in place and nothing is sent`, !asked.some((b) => b.mcp_servers?.length && /reply email/.test(JSON.stringify(b.messages))));
+      await shot(page, `${place}-1440x900-5-reply`);
+      await page.locator(".e2-key.k-todo").click(); await page.locator('.e2-drawer[data-tool="todo"][data-stage-open="1"]').waitFor(); await calm(page);
+      const dump = page.getByLabel("Everything on your mind, one thing per line");
+      await dump.fill("call the bank tomorrow at 10\nbuy hand warmers\nmaybe repaint the sign");
+      check(`${place}: clear your head lives in the to-do drawer and previews how it will sort`, /Tomorrow 10 AM/.test(await page.locator(".e2-sorted").innerText()));
+      await page.getByRole("button", { name: "Sort all 3" }).click();
+      check(`${place}: sorting empties it and says what it did`, await dump.inputValue() === "" && /Sorted 3/.test(await page.locator(".e2-toast").innerText()));
+      await page.getByRole("checkbox", { name: "Done: Send the audit proposal" }).click(); await page.locator(".e2-toast button").click();
+      check(`${place}: a to-do can be ticked and undone`, await page.getByRole("checkbox", { name: "Done: Send the audit proposal" }).count() === 1);
+      await page.locator(".e2-key.k-goals").click(); await page.locator('.e2-drawer[data-tool="goals"][data-stage-open="1"]').waitFor(); await calm(page);
+      await page.locator('[data-block="step"]').getByRole("button", { name: "Did it" }).click();
+      check(`${place}: a small step counts toward the goal`, await page.evaluate(() => JSON.parse(localStorage.getItem("ember2-board")).goals.reduce((n, g) => n + g.steps.length, 0)) === 11);
+      await page.locator(".e2-key.k-mix").click(); await page.locator('.e2-drawer[data-tool="mix"][data-stage-open="1"]').waitFor(); await calm(page);
+      check(`${place}: your mix has a real fader for each part of the work`, await page.locator('.e2-drawer [role="slider"], .e2-drawer input[type="range"]').count() >= 6);
+      await page.locator(".e2-key.k-kit").click(); await page.locator('.e2-drawer[data-tool="kit"][data-stage-open="1"]').waitFor(); await calm(page);
+      for (const [tool, id] of [["Reply helper", "reply"], ["Class kit", "class"], ["Ice check", "ice"], ["Notes", "notes"], ["Focus timer", "timer"]]) {
+        await page.locator(".e2-drawer").getByRole("button", { name: tool }).click(); await page.locator(`.e2-drawer[data-tool="${id}"][data-stage-open="1"]`).waitFor(); await calm(page);
+        check(`${place}: ${tool} opens on the page`, await page.locator(`.e2-drawer[data-tool="${id}"] .e2-drawer-body`).evaluate((el) => el.innerText.trim().length > 20) && await page.getByRole("dialog").count() === 0);
+        if (id !== "timer") { await page.locator(".e2-key.k-kit").click(); await page.locator('.e2-drawer[data-tool="kit"][data-stage-open="1"]').waitFor(); await calm(page); }
+      }
+      await page.locator(".e2-drawer").getByRole("button", { name: /^25/ }).click();
+      check(`${place}: the focus timer shows on the page`, /24:5|25:00/.test(await page.locator(".e2-timer").innerText()));
+      check(`${place}: Caption Studio and the links are in the kit`, await (async () => { await page.locator(".e2-key.k-kit").click(); await page.locator('.e2-drawer[data-tool="kit"][data-stage-open="1"]').waitFor(); return await page.locator(".e2-drawer").getByRole("button", { name: "Caption Studio" }).count() === 1 && await page.locator(".e2-drawer .e2-kit.links a").count() >= 4; })());
+      await page.locator(".e2-key.k-week").click(); await page.locator('.e2-drawer[data-tool="week"][data-stage-open="1"]').waitFor(); await calm(page);
+      await page.getByLabel("Type a plan").fill("lunch with Sam Thursday noon"); await page.getByRole("button", { name: "Add", exact: true }).click();
+      check(`${place}: a typed plan lands on its day in the week`, /Lunch with Sam/.test(await page.locator(".e2-day").nth(2).innerText()));
+      await page.getByRole("button", { name: "Lunch with Sam" }).click();
+      check(`${place}: a plan opens to edit`, await page.getByRole("dialog").count() === 1);
+      await shot(page, `${place}-1440x900-5-plan-sheet`);
+      await page.keyboard.press("Escape"); check(`${place}: Escape closes the sheet first, the drawer stays`, await page.getByRole("dialog").count() === 0 && await page.locator('.e2-drawer[data-tool="week"][data-stage-open="1"]').count() === 1);
+      await page.locator(".e2-key.k-outside").click(); await page.locator('.e2-drawer[data-tool="outside"][data-stage-open="1"]').waitFor(); await calm(page);
+      check(`${place}: weather and ice are there`, /14|9/.test(await page.locator('.e2-drawer[data-tool="outside"]').innerText()) && /ice/i.test(await page.locator('.e2-drawer[data-tool="outside"]').innerText()));
+      await page.locator(".e2-key.k-more").click(); await page.locator('.e2-drawer[data-tool="more"][data-stage-open="1"]').waitFor(); await calm(page);
+      await page.locator(".e2-drawer").getByRole("button", { name: "Settings" }).click(); await page.locator('.e2-drawer[data-tool="settings"][data-stage-open="1"]').waitFor(); await calm(page);
+      check(`${place}: settings open on the page`, /Fast replies/.test(await page.locator(".e2-drawer").innerText()) && await page.getByRole("dialog").count() === 0);
+      await shot(page, `${place}-1440x900-5-settings`);
+      // the voice player: one, and it sits in the window
+      check(`${place}: the voice panel exists once, with the one player`, await page.locator(".foreground-voice").count() === 1 && await page.locator("audio").count() === 1 && await page.locator(".e2-win .foreground-voice").count() === 1);
+      await page.keyboard.press("Escape"); await calm(page);
+      await page.locator(".e2-orb.e2-ember").click(); await page.waitForSelector('.e2-stage[data-talking="true"]');
+      check(`${place}: a tap on Ember does not move the page`, await page.evaluate(() => { const el = document.querySelector(".e2-stage"); return el.scrollLeft === 0 && el.scrollTop === 0 && scrollX === 0 && scrollY === 0; }));
+      check(`${place}: tapping Ember starts a conversation`, await page.locator(".foreground-voice:not([hidden])").count() === 1 && await page.locator(".e2-orb.e2-ember").getAttribute("aria-label") !== "Talk to Ember");
+      check(`${place}: in a voice turn the window's own parts stay inside it`, await page.evaluate(() => { const w = document.querySelector(".e2-win").getBoundingClientRect(); return [".e2-compose", ".e2-rail.bottom", ".e2-voice-slot", ".e2-timer"].every((sel) => { const el = document.querySelector(sel); if (!el || !el.offsetHeight) return true; const r = el.getBoundingClientRect(); return r.top >= w.top - 6 && r.bottom <= w.bottom + 6; }); }));
+      check(`${place}: the voice controls stay inside the window`, await page.locator(".foreground-voice").evaluate((el) => { const r = el.getBoundingClientRect(), w = document.querySelector(".e2-win").getBoundingClientRect(); return r.top >= w.top && r.bottom <= w.bottom && r.height > 20; }));
+      await shot(page, `${place}-1440x900-5-voice`);
+      await page.locator(".e2-orb.e2-ember").click(); await page.waitForSelector('.e2-stage[data-talking="true"]', { state: "detached" }).catch(() => {});
+      // the way to the old console and back
+      await page.locator(".e2-key.k-more").click(); await page.locator('.e2-drawer[data-tool="more"][data-stage-open="1"]').waitFor(); await calm(page);
+      await page.getByRole("button", { name: /^Console/ }).click(); await page.waitForSelector(".main-grid");
+      check(`${place}: the console is still whole`, await page.locator(".reactor-stage, .scope-bezel").count() > 0 && await page.locator(".console-dock").count() === 1);
+      await page.getByRole("button", { name: "TODAY", exact: true }).click(); await page.waitForSelector(".e2-stage");
+      check(`${place}: and leads back to the one page`, await page.locator(".e2-stage #e2-box").count() === 1);
+      await page.reload(); await page.waitForSelector(".e2-stage");
+      check(`${place}: the board survives a reload`, await page.evaluate(() => /Buy hand warmers/.test(localStorage.getItem("ember2-board"))));
+      check(`${place}: no page errors while using it`, errors.length === 0, errors.join(" | "));
+      await context.close();
+    });
+
+    /* ---------- pacing, on the real clock ---------- */
+    await part(`${place}: pacing`, async () => {
+      const sz = size("1440x900"), { page, context } = await open(sz, { place, board: "likely", clock: false, freeze: false }); page.setDefaultTimeout(30000);
+      await live(page); await page.locator(".r-needs").filter({ hasText: "Dana" }).waitFor(); await page.waitForTimeout(3000);
+      const run = (ms) => page.evaluate(async (ms) => {
+        const st = window.__emberStage, long = [], po = new PerformanceObserver((l) => { for (const e of l.getEntries()) long.push(Math.round(e.duration)); }); po.observe({ type: "longtask" });
+        st.stats(true); const f0 = st.stats().frames, t0 = performance.now(); await new Promise((r) => setTimeout(r, ms));
+        const s = st.stats(); po.disconnect(); return { fps: (s.frames - f0) / ((performance.now() - t0) / 1000), ms: s.ms, peak: s.peak, long: long.sort((a, b) => b - a).slice(0, 5), longCount: long.length };
+      }, ms);
+      const rest = await run(3000);
+      await page.locator(".e2-orb.e2-ember").click(); await page.waitForSelector('.e2-stage[data-talking="true"]'); await page.waitForTimeout(1200);
+      const talk = await run(4000);
+      check(`${place}: in a voice turn the stage draws at most 30 frames a second`, talk.fps <= 30.5, `${talk.fps.toFixed(1)}`);
+      check(`${place}: in a voice turn the page's own work for one frame stays under 50 ms`, talk.peak < 50, `peak ${talk.peak} ms, mean ${talk.ms} ms`);
+      check(`${place}: in a voice turn no main-thread task runs over 50 ms`, talk.longCount === 0, `${talk.longCount} long tasks, longest ${talk.long.join(", ")} ms`);
+      note(`${place} pacing on the software renderer`, `at rest ${rest.fps.toFixed(1)} frames a second, ${rest.ms} ms of page work a frame (peak ${rest.peak}), long tasks ${rest.longCount ? rest.long.join(", ") + " ms" : "none"}; in a voice turn ${talk.fps.toFixed(1)} frames a second, ${talk.ms} ms a frame (peak ${talk.peak}), long tasks ${talk.longCount ? talk.long.join(", ") + " ms" : "none"}`);
+      await context.close();
+    });
+    /* ---------- a small picture of the place for the picker ---------- */
+    if (SHOTS) await part(`${place}: picker picture`, async () => {
+      const { page, context } = await open({ name: "thumb", width: 1440, height: 900, phone: false, dsf: 1 / 3 }, { place, board: "likely" }); page.setDefaultTimeout(30000);
+      await live(page); await page.locator(".r-needs").filter({ hasText: "Dana" }).waitFor(); await shot(page, `thumb-${place}`, 2); await context.close();
+    });
+
+    /* ---------- other boards, and the page without the engine ---------- */
+    await part(`${place}: empty, full and still`, async () => {
+      for (const name of ["1440x900", "390x844"]) {
+        const sz = size(name);
+        let s = await open(sz, { place, board: "none", api: false }); await live(s.page); await paint(s.page, 2);
+        const text = await s.page.locator(".e2-glass").innerText(), r = await resting(s.page);
+        check(`${place} ${name}: with nothing loaded the page says so and shows no zeros`, /Not checked yet|Not yet/.test(text) && !/\b0\s*\/\s*\d|\b0 of \d/.test(text), text.replace(/\s+/g, " ").slice(0, 160));
+        check(`${place} ${name}: nothing from a sample feed is shown`, !/Fair Hills|3-day pontoon|SAMPLE/i.test(text));
+        const fe = await face(s.page, place);
+        check(`${place} ${name}: the empty page still has everything on screen`, !r.missing.length && !r.cut.length && r.scrollY <= 0 && fe.inView && !fe.covered, JSON.stringify({ cut: r.cut, face: fe.rect }));
+        await shot(s.page, `${place}-${name}-6-empty`); check(`${place} ${name}: no errors with every service down`, s.errors.length === 0, s.errors.join(" | ")); await s.context.close();
+        s = await open(sz, { place, board: "full" }); await live(s.page); await s.page.locator(".r-needs").filter({ hasText: "Sam" }).waitFor(); await shot(s.page, `${place}-${name}-6-full`); await s.context.close();
+        s = await open(sz, { place, board: "likely", gl: false }); const none = await live(s.page); await s.page.locator(".r-needs").filter({ hasText: "Dana" }).waitFor(); await fonts(s.page);
+        await s.page.waitForTimeout(800);      // the counter wheels have rolled to a stop
+        const still = await resting(s.page), fs = await face(s.page, place);
+        check(`${place} ${name}: without WebGL the page is a still scene that works`, none === "none" && !still.missing.length && !still.cut.length && fs.inView && fs.hit && await s.page.locator(".e2-hero-still").evaluate((i) => i.complete && i.naturalWidth > 100), JSON.stringify({ none, cut: still.cut, missing: still.missing }));
+        // the still picture of her stands where the scene will draw her: laid over her box, not pushed aside by the button's own flow
+        check(`${place} ${name}: and the still of her is where she will be`, await s.page.locator(".e2-hero-still").evaluate((i) => { const b = i.parentElement.getBoundingClientRect(), r = i.getBoundingClientRect(), cs = getComputedStyle(i), x = parseFloat(cs.left) || 0; return cs.position === "absolute" && Math.abs(r.left - b.left - x) < 3; }));
+        const lowS = (await contrast(s.page, sz, WORDS)).filter((w) => w.ratio < 4.5);
+        check(`${place} ${name}: and its words are readable`, !lowS.length, lowS.slice(0, 5).map((w) => `${w.sel} "${w.text}" ${w.ratio.toFixed(2)}`).join(" | "));
+        if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await s.page.screenshot({ path: `${SHOTS}/${place}-${name}-7-still.jpg`, type: "jpeg", quality: 84, timeout: 45000 }); }
+        await s.page.locator("#e2-box").fill("add check the heater"); await s.page.keyboard.press("Enter"); await s.page.getByText("Answered on this device").waitFor();
+        await s.page.locator(".e2-key.k-day").click(); await s.page.locator('.e2-drawer[data-tool="day"]').waitFor();
+        check(`${place} ${name}: without WebGL the drawers still open`, await s.page.locator('.e2-drawer[data-tool="day"]').evaluate((el) => getComputedStyle(el).display !== "none" && el.getBoundingClientRect().height > 200));
+        await calm(s.page); await calm(s.page); const seepS = await bleed(s.page);
+        check(`${place} ${name}: and nothing shows through them`, !seepS.length, seepS.join(" | "));
+        if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await s.page.screenshot({ path: `${SHOTS}/${place}-${name}-7-no-webgl.jpg`, type: "jpeg", quality: 84, timeout: 45000 }); }
+        await s.context.close();
+        s = await open(sz, { place, board: "likely", reduce: true }); await live(s.page); await s.page.locator(".r-needs").filter({ hasText: "Dana" }).waitFor();
+        check(`${place} ${name}: with reduced motion the scene still draws`, await s.page.evaluate(() => Boolean(window.__emberStage)) ); await shot(s.page, `${place}-${name}-7-reduced-motion`); await s.context.close();
+      }
+    });
+  }
+
+  /* ---------- places, old looks, sizes on disk ---------- */
+  await part("places", async () => {
+    const sz = size("1440x900");
+    let s = await open(sz, { settings: { skin: "chart" } }); await s.page.waitForSelector(".e2-stage");
+    check("a saved old look falls back to the flagship", await s.page.locator(`.e2-stage[data-place="${BUILT[0]}"]`).count() === 1 && await s.page.evaluate(() => document.documentElement.dataset.e2) === BUILT[0] && BUILT[0] === "engine", BUILT[0]);
+    await s.context.close();
+    if (BUILT.length > 1) {
+      s = await open(sz, { settings: { skin: BUILT[0] } }); await live(s.page);
+      await s.page.locator("#e2-box").fill(`switch to ${BUILT[1] === "icehouse" ? "the ice house" : BUILT[1]}`); await s.page.keyboard.press("Enter");
+      await s.page.locator(`.e2-stage[data-place="${BUILT[1]}"]`).waitFor(); const st = await live(s.page);
+      check("a place can be changed by asking, and the new one draws", st === "live" && await s.page.evaluate((p) => window.__emberStage?.place === p, BUILT[1]), st);
+      await s.page.reload(); await s.page.waitForSelector(".e2-stage");
+      check("the place survives a reload", await s.page.locator(`.e2-stage[data-place="${BUILT[1]}"]`).count() === 1);
+      check("no errors changing places", s.errors.length === 0, s.errors.join(" | "));
+      await s.context.close();
+    }
+    const page = statSync(new URL("index.html", ROOT)).size;
+    check("index.html grew by 150 KB at most (it was 1,009,150 bytes)", page <= 1009150 + 150000, `${page}`);
+    note("index.html bytes", page);
+    for (const place of BUILT) {
+      const dir = new URL(`assets/ember/stage/places/${place}/`, ROOT), scene = (await import(new URL("scene.mjs", dir).href)).default, code = ["boot.mjs", "engine.mjs", "core.mjs", "shaders.mjs"].reduce((n, f) => n + statSync(new URL(`assets/ember/stage/${f}`, ROOT)).size, 0) + statSync(new URL("scene.mjs", dir)).size;
+      const first = ["still.webp", "still-hero.webp"].reduce((n, f) => n + statSync(new URL(f, dir)).size, 0);
+      const sum = (tier) => Object.values(scene.textures).reduce((n, t) => n + statSync(new URL(tier === "phone" && t.phone ? t.phone : t.src, dir)).size, 0);
+      check(`${place}: a computer loads at most 3.5 MB for this place`, code + first + sum("desk") <= 3.5e6, `${code + first + sum("desk")}`);
+      check(`${place}: a phone loads at most 1.8 MB for this place`, code + first + sum("phone") <= 1.8e6, `${code + first + sum("phone")}`);
+      note(`${place} bytes`, { code, firstPaint: first, computer: sum("desk"), phone: sum("phone") });
+    }
+  });
+} finally {
+  await browser.close(); await app.close();
+}
+console.log(`\n${count - failures.length} of ${count} passed.`);
+if (failures.length) { console.log("Failed:\n- " + failures.join("\n- ")); process.exitCode = 1; }

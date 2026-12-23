@@ -7,8 +7,8 @@
 
 const e2Live = { host: null };   // set by the 2.0 shell on every render
 
-const E2_SKIN_NAMES = { foundry: /^(?:foundry|steampunk|brass)$/, chart: /^(?:lake )?chart$/, board: /^(?:sound ?board|mixing board)$/, noon: /^(?:high )?noon$|^sunlight$|^bright$/, night: /^night(?: ?drive)?$|^dark$/ };
-const E2_SKIN_WORDS = "foundry|steampunk|brass|lake chart|chart|sound ?board|mixing board|high noon|noon|sunlight|bright|night ?drive|night|dark";
+const E2_PLACE_NAMES = { engine: /^(?:the )?engine ?room$|^(?:the )?engine$|^(?:the )?boiler room$|^(?:the )?machine room$|^brass$|^steampunk$/, throne: /^(?:the )?(?:furnace )?throne(?: room)?$|^(?:the )?furnace$|^foundry$/, icehouse: /^(?:the )?ice ?(?:house|shack|cabin|shanty)$|^(?:the )?fish ?house$/, valves: /^(?:the )?valve room$|^(?:the )?amp room$/, train: /^(?:the )?night train$|^(?:the )?locomotive$/, clock: /^(?:the )?clock tower$/, maps: /^(?:the )?(?:map|chart) room$|^(?:the )?orrery$/, deep: /^the deep$|^(?:the )?submarine$/, cipher: /^(?:the )?cipher(?: desk| room| machine)?$|^(?:the )?code room$|^(?:the )?typewriter$/, footlights: /^(?:the )?footlights$|^(?:the )?theat(?:er|re)$/ };
+const E2_PLACE_WORDS = "engine ?room|boiler room|machine room|engine|furnace throne|throne room|throne|furnace|foundry|brass|steampunk|ice ?house|ice shack|ice cabin|ice shanty|fish ?house|valve room|amp room|night train|locomotive|clock tower|map room|chart room|orrery|the deep|submarine|cipher desk|cipher room|cipher machine|cipher|code room|typewriter|footlights|theater|theatre"
 const E2_NUM = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, fifteen: 15, twenty: 20, "twenty five": 25, thirty: 30, "forty five": 45, sixty: 60 };
 const e2Num = (s) => { const t = String(s || "").toLowerCase().replace("-", " ").trim(); return /^\d+(?:\.\d+)?$/.test(t) ? +t : E2_NUM[t] ?? null; };
 const e2List = (xs) => (xs.length < 2 ? xs.join("") : xs.slice(0, -1).join(", ") + " and " + xs.at(-1));
@@ -117,10 +117,12 @@ const E2_COMMANDS = [
     return /rise|come up/.test(m[0]) ? `Sunrise${tomorrow ? " tomorrow" : ""} is ${at(s.rise)}.` : `Sunset${tomorrow ? " tomorrow" : ""} is ${at(s.set)}.`;
   }],
   // Looks and rooms
-  [new RegExp(`^(?:(?:switch|change)(?: the| my)?(?: skin| look| theme)? (?:to|into)|go(?: to| into)?|turn(?: to| on)?|try)(?: the)? (${E2_SKIN_WORDS})(?: (?:skin|look|theme|mode))?$|^use (?:the )?(${E2_SKIN_WORDS}) (?:skin|look|theme|mode)$`), (m, dry) => {
-    const say = (m[1] || m[2] || "").toLowerCase(), key = Object.keys(E2_SKIN_NAMES).find((k) => E2_SKIN_NAMES[k].test(say));
-    if (!key) return null; if (dry) return "ok";
-    e2SetSkin(key); return `${E2_SKINS.find((x) => x.id === key).name} it is.`;
+  [new RegExp(`^(?:(?:switch|change)(?: the| my)?(?: skin| look| theme| place)? (?:to|into)|go(?: to| into)?|turn(?: to| on)?|try|take me to)(?: the)? (${E2_PLACE_WORDS})(?: (?:skin|look|theme|mode|place))?$|^use (?:the )?(${E2_PLACE_WORDS}) (?:skin|look|theme|mode|place)$`), (m, dry) => {
+    const say = (m[1] || m[2] || "").toLowerCase(), key = Object.keys(E2_PLACE_NAMES).find((k) => E2_PLACE_NAMES[k].test(say) || E2_PLACE_NAMES[k].test("the " + say));
+    const place = E2_PLACES.find((x) => x.id === key);
+    if (!place) return null; if (dry) return "ok";
+    if (!place.built) return `${place.name} is not built yet. You are still in the same place.`;
+    e2SetPlace(key); return `${place.name} it is.`;
   }],
   [/^(?:open|show(?: me)?|go to)(?: my| the)? (today|week|goals?|chat|past chats|caption studio|captions|console|mission control|google drive|drive|fareharbor|quo|wix|github)$/, (m) => {
     const h = e2Live.host, to = m[1];

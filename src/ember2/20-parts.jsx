@@ -112,7 +112,13 @@ function E2Ring({ part, children, size = 72 }) {
 }
 
 /* A panel over the page. Escape, the backdrop and ✕ close it; focus goes in and comes back. */
-function E2Sheet({ title, onClose, children, wide = false }) {
+/* A sheet is a dialog over the page, except inside a drawer of the stage, where it is simply the drawer's content. */
+const E2Inline = React.createContext(false);
+function E2Sheet(props) {
+  if (!React.useContext(E2Inline)) return <E2SheetModal {...props} />;
+  return <E2Inline.Provider value={false}><div className="e2-inline" role="group" aria-label={props.title}>{props.children}</div></E2Inline.Provider>;
+}
+function E2SheetModal({ title, onClose, children, wide = false }) {
   const box = useRef(null), close = useRef(onClose); close.current = onClose;
   useEffect(() => {
     const back = document.activeElement;

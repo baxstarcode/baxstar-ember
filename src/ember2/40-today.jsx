@@ -41,13 +41,14 @@ function e2Agenda(board, events, key) {
   return [...own, ...cal].sort((a, b) => (e2ToMin(a.start) ?? -1) - (e2ToMin(b.start) ?? -1));
 }
 function e2NowLine(agenda, now, top) {
+  // big: the thing. small: its time and the time to it. tiny: the same for a reading a thumb wide. when: only the time to it.
   const m = e2MinutesNow(+now);
   const on = agenda.find((x) => x.start && x.end && !x.done && e2ToMin(x.start) <= m && e2ToMin(x.end) > m);
-  if (on) return { big: on.title, small: `until ${e2Clock(on.end)}` };
+  if (on) return { big: on.title, small: `until ${e2Clock(on.end)}`, tiny: `until ${e2Clock(on.end)}`, when: `until ${e2Clock(on.end)}` };
   const next = agenda.find((x) => x.start && !x.done && e2ToMin(x.start) > m);
-  if (next) return { big: next.title, small: `${e2Clock(next.start)}, in ${e2Span(e2ToMin(next.start) - m)}` };
-  if (top) return { big: top.text, small: "first on your list" };
-  return { big: "Nothing on the clock", small: "a good time for one small step" };
+  if (next) { const span = e2Span(e2ToMin(next.start) - m), short = span.replace(/ h\b/, "h").replace(/ min\b/, "m"); return { big: next.title, small: `${e2Clock(next.start)}, in ${span}`, tiny: `in ${short} · ${e2Clock(next.start)}`, when: `in ${short}` }; }
+  if (top) return { big: top.text, small: "first on your list", tiny: "on your list" };
+  return { big: "Nothing on the clock", small: "time for a small step", tiny: "all clear" };
 }
 
 /* ---------- hero ---------- */
@@ -57,20 +58,6 @@ function E2Captions({ host }) {
   const words = phase === "speaking" ? v.phrase || v.answer.slice(0, 160) : v.draft;
   return <div className="e2-caption" data-phase={phase} aria-hidden="true">{words ? <p key={v.phraseKey}>{words}</p> : <p className="soft">{phase === "thinking" ? "Thinking…" : phase === "listening" ? "Listening…" : v.note}</p>}</div>;
 }
-function E2Hero({ host, skin, agenda, now }) {
-  const b = useE2(e2Board), line = e2NowLine(agenda, now, e2TopThree(b).find((x) => !x.done));
-  const [h, ap] = e2Clock(e2FromMin(e2MinutesNow(+now))).split(" ");
-  const talking = host.voice.open || host.voice.conversation;
-  return <div className="e2-block e2-hero" data-block="hero">
-    <div className="e2-when"><time className="e2-clock">{h.includes(":") ? h : h + ":00"}<small>{ap}</small></time><span className="e2-date"><span>{now.toLocaleDateString("en-US", { timeZone: E2_TZ, weekday: "long" })},</span> <span>{now.toLocaleDateString("en-US", { timeZone: E2_TZ, month: "long", day: "numeric" })}</span></span></div>
-    <E2Orb host={host} skin={skin.id} />
-    <div className="e2-now" data-talking={talking}>{talking ? <E2Captions host={host} /> : <><strong>{line.big}</strong><span>{line.small}</span></>}</div>
-    <div className="e2-asks">
-      {[["miss", "What did I miss"], ["triage", "Triage inbox"], ["brief", "Brief tomorrow"]].map(([id, label]) => <button key={id} type="button" className="e2-chip" disabled={host.thinking || !host.chatReady} onClick={() => host.runPrompt(id)}>{label}</button>)}
-    </div>
-  </div>;
-}
-
 /* ---------- clear your head ---------- */
 function E2SortedLine({ line }) {
   const s = e2SortLine(line); if (!s) return null;
@@ -224,30 +211,34 @@ function E2Reply({ host, about, kind, start = "", onUse }) {
 }
 function E2Need({ n, host }) {
   const [open, setOpen] = useState(false), { x, type } = n, tel = type === "call" ? e2Phone(x.from) : null, link = type === "email" ? gmailLink(x.id) : null;
+  const who = String(x.from || "").replace(/\s*<[^<>]*>\s*$/, "").replace(/^"(.*)"$/, "$1").trim() || x.from || "Unknown";      // the name alone; the address is on its title and still goes into a draft
   const body = type === "call" ? x.vm || x.note || "Missed call, no voicemail." : x.subject || "(no subject line)";
   return <li className="e2-need" data-type={type}>
     <E2Icon n={type === "call" ? "phone" : "mail"} size={18} />
-    <div className="e2-need-text"><strong>{x.from || "Unknown"}</strong><small>{[x.time, type === "call" && x.line].filter(Boolean).join(" · ")}</small><p>{body}</p>
+    <div className="e2-need-text"><strong title={x.from && x.from !== who ? x.from : undefined}>{who}</strong><small>{[x.time, type === "call" && x.line].filter(Boolean).join(" · ")}</small><p>{body}</p>
       <div className="e2-acts">
-        <E2Btn small go={!open} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "Close draft" : "Draft a reply"}</E2Btn>
+        {n.reply !== false && <E2Btn small go={!open} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "Close draft" : "Draft a reply"}</E2Btn>}
         {tel && <a className="e2-btn small" href={`tel:${tel}`}>Call</a>}
         {link && <a className="e2-btn small" href={link} target="_blank" rel="noopener noreferrer">Open</a>}
-        <E2Btn small onClick={() => { e2Do.addLine(`${type === "call" ? "Call back" : "Answer"} ${x.from}`); }}>To-do</E2Btn>
+        <E2Btn small onClick={() => { e2Do.addLine(`${type === "call" ? "Call back" : "Answer"} ${who}`); }}>To-do</E2Btn>
       </div>
-      {open && <E2Reply host={host} kind={type === "call" ? "text" : "email"} about={type === "call" ? `From ${x.from} (${x.line || "business"} line): ${x.vm || "They called and left no message."}` : `Email from ${x.from}. Subject: ${x.subject}. (Only the subject line is known.)`} onUse={type === "call" ? <a className="e2-btn small" href="https://app.quo.com" target="_blank" rel="noopener noreferrer">Open Quo</a> : link && <a className="e2-btn small" href={link} target="_blank" rel="noopener noreferrer">Open the email</a>} />}
+      {open && n.reply !== false && <E2Reply host={host} kind={type === "call" ? "text" : "email"} about={type === "call" ? `From ${x.from} (${x.line || "business"} line): ${x.vm || "They called and left no message."}` : `Email from ${x.from}. Subject: ${x.subject}. (Only the subject line is known.)`} onUse={type === "call" ? <a className="e2-btn small" href="https://app.quo.com" target="_blank" rel="noopener noreferrer">Open Quo</a> : link && <a className="e2-btn small" href={link} target="_blank" rel="noopener noreferrer">Open the email</a>} />}
     </div>
-    <E2Btn quiet icon="check" size={20} label={`Clear ${x.from || "this"}`} onClick={() => { e2Cleared.set((c) => ({ ...Object.fromEntries(Object.entries(c).filter(([, t]) => Date.now() - t < 4 * 86400000)), [n.key]: Date.now() })); e2Say("Cleared from Today. It is still in " + (type === "call" ? "Quo." : "Gmail."), false); }} />
+    <E2Btn quiet icon="check" size={20} label={`Clear ${x.from ? who : "this"}`} onClick={() => { e2Cleared.set((c) => ({ ...Object.fromEntries(Object.entries(c).filter(([, t]) => Date.now() - t < 4 * 86400000)), [n.key]: Date.now() })); e2Say("Cleared from Today. It is still in " + (type === "call" ? "Quo." : "Gmail."), false); }} />
   </li>;
 }
+const e2NeedsList = (feeds, cleared) => [...feeds.calls.list.map((x) => ({ type: "call", x })), ...feeds.emails.list.map((x) => ({ type: "email", x }))].map((n) => ({ ...n, key: e2NeedKey(n.type, n.x) })).filter((n) => !cleared[n.key]);
 function E2Needs({ host, feeds }) {
-  const cleared = useE2(e2Cleared), [all, setAll] = useState(false);
-  const list = [...feeds.calls.list.map((x) => ({ type: "call", x })), ...feeds.emails.list.map((x) => ({ type: "email", x }))].map((n) => ({ ...n, key: e2NeedKey(n.type, n.x) })).filter((n) => !cleared[n.key]);
+  const cleared = useE2(e2Cleared), [all, setAll] = useState(false), [rest, setRest] = useState(false);
+  const { people, others } = e2NeedsSplit(e2NeedsList(feeds, cleared));
   const off = [["calls", feeds.calls, "quo", "Calls"], ["emails", feeds.emails, "gmail", "Email"]].filter(([, f]) => f.state === "none" || f.state === "off" || f.off);
   const kept = [feeds.calls, feeds.emails].find((f) => f.state === "kept");
-  return <E2Block name="needs" title="Needs you" note={host.syncing ? "checking now" : kept ? e2FeedNote(kept) : list.length ? String(list.length) : ""} action={<E2Btn quiet small icon="sync" label={host.syncing ? "Syncing" : "Sync now"} className={host.syncing ? "turning" : ""} disabled={host.syncing} onClick={host.syncLive} />}>
-    <ul className="e2-needs">{(all ? list : list.slice(0, 4)).map((n) => <E2Need key={n.key} n={n} host={host} />)}</ul>
-    {list.length > 4 && <button type="button" className="e2-fold" aria-expanded={all} onClick={() => setAll(!all)}><E2Icon n="down" size={16} />{all ? "Show fewer" : `${list.length - 4} more`}</button>}
-    {!list.length && off.length < 2 && !host.syncing && <p className="e2-empty">Nobody is waiting on you in the last sync.</p>}
+  return <E2Block name="needs" title="Needs you" note={host.syncing ? "checking now" : kept ? e2FeedNote(kept) : people.length ? `${people.length} ${people.length === 1 ? "person" : "people"}` : ""} action={<E2Btn quiet small icon="sync" label={host.syncing ? "Syncing" : "Sync now"} className={host.syncing ? "turning" : ""} disabled={host.syncing} onClick={host.syncLive} />}>
+    <ul className="e2-needs">{(all ? people : people.slice(0, 4)).map((n) => <E2Need key={n.key} n={n} host={host} />)}</ul>
+    {people.length > 4 && <button type="button" className="e2-fold" aria-expanded={all} onClick={() => setAll(!all)}><E2Icon n="down" size={16} />{all ? "Show fewer" : `${people.length - 4} more`}</button>}
+    {!people.length && off.length < 2 && !host.syncing && <p className="e2-empty">Nobody is waiting on you in the last sync.</p>}
+    {others.length > 0 && <button type="button" className="e2-fold e2-others" aria-expanded={rest} onClick={() => setRest(!rest)}><E2Icon n="down" size={16} />{others.length} {others.length === 1 ? "other" : "others"}: ads and automatic mail</button>}
+    {rest && <ul className="e2-needs quiet">{others.map((n) => <E2Need key={n.key} n={n} host={host} />)}</ul>}
     {!host.syncing && off.map(([k, , server, label]) => <p key={k} className="e2-off"><span>{label}: {host.connStatus?.[server] === "offline" ? CONNECTOR_ISSUE_TEXT[host.connIssues[server]?.issue] || "offline" : "not loaded yet"}.</span>{RECONNECTABLE.has(host.connIssues[server]?.issue) ? <E2Btn small disabled={host.reconnecting} onClick={() => host.reconnectConnector(server)}>Reconnect</E2Btn> : <E2Btn small onClick={host.syncLive}>Sync</E2Btn>}</p>)}
   </E2Block>;
 }
@@ -260,10 +251,10 @@ function E2Mixer() {
       {levels.map((l) => <div key={l.id} className="e2-strip" data-area={l.id} data-quiet={quiet?.id === l.id}>
         <E2Meter value={l.done} want={l.want} />
         <E2Fader value={l.want} label={`${l.name}: things a week`} valueText={(n) => `${n} a week, ${l.done} done`} onChange={(n) => e2Do.want(l.id, n)} />
-        <output>{l.done}<small>/{l.want}</small></output><span className="e2-tape">{l.name}</span>
+        <output data-none={!l.done}>{l.done ? <>{l.done}<small>/{l.want}</small></> : l.want}</output><span className="e2-tape">{l.name}</span>
       </div>)}
     </div>
-    <p className="e2-mix-say">{quiet ? <><strong>{quiet.name}</strong> is the quiet one: {quiet.done} of {quiet.want} this week.</> : "Every channel is where you set it."}{quiet && !adding && <E2Btn small onClick={() => setAdding(true)}>Add one small thing</E2Btn>}</p>
+    <p className="e2-mix-say">{quiet ? <><strong>{quiet.name}</strong> is the quiet one: {quiet.done ? `${quiet.done} of ${quiet.want}` : `none of the ${quiet.want} you want`} this week.</> : "Every channel is where you set it."}{quiet && !adding && <E2Btn small onClick={() => setAdding(true)}>Add one small thing</E2Btn>}</p>
     {adding && quiet && <E2AddLine placeholder={`One small thing for ${quiet.name}`} area={quiet.id} onAdd={() => setAdding(false)} />}
     <p className="e2-fine">Slide a fader to how many things a week you want there. Finished to-dos, plans, goal steps and focus time light the meter.</p>
   </E2Block>;
@@ -301,29 +292,4 @@ function E2Line() {
     <textarea className="e2-in" rows={2} maxLength={280} value={text} aria-label="One line about today" placeholder="Best moment, or what to change tomorrow" onChange={(e) => setText(e.target.value)} onBlur={() => { if (e2Clip(text, 280) !== (b.lines[today]?.text || "")) e2Do.line(text); }} />
     {past.length > 0 && <ul className="e2-lines">{past.slice(0, 3).map((d) => <li key={d}><time>{e2DayLabel(d)}</time>{b.lines[d].text}</li>)}</ul>}
   </E2Block>;
-}
-
-/* ---------- the room ---------- */
-const E2_BLOCKS = [["dump", "Clear your head"], ["top", "Top 3"], ["step", "One small step"], ["plan", "The day"], ["needs", "Needs you"], ["out", "Outside"], ["mix", "Your mix"], ["counts", "Count it"], ["kit", "Kit"], ["list", "Also today"], ["line", "One line about today"]];
-// Wide, middle or phone: which layout to build. Kept in script so each skin can put
-// blocks in different columns without gaps under the short ones.
-function useE2Span() {
-  const read = () => innerWidth >= 1080 ? "wide" : innerWidth >= 720 ? "middle" : "phone";
-  const [span, setSpan] = useState(read);
-  useEffect(() => { const f = () => setSpan(read()); window.addEventListener("resize", f); return () => window.removeEventListener("resize", f); }, []);
-  return span;
-}
-function E2Today({ host, skin, now, feeds, onTool }) {
-  const b = useE2(e2Board), s = useE2(e2Settings), span = useE2Span(), agenda = e2Agenda(b, feeds.events.list, e2DayKey(+now));
-  const put = (k) => s.hide?.includes(k) ? null : <E2Guard key={k} what={(E2_BLOCKS.find(([id]) => id === k) || [, "This part"])[1]}>{{
-    hero: () => <E2Hero key={k} host={host} skin={skin} agenda={agenda} now={now} />, dump: () => <E2Dump key={k} />, top: () => <E2Top key={k} host={host} />, step: () => <E2StepBlock key={k} host={host} />,
-    plan: () => <E2Plan key={k} host={host} feeds={feeds} agenda={agenda} now={now} />, needs: () => <E2Needs key={k} host={host} feeds={feeds} />, out: () => <E2Outside key={k} now={now} onIce={() => onTool("ice")} />,
-    mix: () => <E2Mixer key={k} />, counts: () => <E2Counts key={k} />, kit: () => <E2KitBlock key={k} onTool={onTool} />, list: () => <E2Rest key={k} host={host} />, line: () => <E2Line key={k} />,
-  }[k]()}</E2Guard>;
-  if (span === "phone") return <div className="e2-today">{E2_PHONE.map(put)}</div>;
-  return <div className="e2-today">{(span === "wide" ? E2_WIDE[skin.id] : E2_MIDDLE).map(([cols, stacks], i) => {
-    const kept = stacks.map((names) => names.map(put).filter(Boolean)), used = kept.map((x) => x.length > 0);
-    if (!used.some(Boolean)) return null;
-    return <div key={i} className="e2-rowset" style={{ gridTemplateColumns: cols.split(" ").filter((_, n) => used[n]).map((c) => /fr$/.test(c) ? `minmax(0,${c})` : c).join(" ") }}>{kept.map((x, n) => used[n] && <div key={n} className="e2-stack">{x}</div>)}</div>;
-  })}</div>;
 }
