@@ -1,10 +1,10 @@
 build: wrote index.html — self-contained, no CDN
   react + react-dom  139.2KB  (inlined, was fetched from unpkg)
-  compiled app       948.1KB  (was 951.1KB of JSX compiled in-browser)
+  compiled app       950.2KB  (was 953.9KB of JSX compiled in-browser)
   tailwind css       12.7KB
-  total              1102.0KB
+  total              1104.1KB
 PASS footlights 987x963: the stage draws
-NOTE footlights 987x963 speed here: the stage was ready 977 ms after the page was asked for, a frame took 29 and 50 ms, 3 s into the run
+NOTE footlights 987x963 speed here: the stage was ready 1173 ms after the page was asked for, a frame took 31 and 52 ms, 3 s into the run
 PASS footlights 987x963: no shader or draw errors
 PASS footlights 987x963: the page does not scroll
 PASS footlights 987x963: the text box, send, the three readings and the frame controls are all on screen
@@ -22,6 +22,7 @@ PASS footlights 987x963: each state of hers looks different from every other
 NOTE footlights 987x963 state differences (mean of 255): idle/listening 29.8, idle/thinking 12.8, idle/speaking 34.8, idle/error 39.0, listening/thinking 29.8, listening/speaking 56.6, listening/error 17.8, thinking/speaking 35.9, thinking/error 39.0, speaking/error 67.5
 PASS footlights 987x963: the view turns when the pointer crosses the screen
 NOTE footlights 987x963 pointer left against right, mean difference over her box (of 255): 23.3
+PASS footlights 987x963: a typed answer lands with its first line in view
 PASS footlights 987x963: the answer is readable where it lands
 PASS footlights 987x963: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
 PASS footlights 987x963: nothing of the page shows through the big window
@@ -85,7 +86,7 @@ PASS footlights 987x963: Escape closes More
 PASS footlights 987x963: the picker shows a real picture of each place that exists, and the original Ember
 PASS footlights 987x963: places that are not built stay out of the picker
 PASS footlights 1440x900: the stage draws
-NOTE footlights 1440x900 speed here: the stage was ready 953 ms after the page was asked for, a frame took 45 and 47 ms, 51 s into the run
+NOTE footlights 1440x900 speed here: the stage was ready 1215 ms after the page was asked for, a frame took 28 and 51 ms, 52 s into the run
 PASS footlights 1440x900: no shader or draw errors
 PASS footlights 1440x900: the page does not scroll
 PASS footlights 1440x900: the text box, send, the three readings and the frame controls are all on screen
@@ -103,6 +104,7 @@ PASS footlights 1440x900: each state of hers looks different from every other
 NOTE footlights 1440x900 state differences (mean of 255): idle/listening 26.4, idle/thinking 13.0, idle/speaking 33.5, idle/error 32.2, listening/thinking 22.9, listening/speaking 54.5, listening/error 12.8, thinking/speaking 35.7, thinking/error 28.9, speaking/error 60.6
 PASS footlights 1440x900: the view turns when the pointer crosses the screen
 NOTE footlights 1440x900 pointer left against right, mean difference over her box (of 255): 19.0
+PASS footlights 1440x900: a typed answer lands with its first line in view
 PASS footlights 1440x900: the answer is readable where it lands
 PASS footlights 1440x900: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
 PASS footlights 1440x900: nothing of the page shows through the big window
@@ -166,7 +168,7 @@ PASS footlights 1440x900: Escape closes More
 PASS footlights 1440x900: the picker shows a real picture of each place that exists, and the original Ember
 PASS footlights 1440x900: places that are not built stay out of the picker
 PASS footlights 1728x990: the stage draws
-NOTE footlights 1728x990 speed here: the stage was ready 900 ms after the page was asked for, a frame took 48 and 45 ms, 105 s into the run
+NOTE footlights 1728x990 speed here: the stage was ready 858 ms after the page was asked for, a frame took 22 and 46 ms, 106 s into the run
 PASS footlights 1728x990: no shader or draw errors
 PASS footlights 1728x990: the page does not scroll
 PASS footlights 1728x990: the text box, send, the three readings and the frame controls are all on screen
@@ -181,7 +183,7 @@ NOTE footlights 1728x990 Ember: her picture 505x673 px, her face 283x296 px (30%
 PASS footlights 1728x990: words are 4.5:1 or better against what is behind them
 PASS footlights 1728x990: no page errors
 PASS footlights 1920x1080: the stage draws
-NOTE footlights 1920x1080 speed here: the stage was ready 829 ms after the page was asked for, a frame took 41 and 42 ms, 114 s into the run
+NOTE footlights 1920x1080 speed here: the stage was ready 1274 ms after the page was asked for, a frame took 42 and 46 ms, 116 s into the run
 PASS footlights 1920x1080: no shader or draw errors
 PASS footlights 1920x1080: the page does not scroll
 PASS footlights 1920x1080: the text box, send, the three readings and the frame controls are all on screen
@@ -196,7 +198,7 @@ NOTE footlights 1920x1080 Ember: her picture 576x768 px, her face 323x338 px (31
 PASS footlights 1920x1080: words are 4.5:1 or better against what is behind them
 PASS footlights 1920x1080: no page errors
 PASS footlights 1280x720: the stage draws
-NOTE footlights 1280x720 speed here: the stage was ready 558 ms after the page was asked for, a frame took 45 and 44 ms, 125 s into the run
+NOTE footlights 1280x720 speed here: the stage was ready 532 ms after the page was asked for, a frame took 41 and 42 ms, 126 s into the run
 PASS footlights 1280x720: no shader or draw errors
 PASS footlights 1280x720: the page does not scroll
 PASS footlights 1280x720: the text box, send, the three readings and the frame controls are all on screen
@@ -211,7 +213,7 @@ NOTE footlights 1280x720 Ember: her picture 307x409 px, her face 172x180 px (25%
 PASS footlights 1280x720: words are 4.5:1 or better against what is behind them
 PASS footlights 1280x720: no page errors
 PASS footlights 390x844: the stage draws
-NOTE footlights 390x844 speed here: the stage was ready 389 ms after the page was asked for, a frame took 45 and 44 ms, 131 s into the run
+NOTE footlights 390x844 speed here: the stage was ready 415 ms after the page was asked for, a frame took 40 and 46 ms, 133 s into the run
 PASS footlights 390x844: no shader or draw errors
 PASS footlights 390x844: the page does not scroll
 PASS footlights 390x844: the text box, send, the three readings and the frame controls are all on screen
@@ -227,7 +229,8 @@ NOTE footlights 390x844 Ember: her picture 266x355 px, her face 149x156 px (19% 
 PASS footlights 390x844: words are 4.5:1 or better against what is behind them
 PASS footlights 390x844: no page errors
 PASS footlights 390x844: each state of hers looks different from every other
-NOTE footlights 390x844 state differences (mean of 255): idle/listening 31.6, idle/thinking 19.3, idle/speaking 37.6, idle/error 38.1, listening/thinking 34.7, listening/speaking 58.0, listening/error 18.8, thinking/speaking 38.4, thinking/error 39.2, speaking/error 62.1
+NOTE footlights 390x844 state differences (mean of 255): idle/listening 32.2, idle/thinking 21.3, idle/speaking 38.8, idle/error 38.7, listening/thinking 34.7, listening/speaking 59.5, listening/error 18.7, thinking/speaking 37.5, thinking/error 39.3, speaking/error 63.2
+PASS footlights 390x844: a typed answer lands with its first line in view
 PASS footlights 390x844: the answer is readable where it lands
 PASS footlights 390x844: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
 PASS footlights 390x844: nothing of the page shows through the big window
@@ -259,7 +262,7 @@ PASS footlights 390x844: Escape closes More
 PASS footlights 390x844: the picker shows a real picture of each place that exists, and the original Ember
 PASS footlights 390x844: places that are not built stay out of the picker
 PASS footlights 430x932: the stage draws
-NOTE footlights 430x932 speed here: the stage was ready 377 ms after the page was asked for, a frame took 46 and 39 ms, 171 s into the run
+NOTE footlights 430x932 speed here: the stage was ready 560 ms after the page was asked for, a frame took 22 and 48 ms, 172 s into the run
 PASS footlights 430x932: no shader or draw errors
 PASS footlights 430x932: the page does not scroll
 PASS footlights 430x932: the text box, send, the three readings and the frame controls are all on screen
@@ -275,7 +278,7 @@ NOTE footlights 430x932 Ember: her picture 294x392 px, her face 164x172 px (18% 
 PASS footlights 430x932: words are 4.5:1 or better against what is behind them
 PASS footlights 430x932: no page errors
 PASS footlights 844x390: the stage draws
-NOTE footlights 844x390 speed here: the stage was ready 451 ms after the page was asked for, a frame took 43 and 50 ms, 179 s into the run
+NOTE footlights 844x390 speed here: the stage was ready 420 ms after the page was asked for, a frame took 42 and 45 ms, 181 s into the run
 PASS footlights 844x390: no shader or draw errors
 PASS footlights 844x390: the page does not scroll
 PASS footlights 844x390: the text box, send, the three readings and the frame controls are all on screen
@@ -340,7 +343,7 @@ PASS footlights: no page errors while using it
 PASS footlights: in a voice turn the stage draws at most 30 frames a second
 PASS footlights: in a voice turn the page's own work for one frame stays under 50 ms
 PASS footlights: in a voice turn no main-thread task runs over 50 ms
-NOTE footlights pacing on the software renderer: at rest 1.7 frames a second, 1.73 ms of page work a frame (peak 1.2), long tasks none; in a voice turn 0.7 frames a second, 1.69 ms a frame (peak 1), long tasks none
+NOTE footlights pacing on the software renderer: at rest 2.7 frames a second, 1.7 ms of page work a frame (peak 2.7), long tasks none; in a voice turn 0.5 frames a second, 1.6 ms a frame (peak 3.3), long tasks none
 PASS footlights 1440x900: with nothing loaded the page says so and shows no zeros
 PASS footlights 1440x900: nothing from a sample feed is shown
 PASS footlights 1440x900: the empty page still has everything on screen
@@ -364,36 +367,36 @@ PASS a place can be changed by asking, and the new one draws
 PASS the place survives a reload
 PASS no errors changing places
 PASS index.html grew by 150 KB at most (it was 1,009,150 bytes)
-NOTE index.html bytes: 1128492
+NOTE index.html bytes: 1130616
 PASS engine: a computer loads at most 3.5 MB for this place
 PASS engine: a phone loads at most 1.8 MB for this place
-NOTE engine bytes: {"code":142948,"firstPaint":134004,"computer":928382,"phone":333380}
+NOTE engine bytes: {"code":144886,"firstPaint":134004,"computer":928382,"phone":333380}
 PASS throne: a computer loads at most 3.5 MB for this place
 PASS throne: a phone loads at most 1.8 MB for this place
-NOTE throne bytes: {"code":115330,"firstPaint":104060,"computer":1161568,"phone":378010}
+NOTE throne bytes: {"code":117268,"firstPaint":104060,"computer":1161568,"phone":378010}
 PASS icehouse: a computer loads at most 3.5 MB for this place
 PASS icehouse: a phone loads at most 1.8 MB for this place
-NOTE icehouse bytes: {"code":122591,"firstPaint":142846,"computer":990884,"phone":337546}
+NOTE icehouse bytes: {"code":124529,"firstPaint":142846,"computer":990884,"phone":337546}
 PASS valves: a computer loads at most 3.5 MB for this place
 PASS valves: a phone loads at most 1.8 MB for this place
-NOTE valves bytes: {"code":139250,"firstPaint":132440,"computer":1278332,"phone":377226}
+NOTE valves bytes: {"code":141188,"firstPaint":132440,"computer":1278332,"phone":377226}
 PASS train: a computer loads at most 3.5 MB for this place
 PASS train: a phone loads at most 1.8 MB for this place
-NOTE train bytes: {"code":154506,"firstPaint":162802,"computer":977906,"phone":420268}
+NOTE train bytes: {"code":156444,"firstPaint":162802,"computer":977906,"phone":420268}
 PASS clock: a computer loads at most 3.5 MB for this place
 PASS clock: a phone loads at most 1.8 MB for this place
-NOTE clock bytes: {"code":138984,"firstPaint":141776,"computer":829506,"phone":359944}
+NOTE clock bytes: {"code":140922,"firstPaint":141776,"computer":829506,"phone":359944}
 PASS maps: a computer loads at most 3.5 MB for this place
 PASS maps: a phone loads at most 1.8 MB for this place
-NOTE maps bytes: {"code":139862,"firstPaint":117146,"computer":678760,"phone":226378}
+NOTE maps bytes: {"code":141800,"firstPaint":117146,"computer":678760,"phone":226378}
 PASS deep: a computer loads at most 3.5 MB for this place
 PASS deep: a phone loads at most 1.8 MB for this place
-NOTE deep bytes: {"code":146651,"firstPaint":178726,"computer":1441996,"phone":491848}
+NOTE deep bytes: {"code":148589,"firstPaint":178726,"computer":1441996,"phone":491848}
 PASS cipher: a computer loads at most 3.5 MB for this place
 PASS cipher: a phone loads at most 1.8 MB for this place
-NOTE cipher bytes: {"code":132366,"firstPaint":209178,"computer":872810,"phone":309232}
+NOTE cipher bytes: {"code":134304,"firstPaint":209178,"computer":872810,"phone":309232}
 PASS footlights: a computer loads at most 3.5 MB for this place
 PASS footlights: a phone loads at most 1.8 MB for this place
-NOTE footlights bytes: {"code":138202,"firstPaint":141382,"computer":1142190,"phone":359590}
+NOTE footlights bytes: {"code":140140,"firstPaint":141382,"computer":1142190,"phone":359590}
 
-359 of 359 passed.
+362 of 362 passed.

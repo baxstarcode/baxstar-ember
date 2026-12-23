@@ -1765,15 +1765,19 @@ Leave the last HH:MM out if there is no end time. At most 6 lines. These save on
     return host.chatError || /could not|couldn.t|failed|blocked|denied|not allowed|no microphone/i.test(v.open ? v.note || "" : "") ? "error" : "idle";
   }
   const e2ShapeOf = (w, h) => h < 520 && w > h ? "low" : w / h < 0.8 ? "tall" : w / h < 1.25 || w < 1100 ? "square" : "wide";
-  const e2ShapeMem = { w: 0, full: 0 };
+  const e2ShapeMem = { w: 0, full: 0, kb: false };
   function useE2Shape() {
     const read = () => {
-      const vv = window.visualViewport, w = Math.round(vv ? vv.width : innerWidth), h = Math.round(vv ? vv.height : innerHeight), m = e2ShapeMem;
+      var _a;
+      const vv = window.visualViewport, z = (vv == null ? void 0 : vv.scale) || 1, w = Math.round(vv ? vv.width * z : innerWidth), h = Math.round(vv ? vv.height * z : innerHeight), m = e2ShapeMem;
       if (m.w !== w) {
         m.w = w;
         m.full = h;
+        m.kb = false;
       } else m.full = Math.max(m.full, h);
-      const kb = h < m.full - 140;
+      const kb = h < m.full - 140 && window.matchMedia("(pointer: coarse)").matches && (m.kb || /^(?:TEXTAREA|INPUT)$/.test(((_a = document.activeElement) == null ? void 0 : _a.tagName) || ""));
+      m.kb = kb;
+      if (!kb && h < m.full - 140) m.full = h;
       return { shape: e2ShapeOf(w, kb ? m.full : h), kb, w, h, top: vv ? Math.round(vv.offsetTop) : 0 };
     };
     const [s, set] = useState(read);
@@ -1796,12 +1800,17 @@ Leave the last HH:MM out if there is no end time. At most 6 lines. These save on
     return s;
   }
   let e2StageLoad = null;
+  let e2StageTry = 0;
   function e2StageApi() {
     if (window.EmberStage) return Promise.resolve(window.EmberStage);
     if (!e2StageLoad) e2StageLoad = new Promise((done) => {
-      const s = document.createElement("script"), end = () => done(window.EmberStage || null);
+      const s = document.createElement("script"), end = () => {
+        if (!window.EmberStage) e2StageLoad = null;
+        done(window.EmberStage || null);
+      };
       s.type = "module";
-      s.src = `${E2_STAGE_BASE}boot.mjs?v=${encodeURIComponent(BUILD_STAMP)}`;
+      s.src = `${E2_STAGE_BASE}boot.mjs?v=${encodeURIComponent(BUILD_STAMP)}${e2StageTry ? `&r=${e2StageTry}` : ""}`;
+      e2StageTry++;
       window.addEventListener("ember-stage", end, { once: true });
       s.onerror = end;
       setTimeout(end, 2e4);
@@ -1811,14 +1820,28 @@ Leave the last HH:MM out if there is no end time. At most 6 lines. These save on
   }
   function useE2Stage(refs, place, phase, host) {
     var _a;
-    const [state, setState] = useState("still"), stage = useRef(null), want = useRef(phase);
+    const [state, setState] = useState("still"), [tries, setTries] = useState(0), stage = useRef(null), want = useRef(phase);
     want.current = phase;
     useEffect(() => {
-      let dead = false, mine = null;
+      let dead = false, mine = null, later = 0;
+      const again = () => {
+        if (!dead && !window.__EMBER_STAGE_TEST) setTries((n) => n + 1);
+      };
+      const failed = () => {
+        setState("none");
+        if (tries < 6) {
+          later = setTimeout(again, [3e3, 8e3, 2e4, 6e4, 6e4, 6e4][tries]);
+          window.addEventListener("online", again, { once: true });
+        }
+      };
       const go = async () => {
         const api = await e2StageApi();
         if (dead) return;
-        if (!api || !api.supported()) {
+        if (!api) {
+          failed();
+          return;
+        }
+        if (!api.supported()) {
           setState("none");
           return;
         }
@@ -1829,6 +1852,8 @@ Leave the last HH:MM out if there is no end time. At most 6 lines. These save on
             place: place.id,
             base: E2_STAGE_BASE,
             test: window.__EMBER_STAGE_TEST || null,
+            attempt: tries,
+            cancelled: () => dead,
             onLive: () => {
               if (!dead) setState("live");
             },
@@ -1837,8 +1862,11 @@ Leave the last HH:MM out if there is no end time. At most 6 lines. These save on
             }
           });
         } catch (e) {
-          if (!dead) setState("none");
-          if (window.__EMBER_STAGE_TEST) window.__emberStageError = String(e && e.message || e);
+          if (dead) return;
+          if (window.__EMBER_STAGE_TEST) {
+            setState("none");
+            window.__emberStageError = String(e && e.message || e);
+          } else failed();
           return;
         }
         if (dead) {
@@ -1852,6 +1880,8 @@ Leave the last HH:MM out if there is no end time. At most 6 lines. These save on
       const idle = window.requestIdleCallback ? requestIdleCallback(go, { timeout: 900 }) : setTimeout(go, 80);
       return () => {
         dead = true;
+        clearTimeout(later);
+        window.removeEventListener("online", again);
         if (window.requestIdleCallback) cancelIdleCallback(idle);
         else clearTimeout(idle);
         if (mine) mine.destroy();
@@ -1859,7 +1889,7 @@ Leave the last HH:MM out if there is no end time. At most 6 lines. These save on
         if (window.__emberStage === mine) window.__emberStage = null;
         setState("still");
       };
-    }, [place.id]);
+    }, [place.id, tries]);
     useEffect(() => {
       var _a2;
       (_a2 = stage.current) == null ? void 0 : _a2.setPhase(phase);
@@ -1885,7 +1915,7 @@ Leave the last HH:MM out if there is no end time. At most 6 lines. These save on
       var _a2;
       if ((tail == null ? void 0 : tail.role) === "user") (_a2 = stage.current) == null ? void 0 : _a2.signal("sent", 1);
     }, [host.chatMsgs.length]);
-    return state;
+    return [state, tries];
   }
   function E2PlacePicker() {
     const s = useE2(e2Settings), on = e2Place(s.skin);
@@ -2110,10 +2140,11 @@ What Brady wants to say: ${say.trim()}` : ""}`);
   }
   function E2Need({ n, host }) {
     const [open, setOpen] = useState(false), { x, type } = n, tel = type === "call" ? e2Phone(x.from) : null, link = type === "email" ? gmailLink(x.id) : null;
+    const who = String(x.from || "").replace(/\s*<[^<>]*>\s*$/, "").replace(/^"(.*)"$/, "$1").trim() || x.from || "Unknown";
     const body = type === "call" ? x.vm || x.note || "Missed call, no voicemail." : x.subject || "(no subject line)";
-    return /* @__PURE__ */ React.createElement("li", { className: "e2-need", "data-type": type }, /* @__PURE__ */ React.createElement(E2Icon, { n: type === "call" ? "phone" : "mail", size: 18 }), /* @__PURE__ */ React.createElement("div", { className: "e2-need-text" }, /* @__PURE__ */ React.createElement("strong", null, x.from || "Unknown"), /* @__PURE__ */ React.createElement("small", null, [x.time, type === "call" && x.line].filter(Boolean).join(" \xB7 ")), /* @__PURE__ */ React.createElement("p", null, body), /* @__PURE__ */ React.createElement("div", { className: "e2-acts" }, n.reply !== false && /* @__PURE__ */ React.createElement(E2Btn, { small: true, go: !open, "aria-expanded": open, onClick: () => setOpen(!open) }, open ? "Close draft" : "Draft a reply"), tel && /* @__PURE__ */ React.createElement("a", { className: "e2-btn small", href: `tel:${tel}` }, "Call"), link && /* @__PURE__ */ React.createElement("a", { className: "e2-btn small", href: link, target: "_blank", rel: "noopener noreferrer" }, "Open"), /* @__PURE__ */ React.createElement(E2Btn, { small: true, onClick: () => {
-      e2Do.addLine(`${type === "call" ? "Call back" : "Answer"} ${x.from}`);
-    } }, "To-do")), open && n.reply !== false && /* @__PURE__ */ React.createElement(E2Reply, { host, kind: type === "call" ? "text" : "email", about: type === "call" ? `From ${x.from} (${x.line || "business"} line): ${x.vm || "They called and left no message."}` : `Email from ${x.from}. Subject: ${x.subject}. (Only the subject line is known.)`, onUse: type === "call" ? /* @__PURE__ */ React.createElement("a", { className: "e2-btn small", href: "https://app.quo.com", target: "_blank", rel: "noopener noreferrer" }, "Open Quo") : link && /* @__PURE__ */ React.createElement("a", { className: "e2-btn small", href: link, target: "_blank", rel: "noopener noreferrer" }, "Open the email") })), /* @__PURE__ */ React.createElement(E2Btn, { quiet: true, icon: "check", size: 20, label: `Clear ${x.from || "this"}`, onClick: () => {
+    return /* @__PURE__ */ React.createElement("li", { className: "e2-need", "data-type": type }, /* @__PURE__ */ React.createElement(E2Icon, { n: type === "call" ? "phone" : "mail", size: 18 }), /* @__PURE__ */ React.createElement("div", { className: "e2-need-text" }, /* @__PURE__ */ React.createElement("strong", { title: x.from && x.from !== who ? x.from : void 0 }, who), /* @__PURE__ */ React.createElement("small", null, [x.time, type === "call" && x.line].filter(Boolean).join(" \xB7 ")), /* @__PURE__ */ React.createElement("p", null, body), /* @__PURE__ */ React.createElement("div", { className: "e2-acts" }, n.reply !== false && /* @__PURE__ */ React.createElement(E2Btn, { small: true, go: !open, "aria-expanded": open, onClick: () => setOpen(!open) }, open ? "Close draft" : "Draft a reply"), tel && /* @__PURE__ */ React.createElement("a", { className: "e2-btn small", href: `tel:${tel}` }, "Call"), link && /* @__PURE__ */ React.createElement("a", { className: "e2-btn small", href: link, target: "_blank", rel: "noopener noreferrer" }, "Open"), /* @__PURE__ */ React.createElement(E2Btn, { small: true, onClick: () => {
+      e2Do.addLine(`${type === "call" ? "Call back" : "Answer"} ${who}`);
+    } }, "To-do")), open && n.reply !== false && /* @__PURE__ */ React.createElement(E2Reply, { host, kind: type === "call" ? "text" : "email", about: type === "call" ? `From ${x.from} (${x.line || "business"} line): ${x.vm || "They called and left no message."}` : `Email from ${x.from}. Subject: ${x.subject}. (Only the subject line is known.)`, onUse: type === "call" ? /* @__PURE__ */ React.createElement("a", { className: "e2-btn small", href: "https://app.quo.com", target: "_blank", rel: "noopener noreferrer" }, "Open Quo") : link && /* @__PURE__ */ React.createElement("a", { className: "e2-btn small", href: link, target: "_blank", rel: "noopener noreferrer" }, "Open the email") })), /* @__PURE__ */ React.createElement(E2Btn, { quiet: true, icon: "check", size: 20, label: `Clear ${x.from ? who : "this"}`, onClick: () => {
       e2Cleared.set((c) => ({ ...Object.fromEntries(Object.entries(c).filter(([, t]) => Date.now() - t < 4 * 864e5)), [n.key]: Date.now() }));
       e2Say("Cleared from Today. It is still in " + (type === "call" ? "Quo." : "Gmail."), false);
     } }));
@@ -2470,14 +2501,18 @@ On contested political questions, give the strongest fair case for more than one
     const s = useE2(e2Settings), [deep, setDeep] = useState(false), box = useRef(null), thread = useRef(null), pinned = useRef(true);
     const size = e2Clamp((_a = s.textSize) != null ? _a : 1, 0, 3), msgs = host.chatMsgs, tail = msgs.at(-1), v = host.voice, small = shape === "tall" || shape === "low";
     const m = e2MinutesNow(+host.now), hello = m < 300 ? "Still up." : m < 720 ? "Good morning." : m < 1020 ? "Good afternoon." : "Good evening.";
+    const aim = useRef(0);
     const seen = () => {
       const t = thread.current;
-      if (t) pinned.current = t.scrollHeight - t.scrollTop - t.clientHeight < 90;
+      if (t) pinned.current = Math.abs(t.scrollTop - aim.current) < 60 || t.scrollHeight - t.scrollTop - t.clientHeight < 60;
     };
     useEffect(() => {
       const t = thread.current;
-      if (t && pinned.current) t.scrollTop = msgs.length || v.open ? t.scrollHeight : 0;
-    }, [msgs.length, tail == null ? void 0 : tail.content, v.phraseKey, v.draft, v.open, tall, shape]);
+      if (!t || !pinned.current) return;
+      const end = t.scrollHeight - t.clientHeight, asked = [...t.querySelectorAll(".e2-asked")].at(-1);
+      aim.current = !msgs.length && !v.open ? 0 : v.open || host.chatError || !asked ? end : Math.min(end, asked.getBoundingClientRect().top - t.getBoundingClientRect().top + t.scrollTop - 8);
+      t.scrollTop = aim.current;
+    }, [msgs.length, tail == null ? void 0 : tail.content, v.phraseKey, v.draft, v.open, host.chatError, tall, shape]);
     const send = () => {
       const q = host.command.trim();
       if (!q || host.thinking || !host.chatReady) return;
@@ -2626,7 +2661,7 @@ On contested political questions, give the strongest fair case for more than one
       host.setStudioTool("captions");
       host.setView("studio");
     }], ["Projects", "Progress bars and links for each build", () => host.setView("projects")], ["Mission Control", "Boards and saved tasks", () => host.setView("mission")], ["Knowledge Graph", "How your sites, tools and files connect", () => host.setGraphOpen(true)], ["Signal Log", "What deserves your attention, ranked", () => host.setSignalOpen(true)]];
-    return /* @__PURE__ */ React.createElement("div", { className: "e2-more" }, small && /* @__PURE__ */ React.createElement("div", { className: "e2-kit" }, [...E2_KEYS_A.slice(4), ...E2_KEYS_B.slice(0, 4)].map(([id, label]) => /* @__PURE__ */ React.createElement("button", { key: id, type: "button", className: "e2-tile", onClick: () => open(id) }, /* @__PURE__ */ React.createElement("span", null, label)))), /* @__PURE__ */ React.createElement("div", { className: "e2-acts" }, /* @__PURE__ */ React.createElement(E2Btn, { icon: "look", onClick: () => open("looks") }, "Change the place"), /* @__PURE__ */ React.createElement(E2Btn, { icon: "gear", onClick: () => open("settings") }, "Settings"), /* @__PURE__ */ React.createElement(E2Btn, { icon: "sync", disabled: host.syncing, onClick: host.syncLive }, host.syncing ? "Syncing" : "Sync now")), /* @__PURE__ */ React.createElement("h3", null, "Workshop"), /* @__PURE__ */ React.createElement("ul", { className: "e2-rooms" }, rooms.map(([name, line, run]) => /* @__PURE__ */ React.createElement("li", { key: name }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: go(run) }, /* @__PURE__ */ React.createElement("b", null, name), /* @__PURE__ */ React.createElement("small", null, line))))), /* @__PURE__ */ React.createElement("p", { className: "e2-fine" }, "Everything from Ember 1.0 is here. Build ", BUILD_STAMP, "."));
+    return /* @__PURE__ */ React.createElement("div", { className: "e2-more" }, small && /* @__PURE__ */ React.createElement("div", { className: "e2-kit" }, [...E2_KEYS_A.slice(4), ...E2_KEYS_B.slice(0, 4)].map(([id, label]) => /* @__PURE__ */ React.createElement("button", { key: id, type: "button", className: "e2-tile", onClick: () => open(id) }, /* @__PURE__ */ React.createElement("span", null, label)))), /* @__PURE__ */ React.createElement("div", { className: "e2-acts" }, /* @__PURE__ */ React.createElement(E2Btn, { icon: "look", onClick: () => open("looks") }, "Change the look"), /* @__PURE__ */ React.createElement(E2Btn, { icon: "gear", onClick: () => open("settings") }, "Settings"), /* @__PURE__ */ React.createElement(E2Btn, { icon: "sync", disabled: host.syncing, onClick: host.syncLive }, host.syncing ? "Syncing" : "Sync now")), /* @__PURE__ */ React.createElement("h3", null, "Workshop"), /* @__PURE__ */ React.createElement("ul", { className: "e2-rooms" }, rooms.map(([name, line, run]) => /* @__PURE__ */ React.createElement("li", { key: name }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: go(run) }, /* @__PURE__ */ React.createElement("b", null, name), /* @__PURE__ */ React.createElement("small", null, line))))), /* @__PURE__ */ React.createElement("p", { className: "e2-fine" }, "Everything from Ember 1.0 is here. Build ", BUILD_STAMP, "."));
   }
   function E2DrawerBody({ id, host, feeds, now, agenda, open, close, small }) {
     const tool = (t) => {
@@ -2663,8 +2698,9 @@ On contested political questions, give the strongest fair case for more than one
         delete window.__emberPhase;
       };
     }, []);
-    const phase = held || e2PhaseNow(host), stage = useE2Stage({ root, canvas, glass }, place, phase, host);
+    const phase = held || e2PhaseNow(host), [stage, tries] = useE2Stage({ root, canvas, glass }, place, phase, host);
     const small = sh.shape === "tall" || sh.shape === "low", talking = v.open || v.conversation;
+    const turn = v.busy || v.phase === "playing" ? "busy" : v.conversation || ["starting", "listening"].includes(v.phase) ? "open" : void 0;
     const sk = (name) => small ? `${name}-s` : name;
     const open = (id) => {
       if (!E2_DRAWERS[id]) return;
@@ -2698,7 +2734,7 @@ On contested political questions, give the strongest fair case for more than one
       } else if (host.view === "ask") {
         setDrawer(null);
         host.setView("today");
-        (_a2 = document.getElementById("e2-box")) == null ? void 0 : _a2.focus({ preventScroll: true });
+        if (!v.conversation && !small) (_a2 = document.getElementById("e2-box")) == null ? void 0 : _a2.focus({ preventScroll: true });
       }
     }, [host.view]);
     useEffect(() => {
@@ -2770,6 +2806,7 @@ On contested political questions, give the strongest fair case for more than one
         "data-phase": phase,
         "data-voice-phase": v.phase,
         "data-talking": talking,
+        "data-turn": turn,
         "data-chat": host.chatMsgs.length > 0,
         "data-tall": tall,
         "data-drawer": drawer ? "open" : "none",
@@ -2786,7 +2823,7 @@ On contested political questions, give the strongest fair case for more than one
       /* @__PURE__ */ React.createElement("a", { className: "e2-skip", href: "#e2-box" }, "Skip to the text box"),
       /* @__PURE__ */ React.createElement("h1", { className: "e2-sr" }, "Ember"),
       /* @__PURE__ */ React.createElement("div", { className: "e2-still", "aria-hidden": "true" }),
-      /* @__PURE__ */ React.createElement("canvas", { key: place.id, ref: canvas, className: "e2-canvas", "aria-hidden": "true" }),
+      /* @__PURE__ */ React.createElement("canvas", { key: `${place.id}.${tries}`, ref: canvas, className: "e2-canvas", "aria-hidden": "true" }),
       /* @__PURE__ */ React.createElement("div", { ref: glass, className: "e2-glass" }, /* @__PURE__ */ React.createElement("i", { className: "e2-console", "data-stage-part": "console", "data-stage-id": "console", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("i", { className: "e2-post l", "data-stage-part": "strut", "data-stage-id": "post-l", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("i", { className: "e2-post r", "data-stage-part": "strut", "data-stage-id": "post-r", "aria-hidden": "true" }), E2_PLACE_PARTS[place.id] && React.createElement(E2_PLACE_PARTS[place.id], { host, shape: sh.shape, small, phase, drawer, tall, open, flip }), /* @__PURE__ */ React.createElement("div", { className: "e2-ember-box", "data-stage-box": "ember" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-orb e2-ember", "data-phase": phase, "data-voice-phase": v.phase, "aria-label": E2_ORB_SAY[phase], "aria-pressed": v.conversation, onClick: v.mouth }, /* @__PURE__ */ React.createElement("img", { className: "e2-hero-still", src: `${E2_STAGE_BASE}places/${place.id}/still-hero.webp`, alt: "", "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("span", { className: "e2-ember-say", "data-stage-part": "plate", "data-stage-id": "say", "aria-hidden": "true" }, E2_STATE_SAY[phase])), /* @__PURE__ */ React.createElement("div", { className: "e2-col l" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-read r-next", "data-stage-part": sk("reading"), "data-stage-id": "read-next", "data-stage-value": until == null ? 0 : e2Clamp(1 - until / 120, 0.04, 1), onClick: () => flip("day") }, /* @__PURE__ */ React.createElement("span", { className: "e2-read-top" }, "Next", line.when && /* @__PURE__ */ React.createElement("i", { className: "e2-when" }, " \xB7 ", line.when)), /* @__PURE__ */ React.createElement("strong", null, line.big), /* @__PURE__ */ React.createElement("small", null, /* @__PURE__ */ React.createElement("span", { className: "full" }, line.small), /* @__PURE__ */ React.createElement("span", { className: "short" }, line.tiny))), /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-read r-needs", "data-stage-part": sk("reading"), "data-stage-id": "read-needs", "data-stage-value": e2Clamp(needs.people.length / 6, 0, 1), onClick: () => flip("needs") }, /* @__PURE__ */ React.createElement("span", { className: "e2-read-top" }, "Needs you"), /* @__PURE__ */ React.createElement("strong", null, /* @__PURE__ */ React.createElement(E2Odo, { text: unknown ? "\u2013" : needs.people.length }), /* @__PURE__ */ React.createElement("span", { className: "full" }, unknown ? "Not checked yet" : needs.people.length ? e2WhoNeeds(needs.people) : "Nobody is waiting"), /* @__PURE__ */ React.createElement("span", { className: "short" }, unknown ? "Not yet" : needs.people.length ? e2WhoNeeds(needs.people, true) : "No one")), /* @__PURE__ */ React.createElement("small", null, /* @__PURE__ */ React.createElement("span", { className: "full" }, unknown ? "Sync to look" : aside), /* @__PURE__ */ React.createElement("span", { className: "short" }, unknown ? "Sync to look" : needs.others.length ? `${needs.others.length} set aside` : "people first"))), /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-read r-step", "data-stage-part": sk("reading"), "data-stage-id": "read-step", onClick: () => flip("goals") }, /* @__PURE__ */ React.createElement("span", { className: "e2-read-top" }, small ? "Small step" : "One small step"), /* @__PURE__ */ React.createElement("strong", null, goal ? goal.next || "Pick the next step" : "Name one goal"), /* @__PURE__ */ React.createElement("small", null, /* @__PURE__ */ React.createElement("span", { className: "full" }, goal ? goal.name : "and keep it small"), /* @__PURE__ */ React.createElement("span", { className: "short" }, goal ? goal.name : "keep it small")))), /* @__PURE__ */ React.createElement("div", { className: "e2-col r" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-read r-now", "data-stage-part": sk("reading"), "data-stage-id": "read-now", "data-state": host.syncing ? "busy" : host.freshFeeds.length ? "live" : "none", onClick: host.syncLive, disabled: host.syncing, title: "Sync calls, email and calendar" }, /* @__PURE__ */ React.createElement("span", { className: "e2-read-top" }, now.toLocaleDateString("en-US", { timeZone: E2_TZ, weekday: "long" })), /* @__PURE__ */ React.createElement("strong", null, /* @__PURE__ */ React.createElement(E2Odo, { text: clock.includes(":") ? clock : `${clock}:00` }), ap), /* @__PURE__ */ React.createElement("small", null, now.toLocaleDateString("en-US", { timeZone: E2_TZ, month: "long", day: "numeric" }), " \xB7 ", live)), /* @__PURE__ */ React.createElement("span", { className: "e2-dial d-fire", "data-stage-part": "dial", "data-stage-id": "dial-fire", "data-stage-feed": "fire", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("b", null, "Fire")), /* @__PURE__ */ React.createElement("span", { className: "e2-dial d-clock", "data-stage-part": "clock", "data-stage-id": "dial-clock", "data-stage-value": mins, "aria-hidden": "true" })), /* @__PURE__ */ React.createElement(E2Window, { host, shape: sh.shape, tall, setTall, open }), /* @__PURE__ */ React.createElement("nav", { className: "e2-chest a", "aria-label": "Today's tools" }, E2_KEYS_A.map(key)), /* @__PURE__ */ React.createElement("nav", { className: "e2-chest b", "aria-label": "More tools" }, E2_KEYS_B.map(key)), /* @__PURE__ */ React.createElement("aside", { ref: pane, className: "e2-drawer", "data-stage-part": sk("drawer"), "data-stage-id": "drawer", "data-stage-hinge": small ? "fade" : place.hinge || "right", "data-stage-open": drawer ? "1" : "0", "data-tool": shown || "none", "aria-label": shown ? E2_DRAWERS[shown] : void 0, "aria-hidden": !drawer, inert: drawer ? void 0 : "", tabIndex: -1 }, shown && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("header", { className: "e2-drawer-head" }, /* @__PURE__ */ React.createElement("h2", null, E2_DRAWERS[shown]), /* @__PURE__ */ React.createElement(E2Btn, { quiet: true, icon: "x", label: `Close ${E2_DRAWERS[shown]}`, onClick: close })), /* @__PURE__ */ React.createElement("div", { className: "e2-drawer-body" }, /* @__PURE__ */ React.createElement(E2Guard, { key: shown, what: "This tool" }, /* @__PURE__ */ React.createElement(E2DrawerBody, { id: shown, host, feeds, now, agenda, open, close, small })))))),
       /* @__PURE__ */ React.createElement("i", { className: "e2-bezel", "data-stage-part": "bezel", "data-stage-id": "bezel", "data-stage-fixed": "", "aria-hidden": "true" }),
       /* @__PURE__ */ React.createElement(E2ToastBar, null)
@@ -3328,7 +3365,7 @@ html[data-e2="cipher"] { --e-body:"Courier Prime","Courier New",Courier,monospac
 .e2-stage[data-place="cipher"][data-shape="square"][data-tall="true"] .r-step { left:calc(var(--m) + var(--pw) * 2 + 12px); } .e2-stage[data-place="cipher"][data-shape="square"][data-tall="true"] .r-now { left:calc(var(--m) + var(--pw) * 3 + 18px); }
 
 /* ---- a phone: the skull fills her box and the reels run off both sides; a slim platen between the paper and five keys ---- */
-.e2-stage[data-place="cipher"][data-shape="tall"] { --ember-h:40%; } .e2-stage[data-place="cipher"][data-shape="tall"]:is([data-chat="true"],[data-talking="true"]) { --ember-h:30%; }
+.e2-stage[data-place="cipher"][data-shape="tall"] { --ember-h:38%; } .e2-stage[data-place="cipher"][data-shape="tall"]:is([data-chat="true"],[data-talking="true"]) { --ember-h:30%; }
 .e2-stage[data-place="cipher"][data-shape="tall"][data-tall="true"] { --ember-h:17%; } .e2-stage[data-place="cipher"][data-kb="true"] { --ember-h:22%; }
 .e2-stage[data-place="cipher"][data-shape="tall"][data-drawer="open"]:not([data-kb="true"]) { --ember-h:33%; }
 /* under the lamp board the machine's brass rail shows, and what she is doing is a small plate on it; the readings and the sheet start below it */
@@ -3336,7 +3373,7 @@ html[data-e2="cipher"] { --e-body:"Courier Prime","Courier New",Courier,monospac
 .e2-stage[data-place="cipher"][data-shape="tall"]:not([data-kb="true"]) :is(.e2-win,.e2-drawer) { top:calc(var(--top) + var(--ember-h) + var(--read-h) + 36px); }
 .e2-stage[data-place="cipher"][data-shape="tall"]:not([data-kb="true"]) .e2-win { bottom:calc(var(--m) + var(--key-h) + 26px + var(--bot)); }
 .e2-stage[data-place="cipher"]:is([data-shape="tall"],[data-shape="low"]) .e2-key { justify-self:center; padding:9px 0 0; }
-.e2-stage[data-place="cipher"]:is([data-shape="tall"],[data-shape="low"]) .e2-read strong { font-size:15px; } .e2-stage[data-place="cipher"]:is([data-shape="tall"],[data-shape="low"]) .e2-read small { font-size:12px; }
+.e2-stage[data-place="cipher"]:is([data-shape="tall"],[data-shape="low"]) .e2-read strong { font-size:15px; } .e2-stage[data-place="cipher"]:is([data-shape="tall"],[data-shape="low"]) .e2-read small { font-family:var(--e-disp); font-size:13px; letter-spacing:.02em; }
 .e2-stage[data-place="cipher"]:is([data-shape="tall"],[data-shape="low"]) .e2-read-top { letter-spacing:.1em; }
 .e2-stage[data-place="cipher"]:is([data-shape="tall"],[data-shape="low"]) .e2-box { font-size:17px; padding:11px 10px 9px; }
 .e2-stage[data-place="cipher"][data-shape="tall"] .e2-ember-say { bottom:-25px; height:21px; padding:0 10px; letter-spacing:.1em; max-width:96%; white-space:nowrap; color:var(--s-odo); }
@@ -3632,7 +3669,7 @@ html[data-e2="footlights"] :is(.e2-clock,.e2-facts dd,.e2-strip output,.e2-ring 
 .e2-stage[data-place="footlights"]:is([data-shape="tall"],[data-shape="low"]) .e2-key { font-size:13px; letter-spacing:0; padding:0 2px 0 25px; }
 .e2-stage[data-place="footlights"]:is([data-shape="tall"],[data-shape="low"]) .e2-ember-say { font-size:12.5px; letter-spacing:.1em; padding:5px 12px; bottom:-10px; }
 .e2-stage[data-place="footlights"][data-shape="low"] .e2-ember-say { bottom:5px; }
-.e2-stage[data-place="footlights"]:is([data-shape="tall"],[data-shape="low"]) .e2-read-top { padding-right:14px; }
+.e2-stage[data-place="footlights"]:is([data-shape="tall"],[data-shape="low"]) .e2-read-top { padding-right:12px; text-transform:none; font-size:13px; letter-spacing:.01em; }
 .e2-stage[data-place="footlights"][data-shape="tall"]:is([data-tall="true"],[data-kb="true"]) .e2-ember-say { display:none; }
 .e2-stage[data-place="footlights"]:is([data-shape="wide"],[data-shape="square"])[data-tall="true"] .e2-ember-say { display:none; }
 
@@ -3874,6 +3911,7 @@ html[data-e2="valves"] { --e-body:"Inter",system-ui,sans-serif; --e-disp:"Oswald
 .e2-stage:not([data-live]) .vr-track { background:linear-gradient(90deg,transparent calc(50% - 3px),#000 calc(50% - 3px),#000 calc(50% + 3px),transparent calc(50% + 3px)); }
 .e2-stage:not([data-live]) .vr-cap { background:var(--e-cap); border-radius:4px; box-shadow:0 3px 6px rgba(0,0,0,.7),inset 0 0 0 1px #0c0a08; }
 .e2-stage:not([data-live]) .vr-name { width:100%; text-align:center; background:#dad0b5; }
+.e2-stage[data-place="valves"][data-phase="error"] .e2-read :is(small,small span,.e2-read-top) { color:#140b05; }
 `);
   function E2VrFader({ l, quiet }) {
     const track = useRef(null), raf = useRef(0), grab = useRef(0), [drag, setDrag] = useState(null), max = 7;
@@ -4436,7 +4474,7 @@ READ ONLY \u2014 never modify files. BLUF answers. Name the doc(s) you pulled fr
       { time: "2:00 PM", title: "Pontoon turnover", detail: "SLIP 3" }
     ]
   };
-  const BUILD_STAMP = "2026-12-23 16:42Z".startsWith("__") ? "dev" : "2026-12-23 16:42Z";
+  const BUILD_STAMP = "2026-12-23 17:11Z".startsWith("__") ? "dev" : "2026-12-23 17:11Z";
   const API_ENDPOINT = typeof window !== "undefined" && window.EMBER_API_PROXY || "/api/messages";
   const STATUS_ENDPOINT = /\/messages$/.test(API_ENDPOINT) ? API_ENDPOINT.replace(/\/messages$/, "/connectors/status") : "/api/connectors/status";
   const OPS_FEEDS = [
