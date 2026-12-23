@@ -526,7 +526,7 @@ export default {
       if (!p || p.show < 0.02) continue;
       const flick = f.reduced ? 1 : 0.9 + 0.1 * noise1(f.t * 9, i) * (0.5 + 0.5 * noise1(f.t * 23, i + 9));
       const chase = f.reduced ? 0 : work * Math.max(0, Math.sin(f.t * 5.2 - i * 0.85)) ** 6;
-      const lvl = clamp((0.3 + 1.5 * p.lamp ** 0.7 + 0.55 * chase) * flick * (0.45 + 0.55 * Math.min(1, room + 0.25)) * (1 - 0.8 * clamp(f.ch.alarm)), 0, 1.25) * p.show;
+      const glowing = clamp((0.62 + 0.9 * p.lamp ** 0.7 + 0.5 * chase) * flick * (0.45 + 0.55 * Math.min(1, room + 0.25)) * (1 - 0.8 * clamp(f.ch.alarm)), 0, 1.3) * p.show;
       const on = clamp((p.lamp - 0.6) / 0.3);
       if (p.h > p.w * 1.6) {
         // A key that stands: a module of the console. Its tube stands on top and reaches over the console's edge; a key
@@ -534,7 +534,6 @@ export default {
         // it), any other glows by its filament. Under the tube its lever, thrown while its drawer is open.
         if (p.lit < 0.99) st.fig[id] = p.lit > 0.05;
         const fig = st.fig[id], k = p.w, H = p.h, th = Math.min(0.39 * H, 1.75 * k), tw = th * 100 / 178, cx = p.x + k / 2, dy = p.press * 2, ty = p.y + 0.27 * H - th / 2 + dy;
-        const glowing = clamp((0.62 + 0.9 * p.lamp ** 0.7 + 0.5 * chase) * flick * (0.45 + 0.55 * Math.min(1, room + 0.25)) * (1 - 0.8 * clamp(f.ch.alarm)), 0, 1.3) * p.show;
         put(B, cx, ty, tw / 2, th / 2, 0, 0, AT.tubeDark, p.show, 0);
         put(B, cx, ty, tw / 2, th / 2, 0, 3, AT.tubeDark, p.show, 1);                                       // dark amber glass
         if (fig) put(B, cx, ty - th * 0.085, tw * 0.42, th * 0.30, 0, 2, AT.glow, 0.6 * p.show, 0);         // and darker still behind its figure
@@ -546,9 +545,11 @@ export default {
         continue;
       }
       const long = p.w > 150, th = Math.min(p.h - 6, 46, long ? 99 : p.w * 0.42), tw = th * 100 / 178, tx = p.x + (long ? 9 : 5) + tw / 2, ty = p.y + p.h / 2 - 1 + p.press * 1.5;
+      const dim = clamp((0.34 + 1.3 * p.lamp ** 0.7 + 0.5 * chase) * glowing / (0.62 + 0.9 * p.lamp ** 0.7 + 0.5 * chase), 0, 1.25);      // a small plate's tube says more by how bright it is
       put(B, tx, ty, tw / 2, th / 2, 0, 0, AT.tubeDark, p.show, 0);
-      put(B, tx, ty, tw / 2, th / 2, 0, 3, AT.tubeLit, Math.min(1, lvl), 0);
-      put(B, tx, ty - th * 0.08, th * 1.1, th * 1.1, 0, 1, AT.glow, lvl * 0.42, 0);
+      put(B, tx, ty, tw / 2, th / 2, 0, 3, AT.tubeDark, p.show, 1);
+      put(B, tx, ty, tw / 2, th / 2, 0, 3, AT.tubeLit, Math.min(1, dim), 1);
+      put(B, tx, ty - th * 0.08, th * 1.1, th * 1.1, 0, 1, AT.glow, dim * 0.42, 0);
       if (long) { const lh = Math.min(p.h - 4, 44), lw = lh * 90 / 108; put(B, p.x + p.w - 7 - lw / 2, ty, lw / 2, lh / 2, 0, 0, AT.leverUp, p.show * (1 - on), 0); put(B, p.x + p.w - 7 - lw / 2, ty, lw / 2, lh / 2, 0, 0, AT.leverDown, p.show * on, 0); }
     }
     if (!B.n) return;
