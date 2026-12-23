@@ -202,41 +202,80 @@ builder's bet.
 - **Made of.** Desk plate, valve-skull hero, fire and depth edits. Faders are furniture (new skin kind: a slot and a
   cap that follows `data-stage-value`).
 
-### 5. The Night Train `train`
-- **The place.** The cab of a locomotive at speed. The firebox door is her face. Night goes by the windows.
-- **Wide.** Low camera. Ember center and low in the backhead among gauges and pipes, a cab window on each side with
-  the dark land streaming past. The brass order board runs along the bottom. Keys are the levers along the sill.
-- **Square.** Firebox above, one window beside her, the order board full width below.
-- **Tall.** The firebox fills the top, a strip of window above it, gauges as the three readings, order board, keys.
-- **Ember.** Center, low: the firebox door with a brass skull cast into it.
-  **Text window.** Bottom, full width of the cab: the order board, black slate in a brass frame.
-- **What moves.** Idle: the view outside scrolls (three plates at different speeds), the cab sways a hair, the fire
-  flickers behind the door. Listening: the fire door closes to a slit, the cab goes dark and quiet, the land slows.
-  Thinking: the regulator lever moves, pressure gauges climb, steam passes the windows. Speaking: the firebox doors
-  breathe open with the syllables. Error: the fire sinks, the gauges fall back, a red lamp swings.
-- **Light.** Firebox orange below, cold moonlight through the windows. **Type.** Railway plate lettering.
+### 5. The Night Train (built) `train`
+- **The place.** The cab of a locomotive at speed, at night. The firebox door in the middle of the backhead is her
+  face. A wall with two panes stands at each end of the screen and the dark country goes by in them.
+- **Wide and square.** The four readings hang in one row under the roof, so both walls stay in sight. Her door is
+  in the middle of the backhead among seven gauges, six handwheels and two gauge glasses. A governor stands on the
+  post at the left and a small upright steam engine on the post at the right; a signal lantern hangs in front of
+  the left pane and the whistle cord in front of the right one. The order board (the text window) is under her,
+  with the keys beside it. On a window narrower than the cab each wall slides in over the edge of the backhead,
+  and what is bolted to a wall goes with it. In a square window she steps left for the drawer.
+- **Tall.** Her door fills the top with a pane of each wall beside it; the governor and the engine stand smaller in
+  front of the panes. **Low.** Her door at the left, the page at the right; no room for the two machines.
+- **Ember.** A brass skull cast into the iron firebox door, with a hinged jaw and the fire behind her eyes and teeth.
+  **Text window.** Under her: dark slate in a black iron frame.
+- **What moves.** Idle: the country streams past (far mountains hardly, villages slowly, poles and sagging wires
+  fast, the bank fastest), the cab rocks and takes a knock at each rail joint, the lantern and the cord swing
+  against it, seven needles tremble at their marks, the water stands in the glasses with bubbles rising, the
+  handwheels turn a little now and then, the governor spins with its two wheels in mesh (16 and 30 teeth), the
+  engine runs: crank, connecting rod, crosshead between its guides, piston rod, flywheel. Listening: she slows to
+  a crawl, the lamp goes down, the cab is cold and moonlit and her eyes blaze. Thinking: she gathers speed, the
+  governor's balls fly out and lift the sleeve and its lever, the needles climb, the fire takes over from the lamp,
+  steam goes by the panes. Speaking: her jaw and the fire in her mouth follow the syllables, sparks blow out
+  between her teeth. Error: she stands, the governor hangs, the needles fall back, the red lantern lights the cab.
+- **Light.** The cab lamp overhead, the fire in the door, the moon through the left panes, the red lantern.
+- **Type.** Oswald for labels and figures, Barlow to read.
 - **Rests on.** It is often used with busy hands, so everything is large and low. *Guess*: a train cab.
-- **Made of.** Cab plate with the windows cut out, firebox hero with fire and depth edits, one wide strip of night
-  country that scrolls.
+- **Made of.** Two generated pictures: the door with her skull (with a "fire roaring" edit and a depth edit) and
+  the cab. `scripts/stage/bake_train.py` traces her jaw, takes the painted needles off the gauge faces and makes
+  the mask of the panes. The cab's picture is drawn once (`cab`); a handwheel, a gauge glass, a needle and each
+  wall's panes are small pieces over it (`hand`, `glass`, `needle`, `night`), each in its own box, so no pixel
+  pays for what it does not show. The governor, the engine, the lantern and the cord are drawn by `gear` and `bar`
+  (the Clock Tower's two programs, with a ball and a red self-glow added). The night is all arithmetic.
+- **Its own sums.** `heroRect` and `--hero-fit` (.965, .94 on a phone upright); `stageOf()` maps the cab picture
+  to the screen from her box (`SCALE`, `DOOR`, `WALL`) and gives `PP` (a point of the picture), `PPL` and `PPR` (a
+  point that belongs to a wall); `placing()` picks the size and place of the two machines from the room beside
+  her door.
 
-### 6. The Clock Tower `clock`
-- **The place.** Behind the glass dial of a great tower clock, inside the movement.
-- **Wide.** The dial fills the back of the screen, lit from outside, and shows the real time, read from inside.
-  Ember hangs in front of it. The clockmaker's bench runs along the bottom. The day is drawn as hours on the dial:
-  his events sit on the rim where they happen.
-- **Square.** The dial above with Ember in its center, the bench full width below.
-- **Tall.** The lower half of the dial with Ember, readings as three small subdials, bench, keys.
-- **Ember.** Center, in front of the dial: the escapement, a skull-shaped anchor that rocks.
-  **Text window.** Bottom: the bench, a leather top under a work lamp.
-- **What moves.** Idle: wheels turn at their true ratios, the pendulum swings with weight, the hands are right.
-  Listening: the anchor holds still between two ticks and the dial's light comes up. Thinking: the train of wheels
-  runs fast. Speaking: the strike hammer taps with the syllables. Error: the escapement stops and the pendulum
-  hangs.
-- **Light.** Milky backlight through the dial, brass and blued steel in silhouette. **Type.** Roman numerals,
-  engraved small capitals.
-- **Rests on.** "Corner clock faces" in the build he liked; owner likes history. *Guess*: clockwork.
-- **Made of.** Dial plate, escapement hero, a set of wheel sprites that the scene turns. No blaze picture: the
-  second look is the dial lit versus dark.
+### 6. The Clock Tower (built) `clock`
+- **The place.** Behind the glass dial of a great tower clock, inside the movement. Gears are the whole show.
+- **Wide.** The dial fills the back of the room between the side columns and tells the real time, read from
+  behind: the numerals are mirrored and the hands are soft shadows thrown on the glass from outside. Ember is at
+  its hub. The great wheel (100 teeth) turns around her head; four idlers carry its motion out between the hours
+  to a train of wheels on an iron upright at each side. Bell, hammer and fly stand at the top of the right
+  upright. A big wheel (64 teeth) stands in the foreground behind the desk at the left, driven by the last wheel
+  of the left train. The three readings hang on a post at the left; at the right the time, a setting dial with
+  the real time the right way round, and under it the pendulum. More trains turn far back in the dark at both
+  sides.
+- **Square.** The four readings in a row across the top, the dial and both trains under them, the window full
+  width. For the drawer she steps to the left.
+- **Tall.** Her skull and the ring of numerals fill the top; the great wheel and the four idlers show around her.
+  **Low.** Her skull and the dial at the left, the page at the right.
+- **Ember.** Center: a brass skull, with the escape wheel and its anchor in a round window in her forehead.
+  **Text window.** Under her, wide: dark glass in a japanned iron frame.
+- **What moves.** Idle: every wheel turns at its true ratio (tooth counts are in `scene.mjs`; a wheel's speed is
+  its driver's speed times the ratio of their teeth), the whole movement advances a little on every tick, the
+  escape wheel lets one tooth go a second and recoils, the anchor rocks, the pendulum swings, the fly turns, the
+  hands are right. Listening: the clock holds its breath (pendulum and train stop where they are) and the dial
+  comes up to white. Thinking: the dial sinks to amber and the trains run fast, the fly whirling. Speaking: her
+  jaw and the fire in her mouth follow the syllables, the hammer lifts between them and falls on the bell, the
+  dial pulses. Error: everything stops, the pendulum hangs, the dial goes dark and cold and a red light comes up
+  from the floor.
+- **Light.** The dial behind (its colour is the state), a keeper's lamp low in the middle of the room, her eyes.
+  Brass, bronze, oiled steel and black iron, worn at the edges; nothing glows that is not a lamp.
+- **Type.** Marcellus SC for labels, Playfair Display figures on the counter wheels, Source Serif 4 to read.
+- **Rests on.** "Corner clock faces" in the build he liked; "can you move gears and shit within this image?";
+  owner likes history. *Guess*: clockwork.
+- **Made of.** Two generated pictures: her skull (with a "lit" edit and a depth edit) and the dial's glass in its
+  iron frame. Everything that turns is drawn by the scene's own two programs, `gear` (a wheel from its tooth
+  count, also pinion, escape wheel, fly, bell and bob) and `bar` (rods, levers, the uprights with their bolts
+  and bosses), so the light stays put while a part turns. `scripts/stage/bake_clock.py` casts the numerals into
+  the wide band of glass (and takes the glazing bars out of that band), and makes the brick and grime tiles.
+- **Its own sums.** `heroRect` and `--hero-fit` (.97, .90 on a phone upright); the side columns' width
+  (`--col`) is repeated in `stageOf()` to hang the pendulum and the far trains; the right post's height in
+  `93-place-clock.jsx` ends it behind the setting dial so nothing stands in front of the pendulum's bob.
+  For a picture with a fixed time: `EMBER_CLOCK=10:09:30` in the environment of `frame.mjs`.
 
 ### 7. The Map Room `maps`
 - **The place.** A chart room: plan chests, a globe, a brass orrery under a skylight.
