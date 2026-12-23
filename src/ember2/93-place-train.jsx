@@ -32,7 +32,7 @@ html[data-e2="train"] { --e-body:"Barlow","Inter",system-ui,sans-serif; --e-disp
 .e2-stage[data-place="train"]:is([data-shape="tall"],[data-shape="low"]) .e2-ember-say { font-size:12px; letter-spacing:.12em; }
 
 /* a computer, wide or squarer: the four readings in one row under the roof; her door, the backhead and both walls under them */
-.e2-stage[data-place="train"]:is([data-shape="wide"],[data-shape="square"]) { --hang:clamp(92px,10.5cqh,116px); }
+.e2-stage[data-place="train"]:is([data-shape="wide"],[data-shape="square"]) { --hang:clamp(96px,11cqh,118px); }
 .e2-stage[data-place="train"][data-shape="wide"] { --m:16px; --rest:clamp(228px,27cqh,300px); --col:clamp(214px,17cqw,330px); --win-w:min(1130px,calc(100% - var(--col) * 2 - var(--m) * 4)); }
 .e2-stage[data-place="train"][data-shape="wide"][data-tall="true"] { --win-h:calc(100% - var(--m) * 2 - var(--hang) - 12px); }
 .e2-stage[data-place="train"][data-shape="square"][data-tall="true"] { --win-h:calc(100% - var(--m) * 2 - var(--dock) - var(--hang) - 12px); }

@@ -168,6 +168,7 @@ void main(){
   }
   if (kind > 6.5) {                                                // a ball: every way it turns, it turns away
     float z = sqrt(max(1.0 - r*r/(R*R), 0.0)); N = vec3(radS*(r/R), max(z, 0.05)); lathe = 0.0; ao *= 0.5 + 0.5*z;
+    if (uSide.z > 0.0) { alb = vec3(0.14, 0.016, 0.012); rough = 0.14; }                      // ruby glass
   } else if (kind > 5.5) {                                         // a bell is round: its sides turn away, and a moulding runs round the mouth
     float t = clamp((p.y + R*0.80)/(R*1.55), 0.0, 1.0), w = max(R*(0.40*sqrt(clamp(t/0.14, 0.0, 1.0)) + 0.20*t + 0.40*t*t*t*t), 1.0);
     float u = clamp(p.x/w, -1.0, 1.0); vec2 ax = vec2(ca, sa*uForm.z), up = vec2(-sa, ca*uForm.z);
@@ -265,126 +266,173 @@ void main(){
   o = vec4(col*cov, cov);
 }`;
 
-/* The cab: the picture of it, with the country in its windows, the needles on its gauges, its handwheels turned
-   inside their rims, water in its glasses, and the light of the lamp, the fire, the moon and the red lantern. */
-const CAB_FS = `
+/* The cab: the picture of it, lit by the lamp, the fire, the moon and the red lantern. What moves in the picture is
+   drawn over it piece by piece, each in a small box of its own, so that no pixel pays for what it does not show:
+   a handwheel turned inside its rim, the water in a gauge glass, a needle on its face, the country in the panes. */
+// (each program declares exactly the rows it reads, so that every row it is handed has a place to go)
+const cabCommon = (rows) => `
 in vec2 vQ; in vec2 vW; out vec4 o;
 uniform sampler2D uPlate, uMask;
-uniform vec4 uMap;       // the picture's x and y at the screen's top left corner, picture px to one screen px, time
-uniform vec4 uSlide;     // how far each side wall is slid in over the backhead (picture px): left, right; where a wall ends; -
-uniform vec4 uLamp;      // the cab lamp's gain, the fire's strength, the moon's strength, the red lantern's strength
-uniform vec4 uFireAt;    // the fire on the screen: xy, reach (px), flicker
-uniform vec4 uAlarmAt;   // the red lantern on the screen: xy, reach (px), -
-uniform vec4 uNeedle[7]; // gauges: centre.xy, face radius, needle angle (0 points right, grows clockwise)
-uniform vec4 uHand[6];   // handwheels: centre.xy, the radius that turns, turn
-uniform vec4 uGlassL;    // a gauge glass: x0, y0, x1, y1
-uniform vec4 uGlassR;
-uniform vec4 uWater;     // level in the left and the right glass (0..1), time for the bubbles, -
-uniform vec4 uNight;     // distance travelled (picture px, nearest layer), speed (1 = cruising), steam 0..1, sparks 0..1
+uniform vec4 uC[${rows}];
+#define uMap uC[0]       // the picture's x and y at the screen's top left corner, picture px to one screen px, time
+#define uSlide uC[1]     // how far each side wall is slid in over the backhead (picture px): left, right; where a wall ends; -
+#define uLamp uC[2]      // the cab lamp's gain, the fire's strength, the moon's strength, the red lantern's strength
+#define uFireAt uC[3]    // the fire on the screen: xy, reach (px), flicker
+#define uAlarmAt uC[4]   // the red lantern on the screen: xy, reach (px), -
+#define uA uC[5]         // the piece's own numbers
+#define uB uC[6]
 float h1(float n){ return fract(sin(n*127.1)*43758.5453); }
+float gSeam, gDF, gDA;
+// where a point of the screen falls in the picture; on a screen narrower than the cab each side wall slides in over the edge of the backhead
+vec2 plateAt(vec2 w){
+  vec2 P = uMap.xy + w*uMap.z; gSeam = 0.0;
+  if (P.x - uSlide.x < uSlide.z) P.x -= uSlide.x; else gSeam = uSlide.x > 1.0 ? 1.0 - smoothstep(0.0, 70.0, P.x - uSlide.x - uSlide.z) : 0.0;
+  if (P.x + uSlide.y > ${CAB[0]}.0 - uSlide.z) P.x += uSlide.y; else gSeam = max(gSeam, uSlide.y > 1.0 ? 1.0 - smoothstep(0.0, 70.0, ${CAB[0]}.0 - uSlide.z - P.x - uSlide.y) : 0.0);
+  return P;
+}
+bool inCab(vec2 P){ return P.x > 0.0 && P.x < ${CAB[0]}.0 && P.y < ${CAB[1]}.0; }
+vec3 plate(vec2 S){ return texture(uPlate, vec2(S.x/${CAB[0]}.0, max(S.y, 0.0)/${CAB[1]}.0)).rgb; }
+vec2 maskAt(vec2 P){ return texture(uMask, vec2(P.x/${CAB[0]}.0, max(P.y, 0.0)/${CAB[1]}.0)).rg; }
+// the light in the cab: its lamp, the fire in the door, the moon through the windows, the red lantern
+vec3 lightAt(vec2 P){
+  gDF = length(vW - uFireAt.xy)/uFireAt.z; gDA = length(vW - uAlarmAt.xy)/uAlarmAt.z;
+  return (vec3(1.0, 0.97, 0.93)*uLamp.x + vec3(1.0, 0.50, 0.17)*uLamp.y*uFireAt.w/(1.0 + gDF*gDF*2.4)
+        + vec3(0.36, 0.52, 1.0)*uLamp.z*(0.42 + 1.4*maskAt(P).g) + vec3(1.0, 0.10, 0.05)*uLamp.w/(1.0 + gDA*gDA*2.2))*(1.0 - 0.6*gSeam);
+}`;
+const CAB_FS = cabCommon(5) + `
+void main(){
+  vec2 P = plateAt(vW);
+  o = vec4(inCab(P) ? plate(P)*lightAt(P) : vec3(0.014, 0.011, 0.008), 1.0);
+}`;
+// a handwheel turns inside its rim: the rim's painted light stays where it is. uA: centre.xy, the radius that turns, turn
+const HAND_FS = cabCommon(6) + `
+void main(){
+  vec2 P = plateAt(vW), d = P - uA.xy; float r = length(d);
+  if (r >= uA.z) discard;
+  float a = uA.w*(1.0 - smoothstep(uA.z*0.84, uA.z, r)), ca = cos(a), sa = sin(a);
+  o = vec4(plate(uA.xy + vec2(d.x*ca + d.y*sa, -d.x*sa + d.y*ca))*lightAt(P), 1.0);
+}`;
+// water in a gauge glass: it stands a little lighter than the empty glass, with a bright line on top. uA: x0, y0, x1, y1; uB: level 0..1, time, which glass
+const GLASS_FS = cabCommon(7) + `
+void main(){
+  vec2 P = plateAt(vW); vec4 g = uA;
+  if (P.x <= g.x || P.x >= g.z || P.y <= g.y || P.y >= g.w) discard;
+  vec3 p = plate(P);
+  float yl = mix(g.w, g.y, uB.x), under = smoothstep(yl - 1.0, yl + 1.0, P.y), u = (P.x - g.x)/(g.z - g.x), tube = smoothstep(0.0, 0.2, u)*smoothstep(1.0, 0.8, u);
+  p = mix(p, p*1.35 + vec3(0.018, 0.030, 0.026), under*tube*0.85);
+  p += vec3(0.30, 0.34, 0.30)*tube*exp(-pow((P.y - yl)/1.6, 2.0));
+  float bx = floor(u*3.0), by = fract(uB.y*(0.25 + 0.2*h1(bx + uB.z*7.0)) + h1(bx*3.0 + uB.z));
+  vec2 bd = vec2((fract(u*3.0) - 0.5)*(g.z - g.x)/3.0, P.y - mix(g.w, yl, by));
+  p += vec3(0.22, 0.25, 0.22)*under*exp(-dot(bd, bd)/5.0)*step(0.35, h1(bx + 11.0 + uB.z*3.0));
+  o = vec4(p*lightAt(P), 1.0);
+}`;
+// a gauge's needle, with its shadow on the face and a brass boss. uA: centre.xy, face radius, needle angle (0 points right, grows clockwise)
+const NEEDLE_FS = cabCommon(6) + `
+void main(){
+  vec2 P = plateAt(vW), d = P - uA.xy; float R = uA.z, px = uMap.z;
+  if (dot(d, d) >= R*R) discard;
+  vec3 p = plate(P);
+  float ca = cos(uA.w), sa = sin(uA.w);
+  for (int k = 0; k < 2; k++) {
+    vec2 e = d - (k == 0 ? vec2(2.0, 3.0)*R/45.0 : vec2(0.0));
+    float al = e.x*ca + e.y*sa, ac = abs(-e.x*sa + e.y*ca);
+    float w = al > 0.56*R ? 0.105*R*(0.82*R - al)/(0.26*R) : mix(0.034, 0.022, clamp(al/(0.56*R), 0.0, 1.0))*R;
+    float dn = max(ac - w, max(-al - 0.30*R, al - 0.82*R));
+    dn = min(dn, length(e + vec2(ca, sa)*0.24*R) - 0.075*R);              // the counterweight on its tail
+    float cov = 1.0 - smoothstep(-0.5*px, 0.7*px + (k == 0 ? 1.6 : 0.0), dn);
+    p = mix(p, k == 0 ? p*0.55 : vec3(0.030, 0.026, 0.022), cov*(k == 0 ? 0.6 : 0.96));
+  }
+  p = mix(p, vec3(0.34, 0.27, 0.14)*(0.75 + 0.5*smoothstep(0.09*R, 0.0, length(d + vec2(0.03, 0.04)*R))), 1.0 - smoothstep(0.085*R - 0.5*px, 0.085*R + 0.7*px, length(d)));
+  o = vec4(p*lightAt(P), 1.0);
+}`;
+// the country at night, laid over the glass of one wall's panes. uA: distance travelled (picture px, nearest layer), speed (1 = cruising), steam 0..1, sparks 0..1
+const NIGHT_FS = cabCommon(6) + `
+#define uNight uA
 float n1(float x){ float i = floor(x), f = fract(x); f = f*f*(3.0 - 2.0*f); return mix(h1(i), h1(i + 1.0), f); }
 float ridge(float x){ return n1(x)*0.6 + n1(x*2.7 + 3.1)*0.28 + n1(x*7.3 + 9.2)*0.12; }
-// The country at night through a pane. side: -1 the left wall, 1 the right. Everything streams to the back of the train.
+// The country at night through a pane. side: -1 the left wall, 1 the right. Everything streams to the back of the train:
+// the far hills hardly at all, the villages slowly, the poles and their sagging wires fast, the lit bank under the cab fastest.
 vec3 night(vec2 P, float side){
   float T = uNight.x, v = uNight.y, tm = uMap.w;
   float y = (P.y - 110.0)/790.0;                          // 0 at the top of the panes, 1 at the sill
   float x = side < 0.0 ? P.x : 9000.0 - P.x;
-  // the sky, clearer toward the horizon, and a few stars
-  vec3 c = mix(vec3(0.012, 0.021, 0.050), vec3(0.085, 0.125, 0.200), smoothstep(-0.05, 0.66, y)*smoothstep(-0.05, 0.66, y));
-  vec2 sc = floor(P/9.0); float st = hash12(sc + side*31.0);
-  c += vec3(0.55, 0.62, 0.8)*step(0.975, st)*(0.35 + 0.65*hash12(sc + 3.0))*(1.0 - smoothstep(0.42, 0.6, y))*(0.75 + 0.25*sin(tm*(2.0 + 5.0*st) + st*40.0))*smoothstep(3.6, 0.6, length(fract(P/9.0) - 0.5)*9.0);
-  // the moon stands still, on the left, and lights the thin cloud that drifts over it
-  float moonlit = 0.0;
-  if (side < 0.0) { float dm = length(P - vec2(118.0, 330.0)); moonlit = exp(-dm/260.0); c += vec3(0.85, 0.9, 1.0)*(smoothstep(27.0, 24.0, dm)*0.95 + 0.24*exp(-dm*dm/5200.0) + 0.06*exp(-dm/170.0)); }
-  float cl = fbm(vec2((x + T*0.03)/420.0, y*2.6));
-  c += vec3(0.040, 0.050, 0.078)*(1.0 + 3.0*moonlit)*smoothstep(0.42, 0.8, cl)*(1.0 - smoothstep(0.3, 0.66, y));
-  // far hills, then the line of trees with a lit window now and then
-  float hy = 0.615 + 0.09*(ridge((x + T*0.06)/900.0) - 0.5);
-  c = mix(c, vec3(0.030, 0.046, 0.080), smoothstep(hy - 0.004, hy + 0.004, y));
-  c = mix(c, vec3(0.060, 0.085, 0.130), 0.5*exp(-pow((y - 0.70)/0.05, 2.0)));      // mist in the low ground
-  float tx = (x + T*0.22)/260.0, ty = 0.70 + 0.07*(ridge(tx) - 0.5) + 0.012*n1(tx*23.0);
-  c = mix(c, vec3(0.010, 0.015, 0.028), smoothstep(ty - 0.003, ty + 0.003, y));
-  float cell = floor(tx*1.3), lx = (fract(tx*1.3) - 0.5 - 0.3*(h1(cell + 7.0) - 0.5))*200.0, ly = (y - (0.735 + 0.03*h1(cell + 2.0)))*790.0;
-  c += vec3(1.0, 0.72, 0.36)*step(0.78, h1(cell))*exp(-(lx*lx + ly*ly*2.0)/16.0)*0.95;
-  // poles and their wires go by close to the track; the faster, the more they smear
-  float f = fract((x + T)/1500.0), pole = abs(f - 0.5)*1500.0, smear = 5.0 + 9.0*v;
-  float t = abs(f - 0.5)*2.0, wy = 0.40 + 0.065*(1.0 - (1.0 - t)*(1.0 - t)), wires = 0.0;
-  for (int i = 0; i < 3; i++) wires = max(wires, 1.0 - smoothstep(0.0015, 0.0045, abs(y - wy - float(i)*0.018)));
-  c = mix(c, vec3(0.004, 0.006, 0.012), wires*0.5);
-  float poleM = (1.0 - smoothstep(smear*0.5, smear, pole))*step(0.385, y);
-  float arm = (1.0 - smoothstep(34.0 + smear*0.5, 40.0 + smear, pole))*step(0.395, y)*step(y, 0.412);
-  c = mix(c, vec3(0.004, 0.006, 0.011), max(poleM, arm)*clamp(11.0/smear, 0.35, 0.92));
-  // the bank beside the track
-  float by = 0.90 + 0.03*n1((x + T*1.5)/130.0) - 0.02*n1((x + T*1.5)/31.0);
-  c = mix(c, vec3(0.005, 0.007, 0.012), smoothstep(by - 0.006, by + 0.01, y));
+  // the sky: black overhead, the last light lying along the horizon
+  float hz = smoothstep(-0.05, 0.64, y);
+  vec3 c = mix(vec3(0.007, 0.012, 0.032), vec3(0.080, 0.128, 0.215), hz*hz) + vec3(0.050, 0.075, 0.100)*exp(-pow((y - 0.63)/0.085, 2.0));
+  vec2 sc = floor(P/8.0); float st = hash12(sc + side*31.0), sb = hash12(sc + 3.0);
+  c += vec3(0.60, 0.68, 0.86)*step(0.972, st)*(0.12 + 0.88*sb*sb)*(1.0 - smoothstep(0.40, 0.60, y))*(0.72 + 0.28*sin(tm*(1.5 + 4.0*st) + st*40.0))*smoothstep(3.2, 0.5, length(fract(P/8.0) - 0.5 - 0.3*(vec2(st, sb) - 0.5))*8.0);
+  // the moon stands still, on the left: a worn disc with its seas, and a ring of light in the thin air round it
+  float moonlit = 0.0, disc = 0.0;
+  if (side < 0.0) {
+    vec2 mp = P - vec2(118.0, 322.0); float dm = length(mp), R = 24.0; disc = smoothstep(R + 0.9, R - 0.9, dm);
+    float seas = 0.60 + 0.40*smoothstep(0.30, 0.62, fbm(mp/9.5 + 11.0)), limb = sqrt(max(0.0, 1.0 - dm*dm/(R*R)));
+    c = mix(c + vec3(0.50, 0.60, 0.80)*(0.22*exp(-dm*dm/3600.0) + 0.075*exp(-dm/140.0)), vec3(0.96, 0.95, 0.86)*seas*(0.70 + 0.30*limb), disc);
+    moonlit = exp(-dm/250.0);
+  }
+  // thin cloud drifts over, silvered where the moon is behind it
+  float cl = fbm(vec2((x + T*0.012 + tm*2.0)/360.0, y*3.6 + 1.7));
+  c = mix(c, vec3(0.046, 0.062, 0.096)*(1.0 + 4.5*moonlit), smoothstep(0.46, 0.80, cl)*(1.0 - smoothstep(0.30, 0.60, y))*0.8*(1.0 - 0.7*disc));
+  // far mountains, and water lying in the valley under them with the moon's road across it
+  float my = 0.600 + 0.12*(ridge((x + T*0.02)/1300.0 + 5.0) - 0.5);
+  c = mix(c, vec3(0.034, 0.054, 0.096) + vec3(0.020, 0.030, 0.045)*exp(-(y - my)/0.018), smoothstep(my - 0.004, my + 0.004, y));
+  float lake = smoothstep(0.40, 0.58, n1((x + T*0.05)/1700.0 + 2.0)), wy = 0.676;
+  float glit = step(0.62, vnoise(vec2(P.x/6.0, y*520.0 + tm*1.1)))*exp(-pow((P.x - 118.0)/(20.0 + (y - wy)*1500.0), 2.0))*step(side, 0.0);
+  c = mix(c, vec3(0.046, 0.078, 0.132) + vec3(0.016, 0.026, 0.040)*vnoise(vec2(x/40.0, y*300.0)) + vec3(0.62, 0.68, 0.72)*glit, lake*smoothstep(wy - 0.002, wy + 0.002, y));
+  // nearer hills with mist in their hollows
+  float hx = (x + T*0.07)/700.0, hy = 0.708 + 0.07*(ridge(hx) - 0.5);
+  c = mix(c, vec3(0.018, 0.029, 0.054) + vec3(0.022, 0.034, 0.052)*exp(-(y - hy)/0.014), smoothstep(hy - 0.004, hy + 0.004, y));
+  c = mix(c, vec3(0.060, 0.086, 0.130), 0.50*exp(-pow((y - 0.735)/0.034, 2.0))*(0.35 + 0.65*n1(hx*1.9 + 4.0)));
+  // the line of trees, with a farm's lit window now and then and sometimes a whole village
+  float tx = (x + T*0.22)/260.0, ty = 0.752 + 0.06*(ridge(tx) - 0.5) + 0.012*n1(tx*23.0);
+  c = mix(c, vec3(0.007, 0.011, 0.022), smoothstep(ty - 0.003, ty + 0.003, y));
+  float fy = smoothstep(ty + 0.040, ty + 0.075, y), fxx = (x + T*0.40)/1.0;
+  c = mix(c, mix(vec3(0.010, 0.016, 0.030), vec3(0.036, 0.056, 0.090), smoothstep(0.30, 0.70, vnoise(vec2(fxx/380.0, y*11.0 + 2.0)))*(0.6 + 0.4*vnoise(vec2(fxx/60.0, y*90.0)))), fy);
+  float town = smoothstep(0.58, 0.82, n1(tx*0.17 + 3.0));
+  for (int i = 0; i < 2; i++) {
+    float cells = i == 0 ? 1.3 : 4.1, cell = floor(tx*cells) + float(i)*57.0, on = step(i == 0 ? 0.80 : 1.0 - 0.62*town, h1(cell));
+    float lx = (fract(tx*cells) - 0.5 - 0.3*(h1(cell + 7.0) - 0.5))*260.0/cells, ly = (y - (0.775 + 0.040*h1(cell + 2.0)))*790.0, dd = lx*lx + ly*ly*1.8;
+    c += mix(vec3(1.0, 0.70, 0.34), vec3(0.75, 0.86, 1.0), step(0.86, h1(cell + 13.0)))*on*(exp(-dd/5.5)*1.2 + exp(-dd/90.0)*0.10);
+  }
+  // poles go by close to the track, and the wires between them sink and climb; the faster, the more the poles smear
+  float f = fract((x + T)/1500.0), pole = min(f, 1.0 - f)*1500.0, smear = 5.0 + 9.0*v, wtop = 0.392, wires = 0.0;
+  for (int i = 0; i < 4; i++) { float wi = float(i), sag = (0.060 + 0.012*wi)*4.0*f*(1.0 - f), w0 = wtop + (i < 2 ? 0.0 : 0.034) + (i == 1 || i == 3 ? 0.007 : 0.0);
+    wires = max(wires, 1.0 - smoothstep(0.0010, 0.0036, abs(y - w0 - sag))); }
+  c = mix(c, vec3(0.004, 0.006, 0.012), wires*0.62);
+  float poleM = (1.0 - smoothstep(smear*0.5, smear, pole))*step(wtop - 0.030, y);
+  float arms = (1.0 - smoothstep(38.0 + smear*0.5, 44.0 + smear, pole))*(step(abs(y - wtop - 0.002), 0.0065) + step(abs(y - wtop - 0.036), 0.0065));
+  c = mix(c, vec3(0.004, 0.006, 0.011), max(poleM, arms)*clamp(11.0/smear, 0.35, 0.92));
+  // now and then a signal lamp on its post shows green
+  float pc = floor((x + T)/1500.0 + 0.5); vec2 sg = vec2(pole*sign(0.5 - f) - 16.0, (y - 0.47)*790.0);
+  c += vec3(0.20, 1.0, 0.55)*step(0.80, h1(pc*1.7 + 4.0))*(exp(-(sg.x*sg.x/(smear*smear*0.6) + sg.y*sg.y/9.0))*1.3 + exp(-dot(sg, sg)/700.0)*0.12);
+  // trees close by, standing in clumps
+  float nx = (x + T*0.7)/210.0, clump = smoothstep(0.50, 0.74, n1(nx*0.23 + 9.0));
+  float top = 0.955 - clump*(0.10 + 0.22*(n1(nx)*0.6 + n1(nx*3.1 + 1.7)*0.4));
+  c = mix(c, vec3(0.004, 0.006, 0.011), smoothstep(top - 0.018, top + 0.018, y)*0.95);
+  // the bank beside the track, rushing through the light the fire throws down from the cab
+  float bx = x + T*1.5, by = 0.875 + 0.022*n1(bx/170.0), bank = smoothstep(by - 0.006, by + 0.008, y);
+  float rush = vnoise(vec2(bx/90.0, y*110.0))*0.65 + 0.35*vnoise(vec2(bx/23.0, y*260.0));
+  c = mix(c, vec3(0.006, 0.008, 0.012) + vec3(1.30, 0.52, 0.15)*uLamp.y*uFireAt.w*rush*rush*smoothstep(by - 0.02, 1.0, y), bank);
   // her steam goes back past the windows, lit from below by the fire, and sparks ride in it
-  vec2 sp = vec2((x + T*2.2)/330.0, y*2.2 - tm*0.07);
-  float steam = fbm(sp)*fbm(sp*2.3 + 4.0);
-  float sa = uNight.z*smoothstep(0.14, 0.40, steam)*(1.0 - smoothstep(0.15, 0.78, y));
-  c = mix(c, mix(vec3(0.10, 0.115, 0.15), vec3(0.78, 0.38, 0.13), clamp(uLamp.y*0.45, 0.0, 0.8)*smoothstep(0.0, 0.6, y)), sa*0.8);
+  vec2 sp = vec2((x + T*0.55)/560.0, y*2.0 - tm*0.05);
+  float steam = fbm(sp)*fbm(sp*2.1 + 4.0);
+  float sa = uNight.z*smoothstep(0.13, 0.40, steam)*(1.0 - smoothstep(0.10, 0.80, y));
+  c = mix(c, mix(vec3(0.105, 0.125, 0.165)*(1.0 + 1.6*moonlit), vec3(0.80, 0.39, 0.13), clamp(uLamp.y*0.45, 0.0, 0.8)*smoothstep(0.0, 0.6, y)), sa*0.85);
   if (uNight.w > 0.01) {
-    vec2 g = vec2((x + T*3.2)/95.0, y*26.0), gi = floor(g); float hs = hash12(gi + side*17.0);
+    vec2 g = vec2((x + T*2.4)/120.0, y*24.0), gi = floor(g); float hs = hash12(gi + side*17.0);
     float along = fract(g.x), across = fract(g.y) - 0.3 - 0.4*hash12(gi + 5.0);
     c += vec3(1.0, 0.55, 0.18)*step(1.0 - 0.10*uNight.w, hs)*smoothstep(0.0, 0.2, along)*smoothstep(1.0, 0.45, along)*exp(-across*across*90.0)*1.7*(1.0 - smoothstep(0.1, 0.8, y));
   }
   return c;
 }
 void main(){
-  float px = uMap.z;                                     // picture px to one screen px
-  vec2 P = uMap.xy + vW*px;
-  // on a screen narrower than the cab, each side wall slides in over the edge of the backhead
-  float seam = 0.0;
-  if (P.x - uSlide.x < uSlide.z) P.x -= uSlide.x; else seam = uSlide.x > 1.0 ? 1.0 - smoothstep(0.0, 70.0, P.x - uSlide.x - uSlide.z) : 0.0;
-  if (P.x + uSlide.y > ${CAB[0]}.0 - uSlide.z) P.x += uSlide.y; else seam = max(seam, uSlide.y > 1.0 ? 1.0 - smoothstep(0.0, 70.0, ${CAB[0]}.0 - uSlide.z - P.x - uSlide.y) : 0.0);
-  vec3 c = vec3(0.014, 0.011, 0.008);
-  if (P.x > 0.0 && P.x < ${CAB[0]}.0 && P.y < ${CAB[1]}.0) {
-    vec2 S = P;
-    // a handwheel turns inside its rim: the rim's painted light stays where it is
-    for (int i = 0; i < 6; i++) { vec4 hw = uHand[i]; vec2 d = P - hw.xy; float r = length(d);
-      if (r < hw.z) { float a = hw.w*(1.0 - smoothstep(hw.z*0.84, hw.z, r)), ca = cos(a), sa = sin(a); S = hw.xy + vec2(d.x*ca + d.y*sa, -d.x*sa + d.y*ca); } }
-    vec2 uv = vec2(S.x/${CAB[0]}.0, max(S.y, 0.0)/${CAB[1]}.0);
-    vec3 p = texture(uPlate, uv).rgb;
-    vec2 m = texture(uMask, vec2(P.x/${CAB[0]}.0, max(P.y, 0.0)/${CAB[1]}.0)).rg;
-    // water in the gauge glasses: it stands a little lighter than the empty glass, with a bright line on top
-    for (int i = 0; i < 2; i++) { vec4 g = i == 0 ? uGlassL : uGlassR; float lv = i == 0 ? uWater.x : uWater.y;
-      if (P.x > g.x && P.x < g.z && P.y > g.y && P.y < g.w) {
-        float yl = mix(g.w, g.y, lv), under = smoothstep(yl - 1.0, yl + 1.0, P.y), u = (P.x - g.x)/(g.z - g.x), tube = smoothstep(0.0, 0.2, u)*smoothstep(1.0, 0.8, u);
-        p = mix(p, p*1.35 + vec3(0.018, 0.030, 0.026), under*tube*0.85);
-        p += vec3(0.30, 0.34, 0.30)*tube*exp(-pow((P.y - yl)/1.6, 2.0));
-        float bx = floor(u*3.0), by = fract(uWater.z*(0.25 + 0.2*h1(bx + float(i)*7.0)) + h1(bx*3.0 + float(i)));
-        vec2 bd = vec2((fract(u*3.0) - 0.5)*(g.z - g.x)/3.0, P.y - mix(g.w, yl, by));
-        p += vec3(0.22, 0.25, 0.22)*under*exp(-dot(bd, bd)/5.0)*step(0.35, h1(bx + 11.0 + float(i)*3.0));
-      } }
-    // gauge needles, each with its shadow on the face and a brass boss
-    for (int i = 0; i < 7; i++) { vec4 g = uNeedle[i]; vec2 d = P - g.xy; float R = g.z;
-      if (dot(d, d) < R*R) {
-        float ca = cos(g.w), sa = sin(g.w);
-        for (int k = 0; k < 2; k++) {
-          vec2 e = d - (k == 0 ? vec2(2.0, 3.0)*R/45.0 : vec2(0.0));
-          float al = e.x*ca + e.y*sa, ac = abs(-e.x*sa + e.y*ca);
-          float w = al > 0.56*R ? 0.105*R*(0.82*R - al)/(0.26*R) : mix(0.034, 0.022, clamp(al/(0.56*R), 0.0, 1.0))*R;
-          float dn = max(ac - w, max(-al - 0.30*R, al - 0.82*R));
-          dn = min(dn, length(e + vec2(ca, sa)*0.24*R) - 0.075*R);              // the counterweight on its tail
-          float cov = 1.0 - smoothstep(-0.5*px, 0.7*px + (k == 0 ? 1.6 : 0.0), dn);
-          p = mix(p, k == 0 ? p*0.55 : vec3(0.030, 0.026, 0.022), cov*(k == 0 ? 0.6 : 0.96));
-        }
-        float hub = length(d);
-        p = mix(p, vec3(0.34, 0.27, 0.14)*(0.75 + 0.5*smoothstep(0.09*R, 0.0, length(d + vec2(0.03, 0.04)*R))), 1.0 - smoothstep(0.085*R - 0.5*px, 0.085*R + 0.7*px, hub));
-      } }
-    // the light in the cab: its lamp, the fire in the door, the moon through the windows, the red lantern
-    float dF = length(vW - uFireAt.xy)/uFireAt.z, dA = length(vW - uAlarmAt.xy)/uAlarmAt.z;
-    vec3 L = vec3(1.0, 0.97, 0.93)*uLamp.x + vec3(1.0, 0.50, 0.17)*uLamp.y*uFireAt.w/(1.0 + dF*dF*2.4)
-           + vec3(0.36, 0.52, 1.0)*uLamp.z*(0.25 + 1.5*m.g) + vec3(1.0, 0.10, 0.05)*uLamp.w/(1.0 + dA*dA*2.2);
-    c = p*L*(1.0 - 0.6*seam);
-    if (m.r > 0.004) {
-      vec3 n = night(P, P.x < ${CAB[0] / 2}.0 ? -1.0 : 1.0);
-      n += vec3(1.0, 0.5, 0.18)*uLamp.y*uFireAt.w*0.012/(1.0 + dF*dF) + vec3(1.0, 0.1, 0.05)*uLamp.w*0.02/(1.0 + dA*dA);      // the fire and the lantern in the glass
-      c = mix(c, n, m.r);
-    }
-  }
-  o = vec4(c, 1.0);
+  vec2 P = plateAt(vW);
+  float m = inCab(P) ? maskAt(P).r : 0.0;
+  if (m < 0.004) discard;
+  vec3 L = lightAt(P);
+  vec3 n = night(P, P.x < ${CAB[0] / 2}.0 ? -1.0 : 1.0);
+  n += vec3(1.0, 0.5, 0.18)*uLamp.y*uFireAt.w*0.012/(1.0 + gDF*gDF) + vec3(1.0, 0.1, 0.05)*uLamp.w*0.02/(1.0 + gDA*gDA);      // the fire and the lantern in the glass
+  o = vec4(n*m, m);
 }`;
-
 /* ---------- what moves, and how it answers her ---------- */
 // Nothing here measures sound: it is told her state and the words she is on.
 const still = () => ({ t: 3.1, workT: 0, speed: 1, travel: 4200, swayX: 0.9, swayY: 0, bump: 0, bumpV: 0, joint: 0.3, need: GAUGES.map((g) => g[3]), needV: GAUGES.map(() => 0),
@@ -421,7 +469,7 @@ function stepMachine(core, dt) {
   // the governor is driven off the axle: its balls fly out as she gathers speed and hang when she stands
   M.gov += dt * TAU * (0.12 + 0.5 * M.speed) * clamp(M.speed / 0.05);
   M.alpha = ease(M.alpha, (15 + 29 * Math.min(M.speed, 1.9) ** 0.8) * RAD, 2.2);
-  // so is the lubricator's crank
+  // the little engine on the right wall turns with her too
   M.crank += dt * TAU * 0.42 * M.speed;
   M.water = 0.56 + 0.012 * Math.sin(M.t * 1.05 + 0.6) * go + M.bump * 0.01 + 0.05 * work - 0.2 * alarm;
   M.steam = ease(M.steam, clamp(0.22 * M.speed + 0.75 * work + 0.35 * voice), 1.4);
@@ -440,24 +488,28 @@ function stageOf(f, m) {
   const cxp = r[0] + r[2] / 2;                        // the door's middle on the screen, before the camera moves anything
   const rowBottom = box ? box.y - 4 : V.h * 0.11;     // the readings hang above her box
   let y0 = r[1] + 0.955 * hh - DOOR.bottom * s; y0 = Math.min(0, Math.max(y0, rowBottom - 205 * s));      // the top gauges stay clear of the readings where they can
+  if (!box) y0 = Math.min(0, Math.max(y0, V.h - CAB[1] * s));      // (the still shows the cab down to its floor)
   const xl = DOOR.x - cxp * inv, xr = DOOR.x + (V.w - cxp) * inv;       // the columns of the picture at the two edges of the screen
   const dl = Math.max(0, xl - WALL.from), dr = Math.max(0, CAB[0] - WALL.from - xr);
   const ox = ps[0] + sway[0], oy = ps[1] + sway[1];
   // a point of the cab picture on the screen; a wall's own columns move with their wall
   const PP = (X, Y) => [((X < WALL.end ? X + dl : X > CAB[0] - WALL.end ? X - dr : X) - xl) * s + ox, y0 + Y * s + oy];
-  return { box, r: [r[0] + sh[0] + sway[0], r[1] + sh[1] + sway[1], r[2], r[3]], hh, s, inv, xl, y0, dl, dr, ox, oy, PP, floor: win ? win.y - 20 : V.h * 0.9,
-    big: shape === "wide" || shape === "square", vp: [V.w / 2 - f.cam.x * V.w * 0.22, V.h * 0.44 - f.cam.y * V.h * 0.2] };
+  // what is bolted to a wall goes with its wall, also where it reaches out over the backhead
+  const PPL = (X, Y) => [(X + dl - xl) * s + ox, y0 + Y * s + oy], PPR = (X, Y) => [(X - dr - xl) * s + ox, y0 + Y * s + oy];
+  return { box, r: [r[0] + sh[0] + sway[0], r[1] + sh[1] + sway[1], r[2], r[3]], hh, s, inv, xl, y0, dl, dr, ox, oy, PP, PPL, PPR, shape, floor: win ? win.y - 20 : V.h * 0.9,
+    vp: [V.w / 2 - f.cam.x * V.w * 0.22, V.h * 0.44 - f.cam.y * V.h * 0.2] };
 }
 const at = (r, uv) => [r[0] + uv[0] * r[2], r[1] + uv[1] * r[3]];
 function mood(f) {
   const ch = f.ch, listen = clamp((ch.lean - 0.45) / 0.5), work = clamp(ch.work), alarm = clamp(ch.alarm), voice = clamp(ch.voice), heat = Math.max(0, ch.heat);
-  const lamp = (1 - 0.78 * listen) * (1 - 0.85 * alarm) * (1 - 0.12 * work);      // the cab lamp goes down while she listens
+  const lamp = (1 - 0.78 * listen) * (1 - 0.85 * alarm) * (1 - 0.42 * work);      // the cab lamp goes down while she listens
   const fire = heat * (1 - 0.2 * listen) + 0.55 * voice;                           // what the door throws into the cab
-  const moon = 0.2 + 0.9 * listen + 0.25 * alarm;
+  const moon = 0.2 + 1.15 * listen + 0.3 * alarm;
   return { lamp, fire, moon, alarm, listen, work, voice };
 }
 // the lantern hangs in front of the left inner pane; the whistle cord in front of the right one
-const LANTERN = { pivot: [392, 40], len: 250 }, CORD = { pivot: [CAB[0] - 392, 40], len: 330 };
+const LANTERN = { pivot: [392, 40], len: 205 }, CORD = { pivot: [CAB[0] - 392, 40], len: 330 }, CORD_TALL = { pivot: [CAB[0] - 322, 40], len: 300 };
+const glassOf = (S, m) => { const [, e] = swing(S, LANTERN, m.hang); return [e[0] + Math.sin(m.hang) * 71 * S.s, e[1] + Math.cos(m.hang) * 71 * S.s]; };
 const swing = (S, o, a) => { const p = S.PP(o.pivot[0], o.pivot[1]), L = o.len * S.s; return [p, [p[0] + Math.sin(a) * L, p[1] + Math.cos(a) * L]]; };
 
 /* ---------- drawing ---------- */
@@ -497,69 +549,95 @@ function meshed(a, n, dirDeg) {
   const dir = dirDeg * RAD, rp = a.m * n / 2, dist = a.rp + rp;
   return { n, m: a.m, rp, R: rp + a.m * 0.95, dep: a.m * 2.15, at: [a.at[0] + dist * Math.cos(dir), a.at[1] + dist * Math.sin(dir)], k: -a.k * a.n / n, phase: dir + Math.PI + Math.PI / n - (a.n / n) * (a.phase - dir) };
 }
-const GOV = { x: 495, top: 575, arm: 156, link: 156, ball: 37 };
-const G2 = { n: 16, m: 4.6, rp: 36.8, R: 41.2, dep: 9.9, at: [GOV.x - 100, 982], k: -1.5, phase: 0.2 }, G1 = meshed(G2, 30, 128);
-// the lubricator stands on the wall under the right inner pane: the ratchet wheel's arbor, its arm, the crank that rocks it
-const LUB = { x: CAB[0] - 372, y: 985, R: 50, arm: 84, crank: [CAB[0] - 372 - 118, 1092], throw: 25, rod: 0 };
-LUB.rod = Math.hypot(LUB.x + LUB.arm * Math.cos(-120 * RAD) - LUB.crank[0], LUB.y + LUB.arm * Math.sin(-120 * RAD) - LUB.crank[1]);
+/* Where the two machines stand. On a computer the governor is on the post between the left wall's inner pane and the
+   backhead, and the engine on the post across from it; both stay above the desk at every size. On a phone held upright
+   they are smaller and stand in front of each wall's pane. On a phone on its side there is no room for them. */
+const GOV = { arm: 156, link: 156, ball: 40 }, ENG = { R: 78, crank: 24, rod: 128 };
+const G2 = { n: 16, m: 4.6, rp: 36.8, R: 41.2, dep: 9.9, at: [-100, 407], k: -1.5, phase: 0.2 };
+const G1_SIDE = meshed(G2, 30, 205), G1_UNDER = meshed(G2, 30, 128);      // the big wheel beside the small one where the desk is near, under it where the wall is narrow
+const placing = (shape) => shape === "low" ? null : shape === "tall"
+  ? { gov: { x: 405, top: 500, g: 0.62, wheel: null }, eng: { x: CAB[0] - 432, y: 770, g: 0.62 } }
+  : { gov: { x: 495, top: 540, g: 1, wheel: shape === "square" ? G1_UNDER : G1_SIDE }, eng: { x: CAB[0] - 452, y: 855, g: 1 } };
 
 /* The governor: two brass balls on arms, spinning about an upright spindle. Seen from the side they cross in
    front of and behind it. As she gathers speed they fly out and lift the sleeve, and the lever follows. */
-function governor(f, S, m) {
-  const P = S.PP, sp = (v) => v * S.s, X = GOV.x, a = m.alpha, c = Math.cos(m.gov), sn = Math.sin(m.gov);
-  const bx = GOV.arm * Math.sin(a), by = GOV.top + GOV.arm * Math.cos(a), sy = by + Math.sqrt(Math.max(0, GOV.link * GOV.link - bx * bx));
-  const shadow = { x: sp(8), y: sp(10), blur: sp(12), a: 0.38 }, lit = { gain: 1.6 };
+function governor(f, S, m, at) {
+  const g = at.g, P = (x, y) => S.PPL(at.x + x * g, at.top + y * g), sp = (v) => v * S.s * g, a = m.alpha, c = Math.cos(m.gov), sn = Math.sin(m.gov);
+  const bx = GOV.arm * Math.sin(a), by = GOV.arm * Math.cos(a), sy = by + Math.sqrt(Math.max(0, GOV.link * GOV.link - bx * bx));
+  const shadow = { x: sp(8), y: sp(10), blur: sp(12), a: 0.38 }, lit = { gain: 1.6 }, G1 = at.wheel, base = G1 ? 397 : 372;
   // the bracket on the wall, the two wheels that bring the motion up from the axle, and the box that turns it upright
-  for (const g of [G1, G2]) { const q = P(g.at[0], g.at[1]);
-    gear(f, S, { x: q[0], y: q[1], R: sp(g.R), ang: g.phase + g.k * m.gov, n: g.n, dep: sp(g.dep), rim: sp(g === G1 ? 10 : 8), hub: sp(g === G1 ? 17 : 13), spokes: g === G1 ? 5 : 4, sw: [sp(6.5), sp(5)], arbor: sp(5.5), kind: 0, thick: sp(9), ...(g === G1 ? BRONZE : BRASS), seed: g.n, gain: 1.5, shadow }); }
-  bar(f, S, { ...IRON, a: P(X - 76, 972), b: P(X + 76, 972), w: sp(33), radius: sp(6), bolt: { r: sp(5.4), pitch: sp(60) }, seed: 81, gain: 1.5, shadow });
-  bar(f, S, { ...BRASS, a: P(X - 26, 934), b: P(X + 26, 934), w: sp(9), radius: sp(3), seed: 82, ...lit });                      // the gland the spindle comes up through
+  if (G1) for (const w of [G1, G2]) { const q = P(w.at[0], w.at[1]);
+    gear(f, S, { x: q[0], y: q[1], R: sp(w.R), ang: w.phase + w.k * m.gov, n: w.n, dep: sp(w.dep), rim: sp(w === G1 ? 10 : 8), hub: sp(w === G1 ? 17 : 13), spokes: w === G1 ? 5 : 4, sw: [sp(6.5), sp(5)], arbor: sp(5.5), kind: 0, thick: sp(9), ...(w === G1 ? BRONZE : BRASS), seed: w.n, gain: 1.6, shadow }); }
+  bar(f, S, { ...IRON, a: P(-76, base), b: P(76, base), w: sp(G1 ? 33 : 17), radius: sp(6), bolt: { r: sp(5.4), pitch: sp(60) }, seed: 81, gain: 1.6, shadow });
+  bar(f, S, { ...BRASS, a: P(-26, base - 38), b: P(26, base - 38), w: sp(9), radius: sp(3), seed: 82, ...lit });                // the gland the spindle comes up through
   const ball = (side) => {
-    const q = P(X + side * bx * c, by), z = side * sn, R = sp(GOV.ball) * (1 + 0.10 * z), topQ = P(X + side * 11 * c, GOV.top), sl = P(X + side * 15 * c, sy);
-    bar(f, S, { ...STEEL, a: topQ, b: q, w: sp(7.5), radius: sp(2.5), seed: 83 + side, gain: 2.0 });
-    bar(f, S, { ...STEEL, a: q, b: sl, w: sp(6), radius: sp(2.5), seed: 85 + side, gain: 2.0 });
+    const q = P(side * bx * c, by), z = side * sn, R = sp(GOV.ball) * (1 + 0.10 * z), topQ = P(side * 11 * c, 0), sl = P(side * 15 * c, sy);
+    bar(f, S, { ...STEEL, a: topQ, b: q, w: sp(9.5), radius: sp(3), seed: 83 + side, gain: 1.9 });
+    bar(f, S, { ...STEEL, a: q, b: sl, w: sp(7.5), radius: sp(2.5), seed: 85 + side, gain: 1.9 });
     gear(f, S, { x: q[0], y: q[1], R, kind: 7, ...BRASS, rough: 0.26, age: 0.5, seed: 87 + side, gain: 1.7 + 0.2 * z, shadow: z > 0 ? null : undefined });
   };
   ball(sn > 0 ? -1 : 1);                               // the ball that is behind the spindle first
-  bar(f, S, { ...STEEL, a: P(X, 934), b: P(X, GOV.top - 18), w: sp(8), round: true, seed: 90, gain: 2.0 });
-  { const q = P(X, GOV.top - 30); gear(f, S, { x: q[0], y: q[1], R: sp(17), kind: 7, ...BRASS, rough: 0.26, age: 0.5, seed: 91, ...lit }); }
-  bar(f, S, { ...BRASS, a: P(X - 24, GOV.top), b: P(X + 24, GOV.top), w: sp(8), radius: sp(3), seed: 94, ...lit });                // the head the arms hang from
-  bar(f, S, { ...BRASS, a: P(X - 25, sy + 6), b: P(X + 25, sy + 6), w: sp(13), radius: sp(4), seed: 92, ...lit });                // the sleeve
-  { const e = P(X + 172, 806), sv = P(X + 22, sy + 6);
-    bar(f, S, { ...STEEL, a: sv, b: e, w: sp(5.6), radius: sp(2), seed: 93, gain: 2.0, boss: { r: sp(12), arbor: sp(4.4), at: [Math.hypot(e[0] - sv[0], e[1] - sv[1]) / 2 - sp(3)] } }); }      // the lever it lifts, on its pivot
+  bar(f, S, { ...STEEL, a: P(0, base - 38), b: P(0, -18), w: sp(9.5), round: true, seed: 90, gain: 1.9 });
+  { const q = P(0, -30); gear(f, S, { x: q[0], y: q[1], R: sp(17), kind: 7, ...BRASS, rough: 0.26, age: 0.5, seed: 91, ...lit }); }
+  bar(f, S, { ...BRASS, a: P(-24, 0), b: P(24, 0), w: sp(8), radius: sp(3), seed: 94, ...lit });                                // the head the arms hang from
+  bar(f, S, { ...BRASS, a: P(-25, sy + 6), b: P(25, sy + 6), w: sp(13), radius: sp(4), seed: 92, ...lit });                     // the sleeve
+  { const e = P(172, 231), sv = P(22, sy + 6);
+    bar(f, S, { ...STEEL, a: sv, b: e, w: sp(5.6), radius: sp(2), seed: 93, gain: 1.9, boss: { r: sp(12), arbor: sp(4.4), at: [Math.hypot(e[0] - sv[0], e[1] - sv[1]) / 2 - sp(3)] } }); }      // the lever it lifts, on its pivot
   ball(sn > 0 ? 1 : -1);
 }
 
-/* The lubricator: a crank turns, a rod rocks the arm, and the arm's pawl takes the ratchet wheel round one tooth
-   for every turn of the crank. */
-function lubricator(f, S, m) {
-  const P = S.PP, sp = (v) => v * S.s, O = [LUB.x, LUB.y], C = LUB.crank, n = m.crank / TAU;
-  const pin = [C[0] + LUB.throw * Math.cos(m.crank), C[1] + LUB.throw * Math.sin(m.crank)];
-  const d = Math.hypot(pin[0] - O[0], pin[1] - O[1]), beta = Math.atan2(pin[1] - O[1], pin[0] - O[0]);
-  const th = beta + Math.acos(clamp((LUB.arm * LUB.arm + d * d - LUB.rod * LUB.rod) / (2 * LUB.arm * d), -1, 1));
-  const tip = [O[0] + LUB.arm * Math.cos(th), O[1] + LUB.arm * Math.sin(th)];
-  const fr = n - Math.floor(n), e = clamp((fr - 0.5) / 0.42), ratchet = (TAU / 20) * (Math.floor(n) + e * e * (3 - 2 * e));
-  const shadow = { x: sp(-8), y: sp(10), blur: sp(12), a: 0.4 }, lit = { gain: 1.7 };
-  bar(f, S, { ...IRON, a: P(O[0] - 150, O[1] + 4), b: P(O[0] + 78, O[1] + 4), w: sp(62), radius: sp(7), bolt: { r: sp(5), pitch: sp(76) }, seed: 101, gain: 1.4, shadow });        // the plate it is bolted to
-  bar(f, S, { ...BRASS, rough: 0.34, age: 0.6, a: P(O[0] - 128, O[1] - 20), b: P(O[0] - 34, O[1] - 20), w: sp(21), round: true, seed: 102, ...lit });                              // the oil vessel
-  for (let i = 0; i < 3; i++) { const q = P(O[0] - 112 + 31 * i, O[1] - 46); gear(f, S, { x: q[0], y: q[1], R: sp(9), kind: 7, ...BRASS, rough: 0.28, age: 0.5, seed: 103 + i, ...lit }); }      // the caps of its feeds
-  { const q = P(C[0], C[1]); gear(f, S, { x: q[0], y: q[1], R: sp(40), ang: m.crank, n: 0, rim: sp(8), hub: sp(13), spokes: 3, sw: [sp(7), sp(5.5)], arbor: sp(5), kind: 0, thick: sp(8), ...BRONZE, seed: 108, gain: 1.6, shadow }); }
-  { const q = P(O[0], O[1]); gear(f, S, { x: q[0], y: q[1], R: sp(LUB.R), ang: ratchet, n: 20, dep: sp(9), rim: sp(9), hub: sp(15), spokes: 4, sw: [sp(6), sp(4.6)], arbor: sp(5.5), kind: 4, thick: sp(8), ...BRASS, rough: 0.36, age: 0.6, seed: 107, ...lit, shadow: { ...shadow, a: 0.3 } }); }
-  bar(f, S, { ...STEEL, a: P(pin[0], pin[1]), b: P(tip[0], tip[1]), w: sp(4.8), radius: sp(2), seed: 109, gain: 2.0 });                    // the rod
-  bar(f, S, { ...STEEL, rough: 0.3, a: P(O[0], O[1]), b: P(tip[0], tip[1]), w: sp(6.5), taper: 0.6, radius: sp(2), seed: 110, gain: 2.0 });    // the arm with its pawl
-  for (const q of [P(pin[0], pin[1]), P(tip[0], tip[1])]) gear(f, S, { x: q[0], y: q[1], R: sp(8), kind: 7, ...BRASS, rough: 0.28, age: 0.5, seed: 111, ...lit });
+/* A small upright engine on the right-hand post turns the dynamo for the cab lamp: a brass cylinder on top, its
+   piston rod and crosshead between two guide bars, a connecting rod and a crank, and a heavy flywheel below. Steam
+   comes down to it in a copper pipe from the roof. It runs with her speed and stands when she stands. */
+function engine(f, S, m, at) {
+  const g = at.g, P = (x, y) => S.PPR(at.x + x * g, at.y + y * g), sp = (v) => v * S.s * g, th = m.crank;
+  const pin = [ENG.crank * Math.sin(th), -ENG.crank * Math.cos(th)], yc = pin[1] - Math.sqrt(ENG.rod * ENG.rod - pin[0] * pin[0]);      // the crosshead's pin, above the shaft
+  const shadow = { x: sp(9), y: sp(11), blur: sp(13), a: 0.48 }, lit = { gain: 1.8 };
+  const level = (x0, x1, y, o) => bar(f, S, { a: P(x0, y), b: P(x1, y), ...o }), upright = (x, y0, y1, o) => bar(f, S, { a: P(x, y0), b: P(x, y1), ...o });
+  // the steam pipe from the roof, and the two standards that carry the cylinder over the shaft
+  upright(-47, -790, -330, { ...BRONZE, rough: 0.4, w: sp(6.5), round: true, seed: 101, gain: 1.9, shadow });
+  for (const y of [-610, -430]) level(-58, -36, y, { ...BRASS, w: sp(5), radius: sp(2), seed: 102 + y, gain: 1.9 });                 // its unions
+  for (const sd of [-1, 1]) bar(f, S, { ...IRON, rough: 0.45, a: P(sd * 37, -204), b: P(sd * 64, 98), w: sp(8), taper: 1.35, radius: sp(2.5), seed: 104 + sd, gain: 2.0, shadow });
+  level(-86, 86, 102, { ...IRON, rough: 0.45, w: sp(7.5), radius: sp(3), bolt: { r: sp(3.2), pitch: sp(46) }, seed: 106, gain: 2.1, shadow });                // the foot, bolted to the post
+  level(-45, 45, -86, { ...IRON, w: sp(5), radius: sp(2), seed: 107, gain: 2.0 });                                                // the tie that holds the guide bars
+  // the valve chest on its side, the cylinder in its brass jacket with an iron band at each end, the oil cup on top
+  upright(-47, -336, -220, { ...IRON, rough: 0.42, w: sp(14), radius: sp(3), bolt: { r: sp(2.4), pitch: sp(38) }, seed: 108, gain: 2.1, shadow });
+  upright(0, -348, -206, { ...BRASS, rough: 0.34, age: 0.65, w: sp(31), round: true, seed: 110, gain: 1.9, shadow });
+  for (const y of [-322, -234]) level(-31.5, 31.5, y, { ...IRON, w: sp(3.2), radius: 1, seed: 111 + y, gain: 1.9 });
+  for (const y of [-352, -202]) level(-38, 38, y, { ...IRON, rough: 0.42, w: sp(5.6), radius: sp(2), bolt: { r: sp(2.3), pitch: sp(15.5) }, seed: 113 + y, gain: 2.2 });
+  upright(0, -372, -358, { ...BRASS, w: sp(4), radius: 1, seed: 114, ...lit });
+  { const q = P(0, -378); gear(f, S, { x: q[0], y: q[1], R: sp(9), kind: 7, ...BRASS, rough: 0.28, age: 0.5, seed: 109, gain: 2.0 }); }
+  upright(0, -198, -182, { ...BRASS, w: sp(9), round: true, seed: 115, ...lit });                                                 // the gland the rod runs through
+  // the guide bars, the piston rod and the crosshead that slides between them
+  for (const sd of [-1, 1]) upright(sd * 22, -184, -86, { ...STEEL, w: sp(3.8), radius: 1, seed: 116 + sd, gain: 2.0, shadow });
+  upright(0, -186, yc - 12, { ...STEEL, rough: 0.25, w: sp(4.2), round: true, seed: 121, gain: 2.1 });
+  upright(0, yc - 15, yc + 15, { ...BRASS, rough: 0.34, w: sp(17.5), radius: sp(3.5), seed: 122, ...lit });
+  // the flywheel, the crank on its face, the connecting rod
+  { const q = P(0, 0); gear(f, S, { x: q[0], y: q[1], R: sp(ENG.R), ang: th, n: 0, rim: sp(15), hub: sp(20), spokes: 6, sw: [sp(9.5), sp(7)], arbor: sp(6.5), kind: 0, thick: sp(14), ...BRONZE, seed: 123, gain: 1.75, shadow });
+    gear(f, S, { x: q[0], y: q[1], R: sp(29), ang: th, kind: 3, ...BRASS, rough: 0.4, seed: 124, gain: 1.7 }); }
+  { const a = P(pin[0], pin[1]), b = P(0, yc), half = Math.hypot(b[0] - a[0], b[1] - a[1]) / 2;
+    bar(f, S, { ...STEEL, rough: 0.3, a, b, w: sp(7), taper: 0.72, radius: sp(2), seed: 125, gain: 2.0, boss: { r: sp(11.5), arbor: sp(4.5), at: [-half, half] }, shadow: { ...shadow, a: 0.3 } }); }
 }
 
 /* What hangs from the roof and swings with the cab: a signal lantern on the left, the whistle cord on the right. */
 function hanging(f, S, m, md) {
   const sp = (v) => v * S.s;
-  { const [p, e] = swing(S, LANTERN, m.hang), a = m.hang, dir = [Math.sin(a), Math.cos(a)], lit = md.alarm;
-    bar(f, S, { ...STEEL, a: p, b: e, w: sp(2.6), radius: 1, seed: 121, gain: 1.6 });
-    const body = [e[0] + dir[0] * sp(52), e[1] + dir[1] * sp(52)];
-    bar(f, S, { ...IRON, a: [e[0] - dir[0] * sp(6), e[1] - dir[1] * sp(6)], b: [e[0] + dir[0] * sp(110), e[1] + dir[1] * sp(110)], w: sp(31), radius: sp(9), seed: 122, gain: 1.5 });
-    gear(f, S, { x: body[0], y: body[1], R: sp(23), kind: 7, ...BRONZE, rough: 0.25, age: 0.4, seed: 123, glow: 0.10 + 2.6 * lit * (0.75 + 0.25 * Math.sin(f.t * 6)), gain: 0.5 });      // its red glass
-    gear(f, S, { x: body[0], y: body[1], R: sp(28), kind: 0, n: 0, rim: sp(5), hub: 0, spokes: 0, ...BRASS, rough: 0.4, seed: 124, bevel: sp(2), gain: 1.6 }); }
-  { const [p, e] = swing(S, CORD, m.hang2), a = m.hang2, dir = [Math.sin(a), Math.cos(a)];
+  { const [p, e] = swing(S, LANTERN, m.hang), a = m.hang, dir = [Math.sin(a), Math.cos(a)], nrm = [dir[1], -dir[0]];
+    const along = (d, c = 0) => [e[0] + dir[0] * sp(d) + nrm[0] * sp(c), e[1] + dir[1] * sp(d) + nrm[1] * sp(c)];
+    const across = (d, L, o) => bar(f, S, { a: along(d, -L), b: along(d, L), ...o });
+    const wire = { ...STEEL, radius: 1, gain: 1.7 };
+    bar(f, S, { ...wire, a: p, b: e, w: sp(2.2), seed: 121 });                                            // the wire it hangs by
+    bar(f, S, { ...wire, a: along(0), b: along(40, -25), w: sp(1.9), seed: 122 });                         // its bail
+    bar(f, S, { ...wire, a: along(0), b: along(40, 25), w: sp(1.9), seed: 123 });
+    { const g = along(71); gear(f, S, { x: g[0], y: g[1], R: sp(25), kind: 7, ...IRON, rough: 0.2, seed: 124, glow: 0.05 + 2.6 * md.alarm * (f.reduced ? 1 : 0.75 + 0.25 * Math.sin(f.t * 6)), gain: 1.3 }); }      // its red glass
+    for (const c of [-26, 26]) bar(f, S, { ...wire, a: along(42, c), b: along(100, c), w: sp(1.8), seed: 125 });      // the guard round the glass
+    across(71, 27, { ...wire, w: sp(1.5), seed: 126 });
+    across(23, 9, { ...IRON, w: sp(6.5), round: true, seed: 127, gain: 1.6 });                             // the chimney and its cap
+    across(33, 16, { ...IRON, w: sp(3.6), radius: sp(1.5), seed: 128, gain: 1.6 });
+    across(42, 28, { ...BRASS, w: sp(5), radius: sp(2.5), seed: 129, gain: 1.6 });
+    across(101, 28, { ...BRASS, w: sp(5.5), radius: sp(2.5), seed: 130, gain: 1.6 });                      // the burner, and the fount the oil is in
+    across(114, 22, { ...IRON, w: sp(8.5), radius: sp(4), seed: 131, gain: 1.6 }); }
+  { const [p, e] = swing(S, S.shape === "tall" ? CORD_TALL : CORD, m.hang2), a = m.hang2, dir = [Math.sin(a), Math.cos(a)];
     bar(f, S, { ...STEEL, rough: 0.6, a: p, b: e, w: sp(2.4), radius: 1, seed: 126, gain: 1.6 });
     bar(f, S, { ...BRONZE, rough: 0.5, a: e, b: [e[0] + dir[0] * sp(56), e[1] + dir[1] * sp(56)], w: sp(9.5), round: true, seed: 127, gain: 1.5 });
     const q = [e[0] + dir[0] * sp(62), e[1] + dir[1] * sp(62)]; gear(f, S, { x: q[0], y: q[1], R: sp(11), kind: 7, ...BRASS, rough: 0.3, age: 0.5, seed: 128, gain: 1.6 }); }
@@ -585,7 +663,11 @@ export default {
     inner: { src: "inner.webp" },
   },
   shaders: (GLSL) => ({
-    cab: { vs: GLSL.PLATE_VS, fs: GLSL.HEAD + GLSL.NOISE + CAB_FS },
+    cab: { vs: GLSL.PLATE_VS, fs: GLSL.HEAD + CAB_FS },
+    hand: { vs: GLSL.PLATE_VS, fs: GLSL.HEAD + HAND_FS },
+    glass: { vs: GLSL.PLATE_VS, fs: GLSL.HEAD + GLASS_FS },
+    needle: { vs: GLSL.PLATE_VS, fs: GLSL.HEAD + NEEDLE_FS },
+    night: { vs: GLSL.PLATE_VS, fs: GLSL.HEAD + GLSL.NOISE + NIGHT_FS },
     gear: { vs: GLSL.PLATE_VS, fs: GLSL.HEAD + GLSL.NOISE + GLSL.LIGHTS + COMMON + GEAR_FS },
     bar: { vs: GLSL.PLATE_VS, fs: GLSL.HEAD + GLSL.NOISE + GLSL.LIGHTS + COMMON + BAR_FS },
   }),
@@ -616,7 +698,7 @@ export default {
 
   lights(f) {
     const m = f.reduced ? STILL : M, S = stageOf(f, m), md = mood(f), hh = S.hh, V = f.view;
-    const door = at(S.r, [0.5, 0.56]), lan = swing(S, LANTERN, m.hang)[1];
+    const door = at(S.r, [0.5, 0.56]), lan = glassOf(S, m);
     const flick = f.reduced ? 1 : 0.9 + 0.1 * Math.sin(f.t * 9.1) * Math.sin(f.t * 5.3 + 1) + 0.05 * Math.sin(f.t * 17.3);
     return [
       // the cab lamp, overhead
@@ -626,24 +708,28 @@ export default {
       // the moon, through the left windows
       { x: -V.w * 0.08, y: V.h * 0.22, z: hh * 0.5, reach: V.w * 0.8, color: [0.42, 0.58, 1], power: md.moon },
       // the red lantern, when something is wrong
-      { x: lan[0], y: lan[1] + hh * 0.1, z: hh * 0.3, reach: hh * 1.4, color: [1, 0.1, 0.05], power: 2.4 * md.alarm },
+      { x: lan[0], y: lan[1], z: hh * 0.3, reach: hh * 2.2, color: [1, 0.1, 0.05], power: 2.4 * md.alarm },
     ];
   },
 
   build(f) {
     const m = f.reduced ? STILL : M, S = stageOf(f, m), md = mood(f), hh = S.hh, V = f.view;
-    const door = at(S.r, [0.5, 0.56]), lan = swing(S, LANTERN, m.hang)[1];
+    const door = at(S.r, [0.5, 0.56]), lan = glassOf(S, m);
     const flick = f.reduced ? 1 : 0.9 + 0.1 * Math.sin(f.t * 9.1) * Math.sin(f.t * 5.3 + 1) + 0.05 * Math.sin(f.t * 17.3);
-    // the cab, with everything that moves in its picture
-    const needles = [], hands = [];
-    GAUGES.forEach((g, i) => needles.push(g[0], g[1], g[2], (135 + 270 * m.need[i]) * RAD));
-    HANDS.forEach((h) => hands.push(h[0], h[1], h[2], h[3] * Math.tanh(2.2 * Math.sin(m.t * (0.30 + 0.05 * h[4]) + h[4] * 1.7)) + 0.3 * h[3] * Math.sin(m.workT * 1.7 + h[4])));
-    const it = f.custom("cab", { tex: { uPlate: "cab", uMask: "cabmask" }, blend: "none", u: {
-      uMap: [S.xl - S.ox * S.inv, -(S.y0 + S.oy) * S.inv, S.inv, f.t], uSlide: [S.dl, S.dr, WALL.end, 0],
-      uLamp: [0.16 + 0.95 * md.lamp, 0.08 + 1.25 * md.fire, md.moon, 1.7 * md.alarm], uFireAt: [door[0], door[1], hh * 0.95, flick], uAlarmAt: [lan[0], lan[1] + hh * 0.1, hh * 0.8, 0],
-      uNeedle: needles, uHand: hands, uGlassL: GLASS[0], uGlassR: GLASS[1], uWater: [m.water, m.water + 0.03, m.t, 0], uNight: [m.travel, m.speed, m.steam, m.sparks] } });
+    // the cab's picture, then what moves in it, each piece in its own small box
+    const common = [S.xl - S.ox * S.inv, -(S.y0 + S.oy) * S.inv, S.inv, f.t, S.dl, S.dr, WALL.end, 0, 0.16 + 0.95 * md.lamp, 0.08 + 1.25 * md.fire, md.moon, 1.7 * md.alarm, door[0], door[1], hh * 0.95, flick, lan[0], lan[1], hh * 1.25, 0];
+    const tex = { uPlate: "cab", uMask: "cabmask" };
+    const piece = (prog, x0, y0, x1, y1, a, b) => { if (x1 <= 0 || y1 <= 0 || x0 >= V.w || y0 >= V.h) return; f.custom(prog, { rect: [x0, y0, x1 - x0, y1 - y0], tex, u: { uC: b ? common.concat(a, b) : common.concat(a) } }); };
+    const it = f.custom("cab", { tex, blend: "none", u: { uC: common } });
     it.clear = [0, 0, 0, 0];
-    if (S.big) { governor(f, S, m); lubricator(f, S, m); }
+    HANDS.forEach((h) => { const c = S.PP(h[0], h[1]), R = h[2] * S.s + 1.5;
+      piece("hand", c[0] - R, c[1] - R, c[0] + R, c[1] + R, [h[0], h[1], h[2], h[3] * Math.tanh(2.2 * Math.sin(m.t * (0.30 + 0.05 * h[4]) + h[4] * 1.7)) + 0.3 * h[3] * Math.sin(m.workT * 1.7 + h[4])]); });
+    GLASS.forEach((g, i) => { const a = S.PP(g[0], g[1]), b = S.PP(g[2], g[3]); piece("glass", a[0] - 1, a[1] - 1, b[0] + 1, b[1] + 1, g, [m.water + 0.03 * i, m.t, i, 0]); });
+    GAUGES.forEach((g, i) => { const c = S.PP(g[0], g[1]), R = g[2] * S.s + 1.5; piece("needle", c[0] - R, c[1] - R, c[0] + R, c[1] + R, [g[0], g[1], g[2], (135 + 270 * m.need[i]) * RAD]); });
+    { const a = S.PP(0, 60), b = S.PP(WALL.end - 0.01, 940); piece("night", Math.max(0, a[0]), a[1], b[0], b[1], [m.travel, m.speed, m.steam, m.sparks]); }
+    { const a = S.PP(CAB[0] - WALL.end + 0.01, 60), b = S.PP(CAB[0], 940); piece("night", a[0], a[1], Math.min(V.w, b[0]), b[1], [m.travel, m.speed, m.steam, m.sparks]); }
+    const where = placing(S.shape), machines = () => { if (where) { governor(f, S, m, where.gov); engine(f, S, m, where.eng); } };
+    if (S.shape !== "tall") machines();
     hanging(f, S, m, md);
     // Ember: the firebox door, and the shadow it throws on the backhead
     if (S.box) {
@@ -654,6 +740,7 @@ export default {
         inner: [0.3082, 0.5722, 0.3853, 0.2905], jaw: { y: 0.582, depth: 0.47, rest: 0, open: 0.085 },
         hot: [1, 0.55, 0.16], cool: [0.42 * md.moon, 0.58 * md.moon, 1.0 * md.moon], coolDir: [-0.7, -0.25, 0.55, 0.5] });
     }
+    if (S.shape === "tall") machines();                // on a phone the walls stand in front of her door, and so does what is bolted to them
   },
 
   setup(core) {
