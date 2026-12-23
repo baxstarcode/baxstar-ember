@@ -264,20 +264,42 @@ builder's bet.
 - **Made of.** Desk plate, machine hero with depth, type-bar sprites. Text stays HTML: the "strike" is a per-letter
   reveal with a short offset, never a picture of text.
 
-### 9. The Footlights `footlights`
-- **The place.** A theater seen from the wings: boards, ropes, the dark house beyond the footlights.
-- **Wide.** The stage runs left to right with the house beyond it. Ember stands in a spotlight. The stage
-  manager's desk is in the near corner. Keys are the rope cleats along the fly rail.
-- **Square.** Stage above, prompt desk full width below.
-- **Tall.** Ember in the spot on top, readings as cue lights, prompt book, keys.
-- **Ember.** Center stage: a skull on a brass stand, like a microphone.
-  **Text window.** Near corner, bottom right: the prompt book on the stage manager's desk, paper under a blue lamp.
-- **What moves.** Idle: dust in the beam, the curtain's edge stirs. Listening: the house lights fall and the spot
-  tightens on her. Thinking: the fly ropes run. Speaking: the footlights swell with the syllables. Error: the spot
-  cuts to a work light.
-- **Light.** White spot, warm footlights, deep red curtain. **Type.** Playbill wood type.
-- **Rests on.** Owner likes the stage and a microphone. *Guess*: he would enjoy seeing it from the wings.
-- **Made of.** Stage plate, stand-and-skull hero, a beam shader, curtain sprite.
+### 9. The Footlights (built) `footlights`
+- **The place.** An old theatre seen from the wings. Ember stands centre stage in the limelight, the row of shell
+  footlights and the dark house behind her, the red curtain above. Beside the stage the fly wall goes away from
+  the eye toward the proscenium, so its near end is the larger: five sheaves, a counterweight in its rails, the
+  winch with three gears, the thunder run, the pin rail. Under her is the prompt desk.
+- **Wide.** Left three fifths: the stage with her skull filling it, then the desk: four cue boards in a row (the
+  three readings and the time), the slate you write on, and ten keys on an oak sill along the whole foot of the
+  page. Right two fifths: the fly wall at full height, an end post where it meets the stage. The drawer is the
+  call board (green baize in oak): it comes down from above beside her, over the wall; her face, the boards and
+  the slate stay clear. The big window takes the stage; the boards move to the top and the wall keeps working.
+- **Square.** The same, with the wall shorter: she and the wall share the top, the boards, the slate and the keys
+  run the full width.
+- **Tall and low.** The house behind her, a strip of the five sheaves over her head (three of them turning), three
+  cue boards, the slate, five keys, all on the timber of the desk.
+- **Ember.** A great brass skull with the grille of a vintage microphone for a mouth, in a microphone's yoke.
+  **Text window.** A slate in an oak frame with brass corners. Light type.
+- **What moves at rest.** On the wall: the counterweight travels up and down its rails; its two ropes, the fall at
+  the edge and the two falls to the winch run with it; three sheaves turn the way their rope goes; the brass
+  gear, its pinion and the third gear turn in mesh (61, 18 and 14 teeth); the drum winds and its gear's teeth
+  pass. On the stage: each footlight has its own slight life, the curtain sways, dust drifts in the beam.
+- **What each state does to the whole theatre** (`ROOM` in the scene). Listening: the house goes down to a
+  glimmer and the limelight narrows on her, the wall stops, every cue lamp and the sign go red. Thinking: the
+  wall is lit and the winch runs up, the counterweight travels fast, amber cue lamps run from board to board.
+  Speaking: house lights and footlights full, the footlights beat with her voice, green cue lamps, her jaw moves.
+  Error: every warm light is cut and the cold working light comes on, a ball goes down the thunder run, the cue
+  lamps flash red.
+- **Light.** Footlight amber and limelight on brass, curtain red, black house; cue lamps are the only other colour.
+  **Type.** Zilla Slab capitals for legends and keys, Alfa Slab One for the figures, Inter for reading.
+- **Rests on.** Owner is a stage performer and lead vocalist. *Guess*: that the view from the wings is the one a
+  performer knows best.
+- **Made of.** Three generated pictures (the house, the fly wall, the skull on a clear background), two edits of
+  the skull (lit from inside, depth) and one edit of the wall with the moving pieces taken off.
+  `scripts/stage/bake_footlights.py` cuts her jaw, joins the wall, and cuts the gear, the pinion, a sheave, the
+  counterweight and a length of rope into one sheet of parts. The timber of the desk, the sill and the end post
+  is the wall picture's own head beam. Pieces only this place has: `E2FootlightsParts` in
+  `93-place-footlights.jsx` (four spaces the scene draws in).
 
 ### 10. The Airship Helm `airship`
 - **The place.** The control car of an airship above the clouds at sunrise. The one bright place.

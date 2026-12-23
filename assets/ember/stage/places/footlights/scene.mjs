@@ -17,7 +17,7 @@ const NOSE = [0.5023, 0.4452], MOUTH = [0.5023, 0.595], EYE_L = [0.3653, 0.3664]
 // how her picture sits in the space the page gives her: [height as a share of the box, widest she may be as a share
 // of the box, where her middle is]. Her skull fills the box; the yoke and the stand go on below it, behind the
 // cue boards. The stylesheet repeats these (--hero-k, -kw, -cx).
-const FIT = { wide: [1.32, 1.7, 0.5], square: [1.32, 1.7, 0.5], tall: [1.36, 3, 0.5], low: [1.3, 1.7, 0.5] };
+const FIT = { wide: [1.32, 1.7, 0.5], square: [1.32, 1.7, 0.5], tall: [1.36, 0.683, 0.5], low: [1.3, 1.7, 0.5] };
 export function heroRect(box, shape) {
   const [k, kw, cx] = FIT[shape] || FIT.wide, asp = HERO[0] / HERO[1];
   const h = Math.min(box.h * k, box.w * kw / asp), w = h * asp;
@@ -34,7 +34,7 @@ const TAU = Math.PI * 2;
 const ROOM = {
   idle:      { house: 0.50, foots: 0.62, spot: 0.62, reach: 1.00, wall: 0.66, work: 0, run: 0.16, rec: 0, think: 0, talk: 0, dark: 0.16 },
   open:      { house: 0.56, foots: 0.70, spot: 0.72, reach: 1.00, wall: 0.70, work: 0, run: 0.20, rec: 0, think: 0, talk: 0, dark: 0.12 },
-  listening: { house: 0.07, foots: 0.16, spot: 1.00, reach: 0.60, wall: 0.24, work: 0, run: 0.02, rec: 1, think: 0, talk: 0, dark: 0.74 },
+  listening: { house: 0.15, foots: 0.20, spot: 1.00, reach: 0.64, wall: 0.24, work: 0, run: 0.02, rec: 1, think: 0, talk: 0, dark: 0.60 },
   thinking:  { house: 0.34, foots: 0.46, spot: 0.70, reach: 0.92, wall: 0.96, work: 0, run: 1.00, rec: 0, think: 1, talk: 0, dark: 0.30 },
   speaking:  { house: 0.86, foots: 1.00, spot: 1.00, reach: 1.25, wall: 0.80, work: 0, run: 0.30, rec: 0, think: 0, talk: 1, dark: 0.00 },
   error:     { house: 0.05, foots: 0.00, spot: 0.00, reach: 1.00, wall: 0.50, work: 1, run: 0.00, rec: 0, think: 0, talk: 0, dark: 0.60 },
