@@ -37,7 +37,7 @@ function E2Window({ host, shape, tall, setTall, open }) {
   const m = e2MinutesNow(+host.now), hello = m < 300 ? "Still up." : m < 720 ? "Good morning." : m < 1020 ? "Good afternoon." : "Good evening.";
   // The newest words stay in view unless he has scrolled up to read.
   const seen = () => { const t = thread.current; if (t) pinned.current = t.scrollHeight - t.scrollTop - t.clientHeight < 90; };
-  useEffect(() => { const t = thread.current; if (t && pinned.current) t.scrollTop = t.scrollHeight; }, [msgs.length, tail?.content, v.phraseKey, v.draft, v.open, tall, shape]);
+  useEffect(() => { const t = thread.current; if (t && pinned.current) t.scrollTop = msgs.length || v.open ? t.scrollHeight : 0; }, [msgs.length, tail?.content, v.phraseKey, v.draft, v.open, tall, shape]);
   const send = () => { const q = host.command.trim(); if (!q || host.thinking || !host.chatReady) return; pinned.current = true; host.sendCommand(undefined, deep ? { deep: true } : undefined); setDeep(false); };
   // "/" or simply typing puts the cursor in the box.
   useEffect(() => {
@@ -55,16 +55,16 @@ function E2Window({ host, shape, tall, setTall, open }) {
       <button type="button" className="e2-pin" data-stage-part="chip" data-stage-id="chip-past" onClick={() => open("past")}>Past chats</button>
       {msgs.length > 0 && <button type="button" className="e2-pin" data-stage-part="chip" data-stage-id="chip-new" disabled={host.thinking} onClick={host.newChat}>New chat</button>}
       <span className="e2-rail-gap" />
-      <span className="e2-size" role="group" aria-label="Reading size">
+      <span className="e2-sizes" role="group" aria-label="Reading size">
         <button type="button" className="e2-pin sq" data-stage-part="chip" data-stage-id="chip-small" aria-label="Smaller text" disabled={size <= 0} onClick={() => e2Settings.set((x) => ({ ...x, textSize: size - 1 }))}>A</button>
         <button type="button" className="e2-pin sq big" data-stage-part="chip" data-stage-id="chip-big" aria-label="Larger text" disabled={size >= 3} onClick={() => e2Settings.set((x) => ({ ...x, textSize: size + 1 }))}>A</button>
       </span>
       <button type="button" className="e2-pin" data-stage-part="chip" data-stage-id="chip-tall" aria-pressed={tall} onClick={() => setTall(!tall)}>{tall ? "Smaller window" : "Bigger window"}</button>
     </div>
     <div className="e2-thread" ref={thread} onScroll={seen} role="region" aria-label="Conversation" aria-busy={host.thinking} tabIndex={0}>
-      {!msgs.length && <div className="e2-try"><p className="e2-hello">{hello}</p><p>Type below, or tap her and talk. She reads your calendar, email, calls and Drive, and searches the web.</p>
+      {!msgs.length && <div className="e2-try"><p><b className="e2-hello">{hello}</b> Type below, or tap her and talk.</p>
         <div className="e2-chips">{E2_ASKS.map(([id, label]) => <button key={id} type="button" className="e2-chip" disabled={host.thinking || !host.chatReady} onClick={() => host.runPrompt(id)}>{label}</button>)}
-          {!small && E2_TRY.slice(0, 2).map((q) => <button key={q} type="button" className="e2-chip" disabled={!host.chatReady} onClick={() => host.sendCommand(q)}>{q}</button>)}</div></div>}
+          {!small && <button type="button" className="e2-chip" disabled={!host.chatReady} onClick={() => host.sendCommand(E2_TRY[2])}>{E2_TRY[2]}</button>}</div></div>}
       {msgs.map((x, i) => <E2Message key={x.id} m={x} host={host} last={i === msgs.length - 1} />)}
       {host.chatConnectors && <p className="e2-fine" role="status">{host.chatConnectors}</p>}
       {host.chatError && <p className="e2-alert" role="alert">{host.chatError}</p>}

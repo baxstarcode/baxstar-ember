@@ -69,7 +69,7 @@ const MOODS = {
 };
 
 const METAL = { brass: 0, iron: 1, copper: 2, wood: 3, steel: 4 };
-const FILL = { none: 0, glass: 1, frost: 2, paper: 3, wood: 4, plate: 5, enamel: 6 };
+const FILL = { none: 0, glass: 1, frost: 2, paper: 3, wood: 4, plate: 5, enamel: 6, dial: 7 };
 
 export function createCore(scene, opts = {}) {
   const view = { w: 1280, h: 720, scale: 1 };
@@ -78,7 +78,8 @@ export function createCore(scene, opts = {}) {
   const pose = { yaw: sp(), pitch: sp(), roll: sp(), gx: sp(), gy: sp(), blink: 0, nextBlink: 2.5, blinkT: -1 };
   const boxes = new Map(), parts = new Map();
   let order = [], phase = "idle", time = 0, speech = null, speechAt = 0, hover = null, down = null, reduced = Boolean(opts.reduced), first = true;
-  const random = rng(opts.seed || 7);
+  const random = rng(opts.seed || 7), wall = opts.now || (() => Date.now());
+  const skinOf = (name) => (scene.skins || {})[name] || (scene.skins || {})[String(name).replace(/-s$/, "")] || null;
   const emitters = [];
   const quality = { particles: 1, hero: 1, bloom: 1 };
   const tier = opts.tier || "desk";
@@ -106,7 +107,7 @@ export function createCore(scene, opts = {}) {
       for (const p of layout.parts || []) {
         seen.add(p.id); order.push(p.id);
         let s = parts.get(p.id);
-        if (!s) { s = { open: sp(p.hinge ? 0 : 1), press: sp(), hover: sp(), lamp: sp(p.lamp || 0), seed: hashStr(String(p.id)) }; parts.set(p.id, s); }
+        if (!s) { s = { open: sp(p.hinge ? 0 : 1), press: sp(), hover: sp(), lamp: sp(p.lamp || 0), value: sp(0.02), tick: sp(0), sec: 0, lastSec: -1, seed: hashStr(String(p.id)) }; parts.set(p.id, s); }
         s.p = p;
       }
       for (const id of [...parts.keys()]) if (!seen.has(id)) parts.delete(id);
@@ -176,6 +177,17 @@ export function createCore(scene, opts = {}) {
         if (first || reduced) { s.open.x = want; s.open.v = 0; } else spring(s.open, want, dt, 2.3, 0.72);
         spring(s.press, down === id ? 1 : 0, dt, 9, 0.5); spring(s.hover, hover === id ? 1 : 0, dt, 6, 1);
         spring(s.lamp, p.lamp || 0, dt, 5, 0.6);
+        const k = skinOf(p.skin);
+        if (k && k.fill && k.fill.kind === "dial") {
+          if (k.fill.clock) {       // the second hand lands on each second with a little weight
+            const sec = Math.floor(wall() / 1000); if (s.lastSec < 0) { s.lastSec = sec; s.sec = sec % 60; s.tick.x = s.sec; } else if (sec !== s.lastSec) { s.sec += sec - s.lastSec; s.lastSec = sec; }
+            if (reduced) { s.tick.x = s.sec; s.tick.v = 0; } else spring(s.tick, s.sec, dt, 7, 0.36);
+          } else {                  // a needle: what the page reads out, or her fire
+            const want = p.feed === "fire" ? clamp(0.10 + 0.58 * Math.max(0, ch.heat.x) + 0.24 * ch.voice.x + 0.22 * ch.work.x + 0.08 * clamp(ch.hear.x, 0, 1), 0, 1) : clamp(p.value ?? 0, 0, 1);
+            const shake = reduced ? 0 : 0.005 * Math.sin(time * 17 + s.seed * 40) * (0.4 + 2 * ch.work.x + ch.voice.x);
+            if (reduced) { s.value.x = want; s.value.v = 0; } else spring(s.value, want + shake, dt, 1.7, 0.3);
+          }
+        }
       }
       first = false;
       if (scene.update) scene.update(core, dt);
@@ -210,9 +222,12 @@ export function createCore(scene, opts = {}) {
   function makeFrame(items) {
     const par = scene.camera || {}, k = Math.min(view.w, view.h) / 900;
     const shift = (depth) => [-cam.x.x * (par.x ?? 26) * k * depth, -cam.y.x * (par.y ?? 16) * k * depth];
+    // The page's own furniture moves with the camera too, but never far enough to leave the screen:
+    // the page keeps a margin of 8px on a phone and 14px on a computer.
+    const glassMax = Math.min(view.w, view.h) < 600 ? 5 : 11;
     const f = {
       items, view, t: time, ch: Object.fromEntries(Object.entries(ch).map(([n, v]) => [n, typeof v === "number" ? v : v.x])), cam: { x: cam.x.x, y: cam.y.x }, pose, phase, tier, quality, reduced,
-      shift, box: core.box, glass: shift(par.glass ?? 1), k,
+      shift, box: core.box, glass: shift(par.glass ?? 1).map((v) => clamp(v, -glassMax, glassMax)), k,
       push(it) { items.push(it); return it; },
       /* a picture that covers a rectangle. focus = the point of the picture kept in view when it is cropped */
       plate({ tex, size, rect = [0, 0, view.w, view.h], focus = [0.5, 0.5], depth = 0.3, zoom = 1.05, gain = 1, tint = [1, 1, 1], soft = 0, light = 0.5, fade = [0, 0, 0, 0], fog = null, haze = null, alpha = 1, clear = false, flip = false }) {
@@ -291,7 +306,7 @@ export function createCore(scene, opts = {}) {
       }
       mats.set(id, m);
       if (m.css || p.hinge) dom.push({ id, css: m.css ? m4.css(m.css) : "none", alpha: m.alpha });
-      const k = skins[p.skin] || skins[String(p.skin).replace(/-s$/, "")]; if (!k || m.alpha <= 0.004) continue;
+      const k = skinOf(p.skin); if (!k || m.alpha <= 0.004) continue;
       const press = k.press ? s.press.x : 0, sh = k.shadow;
       const shape = [Math.min(k.radius ?? 8, p.w / 2, p.h / 2), Math.min(k.frame ?? 0, p.w / 2, p.h / 2), k.bevel ?? 5, k.bead ?? 4];
       const common = { uM: m.gl, uSize: [p.w, p.h], uView: [view.w, view.h], uShape: shape };
@@ -304,6 +319,7 @@ export function createCore(scene, opts = {}) {
           uFrameA: [METAL[k.metal] ?? 0, k.rough ?? 0.5, k.wear ?? 0.6, k.patina ?? 0.6], uFrameC: k.tint || [1, 1, 1],
           uFillA: [FILL[fl.kind] ?? 0, fl.opacity ?? 0.9, fl.sheen ?? 1, fl.scale ?? 1], uFillC: [...(fl.color || [0.2, 0.15, 0.1]), fl.extra ?? 0],
           uState: [press, s.hover.x, s.lamp.x, m.alpha],
+          uDial: fl.kind !== "dial" ? [0, 0, 0, 0] : fl.clock ? [((p.value ?? 0) / 720) * TAU, (((p.value ?? 0) % 60) + (s.sec % 60) / 60) / 60 * TAU, reduced ? -1 : (s.tick.x / 60) * TAU, 1] : [s.value.x, 0, 0, 0],
           uLamp: lamp ? [lamp.x < 0 ? p.w + lamp.x : lamp.x, lamp.y == null ? p.h / 2 : lamp.y < 0 ? p.h + lamp.y : lamp.y, lamp.r ?? 4, 1] : [0, 0, 1, 0], uLampC: lamp?.color || [1, 0.45, 0.12],
           uLP: f.lights.p, uLC: f.lights.c, uAmb: f.lights.amb, uSky: f.lights.sky } });
     }

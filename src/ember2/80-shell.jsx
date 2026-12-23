@@ -19,6 +19,11 @@ const E2_DRAWERS = {
   reply: ["Reply helper", "r"], class: ["Class kit", "r"], ice: ["Ice check", "r"], timer: ["Focus timer", "r"], notes: ["Notes", "r"],
 };
 const e2FirstName = (from) => String(from || "").replace(/<[^>]*>/g, "").replace(/["']/g, "").trim().split(/\s+/)[0] || "Someone";
+function e2WhoNeeds(people) {
+  const named = people.filter((n) => /[a-z]/i.test(String(n.x.from || "").replace(/<[^>]*>/g, ""))).map((n) => e2FirstName(n.x.from)), rest = people.length - named.length;
+  const shown = named.slice(0, 2), more = named.length - shown.length;
+  return [...shown, more > 0 ? `${more} more` : "", rest ? `${rest} ${rest === 1 ? "caller" : "callers"}` : ""].filter(Boolean).join(", ");
+}
 
 function E2More({ host, open, close, small }) {
   const go = (fn) => () => { close(); fn(); };
@@ -115,20 +120,22 @@ function E2Shell({ host }) {
           <span className="e2-read-top">Next</span><strong>{line.big}</strong><small>{line.small}</small></button>
         <button type="button" className="e2-read r-needs" data-stage-part={sk("reading")} data-stage-id="read-needs" data-stage-value={e2Clamp(needs.people.length / 6, 0, 1)} onClick={() => flip("needs")}>
           <span className="e2-read-top">Needs you</span>
-          <strong><b className="e2-odo">{unknown ? "–" : needs.people.length}</b>{unknown ? "Not checked yet" : needs.people.length ? needs.people.slice(0, 2).map((n) => e2FirstName(n.x.from)).join(", ") + (needs.people.length > 2 ? ` +${needs.people.length - 2}` : "") : "Nobody is waiting"}</strong>
+          <strong><b className="e2-odo">{unknown ? "–" : needs.people.length}</b>{unknown ? "Not checked yet" : needs.people.length ? e2WhoNeeds(needs.people) : "Nobody is waiting"}</strong>
           <small>{unknown ? "Sync to look" : needs.others.length ? `${needs.others.length} ${needs.others.length === 1 ? "other" : "others"} set aside` : "people first"}</small></button>
+        <span className="e2-dial" data-stage-part="dial" data-stage-id="dial-fire" data-stage-feed="fire" aria-hidden="true"><b>Fire</b></span>
       </div>
       <div className="e2-col r">
         <button type="button" className="e2-read r-step" data-stage-part={sk("reading")} data-stage-id="read-step" onClick={() => flip("goals")}>
-          <span className="e2-read-top">One small step</span><strong>{goal ? goal.next || "Pick the next step" : "Name one goal"}</strong><small>{goal ? goal.name : "and keep the step this small"}</small></button>
+          <span className="e2-read-top">{small ? "Small step" : "One small step"}</span><strong>{goal ? goal.next || "Pick the next step" : "Name one goal"}</strong><small>{goal ? goal.name : "and keep the step this small"}</small></button>
         <button type="button" className="e2-read r-now" data-stage-part={sk("reading")} data-stage-id="read-now" data-state={host.syncing ? "busy" : host.freshFeeds.length ? "live" : "none"} onClick={host.syncLive} disabled={host.syncing} title="Sync calls, email and calendar">
           <span className="e2-read-top">{now.toLocaleDateString("en-US", { timeZone: E2_TZ, weekday: "long" })}</span><strong><b className="e2-odo">{clock.includes(":") ? clock : `${clock}:00`}</b>{ap}</strong>
           <small>{now.toLocaleDateString("en-US", { timeZone: E2_TZ, month: "long", day: "numeric" })} · {live}</small></button>
+        <span className="e2-dial" data-stage-part="clock" data-stage-id="dial-clock" data-stage-value={mins} aria-hidden="true" />
       </div>
       <E2TimerBar host={host} />
       <E2Window host={host} shape={sh.shape} tall={tall} setTall={setTall} open={open} />
-      <nav className="e2-dock a" aria-label="Today's tools">{E2_KEYS_A.map(key)}</nav>
-      <nav className="e2-dock b" aria-label="More tools">{E2_KEYS_B.map(key)}</nav>
+      <nav className="e2-chest a" aria-label="Today's tools">{E2_KEYS_A.map(key)}</nav>
+      <nav className="e2-chest b" aria-label="More tools">{E2_KEYS_B.map(key)}</nav>
       {pane("l", "left")}{pane("r", "right")}{pane("w", "top")}
     </div>
     <E2ToastBar />

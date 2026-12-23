@@ -29,29 +29,33 @@ export default {
     inner: { src: "inner.webp" },
   },
   ambient: [0.115, 0.095, 0.075],
+  sky: [0.62, 0.52, 0.40],        // what polished metal mirrors from overhead: the hall's warm skylights
   camera: { x: 30, y: 18, glass: 1 },
   grade: { exposure: 1.0, contrast: 1.06, saturation: 1.04, bloom: 0.85, vignette: 0.62, vignetteReach: 0.36, grain: 0.04, lift: [0.012, 0.007, 0.004], gain: [1.02, 0.99, 0.95] },
 
   /* Furniture. frame, bevel and bead are in CSS px; the page reads --stage-<name>-frame for its padding. */
   skins: {
-    console: { ...iron, radius: 14, frame: 14, bevel: 5, bead: 3, rivet: { pitch: 58, r: 3.4, inset: 7, kind: 1 }, fill: { kind: "plate", color: [0.75, 0.72, 0.7] }, shadow: { y: 14, blur: 40, a: 0.7 } },
+    console: { ...iron, wear: 0.8, radius: 2, frame: 16, bevel: 7, bead: 3, rivet: { pitch: 64, r: 3.6, inset: 8, kind: 1 }, fill: { kind: "plate", color: [1.9, 1.75, 1.6], scale: 232 }, shadow: { y: -10, blur: 40, a: 0.75 } },
     window: { ...brass, radius: 13, frame: 26, bevel: 8, bead: 5.5, rivet: { pitch: 54, r: 3.6, inset: 14, kind: 1 }, gusset: { len: 58, bolt: 5 },
-      fill: { kind: "glass", color: [0.16, 0.115, 0.08], opacity: 0.9, sheen: 1 }, shadow: { y: 12, blur: 34, a: 0.75 } },
+      fill: { kind: "glass", color: [0.17, 0.12, 0.085], opacity: 0.9, sheen: 1 }, shadow: { y: 12, blur: 34, a: 0.75 } },
     reading: { ...brass, radius: 11, frame: 18, bevel: 6, bead: 4, rivet: { pitch: 46, r: 2.9, inset: 9.5, kind: 1 }, gusset: { len: 38, bolt: 3.8 },
-      fill: { kind: "glass", color: [0.15, 0.105, 0.07], opacity: 0.88, sheen: 1 }, shadow: { y: 10, blur: 28, a: 0.7 } },
+      fill: { kind: "glass", color: [0.17, 0.12, 0.085], opacity: 0.84, sheen: 1.4 }, shadow: { y: 10, blur: 28, a: 0.7 } },
     drawer: { ...brass, radius: 12, frame: 18, bevel: 6, bead: 4.5, rivet: { pitch: 50, r: 3, inset: 10, kind: 1 }, gusset: { len: 44, bolt: 4.2 },
-      fill: { kind: "glass", color: [0.15, 0.105, 0.07], opacity: 0.95, sheen: 0.8 }, shadow: { y: 16, blur: 44, a: 0.8 } },
-    key: { ...brass, radius: 7, frame: 5, bevel: 3.2, bead: 1.6, fill: { kind: "enamel", color: [0.07, 0.052, 0.04] }, shadow: { y: 3, blur: 8, a: 0.6 }, press: true,
-      lamp: { x: 15, r: 4.2, color: [1, 0.5, 0.14] } },
-    chip: { ...brass, radius: 6, frame: 3.5, bevel: 2.4, bead: 1.1, fill: { kind: "enamel", color: [0.085, 0.06, 0.045] }, shadow: { y: 2, blur: 6, a: 0.5 }, press: true },
-    go: { metal: "copper", rough: 0.42, wear: 0.8, patina: 0.35, radius: 8, frame: 5, bevel: 3.4, bead: 1.6, fill: { kind: "enamel", color: [0.55, 0.16, 0.05] }, shadow: { y: 3, blur: 9, a: 0.6 }, press: true },
+      fill: { kind: "glass", color: [0.15, 0.105, 0.07], opacity: 0.955, sheen: 0.8 }, shadow: { y: 16, blur: 44, a: 0.8 } },
+    key: { ...brass, radius: 7, frame: 6, bevel: 3.6, bead: 1.8, fill: { kind: "enamel", color: [0.085, 0.062, 0.046] }, shadow: { y: 3, blur: 8, a: 0.6 }, press: true,
+      lamp: { x: 16, r: 4.6, color: [1, 0.5, 0.14] } },
+    chip: { ...brass, rough: 0.42, radius: 6, frame: 4.6, bevel: 3, bead: 1.4, fill: { kind: "enamel", color: [0.10, 0.072, 0.052] }, shadow: { y: 2, blur: 6, a: 0.55 }, press: true },
+    go: { metal: "copper", rough: 0.4, wear: 0.85, patina: 0.3, radius: 8, frame: 6, bevel: 3.6, bead: 1.8, fill: { kind: "enamel", color: [0.62, 0.17, 0.05] }, shadow: { y: 3, blur: 9, a: 0.6 }, press: true },
+    strut: { ...brass, rough: 0.46, patina: 0.9, radius: 7, frame: 7, bevel: 7, bead: 0.01, fill: { kind: "plate", color: [0.9, 0.8, 0.7] }, shadow: { y: 6, blur: 14, a: 0.5 } },
+    // two round instruments on the posts: her fire, and the time
+    dial: { ...brass, rough: 0.36, wear: 0.9, patina: 0.5, radius: 999, frame: 11, bevel: 5, bead: 2.6, fill: { kind: "dial", color: [0.93, 0.85, 0.66] }, shadow: { y: 8, blur: 20, a: 0.75 } },
+    clock: { ...brass, rough: 0.36, wear: 0.9, patina: 0.5, radius: 999, frame: 11, bevel: 5, bead: 2.6, fill: { kind: "dial", clock: true, color: [0.93, 0.85, 0.66] }, shadow: { y: 8, blur: 20, a: 0.75 } },
     // thinner furniture for a phone
     "window-s": { ...brass, radius: 9, frame: 13, bevel: 4.5, bead: 3, rivet: { pitch: 40, r: 2.2, inset: 7, kind: 1 }, fill: { kind: "glass", color: [0.16, 0.115, 0.08], opacity: 0.9, sheen: 1 }, shadow: { y: 8, blur: 22, a: 0.75 } },
     "reading-s": { ...brass, radius: 7, frame: 8, bevel: 3.4, bead: 2, fill: { kind: "glass", color: [0.15, 0.105, 0.07], opacity: 0.88, sheen: 1 }, shadow: { y: 5, blur: 14, a: 0.7 } },
     "drawer-s": { ...brass, radius: 9, frame: 11, bevel: 4, bead: 2.6, rivet: { pitch: 40, r: 2.1, inset: 6, kind: 1 }, fill: { kind: "glass", color: [0.15, 0.105, 0.07], opacity: 0.96, sheen: 0.8 }, shadow: { y: 10, blur: 30, a: 0.8 } },
     // the engraved plate under her that says what she is doing
-    plate: { ...brass, rough: 0.42, wear: 0.9, patina: 0.3, radius: 4, frame: 3, bevel: 2, bead: 0.01, rivet: { pitch: 400, r: 1.6, inset: 7, kind: 2 }, fill: { kind: "plate", color: [1.25, 1.02, 0.6] }, shadow: { y: 3, blur: 8, a: 0.6 } },
-    strut: { ...iron, radius: 7, frame: 7, bevel: 7, bead: 0.01, fill: { kind: "plate", color: [1, 1, 1] }, shadow: { y: 6, blur: 14, a: 0.5 } },
+    plate: { ...brass, rough: 0.4, wear: 0.9, patina: 0.35, radius: 5, frame: 4.5, bevel: 2.8, bead: 1.2, fill: { kind: "enamel", color: [0.075, 0.05, 0.035] }, shadow: { y: 3, blur: 8, a: 0.65 } },
   },
 
   lights(f) {

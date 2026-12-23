@@ -249,6 +249,7 @@ uniform vec3 uFrameC;
 uniform vec4 uFillA;     // kind (0 none, 1 smoked glass, 2 frost, 3 paper, 4 wood, 5 metal plate, 6 enamel), opacity, sheen, scale
 uniform vec4 uFillC;     // rgb, extra (ruled line height for paper, plank height for wood)
 uniform vec4 uState;     // pressed, hover, lamp level, alpha
+uniform vec4 uDial;      // fill 7 only. A gauge: needle 0..1, -, -, 0. A clock: hour, minute, second hand in radians (second < 0 hides it), 1
 uniform vec4 uLamp;      // x, y, radius, on
 uniform vec3 uLampC;
 uniform sampler2D uScene;
@@ -288,20 +289,21 @@ Mat metalOf(float id, vec2 p, float cav, float edge, vec4 A, vec3 tint){
 }
 vec3 shade(Mat m, vec3 N, float ao){
   vec3 V = normalize(vec3(-uCam*0.25, 1.0));
-  vec3 F0 = mix(vec3(0.04), m.alb, m.metal), dif = m.alb*(1.0 - m.metal);
+  vec3 F0 = mix(vec3(0.04), m.alb, m.metal), dif = m.alb*(1.0 - 0.62*m.metal);
   float up = -N.y;
-  vec3 col = dif * uAmb * (1.2 + 1.6*up) * ao;
+  // the room's own soft light from in front and above, so a piece far from the fire still reads as what it is made of
+  vec3 col = dif * (uAmb*(1.2 + 1.6*up) + uSky*(0.20 + 0.16*up)*(0.55 + 0.45*N.z)) * ao;
   float sh = mix(150.0, 7.0, m.rough);
   for (int i = 0; i < 4; i++) {
     vec3 Lv = vec3(uLP[i].xy - vW, uLP[i].z); float d = length(Lv); vec3 L = Lv/d;
     float att = 1.0/(1.0 + (d*d)/(uLP[i].w*uLP[i].w));
     float nl = max(dot(N, L), 0.0); vec3 H = normalize(L + V);
     float sp = pow(max(dot(N, H), 0.0), sh) * (sh + 8.0)/52.0;
-    col += uLC[i].rgb * att * (dif*nl + F0*(sp*nl*1.6 + nl*0.35)) * ao;
+    col += uLC[i].rgb * att * (dif*nl*0.9 + F0*(sp*nl*1.9 + nl*0.30)) * ao;
   }
   // what the metal mirrors: a soft light overhead, the fire below, and the room itself
   vec3 R = reflect(-V, N); float ru = -R.y;
-  vec3 room = uSky*(0.22 + 1.0*smoothstep(-0.2, 0.9, ru)) + uLC[0].rgb*0.20*smoothstep(0.05, 0.95, -ru);
+  vec3 room = uSky*(0.30 + 1.25*smoothstep(-0.25, 0.85, ru)) + uLC[0].rgb*0.22*smoothstep(0.05, 0.95, -ru);
   vec2 suv = gl_FragCoord.xy/(uView*uPx) + R.xy*vec2(0.11, -0.11)*(0.35 + m.rough);
   room += texture(uScene, clamp(suv, 0.002, 0.998)).rgb * 1.1;
   col += room * F0 * (1.05 - 0.6*m.rough) * ao * m.metal;
@@ -347,7 +349,7 @@ void main(){
   float fw = uShape.y, bw = max(uShape.z, 0.01), bead = uShape.w, t = -d;
   float press = uState.x;
   vec3 col;
-  if (t < fw || uFillA.x > 4.5) {
+  if (t < fw || (uFillA.x > 4.5 && uFillA.x < 6.5)) {
     // ---- the metal (or wood) of the frame; kinds 5 and 6 are all frame, with a plate inside
     vec2 ex = vec2(0.75, 0.0);
     vec2 g = vec2(sdBox(c + ex.xy, hs, uShape.x) - sdBox(c - ex.xy, hs, uShape.x), sdBox(c + ex.yx, hs, uShape.x) - sdBox(c - ex.yx, hs, uShape.x));
@@ -404,6 +406,13 @@ void main(){
       else { m.alb *= uFillC.rgb; }
       ao *= mix(0.6, 1.0, inner);
       N = normalize(vec3(N.xy*0.4, 1.0));
+      if (uFillA.x < 5.5 && uFillA.w > 40.0) {
+        float sx_ = (fract((vP.x + uSeed*90.0)/uFillA.w) - 0.5)*uFillA.w, ax_ = abs(sx_);
+        float groove = 1.0 - smoothstep(0.6, 2.2, ax_);
+        N = normalize(N + vec3(sign(sx_)*(1.0 - smoothstep(1.0, 3.2, ax_))*0.8, 0.0, 0.0)); ao *= 1.0 - 0.75*groove;
+        vec2 rq = vec2(ax_ - 11.0, mod(vP.y - fw - 16.0, 46.0) - 23.0);
+        vec2 fr = fastener(rq, 2.7, 1.0, 0.3, N); ao *= fr.y; m.alb = mix(m.alb, m.alb*1.5 + 0.03, fr.x);
+      }
     }
     col = shade(m, N, ao);
     col *= 1.0 - 0.16*press; col += col*0.10*uState.y;
@@ -420,12 +429,13 @@ void main(){
       bool frost = uFillA.x > 1.5;
       vec2 fq = fp/max(uSize - 2.0*fw, vec2(1.0));
       vec3 base = mix(behind*(frost ? vec3(0.7, 0.85, 0.95) : uFillC.rgb*3.4), uFillC.rgb*(frost ? 0.55 : 0.24), uFillA.y);
-      base += uSky*uFillA.z*0.045*pow(1.0 - clamp(fq.y, 0.0, 1.0), 2.0)*(0.6 + 0.4*fbm(vW*0.006 + uSeed));       // the sky in the top of the pane
-      base *= 0.55 + 0.45*smoothstep(0.0, 22.0, fp.y);                                                       // the shadow of the top rail
-      float band = smoothstep(0.86, 1.0, sin((vW.x*0.85 + vW.y*0.5)*0.0031 + uCam.x*1.5 + uSeed*4.0));
+      base += uSky*uFillA.z*0.085*pow(1.0 - clamp(fq.y, 0.0, 1.0), 2.2)*(0.55 + 0.45*fbm(vW*0.006 + uSeed));      // the sky in the top of the pane
+      float rim = min(min(fp.x, uSize.x - 2.0*fw - fp.x), uSize.y - 2.0*fw - fp.y);
+      base *= (0.50 + 0.50*smoothstep(0.0, 24.0, fp.y))*(0.78 + 0.22*smoothstep(0.0, 14.0, rim));                 // the shadow of the rails
+      float band = smoothstep(0.80, 1.0, sin((vW.x*0.85 + vW.y*0.5)*0.0031 + uCam.x*1.5 + uSeed*4.0));
       float dust = smoothstep(0.972, 1.0, vnoise(vP*0.7 + uSeed*13.0));
       float lit = smoothstep(2.4, 0.4, it);                                                       // the cut edge of the glass catches light
-      vec3 refl = glow*0.03 + (uSky*0.6 + glow*0.5)*band*0.05*uFillA.z + glow*dust*0.07 + (uSky*0.35 + glow*0.35)*lit*0.5;
+      vec3 refl = glow*0.035 + (uSky*0.7 + glow*0.5)*band*0.06*uFillA.z + glow*dust*0.07 + (uSky*0.45 + glow*0.4)*lit*0.6;
       if (frost) { float fr = fbm(fp*0.05 + uSeed*9.0)*fbm(fp*0.21); base += vec3(0.55, 0.75, 0.85)*fr*0.10*(1.0 - inner*0.7); }
       col = base*mix(0.5, 1.0, inner) + refl;
     } else if (uFillA.x < 3.5) {
@@ -436,6 +446,42 @@ void main(){
       vec3 L = uAmb*1.6 + glow*0.55;
       col = pc*clamp(L, vec3(0.50), vec3(1.0));
       col *= mix(0.72, 1.0, inner);
+    } else if (uFillA.x > 6.5) {
+      // an instrument face: ticks, a red zone, and hands that the page or her state moves
+      vec2 isz = uSize - 2.0*fw, q = fp - isz*0.5; float R = min(isz.x, isz.y)*0.5, r = length(q)/R, ang = atan(q.x, -q.y), px = 1.2/R;
+      vec3 face = uFillC.rgb*(0.95 + 0.07*fbm(fp*0.07 + uSeed*3.0))*(1.0 - 0.20*r*r);
+      float ink = 0.0, red = 0.0; bool clock = uDial.w > 0.5;
+      if (!clock) {
+        float arc = step(abs(ang), 2.376), u = (ang + 2.3562)/4.7124;
+        float major = abs(fract(u*10.0 + 0.5) - 0.5)/10.0*4.7124*r, minor = abs(fract(u*50.0 + 0.5) - 0.5)/50.0*4.7124*r;
+        ink = arc*(1.0 - smoothstep(0.013, 0.013 + px, major))*step(0.72, r)*step(r, 0.92);
+        ink = max(ink, arc*(1.0 - smoothstep(0.005, 0.005 + px, minor))*step(0.84, r)*step(r, 0.92));
+        red = arc*step(0.8, u)*smoothstep(0.62, 0.63, r)*(1.0 - smoothstep(0.685, 0.695, r));
+      } else {
+        float major = abs(fract(ang/6.2832*12.0 + 0.5) - 0.5)/12.0*6.2832*r, minor = abs(fract(ang/6.2832*60.0 + 0.5) - 0.5)/60.0*6.2832*r;
+        ink = (1.0 - smoothstep(0.02, 0.02 + px, major))*step(0.74, r)*step(r, 0.92);
+        ink = max(ink, (1.0 - smoothstep(0.005, 0.005 + px, minor))*step(0.86, r)*step(r, 0.92));
+      }
+      ink = max(ink, smoothstep(0.945, 0.955, r)*(1.0 - smoothstep(0.972, 0.982, r))*0.7);
+      vec3 c7 = mix(face, vec3(0.07, 0.05, 0.04), ink); c7 = mix(c7, vec3(0.66, 0.11, 0.06), red);
+      // hands: x = angle, y = length, z = half width (px), drawn with a soft shadow under each
+      vec3 hands[3]; int n = 1;
+      if (clock) { hands[0] = vec3(uDial.x, 0.50, 2.3); hands[1] = vec3(uDial.y, 0.76, 1.6); hands[2] = vec3(uDial.z, 0.84, 0.8); n = uDial.z < 0.0 ? 2 : 3; }
+      else hands[0] = vec3(mix(-2.3562, 2.3562, clamp(uDial.x, -0.04, 1.04)), 0.82, 1.3);
+      for (int i = 0; i < 3; i++) { if (i >= n) break;
+        vec2 dir = vec2(sin(hands[i].x), -cos(hands[i].x));
+        for (int k = 0; k < 2; k++) {
+          vec2 qq = k == 0 ? q - vec2(2.0, 3.0) : q; float along = clamp(dot(qq, dir), -0.16*R, hands[i].y*R), dist = length(qq - dir*along);
+          float a = 1.0 - smoothstep(hands[i].z, hands[i].z + 1.1, dist);
+          vec3 hc = (clock && i == 2) || (!clock && along > 0.5*R) ? vec3(0.62, 0.09, 0.05) : vec3(0.05, 0.04, 0.035);
+          c7 = k == 0 ? c7*(1.0 - 0.38*a) : mix(c7, hc, a);
+        } }
+      float hub = length(q)/R;
+      c7 = mix(c7, vec3(0.62, 0.45, 0.20)*(0.75 + 0.5*clamp(-q.y/(0.09*R), -1.0, 1.0)*0.5), 1.0 - smoothstep(0.075, 0.09, hub));
+      c7 = mix(c7, vec3(0.05), (1.0 - smoothstep(0.02, 0.03, hub))*0.8);
+      vec3 L7 = clamp(uAmb*1.9 + uSky*0.35 + glow*0.55, vec3(0.42), vec3(1.08));
+      col = c7*L7*mix(0.5, 1.0, smoothstep(0.0, 9.0, it));
+      col += vec3(1.0, 0.96, 0.9)*smoothstep(0.5, 0.0, length(q/R - vec2(-0.36, -0.44)))*0.09;         // the glass over the face
     } else {
       float ph = max(uFillC.a, 8.0), row = floor(fp.y/ph), fy = fract(fp.y/ph);
       float gr = fbm(vec2(fp.x*0.016 + row*7.3 + uSeed*5.0, fp.y*0.4))*0.7 + 0.3*fbm(vec2(fp.x*0.07 + row*3.1, fp.y*1.7));

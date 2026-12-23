@@ -163,7 +163,7 @@ export async function mount(root, opts = {}) {
       if (!r || r[2] < 2 || r[3] < 2) continue;
       elements.set(id, el);
       parts.push({ id, skin: d.stagePart, x: r[0], y: r[1], w: r[2], h: r[3], hinge: d.stageHinge || null, open: d.stageOpen !== "0", tilt: Number(d.stageTilt) || 0, lamp: Number(d.stageLamp) || 0,
-        value: d.stageValue == null ? null : Number(d.stageValue), parent: d.stageParent || null, press: el.matches("button, a, [role=button], summary") && !el.disabled });
+        value: d.stageValue == null ? null : Number(d.stageValue), feed: d.stageFeed || null, parent: d.stageParent || null, press: el.matches("button, a, [role=button], summary") && !el.disabled });
     }
     core.setLayout({ boxes, parts }); state.layout = { boxes, parts };
     for (const [k, v] of Object.entries(core.cssVars())) root.style.setProperty(k, v);

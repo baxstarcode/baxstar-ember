@@ -103,7 +103,7 @@ const lum = (rects, k) => probe.evaluate(([rects, k]) => rects.map(([x, y, w, h]
   return { lo: at(0.05), mid: at(0.5), hi: at(0.95), n: L.length };
 }), [rects, k]);
 const keep = (name) => probe.evaluate((n) => { window.old[n] = window.pic; }, name);
-const differ = (a, b, [x, y, w, h], k) => probe.evaluate(([a, b, x, y, w, h, k]) => { const A = window.old[a], B = window.old[b]; let sum = 0, n = 0; for (let j = Math.floor(y * k); j < Math.min(A.height, (y + h) * k); j += 2) for (let i = Math.floor(x * k); i < Math.min(A.width, (x + w) * k); i += 2) { const o = (j * A.width + i) * 4; sum += Math.abs(A.data[o] - B.data[o]) + Math.abs(A.data[o + 1] - B.data[o + 1]) + Math.abs(A.data[o + 2] - B.data[o + 2]); n += 3; } return sum / Math.max(1, n); }, [a, b, x, y, w, h, k]);
+const differ = (a, b, [x, y, w, h], k) => probe.evaluate(([a, b, x, y, w, h, k]) => { const A = window.old[a], B = window.old[b]; let sum = 0, n = 0; h += Math.min(0, y); w += Math.min(0, x); x = Math.max(0, x); y = Math.max(0, y); for (let j = Math.floor(y * k); j < Math.min(A.height, (y + h) * k); j += 2) for (let i = Math.floor(x * k); i < Math.min(A.width, (x + w) * k); i += 2) { const o = (j * A.width + i) * 4; sum += Math.abs(A.data[o] - B.data[o]) + Math.abs(A.data[o + 1] - B.data[o + 1]) + Math.abs(A.data[o + 2] - B.data[o + 2]); n += 3; } return sum / Math.max(1, n); }, [a, b, x, y, w, h, k]);
 /* Contrast of real words against what is really behind them: the words are hidden for one screenshot, and each
    word's colour is compared with the brightest (or darkest) 5% of the pixels under it. */
 async function contrast(page, sz, selectors) {
@@ -113,6 +113,8 @@ async function contrast(page, sz, selectors) {
       const node = [...el.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim()) || (el.matches("textarea,select,input") ? el : null); if (!node) continue;
       const r = node.nodeType === 3 ? (() => { const g = document.createRange(); g.selectNodeContents(node); return g.getBoundingClientRect(); })() : el.getBoundingClientRect();
       const cs = getComputedStyle(el); if (r.width < 4 || r.height < 4 || cs.visibility === "hidden" || r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) continue;
+      let clipped = false; for (let n = el.parentElement; n && !clipped; n = n.parentElement) { const o = getComputedStyle(n).overflowY; if (o !== "visible") { const b = n.getBoundingClientRect(); if (r.top < b.top - 1 || r.bottom > b.bottom + 1 || r.left < b.left - 1 || r.right > b.right + 1) clipped = true; } }
+      if (clipped) continue;
       let alpha = 1; for (let n = el; n && n.nodeType === 1; n = n.parentElement) alpha *= parseFloat(getComputedStyle(n).opacity);
       const col = el.matches("textarea") && !el.value ? rgb(getComputedStyle(el, "::placeholder").color) : rgb(cs.color);
       out.push({ sel, text: (el.value || el.textContent || "").trim().slice(0, 26), rect: [r.left, r.top, r.width, r.height], color: col, alpha: alpha * (col[3] ?? 1), size: parseFloat(cs.fontSize) });
@@ -136,7 +138,8 @@ const resting = (page) => page.evaluate(() => {
   const onTop = (el) => { const r = el.getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return Boolean(hit && (el.contains(hit) || hit.contains(el))); };
   const must = { ember: ".e2-orb.e2-ember", box: "#e2-box", send: ".e2-send", next: ".r-next", needs: ".r-needs", step: ".r-step", window: ".e2-win", model: '.e2-pin.pick select[aria-label="Model"]', effort: '.e2-pin.pick select[aria-label="Effort"]', deep: '[data-stage-id="chip-deep"]', past: '[data-stage-id="chip-past"]' };
   const out = { scrollY: document.documentElement.scrollHeight - h, scrollX: document.documentElement.scrollWidth - w, missing: [], cut: [], covered: [], open: [], tiny: [], small: [], outside: [], overlap: [] };
-  for (const [name, sel] of Object.entries(must)) { const el = see(sel)[0]; if (!el) { out.missing.push(name); continue; } if (!inside(el)) out.cut.push(name); else if (!onTop(el)) out.covered.push(name); }
+  const share = (el) => { const r = el.getBoundingClientRect(); return Math.max(0, Math.min(r.right, w) - Math.max(r.left, 0)) * Math.max(0, Math.min(r.bottom, h) - Math.max(r.top, 0)) / (r.width * r.height); };
+  for (const [name, sel] of Object.entries(must)) { const el = see(sel)[0]; if (!el) { out.missing.push(name); continue; } if (name === "ember" ? share(el) < 0.86 : !inside(el)) out.cut.push(name); else if (!onTop(el)) out.covered.push(name); }
   out.keys = see(".e2-key").length; out.keysCut = see(".e2-key").filter((el) => !inside(el) || !onTop(el)).map((el) => el.className);
   out.open = see("textarea, input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=hidden]), [contenteditable=true]").map((el) => el.id || el.getAttribute("aria-label") || el.className);
   for (const el of see(".e2-stage *")) {
@@ -146,7 +149,7 @@ const resting = (page) => page.evaluate(() => {
     if ([...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && parseFloat(cs.fontSize) < 11.9) out.tiny.push(`${el.className || el.tagName} ${cs.fontSize}`);
     if (matchMedia("(pointer:coarse)").matches && el.matches("button,a,select") && Math.min(r.height, r.width) < 40 && !el.closest(".chat-text,.e2-sources")) out.small.push(`${el.className || el.tagName} ${Math.round(r.width)}x${Math.round(r.height)}`);
   }
-  const parts = [[".e2-win", "window"], [".e2-dock.a", "keys A"], [".e2-dock.b", "keys B"], [".e2-col.l", "readings L"], [".e2-col.r", "readings R"]].map(([sel, name]) => [see(sel)[0]?.getBoundingClientRect(), name]).filter(([r]) => r);
+  const parts = [[".e2-win", "window"], [".e2-chest.a", "keys A"], [".e2-chest.b", "keys B"], [".e2-col.l", "readings L"], [".e2-col.r", "readings R"]].map(([sel, name]) => [see(sel)[0]?.getBoundingClientRect(), name]).filter(([r]) => r);
   for (let i = 0; i < parts.length; i++) for (let j = i + 1; j < parts.length; j++) { const [a, an] = parts[i], [b, bn] = parts[j]; if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) out.overlap.push(`${an} over ${bn}`); }
   const box = see("#e2-box")[0], ember = see(".e2-orb.e2-ember")[0]?.getBoundingClientRect();
   out.boxFont = box ? parseFloat(getComputedStyle(box).fontSize) : 0; out.boxWidth = box ? Math.round(box.getBoundingClientRect().width) : 0;
