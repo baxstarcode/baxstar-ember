@@ -23,7 +23,8 @@ function E2WallBoard({ g, fit, open }) {
     {many && (fit < 2 ? <span className="e2-hung-rows">{g.pieces.map((x) => <span key={x.id}><b>{x.line || x.title}</b>{fit < 1 && x.when && <i>{x.when}</i>}</span>)}</span> : <small>{g.pieces.length} of them</small>)}
   </button>;
 }
-/* The boards on both sides of a place's wall. Each side says only what it has room for: never half a board. */
+/* The boards on both sides of a place's wall. Each side says only what it has room for: never half a board.
+   A side with no room for any stays in the layout, empty: hiding it would read as a new size and measure again for ever. */
 function E2Hung({ shape, drawer, tall, open }) {
   const b = useE2(e2Board), root = useRef(null), [fit, setFit] = useState([0, 0]), [, look] = useState(0), seen = useRef("");
   const boards = e2WallBoards(b.wall), sides = e2WallSides(boards), wide = shape === "wide";
@@ -37,7 +38,7 @@ function E2Hung({ shape, drawer, tall, open }) {
   });
   if (!boards.length) return null;
   if (!wide) return shape === "low" ? null : <button type="button" className="e2-hung small" data-stage-part="plate" data-stage-id="board-all" onClick={() => open("wall")}><b>Your wall</b><small>{b.wall.length} {b.wall.length === 1 ? "piece" : "pieces"}</small></button>;
-  return <div ref={root} className="e2-walls">{sides.map((list, i) => <div key={i} className={i ? "e2-wallside r" : "e2-wallside l"} data-full={fit[i] > 2 || undefined}>{fit[i] < 3 && list.map((g) => <E2WallBoard key={g.id} g={g} fit={fit[i]} open={open} />)}</div>)}</div>;
+  return <div ref={root} className="e2-walls">{sides.map((list, i) => <div key={i} className={i ? "e2-wallside r" : "e2-wallside l"}>{fit[i] < 3 && list.map((g) => <E2WallBoard key={g.id} g={g} fit={fit[i]} open={open} />)}</div>)}</div>;
 }
 
 /* The drawer: every piece large, and the way to add, change or take one down. */
