@@ -92,14 +92,22 @@ builder's bet.
   walls stand at an angle (20 degrees) and carry the page's columns turned to the same angle: on the left a row of
   three gauges and two hand-wheels over the three readings; on the right the same row over the time, her fire gauge
   and the clock side by side, and under them a small horizontal engine (cylinder, crosshead, connecting rod,
-  flywheel). The console is a brass fascia: the text window wide in the middle, five keys each side, every key a
-  plate with a glass tube at one end and a toggle lever at the other. The drawer swings out from the right over the
-  instruments.
+  flywheel). Between a side wall and her the far wall shows, as on the plate. The console is a brass fascia: the
+  text window wide in the middle, and five keys standing each side of it. Every key is a dark module with a glass
+  tube on top (its tip reaches over the console's edge) and a toggle lever under it; a key with something behind it
+  shows its figure in its tube, the others glow by their filaments, and a key's lever is thrown while its drawer is
+  open. The page's columns end beside the window, never over it, so the window can grow for a conversation, and
+  the big window can open, without covering a reading. The drawer swings out from the right over the instruments.
 - **Square.** The same bay, narrower walls (15 degrees) that hide the pipes rising from her ears, three of the row's
-  five instruments, the window full width and the ten keys in one row under it. She steps aside for the drawer.
+  five instruments, the window full width and the ten keys in one row under it (small plates, a tube at the near
+  end of each). The columns end above the window however tall it is. She steps aside for the drawer.
 - **Tall.** She fills the top two fifths against the far wall with its gears; three readings; the window; five keys
   with their tubes. No side walls.
-- **Ember.** Center. **Text window.** Under her, wide (64 of 100 across, to 1000 px).
+- **Ember.** Center. In a short box (a conversation has opened the window, or a phone) she keeps her size instead
+  of shrinking to fit: her crown stays at the top and her chest goes down behind the window, never further than
+  under her collar, so the top of the furnace still glows over the window's edge. `heroRect(box, shape, view)` holds
+  the sum and the stylesheet repeats it for her button (`--u`); a unit test keeps the two the same.
+  **Text window.** Under her, wide (56 of 100 across, to 1000 px).
 - **What moves.** Everything turns off one shaft with weight: it spins up in a second and coasts for several, so
   gears stay in mesh and the room speeds up and runs down as one machine. At rest: the flywheel, rod, crosshead and
   piston rod; four gears in two meshing pairs (48 and 16 teeth, 40 and 16); two valve wheels by her jaw and one on
