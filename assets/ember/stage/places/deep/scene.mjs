@@ -99,8 +99,9 @@ void main(){
   // the boat's own lamp, sweeping the water while she thinks
   vec2 b = q - vec2(0.0, 1.25); float ba = atan(b.x, -b.y), bw = uBeam.y;
   float beam = exp(-pow((ba - uBeam.x)/bw, 2.0))*smoothstep(0.1, 0.5, length(b))*uMood.y;
-  float mote = smoothstep(0.78, 1.0, vnoise(vW*0.11 + vec2(uTime*0.05, -uTime*0.07)))*vnoise(vW*0.023 + uTime*0.11);
-  c += vec3(0.62, 0.95, 0.80)*beam*(0.34 + 1.0*mote) + vec3(0.6, 0.9, 0.8)*mote*0.05*uMood.x;
+  vec2 mp = vW*0.045 + vec2(uTime*0.035, -uTime*0.05), mg = floor(mp), mo = hash22(mg)*0.7 + 0.15;
+  float mote = (1.0 - smoothstep(0.0, 0.085 + 0.07*hash12(mg + 3.0), length(fract(mp) - mo)))*step(0.45, hash12(mg + 9.0));
+  c += vec3(0.62, 0.95, 0.80)*beam*(0.30 + 0.9*mote) + vec3(0.6, 0.9, 0.8)*mote*0.07*uMood.x;
   float pr = length(b)*0.5 - uBeam.z, ping = exp(-pr*pr*900.0) + 0.35*exp(-pow(pr + 0.16, 2.0)*500.0);        // the sonar's ring going out through the water
   c += vec3(0.45, 1.0, 0.72)*ping*uBeam.w*(0.5 + 0.5*c.g*3.0)*smoothstep(1.25, 0.2, uBeam.z);
   c = mix(c, vec3(lum(c))*vec3(0.55, 0.16, 0.12), uMood.z*0.75)*(1.0 - 0.45*uMood.z);
@@ -139,7 +140,7 @@ void main(){
   float top = smoothstep(0.75, 0.2, y);
   float ca = fbm(vW*0.03 + vec2(uTime*0.35, uTime*0.22))*fbm(vW*0.055 - vec2(uTime*0.27, 0.0));
   vec3 lit = c*vec3(0.62, 0.96, 0.80)*(0.50 + 0.62*top)*turn*uMood.x;      // lake light: green, from above
-  lit += c*vec3(0.7, 1.0, 0.85)*ca*top*1.5*uMood.x + c*vec3(0.75, 1.0, 0.9)*beam*1.6;
+  lit += c*vec3(0.7, 1.0, 0.85)*ca*top*1.5*uMood.x + c*vec3(0.75, 1.0, 0.9)*beam*0.75;
   float fog = vP.z;
   lit = mix(lit, uHaze*uMood.x, fog*0.86);
   lit = mix(lit, vec3(lum(lit))*vec3(0.5, 0.15, 0.12), uMood.z*0.7);
@@ -267,7 +268,7 @@ Mat metalOf(float id, vec2 p, float cav, float edge, float seed){
   float n1 = fbm(p*0.03 + seed*7.0), n2 = fbm(p*0.16 + 31.0 + seed*3.0), n3 = vnoise(p*1.9 + seed);
   vec3 alb; float rough;
   if (id < 0.5) {                                        // old brass, as on the bulkhead: olive gold, green and brown in the corners
-    alb = mix(vec3(0.23, 0.165, 0.062), vec3(0.66, 0.53, 0.25), 0.10 + 0.90*(n1*0.62 + n2*0.38));
+    alb = mix(vec3(0.21, 0.163, 0.068), vec3(0.61, 0.52, 0.265), 0.10 + 0.90*(n1*0.62 + n2*0.38));
     alb = mix(alb, mix(vec3(0.085, 0.060, 0.030), vec3(0.11, 0.21, 0.16), smoothstep(0.50, 0.74, n2)), clamp(cav*0.95 + smoothstep(0.52, 0.76, n1)*0.45, 0.0, 0.92));
     alb = mix(alb, vec3(0.93, 0.83, 0.56), edge*0.6);
     rough = mix(0.36, 0.72, n2) - edge*0.12;
@@ -311,7 +312,6 @@ vec3 shade(Mat m, vec3 N, float ao){
 }
 void main(){
   float k = vB.x, a = vB.y, b = vB.z, alpha = vD.x, seed = vD.y, px = 1.0/uPx;
-  if (k > 9.5) { float r0 = length(vL); if (r0 < vC.x - 2.0 || r0 > a*1.06 + 14.0) discard; }
   float d = outline(vL);
   float cover = 1.0 - smoothstep(-0.6*px, 0.6*px, d);
   // the shadow it throws: the same outline, moved away from the light and softened by its height
@@ -447,7 +447,13 @@ function batch() {
     sheen(x, y, R, alpha = 1) { quad(x, y, R, R, [6, R, 0, 0], [0, 0, 0, 0], [alpha, 0]); },
     rod(x0, y0, x1, y1, w, { eye = w * 1.9, mat = 3, z = 3, alpha = 1, seed = 0.2 } = {}) { const L = Math.hypot(x1 - x0, y1 - y0) / 2; quad((x0 + x1) / 2, (y0 + y1) / 2, L + eye + pad(z), eye + pad(z), [7, L, w, 0], [eye, 0, mat, z], [alpha, seed], Math.atan2(y1 - y0, x1 - x0)); },
     ball(x, y, R, { mat = 0, z = 3, alpha = 1, seed = 0.1 } = {}) { quad(x, y, R + pad(z), R + pad(z), [8, R, 0, 0], [0, 0, mat, z], [alpha, seed]); },
-    toothed(x, y, R, N, ang, inner, { z = 4, alpha = 1, seed = 0.4 } = {}) { const e = R * 1.06 + 14; quad(x, y, e, e, [10, R, N, ang], [inner, 0, 0, z], [alpha, seed]); },
+    // a big ring is drawn as pieces along its band, so the program is not run over all it surrounds; view = [w, h] leaves out what is off the screen
+    toothed(x, y, R, N, ang, inner, { z = 4, alpha = 1, seed = 0.4, view = null } = {}) {
+      const tip = R * (1 + 2 / N) + pad(z), rm = (inner - 2 + tip) / 2, hr = (tip - inner + 2) / 2, n = 28, ht = rm * Math.tan(Math.PI / n) + hr * 0.3;
+      for (let i = 0; i < n; i++) { const t = (i + 0.5) * TAU / n, ct = Math.cos(t), sn = Math.sin(t), mx = x + rm * ct, my = y + rm * sn;
+        if (view && (mx < -ht - hr || my < -ht - hr || mx > view[0] + ht + hr || my > view[1] + ht + hr)) continue;
+        for (const [u, w] of [[-1, -1], [1, -1], [-1, 1], [-1, 1], [1, -1], [1, 1]]) { const lx = (rm + w * hr) * ct - u * ht * sn, ly = (rm + w * hr) * sn + u * ht * ct; v.push(x + lx, y + ly, lx, ly, 10, R, N, ang, inner, 0, 0, z, alpha, seed); } }
+    },
     recess(x, y, R, alpha = 1) { quad(x, y, R, R, [9, R, 0, 0], [0, 0, 0, 0], [alpha, 0]); },
   };
 }
@@ -506,7 +512,7 @@ export default {
     const heat = Math.max(0, f.ch.heat), day = S ? S.day : 1, flick = 0.94 + 0.06 * Math.sin(f.t * 9.1) * Math.sin(f.t * 5.3 + 1);
     return [
       { x: L.c[0], y: L.c[1], z: L.r * 0.5, reach: L.r * 2.3, color: [0.20, 0.78, 0.56], power: 0.95 * day * (1 - f.ch.alarm) },
-      { x: eyes[0], y: eyes[1] + r[3] * 0.1, z: r[2] * 0.45, reach: r[2] * (0.9 + 0.9 * (S ? S.warm : 0)), color: [1, 0.60, 0.22], power: (0.18 + 0.9 * f.ch.eye + 1.1 * heat) * flick },
+      { x: eyes[0], y: eyes[1] + r[3] * 0.1, z: r[2] * 0.45, reach: r[2] * (0.9 + 0.35 * (S ? S.warm : 0)), color: [1, 0.66, 0.34], power: (0.18 + 0.75 * f.ch.eye + 0.62 * heat) * flick },
       { x: f.view.w * 0.5, y: -f.view.h * 0.3, z: 420, reach: f.view.w * 0.9, color: [1, 0.74, 0.46], power: 0.42 * (S ? S.lamps : 1) },
       { x: f.view.w * 0.5, y: f.view.h * 1.15, z: 300, reach: f.view.w * 0.6, color: [1, 0.10, 0.05], power: 1.1 * f.ch.alarm * (0.6 + 0.4 * Math.sin(f.t * 5.5)) },
     ];
@@ -528,8 +534,8 @@ export default {
       const k = FISH[one.kind], size = L.r * k.len * one.k * mix(1, 0.34, one.z), h = size / k.asp, par = f.shift(mix(0.30, 0.10, one.z));
       const x = L.c[0] + par[0] + one.x * L.r * mix(1, 0.62, one.z), y = L.c[1] + par[1] + (one.y + 0.035 * Math.sin(one.bob)) * L.r * mix(1, 0.6, one.z);
       const uv = sheet ? sheet[one.kind] : k.uv, m = 0.2;                 // the quad has room for the tail to swing
-      const xa = one.dir < 0 ? x - size / 2 : x + size / 2, xb = one.dir < 0 ? x + size / 2 : x - size / 2;
-      quad(xa, y - h * (0.5 + m), xb, y + h * (0.5 + m), 0, -m, 1, 1 + m, uv, [one.ph, one.amp ?? 1, cl(one.z * 0.95 + 0.04), 0], [0, cl(one.fade ?? 1)]);
+      const hx = x - one.dir * -1 * 0 - (one.dir < 0 ? size / 2 : -size / 2), dx = one.dir < 0 ? size : -size;          // hx: where the nose is; dx: one body length toward the tail
+      quad(hx - 0.04 * dx, y - h * (0.5 + m), hx + 1.13 * dx, y + h * (0.5 + m), -0.04, -m, 1.13, 1 + m, uv, [one.ph, one.amp ?? 1, cl(one.z * 0.95 + 0.04), 0], [0, cl(one.fade ?? 1)]);
     }
     for (const b of st.bubbles) { const par = f.shift(0.26), x = L.c[0] + par[0] + b.x * L.r, y = L.c[1] + par[1] + b.y * L.r, s = b.s * L.r; quad(x - s, y - s, x + s, y + s, -1, -1, 1, 1, [0, 0, 0, 0], [0, 0, 0, 1], [0, b.a]); }
     if (quads.length) f.push({ prog: "fish", target: "scene", mesh: { dyn: new Float32Array(quads), attrs: [["aA", 4], ["aB", 4], ["aC", 4], ["aD", 2]], count: quads.length / 14 }, blend: "premul", tex: { uTex: "fish" },
@@ -542,7 +548,7 @@ export default {
     const hide = M0 ? [796 / WALL[0], 946 / WALL[1], 100 / WALL[1], 1, 1921 / WALL[0], 947 / WALL[1], 100 / WALL[1], 1] : [0, 0, 0, 0, 0, 0, 0, 0];
     const lampL = st.lamps * (0.93 + 0.07 * Math.sin(f.t * 7.3) * Math.sin(f.t * 3.1)), lampR = st.lamps * (0.93 + 0.07 * Math.sin(f.t * 6.1 + 2) * Math.sin(f.t * 2.3));
     f.custom("wall", { rect: [0, 0, v.w, v.h], tex: { uTex: "wall" }, u: { uPx: v.scale, uMap: map, uHole: [PORT[0], PORT[1], PORT[2], ASP], uWheel: wheels, uNeedle: needles, uHide: hide,
-      uLamp: [72 / WALL[0], 400 / WALL[1], 0.17, lampL, 2645 / WALL[0], 400 / WALL[1], 0.17, lampR], uTone: [0.80 * mix(1, 0.42, st.hush) * (1 - 0.14 * st.beam) * (1 + 0.22 * st.warm), 0.55, f.ch.alarm, 1], uTint: [1 + 0.07 * st.warm, 1 - 0.01 * st.warm, 0.97 - 0.09 * st.warm], uCam: [f.cam.x, f.cam.y] } });
+      uLamp: [72 / WALL[0], 400 / WALL[1], 0.17, lampL, 2645 / WALL[0], 400 / WALL[1], 0.17, lampR], uTone: [0.80 * mix(1, 0.42, st.hush) * (1 - 0.14 * st.beam) * (1 + 0.20 * st.warm), 0.55, f.ch.alarm, 1], uTint: [1 + 0.03 * st.warm, 1, 0.97 - 0.04 * st.warm], uCam: [f.cam.x, f.cam.y] } });
     if (!box) return;
     const sh = f.shift(0.8), r0 = heroRect(box, v.shape), r = [r0[0] + sh[0], r0[1] + sh[1], r0[2], r0[3]];
     f.hero({ rect: r, size: HERO, tex: "hero", blaze: "blaze", aux: "aux", innerTex: "inner", depth: 0.30, distance: 2.6, pivot: [0.5, 0.62, 0.3], turn: 0.7, gaze: 0.8,
@@ -558,7 +564,7 @@ export default {
     // the training ring: a toothed ring round the flange of the porthole, 180 teeth, driven by a pinion of 12
     if (v.shape === "wide" || v.shape === "square") {
       const Rp = 521 * L.s, mm = 2 * Rp / 180, pa = v.shape === "wide" ? 3.02 : 2.83, pc = [c[0] + (Rp + 6 * mm) * Math.cos(pa), c[1] + (Rp + 6 * mm) * Math.sin(pa)];
-      b.toothed(c[0], c[1], Rp, 180, st.ring, 499 * L.s, { z: 5, seed: 0.47 });
+      b.toothed(c[0], c[1], Rp, 180, st.ring, 499 * L.s, { z: 5, seed: 0.47, view: [v.w, v.h] });
       b.gear(pc[0], pc[1], 6 * mm, 12, inMesh(c[0], c[1], st.ring, 180, pc[0], pc[1], 12), { hub: 2.2 * mm, mat: 3, z: 6, seed: 0.77 });
     }
     const M = M0;
@@ -602,7 +608,7 @@ export default {
     // how the whole room answers her state: daylight in the water, the lamps inside, the hush of the machinery
     const think = phase === "thinking" ? 1 : 0, speak = phase === "speaking" ? 1 : 0;
     st.day += (mix(1, 1.75, listen) * (1 - 0.3 * think) + 0.2 * voice - st.day) * Math.min(1, dt * 2.2);
-    st.warm += (speak * (0.35 + 0.9 * voice) - st.warm) * Math.min(1, dt * (voice > st.warm ? 14 : 5));
+    st.warm += (speak * Math.min(1, 0.35 + 0.9 * voice) - st.warm) * Math.min(1, dt * (voice > st.warm ? 14 : 5));
     st.ping = think || st.ping < 1.3 ? (st.ping + dt * still * 0.55) % 1.5 : st.ping;
     st.hush += (listen - st.hush) * Math.min(1, dt * 2.5);
     st.lamps += ((1 - 0.6 * listen) * (1 - 0.8 * alarm) * (1 + 0.5 * voice + 0.25 * work) - st.lamps) * Math.min(1, dt * 3);

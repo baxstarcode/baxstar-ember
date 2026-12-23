@@ -67,5 +67,8 @@ html[data-e2="deep"] { --e-body:"Barlow",system-ui,sans-serif; --e-disp:"Allerta
 .e2-stage[data-place="deep"][data-shape="square"] .e2-ember-box { top:calc(var(--m) + var(--hang) + 4px); }
 .e2-stage[data-place="deep"][data-shape="square"] .e2-dial.d-fire { left:calc(var(--in) * -.75 - 5px); }
 
+.e2-stage[data-place="deep"][data-shape="square"][data-drawer="open"] .e2-ember-box { width:calc(100% - 130px); }      /* she leans aside for the hatch */
 .e2-stage[data-place="deep"][data-shape="tall"] { --hero-k:1; } .e2-stage[data-place="deep"][data-shape="low"] { --hero-k:.95; }
+/* the still scene on a phone: the porthole where the engine would draw it */
+.e2-stage[data-place="deep"][data-shape="tall"] .e2-still { background-size:auto 60.4%; background-position:50% -8.2%; } .e2-stage[data-place="deep"][data-shape="low"] .e2-still { background-size:auto 139%; background-position:-34cqw 0; }
 `);

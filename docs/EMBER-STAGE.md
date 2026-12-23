@@ -205,22 +205,39 @@ builder's bet.
 - **Rests on.** Owner likes maps and geography. *Guess*: an orrery.
 - **Made of.** Room plate, orrery hero with depth, arm and planet sprites turned by the scene, paper furniture.
 
-### 7. The Deep `deep`
-- **The place.** The bridge of a small submarine on the lake bottom. One great porthole.
-- **Wide.** The porthole takes the center: green water, weeds, fish going by, the surface ice far above. The helm
-  stands under it among depth gauges. The plotting glass runs along the bottom.
-- **Square.** Porthole above, helm and plotting glass below.
-- **Tall.** Porthole on top with the helm rising into it, gauges as readings, plotting glass, keys.
-- **Ember.** Center, under the porthole: the helm unit, a skull between two depth gauges.
-  **Text window.** Bottom: the plotting glass, dark with pale green writing.
-- **What moves.** Idle: light shafts wander, fish cross, bubbles rise. Listening: the lamps go down, the water
-  outside brightens, a hydrophone needle follows what arrives. Thinking: the sonar sweeps (it pings once when a
-  person needs him). Speaking: the lamps pulse and bubbles burst with the syllables. Error: red battle lamps, the
-  sweep stops.
-- **Light.** Green from the water, small amber instrument lamps. **Type.** Stencil numerals.
-- **Rests on.** Owner likes fishing. *Guess*: a submarine.
-- **Made of.** Bridge plate with the porthole cut out, an underwater plate behind it, helm hero, fish sprites,
-  a caustics shader like the Ice House's water.
+### 7. The Deep (built) `deep`
+- **The place.** The bridge of a brass and iron submarine on the bottom of a northern lake, under the ice. One
+  great porthole. The fish of the north go by outside: walleye, pike, muskie, both bass, perch in a school.
+- **Wide.** The porthole takes the center and Ember stands in front of its lower half, so the water over her head
+  is clear. The readings hang as two rails along the top, one each side of the porthole (next and needs you on the
+  left, the small step and the time on the right); the depth gauge and the chronometer are bolted to the bulkheads
+  under the outer ends of the rails. The plotting glass is in the middle of the foot with the ten keys in one row
+  under it. Beside its top corners sit two round instruments: the sonar on the left, the reduction gear on the
+  right. The drawer is a hatch on the right, under the rail.
+- **Square.** One rail across the top, the porthole under it, the plotting glass two thirds of the width so the
+  sonar and the gear keep their corners. With the hatch open she leans aside.
+- **Tall.** The porthole on top with the helm rising into it, readings, plotting glass, keys.
+- **Ember.** Center: the helm, a diving-helmet skull of riveted brass with lamp eyes, a depth gauge and a pressure
+  gauge on her shoulders and a ballast wheel under each. **Text window.** Bottom: the plotting glass, dark with
+  pale green writing.
+- **What moves.** At rest: fish swim (a wave runs down each body), weeds lean, shafts of daylight wander, bubbles
+  rise from the vents; the sonar's beam goes round and shows a blip for every fish that is really outside; the
+  reduction gear turns behind its glass (8 teeth driving 18 driving 8, and a wheel of 9); a ring of 180 teeth
+  creeps round the flange of the porthole, driven by a pinion of 12; the painted handwheels on the bulkheads and
+  the two on her shoulders are worked a little, held, and worked back; the gauge hands breathe; the chronometer
+  ticks. Listening: the room goes dark, daylight floods the glass, the machinery all but stops, her lamps go to
+  full. Thinking: the boat's lamp sweeps the water, the sonar's ring goes out through it, everything runs faster.
+  Speaking: the bulkhead warms with each word, bubbles burst from the vents, her jaw works. Error: red battle
+  lamps, the water goes dark, the sweep stops, fish bolt.
+- **Light.** Green from the water, amber from her lamps. The machinery the place draws is lit by the light the
+  bulkhead was painted in (soft, warm, upper left) so it sits with the picture; the room's lamps only add to it.
+- **Type.** Stencil (Allerta Stencil) for labels and figures, Barlow for reading.
+- **Rests on.** Owner is a master angler. *Guess*: a submarine; that he wants to watch fish more than gauges.
+- **Made of.** Bulkhead plate (its glass is cut out in the shader as a circle, measured by the bake), a lake plate
+  behind it, helm hero with fire edit and depth edit, a sheet of six fish with transparent background.
+  `scripts/stage/bake_deep.py`. Four programs of its own in the scene file: `water`, `fish` (the swimming wave
+  and the haze of distance), `wall` (the hole, handwheels that turn inside their painted rims, gauge hands) and
+  `mech`, which draws gears, rings, rods, hands and the sonar from distance fields, all parts in one draw.
 
 ### 8. The Cipher Desk `cipher`
 - **The place.** A wooden desk under one lamp, and on it a typing machine with rotors and a lamp board.
