@@ -11,5 +11,5 @@ build: wrote index.html — self-contained, no CDN
   react + react-dom  139.2KB  (inlined, was fetched from unpkg)
   compiled app       867.0KB  (was 865.1KB of JSX compiled in-browser)
   tailwind css       12.7KB
-  total              1020.8KB
+  total              1020.9KB
 stage-pages: wrote 104 public files to dist/
