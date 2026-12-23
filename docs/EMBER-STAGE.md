@@ -170,24 +170,42 @@ builder's bet.
 - **Made of.** Cab plate with the windows cut out, firebox hero with fire and depth edits, one wide strip of night
   country that scrolls.
 
-### 5. The Clock Tower `clock`
-- **The place.** Behind the glass dial of a great tower clock, inside the movement.
-- **Wide.** The dial fills the back of the screen, lit from outside, and shows the real time, read from inside.
-  Ember hangs in front of it. The clockmaker's bench runs along the bottom. The day is drawn as hours on the dial:
-  his events sit on the rim where they happen.
-- **Square.** The dial above with Ember in its center, the bench full width below.
-- **Tall.** The lower half of the dial with Ember, readings as three small subdials, bench, keys.
-- **Ember.** Center, in front of the dial: the escapement, a skull-shaped anchor that rocks.
-  **Text window.** Bottom: the bench, a leather top under a work lamp.
-- **What moves.** Idle: wheels turn at their true ratios, the pendulum swings with weight, the hands are right.
-  Listening: the anchor holds still between two ticks and the dial's light comes up. Thinking: the train of wheels
-  runs fast. Speaking: the strike hammer taps with the syllables. Error: the escapement stops and the pendulum
-  hangs.
-- **Light.** Milky backlight through the dial, brass and blued steel in silhouette. **Type.** Roman numerals,
-  engraved small capitals.
-- **Rests on.** "Corner clock faces" in the build he liked; owner likes history. *Guess*: clockwork.
-- **Made of.** Dial plate, escapement hero, a set of wheel sprites that the scene turns. No blaze picture: the
-  second look is the dial lit versus dark.
+### 5. The Clock Tower (built) `clock`
+- **The place.** Behind the glass dial of a great tower clock, inside the movement. Gears are the whole show.
+- **Wide.** The dial fills the back of the room between the side columns and tells the real time, read from
+  behind: the numerals are mirrored and the hands are soft shadows thrown on the glass from outside. Ember is at
+  its hub. The great wheel (100 teeth) turns around her head; four idlers carry its motion out between the hours
+  to a train of wheels on an iron upright at each side. Bell, hammer and fly stand at the top of the right
+  upright. The three readings hang on a post at the left; at the right the time, a setting dial with the real
+  time the right way round, and under it the pendulum. More trains turn far back in the dark at both sides.
+- **Square.** The four readings in a row across the top, the dial and both trains under them, the window full
+  width. For the drawer she steps to the left.
+- **Tall.** Her skull and the ring of numerals fill the top; the great wheel and the four idlers show around her.
+  **Low.** Her skull and the dial at the left, the page at the right.
+- **Ember.** Center: a brass skull, with the escape wheel and its anchor in a round window in her forehead.
+  **Text window.** Under her, wide: dark glass in a japanned iron frame.
+- **What moves.** Idle: every wheel turns at its true ratio (tooth counts are in `scene.mjs`; a wheel's speed is
+  its driver's speed times the ratio of their teeth), the whole movement advances a little on every tick, the
+  escape wheel lets one tooth go a second and recoils, the anchor rocks, the pendulum swings, the fly turns, the
+  hands are right. Listening: the clock holds its breath (pendulum and train stop where they are) and the dial
+  comes up to white. Thinking: the dial sinks to amber and the trains run fast, the fly whirling. Speaking: her
+  jaw and the fire in her mouth follow the syllables, the hammer lifts between them and falls on the bell, the
+  dial pulses. Error: everything stops, the pendulum hangs, the dial goes dark and cold and a red light comes up
+  from the floor.
+- **Light.** The dial behind (its colour is the state), a keeper's lamp low in the middle of the room, her eyes.
+  Brass, bronze, oiled steel and black iron, worn at the edges; nothing glows that is not a lamp.
+- **Type.** Marcellus SC for labels, Playfair Display figures on the counter wheels, Source Serif 4 to read.
+- **Rests on.** "Corner clock faces" in the build he liked; "can you move gears and shit within this image?";
+  owner likes history. *Guess*: clockwork.
+- **Made of.** Two generated pictures: her skull (with a "lit" edit and a depth edit) and the dial's glass in its
+  iron frame. Everything that turns is drawn by the scene's own two programs, `gear` (a wheel from its tooth
+  count, also pinion, escape wheel, fly, bell and bob) and `bar` (rods, levers, the uprights with their bolts
+  and bosses), so the light stays put while a part turns. `scripts/stage/bake_clock.py` casts the numerals into
+  the wide band of glass (and takes the glazing bars out of that band), and makes the brick and grime tiles.
+- **Its own sums.** `heroRect` and `--hero-fit` (.97, .90 on a phone upright); the side columns' width
+  (`--col`) is repeated in `stageOf()` to hang the pendulum and the far trains; the right post's height in
+  `93-place-clock.jsx` ends it behind the setting dial so nothing stands in front of the pendulum's bob.
+  For a picture with a fixed time: `EMBER_CLOCK=10:09:30` in the environment of `frame.mjs`.
 
 ### 6. The Map Room `maps`
 - **The place.** A chart room: plan chests, a globe, a brass orrery under a skylight.

@@ -404,7 +404,7 @@ function stageOf(f) {
   // the two sides of the room, where the side columns of the page are (the stylesheet's own sums), and its floor
   const big = shape === "wide" || shape === "square", floor = win ? win.y - 20 : V.h * 0.9;
   const col = Math.min(320, Math.max(214, V.w * 0.17));
-  const side = shape === "wide" ? { l: 16 + col * 0.5, r: V.w - 16 - col * 0.5 } : { l: V.w * 0.06, r: V.w * 0.955 };
+  const side = shape === "wide" ? { l: 16 + col * 0.5, r: V.w - 16 - col * 0.5 } : { l: V.w * 0.06, r: V.w * 0.94 };
   return { box, r: [r[0] + sh[0], r[1] + sh[1], r[2], r[3]], hh, P, dial, cx, top, big, floor, side, vp: [V.w / 2 - f.cam.x * V.w * 0.22, V.h * 0.44 - f.cam.y * V.h * 0.2] };
 }
 const at = (r, uv) => [r[0] + uv[0] * r[2], r[1] + uv[1] * r[3]];
@@ -517,7 +517,7 @@ export default {
       // her own eyes and mouth
       { x: face[0], y: face[1], z: hh * 0.36, reach: hh * 0.6, color: [1, 0.52, 0.17], power: 0.15 + 0.75 * f.ch.eye + 0.6 * f.ch.mouth * (0.4 + 0.6 * md.voice) },
       // what comes up from below when something is wrong
-      { x: f.view.w * 0.5, y: f.view.h * 1.15, z: 300, reach: f.view.w * 0.55, color: [1, 0.12, 0.05], power: 1.0 * md.alarm * (0.6 + 0.4 * Math.sin(f.t * 6)) },
+      { x: f.view.w * 0.5, y: S.floor + hh * 0.12, z: hh * 0.5, reach: f.view.w * 0.6, color: [1, 0.12, 0.05], power: 2.2 * md.alarm * (0.6 + 0.4 * Math.sin(f.t * 6)) },
     ];
   },
 
@@ -554,7 +554,7 @@ export default {
         boss: { r: sx(0.027), arbor: sx(0.0095), at: ids.map((id) => P(x, BY[id].at[1])[1] - mid) } });
     }
     // the bell at the top of the right upright, and the hammer that strikes it on every syllable
-    { const c = P(BELL[0], BELL[1]), R = sx(BELL[2]), swing = m.ring * Math.sin(f.t * 21) * 0.03;
+    if (P(BELL[0], BELL[1])[0] < V.w + sx(0.02)) { const c = P(BELL[0], BELL[1]), R = sx(BELL[2]), swing = m.ring * Math.sin(f.t * 21) * 0.03;
       gear(f, S, B, { x: c[0], y: c[1], R, kind: 6, ang: swing, thick: 0, z: 0.86, metal: 0, rough: 0.3, age: 0.55, seed: 43, bevel: sx(0.004), gain: 1.35 + 0.5 * m.ring });
       const pv = P(HAMMER.pivot[0], HAMMER.pivot[1]), ang = (HAMMER.rest + HAMMER.lift * m.ham) * RAD, tip = [pv[0] + Math.cos(ang) * sx(HAMMER.len), pv[1] + Math.sin(ang) * sx(HAMMER.len)];
       bar(f, S, B, { a: [pv[0] - Math.cos(ang) * sx(0.034), pv[1] - Math.sin(ang) * sx(0.034)], b: tip, w: sx(0.0065), round: true, metal: 2, rough: 0.35, age: 0.6, z: 0.86, seed: 44 });

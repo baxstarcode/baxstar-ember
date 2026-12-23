@@ -32,7 +32,9 @@ html[data-e2="clock"] { --e-body:"Source Serif 4",Georgia,"Times New Roman",seri
 .e2-stage[data-place="clock"][data-shape="wide"] .e2-col.l { display:grid; grid-auto-rows:1fr; }
 .e2-stage[data-place="clock"][data-shape="wide"] .e2-read.r-now strong { white-space:nowrap; }
 .e2-stage[data-place="clock"][data-shape="wide"] .e2-dial { --dial:clamp(120px,19cqh,200px); margin-top:6px; }
-.e2-stage[data-place="clock"][data-shape="wide"] .e2-post { width:22px; } .e2-stage[data-place="clock"][data-shape="wide"] .e2-post.l { left:calc(var(--m) + var(--col) / 2 - 11px); } .e2-stage[data-place="clock"][data-shape="wide"] .e2-post.r { right:calc(var(--m) + var(--col) / 2 - 11px); }
+.e2-stage[data-place="clock"][data-shape="wide"] .e2-post { width:22px; } .e2-stage[data-place="clock"][data-shape="wide"] .e2-post.l { left:calc(var(--m) + var(--col) / 2 - 11px); }
+/* the right post ends behind the setting dial: under the dial the pendulum swings, and nothing stands in front of its bob */
+.e2-stage[data-place="clock"][data-shape="wide"] .e2-post.r { right:calc(var(--m) + var(--col) / 2 - 11px); bottom:auto; height:calc(40px + var(--m) + 8px + clamp(100px,15cqh,136px) + clamp(10px,1.8cqh,16px) + 6px + clamp(120px,19cqh,200px) / 2); }
 .e2-stage[data-place="clock"][data-shape="wide"] .e2-read-top { font-size:clamp(12px,.82cqw,15px); } .e2-stage[data-place="clock"][data-shape="wide"] .e2-read strong { font-size:clamp(18px,1.25cqw,24px); }
 .e2-stage[data-place="clock"][data-shape="wide"] .e2-read small { font-size:clamp(14px,.95cqw,17px); } .e2-stage[data-place="clock"][data-shape="wide"] .e2-read.r-now strong { font-size:clamp(15px,1cqw,19px); }
 .e2-stage[data-place="clock"][data-shape="wide"] .e2-odo { font-size:clamp(28px,2cqw,36px); } .e2-stage[data-place="clock"][data-shape="wide"] .e2-key { font-size:clamp(15px,1cqw,18px); padding-right:17px; }
@@ -54,6 +56,7 @@ html[data-e2="clock"] { --e-body:"Source Serif 4",Georgia,"Times New Roman",seri
 .e2-stage[data-place="clock"][data-shape="square"][data-drawer="open"] .e2-ember-box { left:var(--m); width:calc(100% - var(--m) * 2 - var(--dw) - 10px); }
 .e2-stage[data-place="clock"][data-shape="square"] .e2-drawer { top:calc(var(--m) + var(--hang) + 12px); }
 
-/* a phone upright: more of her, and the iron yoke out of sight */
+/* a phone upright: more of her, and the iron yoke out of sight. A serif is wider than the page's own type, so the five keys take a size less */
 .e2-stage[data-place="clock"][data-shape="tall"] { --hero-fit:.90; }
+.e2-stage[data-place="clock"]:is([data-shape="tall"],[data-shape="low"]) .e2-key { font-size:13px; letter-spacing:0; }
 `);
