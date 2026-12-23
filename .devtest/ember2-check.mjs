@@ -94,7 +94,9 @@ async function open(sz, { place = PLACES[0], board = "likely", api = true, setti
   await page.waitForSelector(".e2-stage");
   return { page, context, errors, asked, hold, sz };
 }
-const fonts = (page) => page.evaluate(() => document.fonts.ready.then(() => Promise.all([...document.images].map((i) => i.decode?.().catch(() => {})))));
+// Every picture on the page is waited for. One that loads lazily and lies out of view (the lower places in the picker, once there are
+// three or more, on a phone) would never come and the wait would never end: so it is asked for first, and no picture is waited on for ever.
+const fonts = (page) => page.evaluate(() => document.fonts.ready.then(() => Promise.all([...document.images].map((i) => { if (i.loading === "lazy") i.loading = "eager"; return Promise.race([Promise.resolve(i.decode?.()).catch(() => {}), new Promise((r) => setTimeout(r, 10000))]); }))));
 // the engine is frozen in these pages: it moves and draws only when asked, so a picture is of a finished frame
 const live = async (page) => { await page.waitForFunction(() => window.__emberStage || window.__emberStageError || document.querySelector('.e2-stage[data-stage="none"]'), null, { timeout: 60000 }); return page.evaluate(() => (window.__emberStage ? "live" : window.__emberStageError || "none")); };
 const paint = (page, settle = 1.5) => page.evaluate((s) => (window.__emberStage ? window.__emberStage.renderOnce({ settle: s }) : null), settle);
