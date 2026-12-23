@@ -112,6 +112,8 @@ const fonts = (page) => page.evaluate(() => document.fonts.ready.then(() => Prom
 const live = async (page) => { await page.waitForFunction(() => window.__emberStage || window.__emberStageError || document.querySelector('.e2-stage[data-stage="none"]'), null, { timeout: 60000 }); return page.evaluate(() => (window.__emberStage ? "live" : window.__emberStageError || "none")); };
 const paint = (page, settle = 1.5) => page.evaluate((s) => (window.__emberStage ? window.__emberStage.renderOnce({ settle: s }) : null), settle);
 const calm = (page) => page.waitForTimeout(220);
+// Fades run on the page's own frames, and a busy runner draws few: wait for them to end, up to 4 seconds, before judging what is left.
+const faded = (page) => page.waitForFunction(() => !document.getAnimations().some((a) => a.transitionProperty && a.playState === "running"), null, { timeout: 4000 }).catch(() => {});
 const shot = async (page, name, settle = 1.5) => { if (!SHOTS) return; mkdirSync(SHOTS, { recursive: true }); await fonts(page); await calm(page); await paint(page, settle); await page.screenshot({ path: `${SHOTS}/${name}.jpg`, type: "jpeg", quality: 84, timeout: 45000 }); };
 const force = async (page, phase, phrase) => { await page.evaluate(([p, words]) => { window.__emberPhase?.(p); if (words) window.__emberStage?.signal("phrase", words); }, [phase, phrase || ""]); await calm(page); };
 
@@ -297,7 +299,7 @@ try {
         await shot(page, `${place}-${sz.name}-3-answer`);
         // the big window: nothing shows through it, the readings stay, and there is still a way to talk
         await page.getByRole("button", { name: "Bigger window" }).click(); await calm(page); await calm(page);
-        const through = await bleed(page), gone = await lost(page);
+        const through = (await faded(page), await bleed(page)), gone = await lost(page);
         check(`${place} ${sz.name}: nothing of the page shows through the big window`, !through.length, through.join(" | "));
         const talkWay = sz.phone ? (await face(page, place)).hit : await page.getByRole("button", { name: "Talk", exact: true }).count() === 1;      // on a phone she stays in view above the big window
         check(`${place} ${sz.name}: with the big window open the three readings and a way to talk are still there`, !gone.length && talkWay && await page.locator("#e2-box").isVisible(), `${gone.join(", ")} talk ${talkWay}`);
@@ -309,7 +311,7 @@ try {
           const ok = await page.locator('.e2-drawer[data-stage-open="1"]').evaluate((el) => { const r = el.getBoundingClientRect(); return getComputedStyle(el).visibility !== "hidden" && r.left >= -3 && r.right <= innerWidth + 3 && r.top >= -3 && r.height > 200 && document.documentElement.scrollHeight <= innerHeight; });
           check(`${place} ${sz.name}: the ${label} key opens its drawer on the page`, ok);
           await calm(page);
-          const seep = await bleed(page), fd = await face(page, place), hid = await lost(page);
+          const seep = (await faded(page), await bleed(page)), fd = await face(page, place), hid = await lost(page);
           check(`${place} ${sz.name}: nothing of the page shows through the ${label} drawer`, !seep.length, seep.join(" | "));
           check(`${place} ${sz.name}: with ${label} open, Ember's face and the three readings are still in view`, fd.inView && !fd.covered && fd.hit && !hid.length, JSON.stringify({ face: fd.rect, covered: fd.covered, hit: fd.hit, hid }));
           if (!sz.phone) check(`${place} ${sz.name}: with ${label} open, the text box is still there to type in`, await page.locator("#e2-box").isVisible());
@@ -569,7 +571,7 @@ try {
         await s.page.locator("#e2-box").fill("add check the heater"); await s.page.keyboard.press("Enter"); await s.page.getByText("Answered on this device").waitFor();
         await s.page.locator(".e2-key.k-day").click(); await s.page.locator('.e2-drawer[data-tool="day"]').waitFor();
         check(`${place} ${name}: without WebGL the drawers still open`, await s.page.locator('.e2-drawer[data-tool="day"]').evaluate((el) => getComputedStyle(el).display !== "none" && el.getBoundingClientRect().height > 200));
-        await calm(s.page); await calm(s.page); const seepS = await bleed(s.page);
+        await calm(s.page); await calm(s.page); const seepS = (await faded(s.page), await bleed(s.page));
         check(`${place} ${name}: and nothing shows through them`, !seepS.length, seepS.join(" | "));
         if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await s.page.screenshot({ path: `${SHOTS}/${place}-${name}-7-no-webgl.jpg`, type: "jpeg", quality: 84, timeout: 45000 }); }
         await s.context.close();

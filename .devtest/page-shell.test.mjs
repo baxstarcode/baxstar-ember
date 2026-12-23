@@ -38,7 +38,7 @@ function worker() {
   const net = { up: true }, page = (u) => ({ ok: true, type: "basic", u, clone() { return this; } }), on = {};
   const self = { location: { origin: "https://e.example" }, addEventListener: (k, f) => { on[k] = f; }, skipWaiting() {}, clients: { claim: async () => {} } };
   new Function("self", "caches", "fetch", "Response", sw)(self, caches, async (r) => { if (!net.up) throw new TypeError("offline"); return page(r.url); }, { error: () => ({ u: "error" }) });
-  const get = async (path, mode = "no-cors") => { let out; const wait = []; on.fetch({ request: { method: "GET", url: `https://e.example${path}`, mode }, respondWith: (p) => { out = p; }, waitUntil: (p) => wait.push(p) }); const r = await out; await Promise.all(wait); return r.u; };
+  const get = async (path, mode = "no-cors", headers = {}) => { let out; const wait = []; on.fetch({ request: { method: "GET", url: `https://e.example${path}`, mode, headers: new Headers(headers) }, respondWith: (p) => { out = p; }, waitUntil: (p) => wait.push(p) }); if (!out) return "left alone"; const r = await out; await Promise.all(wait); return r.u; };
   return { caches, net, page, get, activate: async () => { let p; on.activate({ waitUntil: (x) => { p = x; } }); await p; } };
 }
 test("the first open after an update works without a signal", async () => {
@@ -49,3 +49,9 @@ test("an old open tab does not push the new build out of the offline copy, and c
   const w = worker(); for (const v of ["1", "2", "3", "2"]) await w.get(`/stage/engine.mjs?v=${v}`);
   w.net.up = false; assert.equal(await w.get("/stage/engine.mjs?v=3"), "https://e.example/stage/engine.mjs?v=3"); assert.equal(await w.get("/stage/engine.mjs?v=1"), "error");
 });
+test("a clip asked for a piece at a time goes straight to the network, and is copied when asked for whole", async () => {
+  const w = worker(), clip = "/stage/places/silo/clip.mp4?v=1";
+  assert.equal(await w.get(clip, "no-cors", { range: "bytes=0-" }), "left alone"); assert.equal(await w.get(clip), `https://e.example${clip}`);
+  w.net.up = false; assert.equal(await w.get(clip), `https://e.example${clip}`);
+});
+test("a place's clips are part of what is deployed", () => assert.match(readFileSync(new URL("../scripts/stage-pages.mjs", import.meta.url), "utf8"), /\|mp4\)/));
