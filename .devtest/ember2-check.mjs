@@ -1,13 +1,14 @@
 // Ember's one page in a real browser: every place, every window size, the real clicks.
 //   node .devtest/ember2-check.mjs                    checks
 //   EMBER_SHOTS=dir node .devtest/ember2-check.mjs    checks, then a picture of every screen and the measured layouts
-//   EMBER_PLACES=throne EMBER_SIZES=1440x900 ...      a part of it
+//   EMBER_PLACES=throne EMBER_SIZES=1440x900 ...      a part of it (a branch can also name sizes in .devtest/only-sizes.txt while it is being built)
+//   EMBER_CHECK_MINUTES=37                             the checks stop themselves after this long, so a slow run still keeps its pictures
 // WebGL runs on the software renderer here, at about one frame a second. So this file cannot say how fast a
 // real graphics card draws the stage. What it does measure in a voice turn, on the real clock: the page's own
 // work for a frame, and that no main-thread task runs long. The 30-a-second rule itself is a unit test
 // (.devtest/ember2-logic.test.mjs), because it is arithmetic.
 // All people, numbers, messages and events here are made up.
-import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright";
 import { createChatTestServer } from "./chat-test-server.mjs";
 
@@ -16,13 +17,17 @@ const stageSrc = readFileSync(new URL("src/ember2/30-stage.jsx", ROOT), "utf8");
 const BUILT = [...stageSrc.matchAll(/\{ id: "(\w+)", built: true/g)].map((m) => m[1]);
 const SCENES = Object.fromEntries(await Promise.all(BUILT.map(async (p) => [p, (await import(new URL(`assets/ember/stage/places/${p}/scene.mjs`, ROOT).href)).default])));
 const PLACES = BUILT.filter((p) => !process.env.EMBER_PLACES || process.env.EMBER_PLACES.split(",").includes(p));
+const onlySizes = new URL(".devtest/only-sizes.txt", ROOT), SIZE_NAMES = (process.env.EMBER_SIZES || (existsSync(onlySizes) ? readFileSync(onlySizes, "utf8").replace(/\s+/g, "") : "")).split(",").filter(Boolean);
 const SIZES = [["987x963", 987, 963], ["1440x900", 1440, 900], ["1728x990", 1728, 990], ["1920x1080", 1920, 1080], ["1280x720", 1280, 720], ["390x844", 390, 844, 1], ["430x932", 430, 932, 1], ["844x390", 844, 390, 1]]
-  .map(([name, width, height, phone]) => ({ name, width, height, phone: Boolean(phone) })).filter((s) => !process.env.EMBER_SIZES || process.env.EMBER_SIZES.split(",").includes(s.name));
+  .map(([name, width, height, phone]) => ({ name, width, height, phone: Boolean(phone) })).filter((s) => !SIZE_NAMES.length || SIZE_NAMES.includes(s.name));
 const MAIN = ["1440x900", "987x963", "390x844"];          // the sizes that get every state and every drawer pictured
 const size = (name) => SIZES.find((s) => s.name === name) || SIZES[0];
 const NOW = new Date("2026-12-22T16:40:00Z"); // 10:40 AM Central
 const app = await createChatTestServer(), failures = []; let count = 0;
 const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--enable-webgl"] });
+// A run that the job's own time limit cuts off keeps nothing, not even its log. So the checks stop themselves first and say where they were.
+const LIMIT = Number(process.env.EMBER_CHECK_MINUTES || 37), began = Date.now();
+setTimeout(() => { console.log(`FAIL the checks finish inside ${LIMIT} minutes :: stopped after ${count} checks; what was pictured so far is kept`); process.exit(1); }, LIMIT * 60000).unref();
 const check = (label, ok, extra = "") => { count++; if (!ok) failures.push(label); console.log(`${ok ? "PASS" : "FAIL"} ${label}${extra !== "" && !ok ? ` :: ${extra}` : ""}`); };
 const note = (label, value) => console.log(`NOTE ${label}: ${typeof value === "string" ? value : JSON.stringify(value)}`);
 
@@ -210,11 +215,14 @@ try {
   for (const place of PLACES) {
     /* ---------- the resting page at every size, with the board he most likely has ---------- */
     for (const sz of SIZES) await part(`${place} at ${sz.name}`, async () => {
-      const { page, context, errors } = await open(sz, { place, board: "likely" }); page.setDefaultTimeout(15000);
-      const state = await live(page);
+      const t0 = Date.now(), { page, context, errors } = await open(sz, { place, board: "likely" }); page.setDefaultTimeout(15000);
+      const state = await live(page), ready = Date.now() - t0;
       check(`${place} ${sz.name}: the stage draws`, state === "live", state);
       await page.locator(".r-needs").filter({ hasText: "Dana" }).waitFor();
       await paint(page, 2); await calm(page);
+      // how long this machine's software renderer needs for this place: a slow place makes every picture and the whole run slow
+      const took = []; for (let i = 0; i < 2; i++) { const t = Date.now(); await paint(page, 0); took.push(Date.now() - t); }
+      note(`${place} ${sz.name} speed here`, `the stage was ready ${ready} ms after the page was asked for, a frame took ${took.join(" and ")} ms, ${Math.round((Date.now() - began) / 1000)} s into the run`);
       const stats = await page.evaluate(() => window.__emberStage?.stats());
       check(`${place} ${sz.name}: no shader or draw errors`, Boolean(stats) && stats.errors.length === 0, JSON.stringify(stats?.errors));
       const r = await resting(page);
