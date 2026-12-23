@@ -14,13 +14,13 @@ PASS train 987x963: the box is wide and its text is 16px or more
 PASS train 987x963: nothing pokes out of the window
 PASS train 987x963: the window, keys and readings do not sit on each other
 PASS train 987x963: no words under 12px
-NOTE train 987x963 Ember: her picture 410x513 px, her face 213x339 px (35% of the height); draws 102, canvas 987x963, 16-bit true, tier desk
+NOTE train 987x963 Ember: her picture 407x509 px, her face 212x336 px (35% of the height); draws 146, canvas 987x963, 16-bit true, tier desk
 PASS train 987x963: words are 4.5:1 or better against what is behind them
 PASS train 987x963: no page errors
 PASS train 987x963: each state of hers looks different from every other
-NOTE train 987x963 state differences (mean of 255): idle/listening 21.0, idle/thinking 19.5, idle/speaking 30.4, idle/error 29.1, listening/thinking 28.4, listening/speaking 36.0, listening/error 24.2, thinking/speaking 26.3, thinking/error 28.8, speaking/error 25.4
+NOTE train 987x963 state differences (mean of 255): idle/listening 19.4, idle/thinking 18.6, idle/speaking 29.9, idle/error 28.8, listening/thinking 23.5, listening/speaking 34.3, listening/error 27.1, thinking/speaking 26.3, thinking/error 25.1, speaking/error 22.8
 PASS train 987x963: the view turns when the pointer crosses the screen
-NOTE train 987x963 pointer left against right, mean difference over her box (of 255): 34.4
+NOTE train 987x963 pointer left against right, mean difference over her box (of 255): 34.9
 PASS train 987x963: the answer is readable where it lands
 PASS train 987x963: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
 PASS train 987x963: nothing of the page shows through the big window
@@ -94,13 +94,13 @@ PASS train 1440x900: the box is wide and its text is 16px or more
 PASS train 1440x900: nothing pokes out of the window
 PASS train 1440x900: the window, keys and readings do not sit on each other
 PASS train 1440x900: no words under 12px
-NOTE train 1440x900 Ember: her picture 433x542 px, her face 225x358 px (40% of the height); draws 102, canvas 1440x900, 16-bit true, tier desk
-FAIL train 1440x900: words are 4.5:1 or better against what is behind them :: .e2-read small span "and keep it small" 4.25
+NOTE train 1440x900 Ember: her picture 429x537 px, her face 223x354 px (39% of the height); draws 146, canvas 1440x900, 16-bit true, tier desk
+PASS train 1440x900: words are 4.5:1 or better against what is behind them
 PASS train 1440x900: no page errors
 PASS train 1440x900: each state of hers looks different from every other
-NOTE train 1440x900 state differences (mean of 255): idle/listening 24.3, idle/thinking 20.4, idle/speaking 28.9, idle/error 32.3, listening/thinking 31.3, listening/speaking 36.5, listening/error 24.9, thinking/speaking 22.6, thinking/error 32.0, speaking/error 30.1
+NOTE train 1440x900 state differences (mean of 255): idle/listening 21.6, idle/thinking 19.7, idle/speaking 28.5, idle/error 31.7, listening/thinking 25.0, listening/speaking 34.0, listening/error 28.4, thinking/speaking 23.1, thinking/error 27.3, speaking/error 26.8
 PASS train 1440x900: the view turns when the pointer crosses the screen
-NOTE train 1440x900 pointer left against right, mean difference over her box (of 255): 38.1
+NOTE train 1440x900 pointer left against right, mean difference over her box (of 255): 38.9
 PASS train 1440x900: the answer is readable where it lands
 PASS train 1440x900: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
 PASS train 1440x900: nothing of the page shows through the big window
@@ -174,8 +174,8 @@ PASS train 1728x990: the box is wide and its text is 16px or more
 PASS train 1728x990: nothing pokes out of the window
 PASS train 1728x990: the window, keys and readings do not sit on each other
 PASS train 1728x990: no words under 12px
-NOTE train 1728x990 Ember: her picture 480x600 px, her face 250x396 px (40% of the height); draws 102, canvas 1728x990, 16-bit true, tier desk
-PASS train 1728x990: words are 4.5:1 or better against what is behind them
+NOTE train 1728x990 Ember: her picture 476x595 px, her face 247x393 px (40% of the height); draws 146, canvas 1728x990, 16-bit true, tier desk
+FAIL train 1728x990: words are 4.5:1 or better against what is behind them :: .e2-read strong "Name one goal" 3.55 | .e2-read small span "and keep it small" 1.38
 PASS train 1728x990: no page errors
 PASS train 1920x1080: the stage draws
 PASS train 1920x1080: no shader or draw errors
@@ -188,7 +188,7 @@ PASS train 1920x1080: the box is wide and its text is 16px or more
 PASS train 1920x1080: nothing pokes out of the window
 PASS train 1920x1080: the window, keys and readings do not sit on each other
 PASS train 1920x1080: no words under 12px
-NOTE train 1920x1080 Ember: her picture 526x658 px, her face 274x434 px (40% of the height); draws 102, canvas 1920x1080, 16-bit true, tier desk
+NOTE train 1920x1080 Ember: her picture 522x653 px, her face 271x431 px (40% of the height); draws 146, canvas 1920x1080, 16-bit true, tier desk
 PASS train 1920x1080: words are 4.5:1 or better against what is behind them
 PASS train 1920x1080: no page errors
 PASS train 1280x720: the stage draws
@@ -202,7 +202,7 @@ PASS train 1280x720: the box is wide and its text is 16px or more
 PASS train 1280x720: nothing pokes out of the window
 PASS train 1280x720: the window, keys and readings do not sit on each other
 PASS train 1280x720: no words under 12px
-NOTE train 1280x720 Ember: her picture 298x373 px, her face 155x246 px (34% of the height); draws 102, canvas 1280x720, 16-bit true, tier desk
+NOTE train 1280x720 Ember: her picture 295x369 px, her face 153x243 px (34% of the height); draws 146, canvas 1280x720, 16-bit true, tier desk
 PASS train 1280x720: words are 4.5:1 or better against what is behind them
 PASS train 1280x720: no page errors
 PASS train 390x844: the stage draws
@@ -217,11 +217,11 @@ PASS train 390x844: nothing pokes out of the window
 PASS train 390x844: the window, keys and readings do not sit on each other
 PASS train 390x844: no words under 12px
 PASS train 390x844: every target is at least 40px
-NOTE train 390x844 Ember: her picture 273x341 px, her face 142x225 px (27% of the height); draws 53, canvas 780x1688, 16-bit true, tier phone
+NOTE train 390x844 Ember: her picture 273x341 px, her face 142x225 px (27% of the height); draws 120, canvas 780x1688, 16-bit true, tier phone
 PASS train 390x844: words are 4.5:1 or better against what is behind them
 PASS train 390x844: no page errors
 PASS train 390x844: each state of hers looks different from every other
-NOTE train 390x844 state differences (mean of 255): idle/listening 18.4, idle/thinking 16.9, idle/speaking 26.9, idle/error 25.7, listening/thinking 23.9, listening/speaking 31.1, listening/error 25.2, thinking/speaking 23.3, thinking/error 25.0, speaking/error 20.4
+NOTE train 390x844 state differences (mean of 255): idle/listening 18.1, idle/thinking 17.2, idle/speaking 24.7, idle/error 26.8, listening/thinking 21.9, listening/speaking 28.4, listening/error 28.2, thinking/speaking 20.3, thinking/error 23.8, speaking/error 22.0
 PASS train 390x844: the answer is readable where it lands
 PASS train 390x844: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
 PASS train 390x844: nothing of the page shows through the big window
@@ -264,7 +264,7 @@ PASS train 430x932: nothing pokes out of the window
 PASS train 430x932: the window, keys and readings do not sit on each other
 PASS train 430x932: no words under 12px
 PASS train 430x932: every target is at least 40px
-NOTE train 430x932 Ember: her picture 301x377 px, her face 157x249 px (27% of the height); draws 53, canvas 860x1864, 16-bit true, tier phone
+NOTE train 430x932 Ember: her picture 301x377 px, her face 157x249 px (27% of the height); draws 120, canvas 860x1864, 16-bit true, tier phone
 PASS train 430x932: words are 4.5:1 or better against what is behind them
 PASS train 430x932: no page errors
 PASS train 844x390: the stage draws
@@ -279,7 +279,7 @@ PASS train 844x390: nothing pokes out of the window
 PASS train 844x390: the window, keys and readings do not sit on each other
 PASS train 844x390: no words under 12px
 PASS train 844x390: every target is at least 40px
-NOTE train 844x390 Ember: her picture 295x369 px, her face 153x243 px (62% of the height); draws 57, canvas 1688x780, 16-bit true, tier phone
+NOTE train 844x390 Ember: her picture 295x369 px, her face 153x243 px (62% of the height); draws 76, canvas 1688x780, 16-bit true, tier phone
 PASS train 844x390: words are 4.5:1 or better against what is behind them
 PASS train 844x390: no page errors
 PASS train: the next thing and the time to it are read out
@@ -332,7 +332,7 @@ PASS train: no page errors while using it
 PASS train: in a voice turn the stage draws at most 30 frames a second
 PASS train: in a voice turn the page's own work for one frame stays under 50 ms
 PASS train: in a voice turn no main-thread task runs over 50 ms
-NOTE train pacing on the software renderer: at rest 0.3 frames a second, 7.74 ms of page work a frame (peak 17.6), long tasks none; in a voice turn 0.2 frames a second, 6.78 ms a frame (peak 4.5), long tasks none
+NOTE train pacing on the software renderer: at rest 0.7 frames a second, 5.32 ms of page work a frame (peak 4.3), long tasks none; in a voice turn 0.2 frames a second, 5.85 ms a frame (peak 5.2), long tasks none
 PASS train 1440x900: with nothing loaded the page says so and shows no zeros
 PASS train 1440x900: nothing from a sample feed is shown
 PASS train 1440x900: the empty page still has everything on screen
@@ -366,9 +366,9 @@ NOTE clock 987x963 Ember: her picture 405x506 px, her face 243x375 px (39% of th
 PASS clock 987x963: words are 4.5:1 or better against what is behind them
 PASS clock 987x963: no page errors
 PASS clock 987x963: each state of hers looks different from every other
-NOTE clock 987x963 state differences (mean of 255): idle/listening 37.1, idle/thinking 28.2, idle/speaking 29.9, idle/error 38.5, listening/thinking 47.9, listening/speaking 47.0, listening/error 60.9, thinking/speaking 27.1, thinking/error 27.0, speaking/error 33.1
+NOTE clock 987x963 state differences (mean of 255): idle/listening 36.7, idle/thinking 29.1, idle/speaking 34.3, idle/error 38.6, listening/thinking 47.8, listening/speaking 45.3, listening/error 61.1, thinking/speaking 33.8, thinking/error 27.0, speaking/error 37.6
 PASS clock 987x963: the view turns when the pointer crosses the screen
-NOTE clock 987x963 pointer left against right, mean difference over her box (of 255): 39.0
+NOTE clock 987x963 pointer left against right, mean difference over her box (of 255): 38.2
 PASS clock 987x963: the answer is readable where it lands
 PASS clock 987x963: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
 PASS clock 987x963: nothing of the page shows through the big window
@@ -446,9 +446,9 @@ NOTE clock 1440x900 Ember: her picture 481x602 px, her face 289x446 px (50% of t
 PASS clock 1440x900: words are 4.5:1 or better against what is behind them
 PASS clock 1440x900: no page errors
 PASS clock 1440x900: each state of hers looks different from every other
-NOTE clock 1440x900 state differences (mean of 255): idle/listening 43.7, idle/thinking 33.5, idle/speaking 40.3, idle/error 46.7, listening/thinking 57.6, listening/speaking 52.2, listening/error 73.9, thinking/speaking 40.6, thinking/error 32.2, speaking/error 45.9
+NOTE clock 1440x900 state differences (mean of 255): idle/listening 43.7, idle/thinking 32.6, idle/speaking 34.1, idle/error 45.9, listening/thinking 57.2, listening/speaking 54.7, listening/error 73.1, thinking/speaking 32.0, thinking/error 31.8, speaking/error 40.1
 PASS clock 1440x900: the view turns when the pointer crosses the screen
-NOTE clock 1440x900 pointer left against right, mean difference over her box (of 255): 45.0
+NOTE clock 1440x900 pointer left against right, mean difference over her box (of 255): 45.3
 PASS clock 1440x900: the answer is readable where it lands
 PASS clock 1440x900: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
 PASS clock 1440x900: nothing of the page shows through the big window
@@ -569,7 +569,7 @@ NOTE clock 390x844 Ember: her picture 285x357 px, her face 171x264 px (31% of th
 PASS clock 390x844: words are 4.5:1 or better against what is behind them
 PASS clock 390x844: no page errors
 PASS clock 390x844: each state of hers looks different from every other
-NOTE clock 390x844 state differences (mean of 255): idle/listening 50.0, idle/thinking 33.9, idle/speaking 32.0, idle/error 51.0, listening/thinking 66.7, listening/speaking 58.9, listening/error 84.5, thinking/speaking 32.5, thinking/error 33.6, speaking/error 44.3
+NOTE clock 390x844 state differences (mean of 255): idle/listening 50.0, idle/thinking 33.9, idle/speaking 32.0, idle/error 51.0, listening/thinking 66.7, listening/speaking 59.0, listening/error 84.5, thinking/speaking 32.5, thinking/error 33.6, speaking/error 44.3
 PASS clock 390x844: the answer is readable where it lands
 PASS clock 390x844: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
 PASS clock 390x844: nothing of the page shows through the big window
@@ -680,7 +680,7 @@ PASS clock: no page errors while using it
 PASS clock: in a voice turn the stage draws at most 30 frames a second
 PASS clock: in a voice turn the page's own work for one frame stays under 50 ms
 PASS clock: in a voice turn no main-thread task runs over 50 ms
-NOTE clock pacing on the software renderer: at rest 0.7 frames a second, 4.26 ms of page work a frame (peak 8.8), long tasks none; in a voice turn 0.0 frames a second, 5.41 ms a frame (peak 0), long tasks none
+NOTE clock pacing on the software renderer: at rest 0.0 frames a second, 5.57 ms of page work a frame (peak 0), long tasks none; in a voice turn 0.7 frames a second, 5.71 ms a frame (peak 7.5), long tasks none
 PASS clock 1440x900: with nothing loaded the page says so and shows no zeros
 PASS clock 1440x900: nothing from a sample feed is shown
 PASS clock 1440x900: the empty page still has everything on screen
@@ -704,7 +704,7 @@ PASS a place can be changed by asking, and the new one draws
 PASS the place survives a reload
 PASS no errors changing places
 PASS index.html grew by 150 KB at most (it was 1,009,150 bytes)
-NOTE index.html bytes: 1041483
+NOTE index.html bytes: 1041481
 PASS throne: a computer loads at most 3.5 MB for this place
 PASS throne: a phone loads at most 1.8 MB for this place
 NOTE throne bytes: {"code":95980,"firstPaint":72960,"computer":1088410,"phone":350664}
@@ -713,11 +713,11 @@ PASS icehouse: a phone loads at most 1.8 MB for this place
 NOTE icehouse bytes: {"code":96850,"firstPaint":95848,"computer":849326,"phone":278230}
 PASS train: a computer loads at most 3.5 MB for this place
 PASS train: a phone loads at most 1.8 MB for this place
-NOTE train bytes: {"code":140887,"firstPaint":158688,"computer":977906,"phone":420268}
+NOTE train bytes: {"code":148959,"firstPaint":162472,"computer":977906,"phone":420268}
 PASS clock: a computer loads at most 3.5 MB for this place
 PASS clock: a phone loads at most 1.8 MB for this place
 NOTE clock bytes: {"code":133582,"firstPaint":141776,"computer":829506,"phone":359944}
 
 680 of 681 passed.
 Failed:
-- train 1440x900: words are 4.5:1 or better against what is behind them
+- train 1728x990: words are 4.5:1 or better against what is behind them
