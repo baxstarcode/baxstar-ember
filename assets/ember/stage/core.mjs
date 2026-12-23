@@ -140,6 +140,7 @@ export function createCore(scene, opts = {}) {
       else if (kind === "heard") { ch.hear.v += 7; }
       else if (kind === "delta") { ch.kick.v += 4.5; }
       else if (kind === "sent") { ch.kick.v += 9; }
+      if (scene.signal) scene.signal(core, kind, value);      // a place may listen too, and may take signals of its own (a key struck, say)
     },
     emitter(e) { const em = { max: 120, layer: "mid", kind: 0, acc: 0, list: [], ...e }; emitters.push(em); return em; },
     box(name) { const b = boxes.get(name); return b ? { x: b.x.x, y: b.y.x, w: b.w.x, h: b.h.x } : null; },
@@ -242,6 +243,11 @@ export function createCore(scene, opts = {}) {
       items, view, t: time, ch: Object.fromEntries(Object.entries(ch).map(([n, v]) => [n, typeof v === "number" ? v : v.x])), cam: { x: cam.x.x, y: cam.y.x }, pose, phase, tier, quality, reduced,
       shift, box: core.box, glass: shift(par.glass ?? 1).map((v) => clamp(v, -glassMax, glassMax)), k,
       push(it) { items.push(it); return it; },
+      /* Where the page put a piece of furniture, and how much of it shows: so a place can bolt its own machinery to a
+         reading, a key or the window. part(id) is one piece or null; parts(skin) is every piece drawn with that skin
+         (the small-screen name counts as the plain one). x and y are the page's own: add f.glass to draw at them. */
+      part(id) { const s = parts.get(id); return s ? partInfo(id, s) : null; },
+      parts(skin) { const out = []; for (const id of order) { const s = parts.get(id); if (!skin || String(s.p.skin).replace(/-s$/, "") === skin) out.push(partInfo(id, s)); } return out; },
       /* a picture that covers a rectangle. focus = the point of the picture kept in view when it is cropped */
       plate({ tex, size, rect = [0, 0, view.w, view.h], focus = [0.5, 0.5], depth = 0.3, zoom = 1.05, gain = 1, tint = [1, 1, 1], soft = 0, light = 0.5, fade = [0, 0, 0, 0], fog = null, haze = null, alpha = 1, clear = false, flip = false }) {
         const [rx, ry, rw, rh] = rect, ia = size[0] / size[1], ra = rw / rh;
@@ -281,6 +287,7 @@ export function createCore(scene, opts = {}) {
     f.lights = packLights([]);
     return f;
   }
+  const partInfo = (id, s) => ({ id, skin: s.p.skin, x: s.p.x, y: s.p.y, w: s.p.w, h: s.p.h, show: clamp(s.show.x), open: s.open.x, press: s.press.x, hover: s.hover.x, lamp: s.lamp.x, hidden: Boolean(s.p.hidden), fixed: Boolean(s.p.fixed) });
   function packLights(list) {
     const p = new Array(16).fill(0), c = new Array(16).fill(0);
     for (let i = 0; i < 4; i++) { const l = list[i]; p[i * 4 + 3] = 1; p[i * 4 + 2] = 100; if (!l) continue;
