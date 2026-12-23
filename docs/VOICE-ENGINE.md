@@ -79,7 +79,7 @@ Check these in the build you are moving it to. Each one hides a wait:
 
 ## The voice itself
 
-Ember speaks as Maven (ElevenLabs Flash v2.5, stability 0.6, similarity 0.8, speed 0.86) since December 23, 2026.
+Ember speaks as Declan (ElevenLabs Flash v2.5, the voice's own settings) since December 23, 2026.
 Timed on Brady's Mac that day, a clip came back in about 0.3 s from ElevenLabs and about 0.8 s from the free voice,
 Aria, so a paid voice did not cost time. Two rules keep it safe in any app: a stand-in voice says the same words when
 the first one refuses or takes more than 3.5 s, and after a refusal the first voice rests for 10 minutes, so a

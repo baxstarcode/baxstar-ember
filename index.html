@@ -1308,6 +1308,23 @@ if ("serviceWorker" in navigator) {
       e2Live.looksAt = Date.now();
       return `Here are all ${E2_PLACES.filter((x) => x.built).length}. Tap one, or say another one and I\u2019ll step through them.`;
     }],
+    // Whose voice she speaks with: "use Declan", "change your voice to Storm", "what voices do you have".
+    [/^(?:(?:switch|change|set) (?:your|the|her|ember's) voice (?:to|into)|(?:switch|change) to|use|try|talk (?:like|as)|speak (?:like|as)|be|give me|let me hear|sound like) ([a-z]+)(?:'s)?(?: voice)?$/, (m, dry) => {
+      var _a;
+      const set = (_a = e2Live.host) == null ? void 0 : _a.setSpokenVoice, all = [...EMBER_VOICES, [EMBER_VOICE, "Aria"]], hit = all.find(([, name]) => name.toLowerCase() === m[1].toLowerCase());
+      if (!hit || !set) return null;
+      if (dry) return "ok";
+      set(hit[0]);
+      return `This is ${hit[1]}.`;
+    }],
+    [/^(?:(?:can i |let me |i want to |how do i |where do i )?(?:change|pick|choose|switch|see|hear) (?:your|the|her|ember's|a different|another) voices?|(?:what|which) (?:other )?voices (?:do you have|are there|can i (?:pick|use|choose)(?: from)?)|show(?: me)? (?:your|the) voices?)$/, (m, dry) => {
+      var _a, _b;
+      if (!e2Live.open) return null;
+      if (dry) return "ok";
+      (_b = (_a = e2Live.host) == null ? void 0 : _a.setView) == null ? void 0 : _b.call(_a, "today");
+      e2Live.open("settings");
+      return `Pick one under Voice, or say use and a name. I have ${e2List([...EMBER_VOICES.map(([, name]) => name), "Aria"])}.`;
+    }],
     [new RegExp(`^(?:(?:switch|change)(?: the| my)?(?: skin| look| theme| place)? (?:to|into)|go(?: to| into)?|turn(?: to| on)?|try|take me to)(?: the)? (${E2_PLACE_WORDS})(?: (?:skin|look|theme|mode|place))?$|^use (?:the )?(${E2_PLACE_WORDS}) (?:skin|look|theme|mode|place)$`), (m, dry) => {
       const say = (m[1] || m[2] || "").toLowerCase(), key = Object.keys(E2_PLACE_NAMES).find((k) => E2_PLACE_NAMES[k].test(say) || E2_PLACE_NAMES[k].test("the " + say));
       const place = E2_PLACES.find((x) => x.id === key);
@@ -2765,7 +2782,7 @@ On contested political questions, give the strongest fair case for more than one
   }
   function E2Settings({ host, onClose }) {
     const s = useE2(e2Settings), b = useE2(e2Board), v = host.voice, set = (p) => e2Settings.set((x) => ({ ...x, ...p })), busy = v.busy || v.conversation || host.thinking;
-    return /* @__PURE__ */ React.createElement(E2Sheet, { title: "Settings", onClose, wide: true }, /* @__PURE__ */ React.createElement("section", null, /* @__PURE__ */ React.createElement("h3", null, "Her look"), /* @__PURE__ */ React.createElement(E2PlacePicker, { brief: true })), /* @__PURE__ */ React.createElement("section", null, /* @__PURE__ */ React.createElement("h3", null, "Voice"), /* @__PURE__ */ React.createElement("div", { className: "e2-row2" }, /* @__PURE__ */ React.createElement(E2Pick, { label: "Who answers out loud", value: host.voiceBrain, onChange: host.setVoiceBrain }, host.voiceBrains.map((k) => /* @__PURE__ */ React.createElement("option", { key: k, value: k }, E2_BRAIN_SAY[k] || k))), /* @__PURE__ */ React.createElement("div", { className: "e2-voice-pick" }, /* @__PURE__ */ React.createElement(E2Pick, { label: "Her voice", value: host.spokenVoice, disabled: busy, onChange: host.setSpokenVoice }, EMBER_VOICES.map(([k, name]) => /* @__PURE__ */ React.createElement("option", { key: k, value: k }, k === EMBER_VOICE_DARK ? `${name}, low and dry` : name)), /* @__PURE__ */ React.createElement("option", { value: EMBER_VOICE }, "Aria, her voice before")), /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-btn", disabled: busy || !v.production, onClick: () => v.phase === "playing" ? v.stop("Stopped.") : v.sample() }, v.phase === "playing" ? "Stop" : v.phase === "preparing" ? "One moment" : "Hear her"))), v.standIn && /* @__PURE__ */ React.createElement("p", { className: "e2-fine", role: "status" }, ELEVENLABS_VOICES.get(v.standIn), " didn\u2019t answer, so another voice is standing in. She is tried again within 10 minutes."), /* @__PURE__ */ React.createElement(E2Switch, { on: host.voiceFast, disabled: busy, onChange: host.setVoiceFast, note: "On: she starts thinking while you finish, and only opens the accounts your question needs." }, "Fast replies"), /* @__PURE__ */ React.createElement(E2Switch, { on: host.talkOver === "on", onChange: (on) => host.setTalkOver(on ? "on" : "off"), note: v.talkOverState === "unsupported" ? "This browser can\u2019t listen while she talks. Tap the orb to interrupt her." : "Start talking and she stops. Works in Chrome on a computer." }, "Talk over her")), /* @__PURE__ */ React.createElement("section", null, /* @__PURE__ */ React.createElement("h3", null, "Typed answers"), /* @__PURE__ */ React.createElement("div", { className: "e2-row2" }, /* @__PURE__ */ React.createElement(E2Pick, { label: "Model", value: host.chatModel, disabled: host.thinking, onChange: host.setChatModel }, host.models.map((m) => /* @__PURE__ */ React.createElement("option", { key: m.id, value: m.id }, m.name))), /* @__PURE__ */ React.createElement(E2Pick, { label: "Effort", value: host.chatEffort, disabled: host.thinking, onChange: host.setChatEffort }, Object.entries(EFFORT).map(([k, e]) => /* @__PURE__ */ React.createElement("option", { key: k, value: k }, { low: "Low, quickest", medium: "Medium", high: "High", xtra: "Extra high, slowest" }[k] || e.label))))), /* @__PURE__ */ React.createElement("section", null, /* @__PURE__ */ React.createElement("h3", null, "Opening"), /* @__PURE__ */ React.createElement(E2Pick, { label: "Ember opens on", value: s.start || "today", onChange: (start) => set({ start }) }, /* @__PURE__ */ React.createElement("option", { value: "today" }, "Today"), /* @__PURE__ */ React.createElement("option", { value: "ops" }, "The console"))), /* @__PURE__ */ React.createElement("section", null, /* @__PURE__ */ React.createElement("h3", null, "Parts of your work"), /* @__PURE__ */ React.createElement("p", { className: "e2-fine" }, "These are the channels on your mix. Rename them to fit."), /* @__PURE__ */ React.createElement("div", { className: "e2-checks" }, b.areas.map((a) => /* @__PURE__ */ React.createElement("label", { key: a.id, className: "e2-field" }, /* @__PURE__ */ React.createElement("span", { className: "e2-sr" }, "Name"), /* @__PURE__ */ React.createElement("input", { className: "e2-in", defaultValue: a.name, "aria-label": `Name for ${a.name}`, onBlur: (e) => {
+    return /* @__PURE__ */ React.createElement(E2Sheet, { title: "Settings", onClose, wide: true }, /* @__PURE__ */ React.createElement("section", null, /* @__PURE__ */ React.createElement("h3", null, "Her look"), /* @__PURE__ */ React.createElement(E2PlacePicker, { brief: true })), /* @__PURE__ */ React.createElement("section", null, /* @__PURE__ */ React.createElement("h3", null, "Voice"), /* @__PURE__ */ React.createElement("div", { className: "e2-row2" }, /* @__PURE__ */ React.createElement(E2Pick, { label: "Who answers out loud", value: host.voiceBrain, onChange: host.setVoiceBrain }, host.voiceBrains.map((k) => /* @__PURE__ */ React.createElement("option", { key: k, value: k }, E2_BRAIN_SAY[k] || k))), /* @__PURE__ */ React.createElement("div", { className: "e2-voice-pick" }, /* @__PURE__ */ React.createElement(E2Pick, { label: "Ember\u2019s voice", value: host.spokenVoice, disabled: busy, onChange: host.setSpokenVoice }, EMBER_VOICES.map(([k, name]) => /* @__PURE__ */ React.createElement("option", { key: k, value: k }, VOICE_SAYS[k] ? `${name}, ${VOICE_SAYS[k]}` : name)), /* @__PURE__ */ React.createElement("option", { value: EMBER_VOICE }, "Aria, her voice before")), /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-btn", disabled: busy || !v.production, onClick: () => v.phase === "playing" ? v.stop("Stopped.") : v.sample() }, v.phase === "playing" ? "Stop" : v.phase === "preparing" ? "One moment" : "Hear it"))), v.standIn && /* @__PURE__ */ React.createElement("p", { className: "e2-fine", role: "status" }, ELEVENLABS_VOICES.get(v.standIn), " didn\u2019t answer, so another voice is standing in. It is tried again within 10 minutes."), /* @__PURE__ */ React.createElement(E2Switch, { on: host.voiceFast, disabled: busy, onChange: host.setVoiceFast, note: "On: she starts thinking while you finish, and only opens the accounts your question needs." }, "Fast replies"), /* @__PURE__ */ React.createElement(E2Switch, { on: host.talkOver === "on", onChange: (on) => host.setTalkOver(on ? "on" : "off"), note: v.talkOverState === "unsupported" ? "This browser can\u2019t listen while she talks. Tap the orb to interrupt her." : "Start talking and she stops. Works in Chrome on a computer." }, "Talk over her")), /* @__PURE__ */ React.createElement("section", null, /* @__PURE__ */ React.createElement("h3", null, "Typed answers"), /* @__PURE__ */ React.createElement("div", { className: "e2-row2" }, /* @__PURE__ */ React.createElement(E2Pick, { label: "Model", value: host.chatModel, disabled: host.thinking, onChange: host.setChatModel }, host.models.map((m) => /* @__PURE__ */ React.createElement("option", { key: m.id, value: m.id }, m.name))), /* @__PURE__ */ React.createElement(E2Pick, { label: "Effort", value: host.chatEffort, disabled: host.thinking, onChange: host.setChatEffort }, Object.entries(EFFORT).map(([k, e]) => /* @__PURE__ */ React.createElement("option", { key: k, value: k }, { low: "Low, quickest", medium: "Medium", high: "High", xtra: "Extra high, slowest" }[k] || e.label))))), /* @__PURE__ */ React.createElement("section", null, /* @__PURE__ */ React.createElement("h3", null, "Opening"), /* @__PURE__ */ React.createElement(E2Pick, { label: "Ember opens on", value: s.start || "today", onChange: (start) => set({ start }) }, /* @__PURE__ */ React.createElement("option", { value: "today" }, "Today"), /* @__PURE__ */ React.createElement("option", { value: "ops" }, "The console"))), /* @__PURE__ */ React.createElement("section", null, /* @__PURE__ */ React.createElement("h3", null, "Parts of your work"), /* @__PURE__ */ React.createElement("p", { className: "e2-fine" }, "These are the channels on your mix. Rename them to fit."), /* @__PURE__ */ React.createElement("div", { className: "e2-checks" }, b.areas.map((a) => /* @__PURE__ */ React.createElement("label", { key: a.id, className: "e2-field" }, /* @__PURE__ */ React.createElement("span", { className: "e2-sr" }, "Name"), /* @__PURE__ */ React.createElement("input", { className: "e2-in", defaultValue: a.name, "aria-label": `Name for ${a.name}`, onBlur: (e) => {
       const name = e2Clip(e.target.value, 24);
       if (name && name !== a.name) e2Change((x) => e2Put(x, "areas", { id: a.id, name }));
     } }))))), /* @__PURE__ */ React.createElement("section", null, /* @__PURE__ */ React.createElement("h3", null, "Where your board is kept"), /* @__PURE__ */ React.createElement(E2SyncPanel, null)), /* @__PURE__ */ React.createElement("section", null, /* @__PURE__ */ React.createElement("h3", null, "Going back"), /* @__PURE__ */ React.createElement("p", { className: "e2-fine" }, "The original Ember is one tap away and unchanged."), /* @__PURE__ */ React.createElement("a", { className: "e2-btn", href: "/classic/" }, "Open Ember 1.0")));
@@ -4259,8 +4276,10 @@ html[data-e2="valves"] { --e-body:"Inter",system-ui,sans-serif; --e-disp:"Oswald
   ];
   const DRIVE_SERVER = { name: "gdrive" };
   const EMBER_VOICE = "en-US-AriaNeural";
-  const EMBER_VOICE_DARK = "elevenlabs-maven";
+  const EMBER_VOICE_START = "elevenlabs-declan";
   const ELEVENLABS_VOICES = /* @__PURE__ */ new Map([
+    ["elevenlabs-declan", "Declan"],
+    ["elevenlabs-storm", "Storm"],
     ["elevenlabs-maven", "Maven"],
     ["elevenlabs", "Monique"],
     ["elevenlabs-jessica", "Jessica"],
@@ -4269,8 +4288,9 @@ html[data-e2="valves"] { --e-body:"Inter",system-ui,sans-serif; --e-disp:"Oswald
     ["elevenlabs-jerry", "Jerry"]
   ]);
   const CREW_VOICES = /* @__PURE__ */ new Set(["elevenlabs-michael", "elevenlabs-jerry"]);
+  const VOICE_SAYS = { "elevenlabs-maven": "low and dry", "elevenlabs-declan": "deep and calm, a little raspy", "elevenlabs-storm": "dark and whispery" };
   const EMBER_VOICES = [...ELEVENLABS_VOICES].filter(([key]) => !CREW_VOICES.has(key));
-  const VOICE_STAND_IN = { "elevenlabs-maven": EMBER_VOICE, "elevenlabs-michael": "en-US-ChristopherNeural", "elevenlabs-jerry": "en-US-GuyNeural" };
+  const VOICE_STAND_IN = { "elevenlabs-maven": EMBER_VOICE, "elevenlabs-declan": "en-US-ChristopherNeural", "elevenlabs-storm": "en-US-ChristopherNeural", "elevenlabs-michael": "en-US-ChristopherNeural", "elevenlabs-jerry": "en-US-GuyNeural" };
   const VOICE_SAMPLE = "You have two things open. One of them is on fire. The other is merely smoking. I'd start with the fire.";
   const VOICE_WAIT_MS = 3500;
   const VOICE_REST_MS = 10 * 60 * 1e3;
@@ -4728,7 +4748,7 @@ READ ONLY \u2014 never modify files. BLUF answers. Name the doc(s) you pulled fr
       { time: "2:00 PM", title: "Pontoon turnover", detail: "SLIP 3" }
     ]
   };
-  const BUILD_STAMP = "2026-12-23 19:03Z".startsWith("__") ? "dev" : "2026-12-23 19:03Z";
+  const BUILD_STAMP = "2026-12-23 19:11Z".startsWith("__") ? "dev" : "2026-12-23 19:11Z";
   const API_ENDPOINT = typeof window !== "undefined" && window.EMBER_API_PROXY || "/api/messages";
   const STATUS_ENDPOINT = /\/messages$/.test(API_ENDPOINT) ? API_ENDPOINT.replace(/\/messages$/, "/connectors/status") : "/api/connectors/status";
   const OPS_FEEDS = [
@@ -7254,7 +7274,7 @@ Weather rules: answer weather, wind and outdoor-conditions questions only from t
     const [chatMsgs, setChatMsgs] = useState([]);
     const [chatModel, setChatModel] = useState(DEFAULT_MODEL);
     const [chatEffort, setChatEffort] = useState(DEFAULT_EFFORT);
-    const [spokenVoice, setSpokenVoice] = useState(EMBER_VOICE_DARK);
+    const [spokenVoice, setSpokenVoice] = useState(EMBER_VOICE_START);
     const [voiceFast, setVoiceFast] = useState(true);
     const [voiceBrain, setVoiceBrain] = useState("auto");
     const [talkOver, setTalkOver] = useState(() => talkOverDefault() ? "on" : "off");
@@ -7518,7 +7538,7 @@ Weather rules: answer weather, wind and outdoor-conditions questions only from t
     }, [driveMsgs]);
     useEffect(() => {
       if (hydrated.current) persist("ember2-voice", { voiceBrain, talkOver, spokenVoice, dark: 1 });
-      if (hydrated.current) persist("ember-prefs", { v: PREFS_V, surfaces, chatModel: MODEL_PREVIOUS[chatModel] || chatModel, chatEffort, voiceFast, voiceBrain, talkOver, spokenVoice: spokenVoice === EMBER_VOICE_DARK ? EMBER_VOICE : spokenVoice, lake, postWindow: postTime, studioTool, coreMode, revToday });
+      if (hydrated.current) persist("ember-prefs", { v: PREFS_V, surfaces, chatModel: MODEL_PREVIOUS[chatModel] || chatModel, chatEffort, voiceFast, voiceBrain, talkOver, spokenVoice: VOICE_SAYS[spokenVoice] ? EMBER_VOICE : spokenVoice, lake, postWindow: postTime, studioTool, coreMode, revToday });
     }, [surfaces, chatModel, chatEffort, voiceFast, voiceBrain, talkOver, spokenVoice, lake, postTime, studioTool, coreMode, revToday]);
     async function saveBg(next) {
       setBg(next);
