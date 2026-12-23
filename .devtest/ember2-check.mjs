@@ -164,7 +164,12 @@ async function contrast(page, sz, selectors) {
     }
     return out;
   }, selectors);
-  const style = await page.addStyleTag({ content: "*,*::placeholder,*::before,*::after{color:transparent!important;text-shadow:none!important;caret-color:transparent!important;-webkit-text-fill-color:transparent!important}" });
+  // The picture under the words must be a finished frame at every size. When the stage has just gone live its canvas is still
+  // fading in over the still (0.6 s), and a measurement taken in that fade reads the still through the glass: so the fade is
+  // switched off here, a frame is drawn, and the picture is taken only once the canvas is fully there.
+  const style = await page.addStyleTag({ content: "*,*::placeholder,*::before,*::after{color:transparent!important;text-shadow:none!important;caret-color:transparent!important;-webkit-text-fill-color:transparent!important}.e2-canvas,.e2-still,.e2-hero-still{transition:none!important}" });
+  await paint(page, 0);
+  await page.waitForFunction(() => { const st = document.querySelector(".e2-stage"); if (!st || st.dataset.live == null) return true; const c = st.querySelector(".e2-canvas"), k = st.querySelector(".e2-still"); return c && getComputedStyle(c).opacity === "1" && (!k || getComputedStyle(k).opacity === "0"); }, null, { timeout: 5000 }).catch(() => {});
   await paint(page, 0); await load(await page.screenshot({ type: "png" })); await style.evaluate((n) => n.remove());
   const k = sz.phone ? 2 : 1, under = await lum(words.map((w) => w.rect), k), lin = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
   return words.map((w, i) => {
