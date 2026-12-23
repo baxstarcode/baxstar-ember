@@ -12,6 +12,9 @@ const EYE_L = [0.3727, 0.369], EYE_R = [0.6328, 0.369], MOUTH = [0.5, 0.616], NO
 const TAU = Math.PI * 2, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t;
 // the room picture, in its own pixels: the globe, the cabinet's two glass doors, the flames of the two lamps
 const GLOBE = [1935, 770, 199], DOORS = [[637, 432, 776, 1094], [809, 432, 949, 1094]], LAMPS = [[323, 400], [2397, 400]];
+const BARE = [[466.9, 414.8, 122.4, 290.1], [2118.2, 417.1, 150.7, 324.1]];      // the two bare panels (bake_bare.py says where): x, y, w, h
+// What stands in front of the wall, so in front of whatever hangs on it: the cabinet, and the globe in its brass ring with the wooden one round it.
+const BEFORE = [[[580, 374], [1030, 374], [1030, 1500], [600, 1500], [600, 404], [580, 388]], [1942.9, 773.2, 225.5], [[1688, 764], [2196, 764], [2196, 792], [1688, 792]]];
 
 /* Her whole picture for the free space the page gives her. The foot of her spindle (the last fifth of the picture)
    runs on behind the chart. The stylesheet repeats these sums for her button (--hero-k, 1.45, .2). */
@@ -46,7 +49,8 @@ let S = null;        // what the place remembers between frames
 /* ---------- the room ---------- */
 const ROOM_FS = `
 in vec2 vQ; in vec2 vW; out vec4 o;
-uniform sampler2D uTex; uniform sampler2D uWorld; uniform sampler2D uMask; uniform float uTime; uniform float uPx;
+uniform sampler2D uTex; uniform sampler2D uWorld; uniform sampler2D uMask; uniform sampler2D uBare; uniform float uTime; uniform float uPx;
+uniform float uHung;      // his own frames hang here: the painted barometer, sextant and small chart make room for them
 uniform vec4 uMap;        // the room picture on the screen: x, y, w, h (px)
 uniform vec4 uGlobe;      // the ball: centre.xy (uv of the picture), radius (heights of the picture), how far it has turned
 uniform vec4 uBox;        // the piece of the picture the globe's mask covers (uv)
@@ -61,6 +65,11 @@ void main(){
   uv.y = abs(uv.y);
   vec2 p = vec2(uv.x*asp, uv.y);
   vec3 c = texture(uTex, uv).rgb;
+  if (uHung > 0.5) {
+    vec2 px = uv*vec2(${ROOM[0]}.0, ${ROOM[1]}.0); vec4 r = px.x < 1360.0 ? vec4(${BARE[0].map((v) => v.toFixed(1)).join(", ")}) : vec4(${BARE[1].map((v) => v.toFixed(1)).join(", ")});
+    vec2 q = (px - r.xy)/r.zw;
+    if (all(greaterThan(q, vec2(0.0))) && all(lessThan(q, vec2(1.0)))) { vec4 b = texture(uBare, vec2(clamp(q.x, 0.004, 0.996)*0.5 + (px.x < 1360.0 ? 0.0 : 0.5), q.y)); c = mix(c, b.rgb, b.a); }
+  }
   // The night in the window is the only blue in the room: stars there twinkle, and a few fall.
   float night = smoothstep(0.015, 0.07, c.b - max(c.r, c.g)*1.12);
   vec2 sp = p*190.0, sc = floor(sp), so = hash22(sc)*0.7 + 0.15; float sd = length(fract(sp) - so), sr = hash12(sc + 5.0);
@@ -397,6 +406,7 @@ void main(){
   o = vec4(mix(vec3(0.22, 0.13, 0.06), vec3(0.10, 0.14, 0.24), uInk.y)*a, a);
 }`;
 
+const ROOM_DEPTH = 0.25;      // how far the painted room moves when the view turns: a quarter of what the page's glass does
 const brass = { metal: "brass", rough: 0.56, wear: 0.6, patina: 0.75, tint: [0.78, 0.72, 0.60] };
 const wood = { metal: "wood", rough: 0.8, wear: 0.5, patina: 0.6 };
 const blue = (color = [0.060, 0.165, 0.60]) => ({ kind: "enamel", color });      // cobalt: enamel only shows its colour if it is far brighter than the room's light
@@ -412,6 +422,7 @@ export default {
     room: { src: "room.webp", phone: "room-phone.webp", size: ROOM, mips: true },
     world: { src: "world.webp", phone: "world-phone.webp", mips: true },
     globe: { src: "globe.webp" },
+    bare: { src: "wall-bare.webp" },
     hero: { src: "hero.webp", phone: "hero-phone.webp", premul: true, mips: true },
     blaze: { src: "blaze.webp", phone: "blaze-phone.webp" },
     aux: { src: "aux.webp", phone: "aux-phone.webp" },
@@ -440,14 +451,12 @@ export default {
     chip: { ...brass, radius: 4, frame: 4, bevel: 2.6, bead: 1.2, fill: blue([0.07, 0.19, 0.66]), press: true },
     go: { ...brass, rough: 0.45, radius: 6, frame: 6, bevel: 3.6, bead: 1.8, fill: { kind: "enamel", color: [1.3, 0.17, 0.09] }, press: true },
     plate: { ...brass, radius: 4, frame: 4.2, bevel: 2.6, bead: 1.2, fill: blue() },
-    // what hangs on the wall: a gilt frame, screwed on at the corners
-    board: { metal: "brass", rough: 0.42, wear: 0.4, patina: 0.35, tint: [1.02, 0.90, 0.66], radius: 3, frame: 9, bevel: 4.4, bead: 2.4, rivet: { pitch: 900, r: 2.3, inset: 4.6, kind: 3 }, fill: blue([0.05, 0.14, 0.50]), shadow: { y: 10, blur: 22, a: 0.8 } },
     dial: { ...brass, rough: 0.5, wear: 0.8, radius: 999, frame: 10, bevel: 5, bead: 2.4, fill: { kind: "dial", color: [0.90, 0.84, 0.68] }, shadow: { y: 7, blur: 18, a: 0.75 } },
     clock: { ...brass, rough: 0.5, wear: 0.8, radius: 999, frame: 10, bevel: 5, bead: 2.4, fill: { kind: "dial", clock: true, color: [0.90, 0.84, 0.68] }, shadow: { y: 7, blur: 18, a: 0.75 } },
   },
 
   lights(f) {
-    const L = lay(f), box = f.box("ember"), st = S, heat = Math.max(0, f.ch.heat), far = f.shift(0.25);
+    const L = lay(f), box = f.box("ember"), st = S, heat = Math.max(0, f.ch.heat), far = f.shift(ROOM_DEPTH);
     const r = box ? heroRect(box, f.view.shape) : [f.view.w / 2 - 100, f.view.h * 0.2, 200, 250], sun = at(r, SUN);
     const win = L.at(1360, 600), l0 = L.at(...LAMPS[0]), l1 = L.at(...LAMPS[1]), lamp = st ? st.lamps : 1, cold = f.ch.alarm;
     const flick = (k) => 0.93 + 0.07 * Math.sin(f.t * (7.1 + k)) * Math.sin(f.t * (3.3 + k * 0.7) + k);
@@ -459,13 +468,21 @@ export default {
     ];
   },
 
+  /* His frames hang on the painted wall: they move exactly as far as it does, dim and warm with the room, and go
+     behind what stands before the wall. They stay readable while she listens, when the room itself goes darker. */
+  wall(f) {
+    const st = S || fresh(), L = lay(f), flick = 0.985 + 0.015 * Math.sin(f.t * 7.3) * Math.sin(f.t * 3.1);
+    return { at: f.shift(ROOM_DEPTH), light: Math.max(0.6, mix(1, 0.30, st.hush) * (1 - 0.44 * st.stars) * (1 + 0.20 * st.warm) * (1 - 0.35 * f.ch.alarm) * (f.reduced ? 1 : flick)), color: 1 - 0.7 * f.ch.alarm,
+      before: BEFORE.map((b) => (b.length === 3 && !b[0].length ? { ball: [...L.at(b[0], b[1]), b[2] * L.s] } : { edge: b.map((p) => L.at(...p)) })) };
+  },
+
   build(f) {
-    const L = lay(f), v = f.view, box = f.box("ember"), st = S || fresh(), far = f.shift(0.25), cold = f.ch.alarm;
+    const L = lay(f), v = f.view, box = f.box("ember"), st = S || fresh(), far = f.shift(ROOM_DEPTH), cold = f.ch.alarm;
     st.reduced = f.reduced; TOP = 0;
     const map = [L.map[0] + far[0], L.map[1] + far[1], L.map[2], L.map[3]], A = (x, y) => [map[0] + x * L.s, map[1] + y * L.s];
     const lampL = st.lamps * (0.94 + 0.06 * Math.sin(f.t * 7.3) * Math.sin(f.t * 3.1)), lampR = st.lamps * (0.94 + 0.06 * Math.sin(f.t * 6.1 + 2) * Math.sin(f.t * 2.3));
-    const room = f.custom("room", { rect: [0, 0, v.w, v.h], blend: "none", tex: { uTex: "room", uWorld: "world", uMask: "globe" },
-      u: { uPx: v.scale, uMap: map, uGlobe: [GLOBE[0] / ROOM[0], GLOBE[1] / ROOM[1], GLOBE[2] / ROOM[1], st.globe], uBox: [1680 / ROOM[0], 540 / ROOM[1], 520 / ROOM[0], 480 / ROOM[1]],
+    const room = f.custom("room", { rect: [0, 0, v.w, v.h], blend: "none", tex: { uTex: "room", uWorld: "world", uMask: "globe", uBare: "bare" },
+      u: { uPx: v.scale, uMap: map, uHung: f.box("wall-l") || f.box("wall-r") ? 1 : 0, uGlobe: [GLOBE[0] / ROOM[0], GLOBE[1] / ROOM[1], GLOBE[2] / ROOM[1], st.globe], uBox: [1680 / ROOM[0], 540 / ROOM[1], 520 / ROOM[0], 480 / ROOM[1]],
         uLampP: [LAMPS[0][0] / ROOM[0], LAMPS[0][1] / ROOM[1], LAMPS[1][0] / ROOM[0], LAMPS[1][1] / ROOM[1]],
         uTone: [0.92 * mix(1, 0.30, st.hush) * (1 - 0.44 * st.stars) * (1 + 0.20 * st.warm), 0.5, cold, st.stars], uNight: [st.sky, 0, lampL, lampR], uTint: [1 + 0.03 * st.warm, 1, 1 - 0.05 * st.warm] } });
     room.clear = [0, 0, 0, 0];
