@@ -55,7 +55,7 @@ html[data-e2="cipher"] { --e-body:"Courier Prime","Courier New",Courier,monospac
 .e2-stage[data-place="cipher"] .e2-box::placeholder { font-weight:400; }
 .e2-stage[data-place="cipher"] .e2-box:focus { border-color:var(--c-his); box-shadow:inset 0 0 0 1px rgba(110,26,16,.55),0 0 0 2px rgba(165,52,15,.4); }
 .e2-stage[data-place="cipher"] .e2-send { font:600 15px/1 var(--e-disp); letter-spacing:.16em; }
-.e2-stage[data-place="cipher"] .e2-pin { color:var(--e-ink); font:500 13px/1 var(--e-disp); letter-spacing:.05em; } .e2-stage[data-place="cipher"] .e2-pin.pick span { color:#c9bfaa; font-weight:400; }
+.e2-stage[data-place="cipher"] .e2-pin { color:#f3ecdc; font:500 13px/1 var(--e-disp); letter-spacing:.05em; } .e2-stage[data-place="cipher"] .e2-pin.pick span { color:#c9bfaa; font-weight:400; }      /* the tabs on the sheet are black keys with ivory letters */
 .e2-stage[data-place="cipher"] .e2-pin[aria-pressed="true"] { color:var(--s-odo); text-shadow:0 0 10px rgba(255,170,70,.55); }
 .e2-stage[data-place="cipher"] .e2-voice-slot .foreground-voice { background:rgba(70,48,22,.10); border-color:#8a744e; }
 
@@ -98,17 +98,31 @@ html[data-e2="cipher"] { --e-body:"Courier Prime","Courier New",Courier,monospac
 .e2-stage[data-place="cipher"][data-shape="square"][data-drawer="open"] .r-next { bottom:calc(var(--pb) + var(--ph) * 2 + 12px); } .e2-stage[data-place="cipher"][data-shape="square"][data-drawer="open"] .r-needs { bottom:calc(var(--pb) + var(--ph) + 6px); }
 .e2-stage[data-place="cipher"][data-shape="square"][data-drawer="open"] .r-step { right:auto; left:var(--m); bottom:var(--pb); }
 .e2-stage[data-place="cipher"][data-shape="square"][data-drawer="open"] .e2-ember-box { left:calc(var(--m) + var(--pw) + 8px); width:calc(100% - var(--m) * 2 - var(--pw) - var(--dw) - 16px); }
+/* the big window: the sheet runs up the screen and the four plates stand in a row over its head */
+.e2-stage[data-place="cipher"][data-shape="square"][data-tall="true"] { --win-h:calc(100% - var(--m) * 2 - var(--below) - var(--ph) - 4px); --pw:calc((100% - var(--m) * 2 - 18px) / 4); }
+.e2-stage[data-place="cipher"][data-shape="square"][data-tall="true"] .e2-read { top:var(--m); bottom:auto; right:auto; }
+.e2-stage[data-place="cipher"][data-shape="square"][data-tall="true"] .r-next { left:var(--m); } .e2-stage[data-place="cipher"][data-shape="square"][data-tall="true"] .r-needs { left:calc(var(--m) + var(--pw) + 6px); }
+.e2-stage[data-place="cipher"][data-shape="square"][data-tall="true"] .r-step { left:calc(var(--m) + var(--pw) * 2 + 12px); } .e2-stage[data-place="cipher"][data-shape="square"][data-tall="true"] .r-now { left:calc(var(--m) + var(--pw) * 3 + 18px); }
 
 /* ---- a phone: the skull fills her box and the reels run off both sides; a slim platen between the paper and five keys ---- */
 .e2-stage[data-place="cipher"][data-shape="tall"] { --ember-h:40%; } .e2-stage[data-place="cipher"][data-shape="tall"]:is([data-chat="true"],[data-talking="true"]) { --ember-h:30%; }
 .e2-stage[data-place="cipher"][data-shape="tall"][data-tall="true"] { --ember-h:17%; } .e2-stage[data-place="cipher"][data-kb="true"] { --ember-h:22%; }
-.e2-stage[data-place="cipher"][data-shape="tall"]:not([data-kb="true"]) :is(.e2-win,.e2-drawer) { bottom:calc(var(--m) + var(--key-h) + 26px + var(--bot)); }
+.e2-stage[data-place="cipher"][data-shape="tall"][data-drawer="open"]:not([data-kb="true"]) { --ember-h:33%; }
+/* under the lamp board the machine's brass rail shows, and what she is doing is a small plate on it; the readings and the sheet start below it */
+.e2-stage[data-place="cipher"][data-shape="tall"] .e2-col.l { top:calc(var(--top) + var(--ember-h) + 28px); }
+.e2-stage[data-place="cipher"][data-shape="tall"]:not([data-kb="true"]) :is(.e2-win,.e2-drawer) { top:calc(var(--top) + var(--ember-h) + var(--read-h) + 36px); }
+.e2-stage[data-place="cipher"][data-shape="tall"]:not([data-kb="true"]) .e2-win { bottom:calc(var(--m) + var(--key-h) + 26px + var(--bot)); }
 .e2-stage[data-place="cipher"]:is([data-shape="tall"],[data-shape="low"]) .e2-key { justify-self:center; padding:9px 0 0; }
 .e2-stage[data-place="cipher"]:is([data-shape="tall"],[data-shape="low"]) .e2-read strong { font-size:15px; } .e2-stage[data-place="cipher"]:is([data-shape="tall"],[data-shape="low"]) .e2-read small { font-size:12px; }
 .e2-stage[data-place="cipher"]:is([data-shape="tall"],[data-shape="low"]) .e2-read-top { letter-spacing:.1em; }
 .e2-stage[data-place="cipher"]:is([data-shape="tall"],[data-shape="low"]) .e2-box { font-size:17px; padding:11px 10px 9px; }
-.e2-stage[data-place="cipher"]:is([data-shape="tall"],[data-shape="low"]) .e2-ember-say { bottom:-40px; height:44px; padding:0 4px; letter-spacing:.1em; max-width:46%; white-space:normal; text-align:center; }
-.e2-stage[data-place="cipher"][data-shape="low"] .e2-ember-say { display:none; }
+.e2-stage[data-place="cipher"][data-shape="tall"] .e2-ember-say { bottom:-25px; height:21px; padding:0 10px; letter-spacing:.1em; max-width:96%; white-space:nowrap; color:var(--s-odo); }
+.e2-stage[data-place="cipher"][data-shape="tall"][data-phase="error"] .e2-ember-say { color:#ffb09a; }
+.e2-stage[data-place="cipher"]:is([data-shape="low"],[data-kb="true"]) .e2-ember-say { display:none; }
+.e2-stage[data-place="cipher"][data-shape="tall"] .e2-answer :is(td,th) { padding-left:8px; padding-right:6px; font-size:.88em; }
+/* in a drawer the long lines are set in the narrow face, so a card of the place picker stays short */
+.e2-stage[data-place="cipher"] .e2-skin small { font:400 14px/1.3 var(--e-disp); letter-spacing:.01em; } .e2-stage[data-place="cipher"] .e2-tape { font-family:var(--e-disp); font-weight:500; letter-spacing:.02em; }
+.e2-stage[data-place="cipher"]:is([data-shape="tall"],[data-shape="low"]) .e2-skin small { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:4; overflow:hidden; }
 `);
 
 /* His keys move the machine. Each character typed in the box is told to the stage, which swings a type bar,
