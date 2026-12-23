@@ -1,0 +1,399 @@
+build: wrote index.html — self-contained, no CDN
+  react + react-dom  139.2KB  (inlined, was fetched from unpkg)
+  compiled app       948.1KB  (was 951.1KB of JSX compiled in-browser)
+  tailwind css       12.7KB
+  total              1102.0KB
+PASS icehouse 987x963: the stage draws
+NOTE icehouse 987x963 speed here: the stage was ready 1282 ms after the page was asked for, a frame took 44 and 41 ms, 3 s into the run
+PASS icehouse 987x963: no shader or draw errors
+PASS icehouse 987x963: the page does not scroll
+PASS icehouse 987x963: the text box, send, the three readings and the frame controls are all on screen
+PASS icehouse 987x963: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS icehouse 987x963: the keys are on screen
+PASS icehouse 987x963: exactly one open text box
+PASS icehouse 987x963: the box is wide and its text is 16px or more
+PASS icehouse 987x963: nothing pokes out of the window
+PASS icehouse 987x963: the window, keys and readings do not sit on each other
+PASS icehouse 987x963: no words under 12px
+NOTE icehouse 987x963 Ember: her picture 471x707 px, her face 156x148 px (15% of the height); draws 61, canvas 987x963, 16-bit true, tier desk
+PASS icehouse 987x963: words are 4.5:1 or better against what is behind them
+PASS icehouse 987x963: no page errors
+PASS icehouse 987x963: each state of hers looks different from every other
+NOTE icehouse 987x963 state differences (mean of 255): idle/listening 32.8, idle/thinking 22.0, idle/speaking 27.1, idle/error 42.6, listening/thinking 41.1, listening/speaking 43.9, listening/error 20.3, thinking/speaking 19.5, thinking/error 47.7, speaking/error 44.7
+PASS icehouse 987x963: the view turns when the pointer crosses the screen
+NOTE icehouse 987x963 pointer left against right, mean difference over her box (of 255): 32.4
+PASS icehouse 987x963: the answer is readable where it lands
+PASS icehouse 987x963: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
+PASS icehouse 987x963: nothing of the page shows through the big window
+PASS icehouse 987x963: with the big window open the three readings and a way to talk are still there
+PASS icehouse 987x963: the The day key opens its drawer on the page
+PASS icehouse 987x963: nothing of the page shows through the The day drawer
+PASS icehouse 987x963: with The day open, Ember's face and the three readings are still in view
+PASS icehouse 987x963: with The day open, the text box is still there to type in
+PASS icehouse 987x963: words in the The day drawer are readable
+PASS icehouse 987x963: Escape closes The day
+PASS icehouse 987x963: the Needs you key opens its drawer on the page
+PASS icehouse 987x963: nothing of the page shows through the Needs you drawer
+PASS icehouse 987x963: with Needs you open, Ember's face and the three readings are still in view
+PASS icehouse 987x963: with Needs you open, the text box is still there to type in
+PASS icehouse 987x963: words in the Needs you drawer are readable
+PASS icehouse 987x963: Escape closes Needs you
+PASS icehouse 987x963: the To-do key opens its drawer on the page
+PASS icehouse 987x963: nothing of the page shows through the To-do drawer
+PASS icehouse 987x963: with To-do open, Ember's face and the three readings are still in view
+PASS icehouse 987x963: with To-do open, the text box is still there to type in
+PASS icehouse 987x963: Escape closes To-do
+PASS icehouse 987x963: the Goals key opens its drawer on the page
+PASS icehouse 987x963: nothing of the page shows through the Goals drawer
+PASS icehouse 987x963: with Goals open, Ember's face and the three readings are still in view
+PASS icehouse 987x963: with Goals open, the text box is still there to type in
+PASS icehouse 987x963: words in the Goals drawer are readable
+PASS icehouse 987x963: Escape closes Goals
+PASS icehouse 987x963: the Week key opens its drawer on the page
+PASS icehouse 987x963: nothing of the page shows through the Week drawer
+PASS icehouse 987x963: with Week open, Ember's face and the three readings are still in view
+PASS icehouse 987x963: with Week open, the text box is still there to type in
+PASS icehouse 987x963: words in the Week drawer are readable
+PASS icehouse 987x963: Escape closes Week
+PASS icehouse 987x963: the Your mix key opens its drawer on the page
+PASS icehouse 987x963: nothing of the page shows through the Your mix drawer
+PASS icehouse 987x963: with Your mix open, Ember's face and the three readings are still in view
+PASS icehouse 987x963: with Your mix open, the text box is still there to type in
+PASS icehouse 987x963: words in the Your mix drawer are readable
+PASS icehouse 987x963: Escape closes Your mix
+PASS icehouse 987x963: the Counts key opens its drawer on the page
+PASS icehouse 987x963: nothing of the page shows through the Counts drawer
+PASS icehouse 987x963: with Counts open, Ember's face and the three readings are still in view
+PASS icehouse 987x963: with Counts open, the text box is still there to type in
+PASS icehouse 987x963: Escape closes Counts
+PASS icehouse 987x963: the Outside key opens its drawer on the page
+PASS icehouse 987x963: nothing of the page shows through the Outside drawer
+PASS icehouse 987x963: with Outside open, Ember's face and the three readings are still in view
+PASS icehouse 987x963: with Outside open, the text box is still there to type in
+PASS icehouse 987x963: Escape closes Outside
+PASS icehouse 987x963: the Kit key opens its drawer on the page
+PASS icehouse 987x963: nothing of the page shows through the Kit drawer
+PASS icehouse 987x963: with Kit open, Ember's face and the three readings are still in view
+PASS icehouse 987x963: with Kit open, the text box is still there to type in
+PASS icehouse 987x963: Escape closes Kit
+PASS icehouse 987x963: the More key opens its drawer on the page
+PASS icehouse 987x963: nothing of the page shows through the More drawer
+PASS icehouse 987x963: with More open, Ember's face and the three readings are still in view
+PASS icehouse 987x963: with More open, the text box is still there to type in
+PASS icehouse 987x963: words in the More drawer are readable
+PASS icehouse 987x963: Escape closes More
+PASS icehouse 987x963: the picker shows a real picture of each place that exists, and the original Ember
+PASS icehouse 987x963: places that are not built stay out of the picker
+PASS icehouse 1440x900: the stage draws
+NOTE icehouse 1440x900 speed here: the stage was ready 810 ms after the page was asked for, a frame took 48 and 35 ms, 54 s into the run
+PASS icehouse 1440x900: no shader or draw errors
+PASS icehouse 1440x900: the page does not scroll
+PASS icehouse 1440x900: the text box, send, the three readings and the frame controls are all on screen
+PASS icehouse 1440x900: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS icehouse 1440x900: the keys are on screen
+PASS icehouse 1440x900: exactly one open text box
+PASS icehouse 1440x900: the box is wide and its text is 16px or more
+PASS icehouse 1440x900: nothing pokes out of the window
+PASS icehouse 1440x900: the window, keys and readings do not sit on each other
+PASS icehouse 1440x900: no words under 12px
+NOTE icehouse 1440x900 Ember: her picture 648x972 px, her face 214x204 px (23% of the height); draws 61, canvas 1440x900, 16-bit true, tier desk
+PASS icehouse 1440x900: words are 4.5:1 or better against what is behind them
+PASS icehouse 1440x900: no page errors
+PASS icehouse 1440x900: each state of hers looks different from every other
+NOTE icehouse 1440x900 state differences (mean of 255): idle/listening 23.4, idle/thinking 21.4, idle/speaking 26.2, idle/error 31.3, listening/thinking 30.5, listening/speaking 33.2, listening/error 17.8, thinking/speaking 20.9, thinking/error 35.5, speaking/error 33.3
+PASS icehouse 1440x900: the view turns when the pointer crosses the screen
+NOTE icehouse 1440x900 pointer left against right, mean difference over her box (of 255): 34.9
+PASS icehouse 1440x900: the answer is readable where it lands
+PASS icehouse 1440x900: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
+PASS icehouse 1440x900: nothing of the page shows through the big window
+PASS icehouse 1440x900: with the big window open the three readings and a way to talk are still there
+PASS icehouse 1440x900: the The day key opens its drawer on the page
+PASS icehouse 1440x900: nothing of the page shows through the The day drawer
+PASS icehouse 1440x900: with The day open, Ember's face and the three readings are still in view
+PASS icehouse 1440x900: with The day open, the text box is still there to type in
+PASS icehouse 1440x900: words in the The day drawer are readable
+PASS icehouse 1440x900: Escape closes The day
+PASS icehouse 1440x900: the Needs you key opens its drawer on the page
+PASS icehouse 1440x900: nothing of the page shows through the Needs you drawer
+PASS icehouse 1440x900: with Needs you open, Ember's face and the three readings are still in view
+PASS icehouse 1440x900: with Needs you open, the text box is still there to type in
+PASS icehouse 1440x900: words in the Needs you drawer are readable
+PASS icehouse 1440x900: Escape closes Needs you
+PASS icehouse 1440x900: the To-do key opens its drawer on the page
+PASS icehouse 1440x900: nothing of the page shows through the To-do drawer
+PASS icehouse 1440x900: with To-do open, Ember's face and the three readings are still in view
+PASS icehouse 1440x900: with To-do open, the text box is still there to type in
+PASS icehouse 1440x900: Escape closes To-do
+PASS icehouse 1440x900: the Goals key opens its drawer on the page
+PASS icehouse 1440x900: nothing of the page shows through the Goals drawer
+PASS icehouse 1440x900: with Goals open, Ember's face and the three readings are still in view
+PASS icehouse 1440x900: with Goals open, the text box is still there to type in
+PASS icehouse 1440x900: words in the Goals drawer are readable
+PASS icehouse 1440x900: Escape closes Goals
+PASS icehouse 1440x900: the Week key opens its drawer on the page
+PASS icehouse 1440x900: nothing of the page shows through the Week drawer
+PASS icehouse 1440x900: with Week open, Ember's face and the three readings are still in view
+PASS icehouse 1440x900: with Week open, the text box is still there to type in
+PASS icehouse 1440x900: words in the Week drawer are readable
+PASS icehouse 1440x900: Escape closes Week
+PASS icehouse 1440x900: the Your mix key opens its drawer on the page
+PASS icehouse 1440x900: nothing of the page shows through the Your mix drawer
+PASS icehouse 1440x900: with Your mix open, Ember's face and the three readings are still in view
+PASS icehouse 1440x900: with Your mix open, the text box is still there to type in
+PASS icehouse 1440x900: words in the Your mix drawer are readable
+PASS icehouse 1440x900: Escape closes Your mix
+PASS icehouse 1440x900: the Counts key opens its drawer on the page
+PASS icehouse 1440x900: nothing of the page shows through the Counts drawer
+PASS icehouse 1440x900: with Counts open, Ember's face and the three readings are still in view
+PASS icehouse 1440x900: with Counts open, the text box is still there to type in
+PASS icehouse 1440x900: Escape closes Counts
+PASS icehouse 1440x900: the Outside key opens its drawer on the page
+PASS icehouse 1440x900: nothing of the page shows through the Outside drawer
+PASS icehouse 1440x900: with Outside open, Ember's face and the three readings are still in view
+PASS icehouse 1440x900: with Outside open, the text box is still there to type in
+PASS icehouse 1440x900: Escape closes Outside
+PASS icehouse 1440x900: the Kit key opens its drawer on the page
+PASS icehouse 1440x900: nothing of the page shows through the Kit drawer
+PASS icehouse 1440x900: with Kit open, Ember's face and the three readings are still in view
+PASS icehouse 1440x900: with Kit open, the text box is still there to type in
+PASS icehouse 1440x900: Escape closes Kit
+PASS icehouse 1440x900: the More key opens its drawer on the page
+PASS icehouse 1440x900: nothing of the page shows through the More drawer
+PASS icehouse 1440x900: with More open, Ember's face and the three readings are still in view
+PASS icehouse 1440x900: with More open, the text box is still there to type in
+PASS icehouse 1440x900: words in the More drawer are readable
+PASS icehouse 1440x900: Escape closes More
+PASS icehouse 1440x900: the picker shows a real picture of each place that exists, and the original Ember
+PASS icehouse 1440x900: places that are not built stay out of the picker
+PASS icehouse 1728x990: the stage draws
+NOTE icehouse 1728x990 speed here: the stage was ready 1912 ms after the page was asked for, a frame took 41 and 44 ms, 118 s into the run
+PASS icehouse 1728x990: no shader or draw errors
+PASS icehouse 1728x990: the page does not scroll
+PASS icehouse 1728x990: the text box, send, the three readings and the frame controls are all on screen
+PASS icehouse 1728x990: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS icehouse 1728x990: the keys are on screen
+PASS icehouse 1728x990: exactly one open text box
+PASS icehouse 1728x990: the box is wide and its text is 16px or more
+PASS icehouse 1728x990: nothing pokes out of the window
+PASS icehouse 1728x990: the window, keys and readings do not sit on each other
+PASS icehouse 1728x990: no words under 12px
+NOTE icehouse 1728x990 Ember: her picture 713x1069 px, her face 235x225 px (23% of the height); draws 61, canvas 1728x990, 16-bit true, tier desk
+PASS icehouse 1728x990: words are 4.5:1 or better against what is behind them
+PASS icehouse 1728x990: no page errors
+PASS icehouse 1920x1080: the stage draws
+NOTE icehouse 1920x1080 speed here: the stage was ready 1826 ms after the page was asked for, a frame took 38 and 44 ms, 129 s into the run
+PASS icehouse 1920x1080: no shader or draw errors
+PASS icehouse 1920x1080: the page does not scroll
+PASS icehouse 1920x1080: the text box, send, the three readings and the frame controls are all on screen
+PASS icehouse 1920x1080: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS icehouse 1920x1080: the keys are on screen
+PASS icehouse 1920x1080: exactly one open text box
+PASS icehouse 1920x1080: the box is wide and its text is 16px or more
+PASS icehouse 1920x1080: nothing pokes out of the window
+PASS icehouse 1920x1080: the window, keys and readings do not sit on each other
+PASS icehouse 1920x1080: no words under 12px
+NOTE icehouse 1920x1080 Ember: her picture 778x1166 px, her face 257x245 px (23% of the height); draws 60, canvas 1920x1080, 16-bit true, tier desk
+PASS icehouse 1920x1080: words are 4.5:1 or better against what is behind them
+PASS icehouse 1920x1080: no page errors
+PASS icehouse 1280x720: the stage draws
+NOTE icehouse 1280x720 speed here: the stage was ready 686 ms after the page was asked for, a frame took 22 and 50 ms, 141 s into the run
+PASS icehouse 1280x720: no shader or draw errors
+PASS icehouse 1280x720: the page does not scroll
+PASS icehouse 1280x720: the text box, send, the three readings and the frame controls are all on screen
+PASS icehouse 1280x720: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS icehouse 1280x720: the keys are on screen
+PASS icehouse 1280x720: exactly one open text box
+PASS icehouse 1280x720: the box is wide and its text is 16px or more
+PASS icehouse 1280x720: nothing pokes out of the window
+PASS icehouse 1280x720: the window, keys and readings do not sit on each other
+PASS icehouse 1280x720: no words under 12px
+NOTE icehouse 1280x720 Ember: her picture 518x778 px, her face 171x163 px (23% of the height); draws 60, canvas 1280x720, 16-bit true, tier desk
+PASS icehouse 1280x720: words are 4.5:1 or better against what is behind them
+PASS icehouse 1280x720: no page errors
+PASS icehouse 390x844: the stage draws
+NOTE icehouse 390x844 speed here: the stage was ready 387 ms after the page was asked for, a frame took 41 and 48 ms, 148 s into the run
+PASS icehouse 390x844: no shader or draw errors
+PASS icehouse 390x844: the page does not scroll
+PASS icehouse 390x844: the text box, send, the three readings and the frame controls are all on screen
+PASS icehouse 390x844: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS icehouse 390x844: the keys are on screen
+PASS icehouse 390x844: exactly one open text box
+PASS icehouse 390x844: the box is wide and its text is 16px or more
+PASS icehouse 390x844: nothing pokes out of the window
+PASS icehouse 390x844: the window, keys and readings do not sit on each other
+PASS icehouse 390x844: no words under 12px
+PASS icehouse 390x844: every target is at least 40px
+NOTE icehouse 390x844 Ember: her picture 535x803 px, her face 177x169 px (20% of the height); draws 44, canvas 780x1688, 16-bit true, tier phone
+PASS icehouse 390x844: words are 4.5:1 or better against what is behind them
+PASS icehouse 390x844: no page errors
+PASS icehouse 390x844: each state of hers looks different from every other
+NOTE icehouse 390x844 state differences (mean of 255): idle/listening 33.9, idle/thinking 22.0, idle/speaking 29.6, idle/error 47.7, listening/thinking 41.4, listening/speaking 45.3, listening/error 25.0, thinking/speaking 23.9, thinking/error 53.7, speaking/error 53.4
+PASS icehouse 390x844: the answer is readable where it lands
+PASS icehouse 390x844: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
+PASS icehouse 390x844: nothing of the page shows through the big window
+PASS icehouse 390x844: with the big window open the three readings and a way to talk are still there
+PASS icehouse 390x844: the Day key opens its drawer on the page
+PASS icehouse 390x844: nothing of the page shows through the Day drawer
+PASS icehouse 390x844: with Day open, Ember's face and the three readings are still in view
+PASS icehouse 390x844: words in the Day drawer are readable
+PASS icehouse 390x844: Escape closes Day
+PASS icehouse 390x844: the Needs key opens its drawer on the page
+PASS icehouse 390x844: nothing of the page shows through the Needs drawer
+PASS icehouse 390x844: with Needs open, Ember's face and the three readings are still in view
+PASS icehouse 390x844: words in the Needs drawer are readable
+PASS icehouse 390x844: Escape closes Needs
+PASS icehouse 390x844: the To-do key opens its drawer on the page
+PASS icehouse 390x844: nothing of the page shows through the To-do drawer
+PASS icehouse 390x844: with To-do open, Ember's face and the three readings are still in view
+PASS icehouse 390x844: Escape closes To-do
+PASS icehouse 390x844: the Goals key opens its drawer on the page
+PASS icehouse 390x844: nothing of the page shows through the Goals drawer
+PASS icehouse 390x844: with Goals open, Ember's face and the three readings are still in view
+PASS icehouse 390x844: words in the Goals drawer are readable
+PASS icehouse 390x844: Escape closes Goals
+PASS icehouse 390x844: the More key opens its drawer on the page
+PASS icehouse 390x844: nothing of the page shows through the More drawer
+PASS icehouse 390x844: with More open, Ember's face and the three readings are still in view
+PASS icehouse 390x844: words in the More drawer are readable
+PASS icehouse 390x844: Escape closes More
+PASS icehouse 390x844: the picker shows a real picture of each place that exists, and the original Ember
+PASS icehouse 390x844: places that are not built stay out of the picker
+PASS icehouse 430x932: the stage draws
+NOTE icehouse 430x932 speed here: the stage was ready 401 ms after the page was asked for, a frame took 45 and 45 ms, 200 s into the run
+PASS icehouse 430x932: no shader or draw errors
+PASS icehouse 430x932: the page does not scroll
+PASS icehouse 430x932: the text box, send, the three readings and the frame controls are all on screen
+PASS icehouse 430x932: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS icehouse 430x932: the keys are on screen
+PASS icehouse 430x932: exactly one open text box
+PASS icehouse 430x932: the box is wide and its text is 16px or more
+PASS icehouse 430x932: nothing pokes out of the window
+PASS icehouse 430x932: the window, keys and readings do not sit on each other
+PASS icehouse 430x932: no words under 12px
+PASS icehouse 430x932: every target is at least 40px
+NOTE icehouse 430x932 Ember: her picture 590x885 px, her face 195x186 px (20% of the height); draws 44, canvas 860x1864, 16-bit true, tier phone
+PASS icehouse 430x932: words are 4.5:1 or better against what is behind them
+PASS icehouse 430x932: no page errors
+PASS icehouse 844x390: the stage draws
+NOTE icehouse 844x390 speed here: the stage was ready 488 ms after the page was asked for, a frame took 38 and 45 ms, 210 s into the run
+PASS icehouse 844x390: no shader or draw errors
+PASS icehouse 844x390: the page does not scroll
+PASS icehouse 844x390: the text box, send, the three readings and the frame controls are all on screen
+PASS icehouse 844x390: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS icehouse 844x390: the keys are on screen
+PASS icehouse 844x390: exactly one open text box
+PASS icehouse 844x390: the box is wide and its text is 16px or more
+PASS icehouse 844x390: nothing pokes out of the window
+PASS icehouse 844x390: the window, keys and readings do not sit on each other
+PASS icehouse 844x390: no words under 12px
+PASS icehouse 844x390: every target is at least 40px
+NOTE icehouse 844x390 Ember: her picture 281x421 px, her face 93x88 px (23% of the height); draws 48, canvas 1688x780, 16-bit true, tier phone
+PASS icehouse 844x390: words are 4.5:1 or better against what is behind them
+PASS icehouse 844x390: no page errors
+PASS icehouse: the next thing and the time to it are read out
+PASS icehouse: needs you counts people, not machines
+PASS icehouse: the one small step is read out
+PASS icehouse: "/" puts the cursor in the box
+PASS icehouse: just typing lands in the box
+PASS icehouse: Shift+Enter breaks the line and the box grows
+PASS icehouse: Enter sends, and she is thinking while the answer is on its way
+PASS icehouse: the plate under her says so
+PASS icehouse: her answer appears in the same window, above the box
+PASS icehouse: an answer has its lead line, bullets, heading and table
+PASS icehouse: answer text is 16px or more
+PASS icehouse: the reading size changes from the frame
+PASS icehouse: a command is answered without the model
+PASS icehouse: model, effort, deep search and past chats sit on the window's frame
+PASS icehouse: deep search is a switch on the frame
+PASS icehouse: the picked model is the one asked
+PASS icehouse: a past chat opens again in the window
+PASS icehouse: when an answer fails she shows it and the page says why
+PASS icehouse: people come first in Needs you
+PASS icehouse: a machine never gets "Draft a reply"
+PASS icehouse: a reply is drafted in place and nothing is sent
+PASS icehouse: clear your head lives in the to-do drawer and previews how it will sort
+PASS icehouse: sorting empties it and says what it did
+PASS icehouse: a to-do can be ticked and undone
+PASS icehouse: a small step counts toward the goal
+PASS icehouse: your mix has a real fader for each part of the work
+PASS icehouse: Reply helper opens on the page
+PASS icehouse: Class kit opens on the page
+PASS icehouse: Ice check opens on the page
+PASS icehouse: Notes opens on the page
+PASS icehouse: Focus timer opens on the page
+PASS icehouse: the focus timer shows on the page
+PASS icehouse: Caption Studio and the links are in the kit
+PASS icehouse: a typed plan lands on its day in the week
+PASS icehouse: a plan opens to edit
+PASS icehouse: Escape closes the sheet first, the drawer stays
+PASS icehouse: weather and ice are there
+PASS icehouse: settings open on the page
+PASS icehouse: the voice panel exists once, with the one player
+PASS icehouse: a tap on Ember does not move the page
+PASS icehouse: tapping Ember starts a conversation
+PASS icehouse: in a voice turn the window's own parts stay inside it
+PASS icehouse: the voice controls stay inside the window
+PASS icehouse: the console is still whole
+PASS icehouse: and leads back to the one page
+PASS icehouse: the board survives a reload
+PASS icehouse: no page errors while using it
+PASS icehouse: in a voice turn the stage draws at most 30 frames a second
+PASS icehouse: in a voice turn the page's own work for one frame stays under 50 ms
+PASS icehouse: in a voice turn no main-thread task runs over 50 ms
+NOTE icehouse pacing on the software renderer: at rest 2.0 frames a second, 1.98 ms of page work a frame (peak 1.6), long tasks none; in a voice turn 0.7 frames a second, 1.63 ms a frame (peak 1.8), long tasks none
+PASS icehouse 1440x900: with nothing loaded the page says so and shows no zeros
+PASS icehouse 1440x900: nothing from a sample feed is shown
+PASS icehouse 1440x900: the empty page still has everything on screen
+PASS icehouse 1440x900: no errors with every service down
+PASS icehouse 1440x900: without WebGL the page is a still scene that works
+PASS icehouse 1440x900: and its words are readable
+PASS icehouse 1440x900: without WebGL the drawers still open
+PASS icehouse 1440x900: and nothing shows through them
+PASS icehouse 1440x900: with reduced motion the scene still draws
+PASS icehouse 390x844: with nothing loaded the page says so and shows no zeros
+PASS icehouse 390x844: nothing from a sample feed is shown
+PASS icehouse 390x844: the empty page still has everything on screen
+PASS icehouse 390x844: no errors with every service down
+PASS icehouse 390x844: without WebGL the page is a still scene that works
+PASS icehouse 390x844: and its words are readable
+PASS icehouse 390x844: without WebGL the drawers still open
+PASS icehouse 390x844: and nothing shows through them
+PASS icehouse 390x844: with reduced motion the scene still draws
+PASS a saved old look falls back to the flagship
+PASS a place can be changed by asking, and the new one draws
+PASS the place survives a reload
+PASS no errors changing places
+PASS index.html grew by 150 KB at most (it was 1,009,150 bytes)
+NOTE index.html bytes: 1128492
+PASS engine: a computer loads at most 3.5 MB for this place
+PASS engine: a phone loads at most 1.8 MB for this place
+NOTE engine bytes: {"code":142948,"firstPaint":134004,"computer":928382,"phone":333380}
+PASS throne: a computer loads at most 3.5 MB for this place
+PASS throne: a phone loads at most 1.8 MB for this place
+NOTE throne bytes: {"code":115330,"firstPaint":104060,"computer":1161568,"phone":378010}
+PASS icehouse: a computer loads at most 3.5 MB for this place
+PASS icehouse: a phone loads at most 1.8 MB for this place
+NOTE icehouse bytes: {"code":122591,"firstPaint":142846,"computer":990884,"phone":337546}
+PASS valves: a computer loads at most 3.5 MB for this place
+PASS valves: a phone loads at most 1.8 MB for this place
+NOTE valves bytes: {"code":139250,"firstPaint":132440,"computer":1278332,"phone":377226}
+PASS train: a computer loads at most 3.5 MB for this place
+PASS train: a phone loads at most 1.8 MB for this place
+NOTE train bytes: {"code":154506,"firstPaint":162802,"computer":977906,"phone":420268}
+PASS clock: a computer loads at most 3.5 MB for this place
+PASS clock: a phone loads at most 1.8 MB for this place
+NOTE clock bytes: {"code":138984,"firstPaint":141776,"computer":829506,"phone":359944}
+PASS maps: a computer loads at most 3.5 MB for this place
+PASS maps: a phone loads at most 1.8 MB for this place
+NOTE maps bytes: {"code":139862,"firstPaint":117146,"computer":678760,"phone":226378}
+PASS deep: a computer loads at most 3.5 MB for this place
+PASS deep: a phone loads at most 1.8 MB for this place
+NOTE deep bytes: {"code":146651,"firstPaint":178726,"computer":1441996,"phone":491848}
+PASS cipher: a computer loads at most 3.5 MB for this place
+PASS cipher: a phone loads at most 1.8 MB for this place
+NOTE cipher bytes: {"code":132366,"firstPaint":209178,"computer":872810,"phone":309232}
+PASS footlights: a computer loads at most 3.5 MB for this place
+PASS footlights: a phone loads at most 1.8 MB for this place
+NOTE footlights bytes: {"code":138202,"firstPaint":141382,"computer":1142190,"phone":359590}
+
+359 of 359 passed.
