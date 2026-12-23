@@ -69,6 +69,10 @@ for (let i = 0; i < steps; i++) {
   core.step(1 / 30);
 }
 for (let i = 0; i < 12 && core.blinking(); i++) core.step(1 / 30);      // never a picture of a blink
+// A scene may rewrite its grade as it runs (The Engine Room lights its states itself), so the asked grade is put back for the picture.
+// Without this her still was cut out of a picture that still had its vignette, and its clear background came out a dark haze.
+if (grade === "plain") Object.assign(scene.grade, { vignette: 0, grain: 0 });
+if (grade === "flat") Object.assign(scene.grade, { exposure: 1, contrast: 1, saturation: 1, bloom: 0, vignette: 0, grain: 0, lift: [0, 0, 0], gain: [1, 1, 1] });
 const frame = core.frame();
 const textures = {};
 for (const [name, t] of Object.entries(scene.textures || {})) textures[name] = { file: path.join(dir, tier === "phone" && t.phone ? t.phone : t.src), premul: Boolean(t.premul), mips: Boolean(t.mips), repeat: Boolean(t.repeat) };
