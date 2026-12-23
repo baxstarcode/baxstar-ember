@@ -1,10 +1,10 @@
 build: wrote index.html — self-contained, no CDN
   react + react-dom  139.2KB  (inlined, was fetched from unpkg)
-  compiled app       950.2KB  (was 953.9KB of JSX compiled in-browser)
+  compiled app       952.3KB  (was 956.1KB of JSX compiled in-browser)
   tailwind css       12.7KB
-  total              1104.1KB
+  total              1106.1KB
 PASS deep 987x963: the stage draws
-NOTE deep 987x963 speed here: the stage was ready 1598 ms after the page was asked for, a frame took 22 and 58 ms, 4 s into the run
+NOTE deep 987x963 speed here: the stage was ready 1958 ms after the page was asked for, a frame took 47 and 47 ms, 3 s into the run
 PASS deep 987x963: no shader or draw errors
 PASS deep 987x963: the page does not scroll
 PASS deep 987x963: the text box, send, the three readings and the frame controls are all on screen
@@ -19,9 +19,9 @@ NOTE deep 987x963 Ember: her picture 359x449 px, her face 190x213 px (22% of the
 PASS deep 987x963: words are 4.5:1 or better against what is behind them
 PASS deep 987x963: no page errors
 PASS deep 987x963: each state of hers looks different from every other
-NOTE deep 987x963 state differences (mean of 255): idle/listening 32.2, idle/thinking 25.5, idle/speaking 32.6, idle/error 60.2, listening/thinking 37.5, listening/speaking 42.9, listening/error 56.3, thinking/speaking 36.3, thinking/error 52.3, speaking/error 74.1
+NOTE deep 987x963 state differences (mean of 255): idle/listening 31.8, idle/thinking 25.9, idle/speaking 32.9, idle/error 60.2, listening/thinking 36.1, listening/speaking 42.6, listening/error 55.7, thinking/speaking 34.9, thinking/error 52.7, speaking/error 72.7
 PASS deep 987x963: the view turns when the pointer crosses the screen
-NOTE deep 987x963 pointer left against right, mean difference over her box (of 255): 34.1
+NOTE deep 987x963 pointer left against right, mean difference over her box (of 255): 34.0
 PASS deep 987x963: a typed answer lands with its first line in view
 PASS deep 987x963: the answer is readable where it lands
 PASS deep 987x963: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
@@ -86,7 +86,7 @@ PASS deep 987x963: Escape closes More
 PASS deep 987x963: the picker shows a real picture of each place that exists, and the original Ember
 PASS deep 987x963: places that are not built stay out of the picker
 PASS deep 1440x900: the stage draws
-NOTE deep 1440x900 speed here: the stage was ready 1152 ms after the page was asked for, a frame took 40 and 44 ms, 59 s into the run
+NOTE deep 1440x900 speed here: the stage was ready 1644 ms after the page was asked for, a frame took 24 and 50 ms, 84 s into the run
 PASS deep 1440x900: no shader or draw errors
 PASS deep 1440x900: the page does not scroll
 PASS deep 1440x900: the text box, send, the three readings and the frame controls are all on screen
@@ -168,7 +168,7 @@ PASS deep 1440x900: Escape closes More
 PASS deep 1440x900: the picker shows a real picture of each place that exists, and the original Ember
 PASS deep 1440x900: places that are not built stay out of the picker
 PASS deep 1728x990: the stage draws
-NOTE deep 1728x990 speed here: the stage was ready 1314 ms after the page was asked for, a frame took 19 and 39 ms, 123 s into the run
+NOTE deep 1728x990 speed here: the stage was ready 1842 ms after the page was asked for, a frame took 46 and 44 ms, 185 s into the run
 PASS deep 1728x990: no shader or draw errors
 PASS deep 1728x990: the page does not scroll
 PASS deep 1728x990: the text box, send, the three readings and the frame controls are all on screen
@@ -183,7 +183,7 @@ NOTE deep 1728x990 Ember: her picture 431x540 px, her face 229x256 px (26% of th
 PASS deep 1728x990: words are 4.5:1 or better against what is behind them
 PASS deep 1728x990: no page errors
 PASS deep 1920x1080: the stage draws
-NOTE deep 1920x1080 speed here: the stage was ready 1534 ms after the page was asked for, a frame took 29 and 50 ms, 133 s into the run
+NOTE deep 1920x1080 speed here: the stage was ready 2152 ms after the page was asked for, a frame took 40 and 50 ms, 202 s into the run
 PASS deep 1920x1080: no shader or draw errors
 PASS deep 1920x1080: the page does not scroll
 PASS deep 1920x1080: the text box, send, the three readings and the frame controls are all on screen
@@ -198,7 +198,7 @@ NOTE deep 1920x1080 Ember: her picture 476x595 px, her face 252x283 px (26% of t
 PASS deep 1920x1080: words are 4.5:1 or better against what is behind them
 PASS deep 1920x1080: no page errors
 PASS deep 1280x720: the stage draws
-NOTE deep 1280x720 speed here: the stage was ready 828 ms after the page was asked for, a frame took 52 and 49 ms, 149 s into the run
+NOTE deep 1280x720 speed here: the stage was ready 798 ms after the page was asked for, a frame took 44 and 45 ms, 220 s into the run
 PASS deep 1280x720: no shader or draw errors
 PASS deep 1280x720: the page does not scroll
 PASS deep 1280x720: the text box, send, the three readings and the frame controls are all on screen
@@ -212,8 +212,23 @@ PASS deep 1280x720: no words under 12px
 NOTE deep 1280x720 Ember: her picture 283x354 px, her face 150x168 px (23% of the height); draws 45, canvas 1280x720, 16-bit true, tier desk
 PASS deep 1280x720: words are 4.5:1 or better against what is behind them
 PASS deep 1280x720: no page errors
+PASS deep 1512x796: the stage draws
+NOTE deep 1512x796 speed here: the stage was ready 1559 ms after the page was asked for, a frame took 17 and 48 ms, 234 s into the run
+PASS deep 1512x796: no shader or draw errors
+PASS deep 1512x796: the page does not scroll
+PASS deep 1512x796: the text box, send, the three readings and the frame controls are all on screen
+PASS deep 1512x796: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS deep 1512x796: the keys are on screen
+PASS deep 1512x796: exactly one open text box
+PASS deep 1512x796: the box is wide and its text is 16px or more
+PASS deep 1512x796: nothing pokes out of the window
+PASS deep 1512x796: the window, keys and readings do not sit on each other
+PASS deep 1512x796: no words under 12px
+NOTE deep 1512x796 Ember: her picture 335x419 px, her face 178x199 px (25% of the height); draws 45, canvas 1512x796, 16-bit true, tier desk
+PASS deep 1512x796: words are 4.5:1 or better against what is behind them
+PASS deep 1512x796: no page errors
 PASS deep 390x844: the stage draws
-NOTE deep 390x844 speed here: the stage was ready 403 ms after the page was asked for, a frame took 28 and 50 ms, 159 s into the run
+NOTE deep 390x844 speed here: the stage was ready 567 ms after the page was asked for, a frame took 55 and 52 ms, 247 s into the run
 PASS deep 390x844: no shader or draw errors
 PASS deep 390x844: the page does not scroll
 PASS deep 390x844: the text box, send, the three readings and the frame controls are all on screen
@@ -262,7 +277,7 @@ PASS deep 390x844: Escape closes More
 PASS deep 390x844: the picker shows a real picture of each place that exists, and the original Ember
 PASS deep 390x844: places that are not built stay out of the picker
 PASS deep 430x932: the stage draws
-NOTE deep 430x932 speed here: the stage was ready 427 ms after the page was asked for, a frame took 30 and 49 ms, 205 s into the run
+NOTE deep 430x932 speed here: the stage was ready 489 ms after the page was asked for, a frame took 38 and 50 ms, 314 s into the run
 PASS deep 430x932: no shader or draw errors
 PASS deep 430x932: the page does not scroll
 PASS deep 430x932: the text box, send, the three readings and the frame controls are all on screen
@@ -278,7 +293,7 @@ NOTE deep 430x932 Ember: her picture 283x354 px, her face 150x168 px (18% of the
 PASS deep 430x932: words are 4.5:1 or better against what is behind them
 PASS deep 430x932: no page errors
 PASS deep 844x390: the stage draws
-NOTE deep 844x390 speed here: the stage was ready 394 ms after the page was asked for, a frame took 18 and 47 ms, 218 s into the run
+NOTE deep 844x390 speed here: the stage was ready 498 ms after the page was asked for, a frame took 46 and 41 ms, 335 s into the run
 PASS deep 844x390: no shader or draw errors
 PASS deep 844x390: the page does not scroll
 PASS deep 844x390: the text box, send, the three readings and the frame controls are all on screen
@@ -343,7 +358,17 @@ PASS deep: no page errors while using it
 PASS deep: in a voice turn the stage draws at most 30 frames a second
 PASS deep: in a voice turn the page's own work for one frame stays under 50 ms
 PASS deep: in a voice turn no main-thread task runs over 50 ms
-NOTE deep pacing on the software renderer: at rest 2.0 frames a second, 1.92 ms of page work a frame (peak 1.9), long tasks none; in a voice turn 0.2 frames a second, 1.72 ms a frame (peak 1.2), long tasks none
+NOTE deep pacing on the software renderer: at rest 0.7 frames a second, 2.46 ms of page work a frame (peak 1.5), long tasks none; in a voice turn 0.0 frames a second, 2.28 ms a frame (peak 0), long tasks none
+PASS deep 1440x900: long titles are cut at a whole line
+PASS deep 1440x900: and with an answer showing too
+PASS deep 1512x796: long titles are cut at a whole line
+PASS deep 1512x796: and with an answer showing too
+PASS deep 1280x720: long titles are cut at a whole line
+PASS deep 1280x720: and with an answer showing too
+PASS deep 987x963: long titles are cut at a whole line
+PASS deep 987x963: and with an answer showing too
+PASS deep 390x844: long titles are cut at a whole line
+PASS deep 390x844: and with an answer showing too
 PASS deep 1440x900: with nothing loaded the page says so and shows no zeros
 PASS deep 1440x900: nothing from a sample feed is shown
 PASS deep 1440x900: the empty page still has everything on screen
@@ -369,7 +394,7 @@ PASS a place can be changed by asking, and the new one draws
 PASS the place survives a reload
 PASS no errors changing places
 PASS index.html grew by 150 KB at most (it was 1,009,150 bytes)
-NOTE index.html bytes: 1130626
+NOTE index.html bytes: 1132754
 PASS engine: a computer loads at most 3.5 MB for this place
 PASS engine: a phone loads at most 1.8 MB for this place
 NOTE engine bytes: {"code":144886,"firstPaint":134004,"computer":928382,"phone":333380}
@@ -401,4 +426,4 @@ PASS footlights: a computer loads at most 3.5 MB for this place
 PASS footlights: a phone loads at most 1.8 MB for this place
 NOTE footlights bytes: {"code":140140,"firstPaint":141382,"computer":1142190,"phone":359590}
 
-364 of 364 passed.
+387 of 387 passed.
