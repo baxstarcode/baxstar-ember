@@ -1,8 +1,708 @@
 build: wrote index.html — self-contained, no CDN
   react + react-dom  139.2KB  (inlined, was fetched from unpkg)
-  compiled app       864.6KB  (was 862.4KB of JSX compiled in-browser)
+  compiled app       866.7KB  (was 864.6KB of JSX compiled in-browser)
   tailwind css       12.7KB
-  total              1018.5KB
+  total              1020.6KB
+PASS throne 987x963: the stage draws
+PASS throne 987x963: no shader or draw errors
+PASS throne 987x963: the page does not scroll
+PASS throne 987x963: the text box, send, the three readings and the frame controls are all on screen
+PASS throne 987x963: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS throne 987x963: the keys are on screen
+PASS throne 987x963: exactly one open text box
+PASS throne 987x963: the box is wide and its text is 16px or more
+PASS throne 987x963: nothing pokes out of the window
+PASS throne 987x963: the window, keys and readings do not sit on each other
+PASS throne 987x963: no words under 12px
+NOTE throne 987x963 Ember: her picture 509x636 px, her face 234x356 px (37% of the height); draws 67, canvas 987x963, 16-bit true, tier desk
+PASS throne 987x963: words are 4.5:1 or better against what is behind them
+PASS throne 987x963: no page errors
+PASS throne 987x963: each state of hers looks different from every other
+NOTE throne 987x963 state differences (mean of 255): idle/listening 20.7, idle/thinking 21.3, idle/speaking 27.6, idle/error 25.1, listening/thinking 24.8, listening/speaking 30.6, listening/error 24.2, thinking/speaking 23.2, thinking/error 25.4, speaking/error 24.2
+PASS throne 987x963: the view turns when the pointer crosses the screen
+NOTE throne 987x963 pointer left against right, mean difference over her box (of 255): 26.3
+PASS throne 987x963: the answer is readable where it lands
+PASS throne 987x963: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
+PASS throne 987x963: nothing of the page shows through the big window
+PASS throne 987x963: with the big window open the three readings and a way to talk are still there
+PASS throne 987x963: the The day key opens its drawer on the page
+PASS throne 987x963: nothing of the page shows through the The day drawer
+PASS throne 987x963: with The day open, Ember's face and the three readings are still in view
+PASS throne 987x963: with The day open, the text box is still there to type in
+PASS throne 987x963: words in the The day drawer are readable
+PASS throne 987x963: Escape closes The day
+PASS throne 987x963: the Needs you key opens its drawer on the page
+PASS throne 987x963: nothing of the page shows through the Needs you drawer
+PASS throne 987x963: with Needs you open, Ember's face and the three readings are still in view
+PASS throne 987x963: with Needs you open, the text box is still there to type in
+PASS throne 987x963: words in the Needs you drawer are readable
+PASS throne 987x963: Escape closes Needs you
+PASS throne 987x963: the To-do key opens its drawer on the page
+PASS throne 987x963: nothing of the page shows through the To-do drawer
+PASS throne 987x963: with To-do open, Ember's face and the three readings are still in view
+PASS throne 987x963: with To-do open, the text box is still there to type in
+PASS throne 987x963: Escape closes To-do
+PASS throne 987x963: the Goals key opens its drawer on the page
+PASS throne 987x963: nothing of the page shows through the Goals drawer
+PASS throne 987x963: with Goals open, Ember's face and the three readings are still in view
+PASS throne 987x963: with Goals open, the text box is still there to type in
+PASS throne 987x963: words in the Goals drawer are readable
+PASS throne 987x963: Escape closes Goals
+PASS throne 987x963: the Week key opens its drawer on the page
+PASS throne 987x963: nothing of the page shows through the Week drawer
+PASS throne 987x963: with Week open, Ember's face and the three readings are still in view
+PASS throne 987x963: with Week open, the text box is still there to type in
+PASS throne 987x963: words in the Week drawer are readable
+PASS throne 987x963: Escape closes Week
+PASS throne 987x963: the Your mix key opens its drawer on the page
+PASS throne 987x963: nothing of the page shows through the Your mix drawer
+PASS throne 987x963: with Your mix open, Ember's face and the three readings are still in view
+PASS throne 987x963: with Your mix open, the text box is still there to type in
+PASS throne 987x963: words in the Your mix drawer are readable
+PASS throne 987x963: Escape closes Your mix
+PASS throne 987x963: the Counts key opens its drawer on the page
+PASS throne 987x963: nothing of the page shows through the Counts drawer
+PASS throne 987x963: with Counts open, Ember's face and the three readings are still in view
+PASS throne 987x963: with Counts open, the text box is still there to type in
+PASS throne 987x963: Escape closes Counts
+PASS throne 987x963: the Outside key opens its drawer on the page
+PASS throne 987x963: nothing of the page shows through the Outside drawer
+PASS throne 987x963: with Outside open, Ember's face and the three readings are still in view
+PASS throne 987x963: with Outside open, the text box is still there to type in
+PASS throne 987x963: Escape closes Outside
+PASS throne 987x963: the Kit key opens its drawer on the page
+PASS throne 987x963: nothing of the page shows through the Kit drawer
+PASS throne 987x963: with Kit open, Ember's face and the three readings are still in view
+PASS throne 987x963: with Kit open, the text box is still there to type in
+PASS throne 987x963: Escape closes Kit
+PASS throne 987x963: the More key opens its drawer on the page
+PASS throne 987x963: nothing of the page shows through the More drawer
+PASS throne 987x963: with More open, Ember's face and the three readings are still in view
+PASS throne 987x963: with More open, the text box is still there to type in
+PASS throne 987x963: words in the More drawer are readable
+PASS throne 987x963: Escape closes More
+PASS throne 987x963: the picker shows a real picture of each place that exists, and the original Ember
+PASS throne 987x963: places that are not built stay out of the picker
+PASS throne 1440x900: the stage draws
+PASS throne 1440x900: no shader or draw errors
+PASS throne 1440x900: the page does not scroll
+PASS throne 1440x900: the text box, send, the three readings and the frame controls are all on screen
+PASS throne 1440x900: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS throne 1440x900: the keys are on screen
+PASS throne 1440x900: exactly one open text box
+PASS throne 1440x900: keys with something behind them show a figure, and none shows a zero
+PASS throne 1440x900: the box is wide and its text is 16px or more
+PASS throne 1440x900: nothing pokes out of the window
+PASS throne 1440x900: the window, keys and readings do not sit on each other
+PASS throne 1440x900: no words under 12px
+NOTE throne 1440x900 Ember: her picture 491x614 px, her face 226x344 px (38% of the height); draws 67, canvas 1440x900, 16-bit true, tier desk
+PASS throne 1440x900: words are 4.5:1 or better against what is behind them
+PASS throne 1440x900: no page errors
+PASS throne 1440x900: each state of hers looks different from every other
+NOTE throne 1440x900 state differences (mean of 255): idle/listening 21.3, idle/thinking 18.4, idle/speaking 23.7, idle/error 24.3, listening/thinking 26.3, listening/speaking 30.1, listening/error 19.8, thinking/speaking 20.0, thinking/error 26.8, speaking/error 25.6
+PASS throne 1440x900: the view turns when the pointer crosses the screen
+NOTE throne 1440x900 pointer left against right, mean difference over her box (of 255): 28.6
+PASS throne 1440x900: the answer is readable where it lands
+PASS throne 1440x900: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
+PASS throne 1440x900: nothing of the page shows through the big window
+PASS throne 1440x900: with the big window open the three readings and a way to talk are still there
+PASS throne 1440x900: the The day key opens its drawer on the page
+PASS throne 1440x900: nothing of the page shows through the The day drawer
+PASS throne 1440x900: with The day open, Ember's face and the three readings are still in view
+PASS throne 1440x900: with The day open, the text box is still there to type in
+PASS throne 1440x900: words in the The day drawer are readable
+PASS throne 1440x900: Escape closes The day
+PASS throne 1440x900: the Needs you key opens its drawer on the page
+PASS throne 1440x900: nothing of the page shows through the Needs you drawer
+PASS throne 1440x900: with Needs you open, Ember's face and the three readings are still in view
+PASS throne 1440x900: with Needs you open, the text box is still there to type in
+PASS throne 1440x900: words in the Needs you drawer are readable
+PASS throne 1440x900: Escape closes Needs you
+PASS throne 1440x900: the To-do key opens its drawer on the page
+PASS throne 1440x900: nothing of the page shows through the To-do drawer
+PASS throne 1440x900: with To-do open, Ember's face and the three readings are still in view
+PASS throne 1440x900: with To-do open, the text box is still there to type in
+PASS throne 1440x900: Escape closes To-do
+PASS throne 1440x900: the Goals key opens its drawer on the page
+PASS throne 1440x900: nothing of the page shows through the Goals drawer
+PASS throne 1440x900: with Goals open, Ember's face and the three readings are still in view
+PASS throne 1440x900: with Goals open, the text box is still there to type in
+PASS throne 1440x900: words in the Goals drawer are readable
+PASS throne 1440x900: Escape closes Goals
+PASS throne 1440x900: the Week key opens its drawer on the page
+PASS throne 1440x900: nothing of the page shows through the Week drawer
+PASS throne 1440x900: with Week open, Ember's face and the three readings are still in view
+PASS throne 1440x900: with Week open, the text box is still there to type in
+PASS throne 1440x900: words in the Week drawer are readable
+PASS throne 1440x900: Escape closes Week
+PASS throne 1440x900: the Your mix key opens its drawer on the page
+PASS throne 1440x900: nothing of the page shows through the Your mix drawer
+PASS throne 1440x900: with Your mix open, Ember's face and the three readings are still in view
+PASS throne 1440x900: with Your mix open, the text box is still there to type in
+PASS throne 1440x900: words in the Your mix drawer are readable
+PASS throne 1440x900: Escape closes Your mix
+PASS throne 1440x900: the Counts key opens its drawer on the page
+PASS throne 1440x900: nothing of the page shows through the Counts drawer
+PASS throne 1440x900: with Counts open, Ember's face and the three readings are still in view
+PASS throne 1440x900: with Counts open, the text box is still there to type in
+PASS throne 1440x900: Escape closes Counts
+PASS throne 1440x900: the Outside key opens its drawer on the page
+PASS throne 1440x900: nothing of the page shows through the Outside drawer
+PASS throne 1440x900: with Outside open, Ember's face and the three readings are still in view
+PASS throne 1440x900: with Outside open, the text box is still there to type in
+PASS throne 1440x900: Escape closes Outside
+PASS throne 1440x900: the Kit key opens its drawer on the page
+PASS throne 1440x900: nothing of the page shows through the Kit drawer
+PASS throne 1440x900: with Kit open, Ember's face and the three readings are still in view
+PASS throne 1440x900: with Kit open, the text box is still there to type in
+PASS throne 1440x900: Escape closes Kit
+PASS throne 1440x900: the More key opens its drawer on the page
+PASS throne 1440x900: nothing of the page shows through the More drawer
+PASS throne 1440x900: with More open, Ember's face and the three readings are still in view
+PASS throne 1440x900: with More open, the text box is still there to type in
+PASS throne 1440x900: words in the More drawer are readable
+PASS throne 1440x900: Escape closes More
+PASS throne 1440x900: the picker shows a real picture of each place that exists, and the original Ember
+PASS throne 1440x900: places that are not built stay out of the picker
+PASS throne 1728x990: the stage draws
+PASS throne 1728x990: no shader or draw errors
+PASS throne 1728x990: the page does not scroll
+PASS throne 1728x990: the text box, send, the three readings and the frame controls are all on screen
+PASS throne 1728x990: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS throne 1728x990: the keys are on screen
+PASS throne 1728x990: exactly one open text box
+PASS throne 1728x990: keys with something behind them show a figure, and none shows a zero
+PASS throne 1728x990: the box is wide and its text is 16px or more
+PASS throne 1728x990: nothing pokes out of the window
+PASS throne 1728x990: the window, keys and readings do not sit on each other
+PASS throne 1728x990: no words under 12px
+NOTE throne 1728x990 Ember: her picture 542x678 px, her face 250x380 px (38% of the height); draws 67, canvas 1728x990, 16-bit true, tier desk
+PASS throne 1728x990: words are 4.5:1 or better against what is behind them
+PASS throne 1728x990: no page errors
+PASS throne 1920x1080: the stage draws
+PASS throne 1920x1080: no shader or draw errors
+PASS throne 1920x1080: the page does not scroll
+PASS throne 1920x1080: the text box, send, the three readings and the frame controls are all on screen
+PASS throne 1920x1080: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS throne 1920x1080: the keys are on screen
+PASS throne 1920x1080: exactly one open text box
+PASS throne 1920x1080: keys with something behind them show a figure, and none shows a zero
+PASS throne 1920x1080: the box is wide and its text is 16px or more
+PASS throne 1920x1080: nothing pokes out of the window
+PASS throne 1920x1080: the window, keys and readings do not sit on each other
+PASS throne 1920x1080: no words under 12px
+NOTE throne 1920x1080 Ember: her picture 599x749 px, her face 276x420 px (39% of the height); draws 67, canvas 1920x1080, 16-bit true, tier desk
+PASS throne 1920x1080: words are 4.5:1 or better against what is behind them
+PASS throne 1920x1080: no page errors
+PASS throne 1280x720: the stage draws
+PASS throne 1280x720: no shader or draw errors
+PASS throne 1280x720: the page does not scroll
+PASS throne 1280x720: the text box, send, the three readings and the frame controls are all on screen
+PASS throne 1280x720: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS throne 1280x720: the keys are on screen
+PASS throne 1280x720: exactly one open text box
+PASS throne 1280x720: keys with something behind them show a figure, and none shows a zero
+PASS throne 1280x720: the box is wide and its text is 16px or more
+PASS throne 1280x720: nothing pokes out of the window
+PASS throne 1280x720: the window, keys and readings do not sit on each other
+PASS throne 1280x720: no words under 12px
+NOTE throne 1280x720 Ember: her picture 388x485 px, her face 178x271 px (38% of the height); draws 67, canvas 1280x720, 16-bit true, tier desk
+PASS throne 1280x720: words are 4.5:1 or better against what is behind them
+PASS throne 1280x720: no page errors
+PASS throne 390x844: the stage draws
+PASS throne 390x844: no shader or draw errors
+PASS throne 390x844: the page does not scroll
+PASS throne 390x844: the text box, send, the three readings and the frame controls are all on screen
+PASS throne 390x844: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS throne 390x844: the keys are on screen
+PASS throne 390x844: exactly one open text box
+PASS throne 390x844: the box is wide and its text is 16px or more
+PASS throne 390x844: nothing pokes out of the window
+PASS throne 390x844: the window, keys and readings do not sit on each other
+PASS throne 390x844: no words under 12px
+PASS throne 390x844: every target is at least 40px
+NOTE throne 390x844 Ember: her picture 272x340 px, her face 125x190 px (23% of the height); draws 46, canvas 780x1688, 16-bit true, tier phone
+PASS throne 390x844: words are 4.5:1 or better against what is behind them
+PASS throne 390x844: no page errors
+PASS throne 390x844: each state of hers looks different from every other
+NOTE throne 390x844 state differences (mean of 255): idle/listening 22.1, idle/thinking 17.2, idle/speaking 23.2, idle/error 23.0, listening/thinking 27.4, listening/speaking 31.9, listening/error 19.7, thinking/speaking 20.0, thinking/error 26.8, speaking/error 27.4
+PASS throne 390x844: the answer is readable where it lands
+PASS throne 390x844: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
+PASS throne 390x844: nothing of the page shows through the big window
+PASS throne 390x844: with the big window open the three readings and a way to talk are still there
+PASS throne 390x844: the Day key opens its drawer on the page
+PASS throne 390x844: nothing of the page shows through the Day drawer
+PASS throne 390x844: with Day open, Ember's face and the three readings are still in view
+PASS throne 390x844: words in the Day drawer are readable
+PASS throne 390x844: Escape closes Day
+PASS throne 390x844: the Needs key opens its drawer on the page
+PASS throne 390x844: nothing of the page shows through the Needs drawer
+PASS throne 390x844: with Needs open, Ember's face and the three readings are still in view
+PASS throne 390x844: words in the Needs drawer are readable
+PASS throne 390x844: Escape closes Needs
+PASS throne 390x844: the To-do key opens its drawer on the page
+PASS throne 390x844: nothing of the page shows through the To-do drawer
+PASS throne 390x844: with To-do open, Ember's face and the three readings are still in view
+PASS throne 390x844: Escape closes To-do
+PASS throne 390x844: the Goals key opens its drawer on the page
+PASS throne 390x844: nothing of the page shows through the Goals drawer
+PASS throne 390x844: with Goals open, Ember's face and the three readings are still in view
+PASS throne 390x844: words in the Goals drawer are readable
+PASS throne 390x844: Escape closes Goals
+PASS throne 390x844: the More key opens its drawer on the page
+PASS throne 390x844: nothing of the page shows through the More drawer
+PASS throne 390x844: with More open, Ember's face and the three readings are still in view
+PASS throne 390x844: words in the More drawer are readable
+PASS throne 390x844: Escape closes More
+PASS throne 390x844: the picker shows a real picture of each place that exists, and the original Ember
+PASS throne 390x844: places that are not built stay out of the picker
+PASS throne 430x932: the stage draws
+PASS throne 430x932: no shader or draw errors
+PASS throne 430x932: the page does not scroll
+PASS throne 430x932: the text box, send, the three readings and the frame controls are all on screen
+PASS throne 430x932: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS throne 430x932: the keys are on screen
+PASS throne 430x932: exactly one open text box
+PASS throne 430x932: the box is wide and its text is 16px or more
+PASS throne 430x932: nothing pokes out of the window
+PASS throne 430x932: the window, keys and readings do not sit on each other
+PASS throne 430x932: no words under 12px
+PASS throne 430x932: every target is at least 40px
+NOTE throne 430x932 Ember: her picture 300x375 px, her face 138x210 px (23% of the height); draws 46, canvas 860x1864, 16-bit true, tier phone
+PASS throne 430x932: words are 4.5:1 or better against what is behind them
+PASS throne 430x932: no page errors
+PASS throne 844x390: the stage draws
+PASS throne 844x390: no shader or draw errors
+PASS throne 844x390: the page does not scroll
+PASS throne 844x390: the text box, send, the three readings and the frame controls are all on screen
+PASS throne 844x390: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS throne 844x390: the keys are on screen
+PASS throne 844x390: exactly one open text box
+PASS throne 844x390: the box is wide and its text is 16px or more
+PASS throne 844x390: nothing pokes out of the window
+PASS throne 844x390: the window, keys and readings do not sit on each other
+PASS throne 844x390: no words under 12px
+PASS throne 844x390: every target is at least 40px
+NOTE throne 844x390 Ember: her picture 295x369 px, her face 136x207 px (53% of the height); draws 50, canvas 1688x780, 16-bit true, tier phone
+PASS throne 844x390: words are 4.5:1 or better against what is behind them
+PASS throne 844x390: no page errors
+PASS throne: the next thing and the time to it are read out
+PASS throne: needs you counts people, not machines
+PASS throne: the one small step is read out
+PASS throne: "/" puts the cursor in the box
+PASS throne: just typing lands in the box
+PASS throne: Shift+Enter breaks the line and the box grows
+PASS throne: Enter sends, and she is thinking while the answer is on its way
+PASS throne: the plate under her says so
+PASS throne: her answer appears in the same window, above the box
+PASS throne: an answer has its lead line, bullets, heading and table
+PASS throne: answer text is 16px or more
+PASS throne: the reading size changes from the frame
+PASS throne: a command is answered without the model
+PASS throne: model, effort, deep search and past chats sit on the window's frame
+PASS throne: deep search is a switch on the frame
+PASS throne: the picked model is the one asked
+PASS throne: a past chat opens again in the window
+PASS throne: when an answer fails she shows it and the page says why
+PASS throne: people come first in Needs you
+PASS throne: a machine never gets "Draft a reply"
+PASS throne: a reply is drafted in place and nothing is sent
+PASS throne: clear your head lives in the to-do drawer and previews how it will sort
+PASS throne: sorting empties it and says what it did
+PASS throne: a to-do can be ticked and undone
+PASS throne: a small step counts toward the goal
+PASS throne: your mix has a real fader for each part of the work
+PASS throne: Reply helper opens on the page
+PASS throne: Class kit opens on the page
+PASS throne: Ice check opens on the page
+PASS throne: Notes opens on the page
+PASS throne: Focus timer opens on the page
+PASS throne: the focus timer shows on the page
+PASS throne: Caption Studio and the links are in the kit
+PASS throne: a typed plan lands on its day in the week
+PASS throne: a plan opens to edit
+PASS throne: Escape closes the sheet first, the drawer stays
+PASS throne: weather and ice are there
+PASS throne: settings open on the page
+PASS throne: the voice panel exists once, with the one player
+PASS throne: a tap on Ember does not move the page
+PASS throne: tapping Ember starts a conversation
+PASS throne: in a voice turn the window's own parts stay inside it
+PASS throne: the voice controls stay inside the window
+PASS throne: the console is still whole
+PASS throne: and leads back to the one page
+PASS throne: the board survives a reload
+PASS throne: no page errors while using it
+PASS throne: in a voice turn the stage draws at most 30 frames a second
+PASS throne: in a voice turn the page's own work for one frame stays under 50 ms
+PASS throne: in a voice turn no main-thread task runs over 50 ms
+NOTE throne pacing on the software renderer: at rest 1.3 frames a second, 2.85 ms of page work a frame (peak 2.9), long tasks none; in a voice turn 0.2 frames a second, 2.61 ms a frame (peak 2.8), long tasks none
+PASS throne 1440x900: with nothing loaded the page says so and shows no zeros
+PASS throne 1440x900: nothing from a sample feed is shown
+PASS throne 1440x900: the empty page still has everything on screen
+PASS throne 1440x900: no errors with every service down
+PASS throne 1440x900: without WebGL the page is a still scene that works
+PASS throne 1440x900: and its words are readable
+PASS throne 1440x900: without WebGL the drawers still open
+PASS throne 1440x900: and nothing shows through them
+PASS throne 1440x900: with reduced motion the scene still draws
+PASS throne 390x844: with nothing loaded the page says so and shows no zeros
+PASS throne 390x844: nothing from a sample feed is shown
+PASS throne 390x844: the empty page still has everything on screen
+PASS throne 390x844: no errors with every service down
+PASS throne 390x844: without WebGL the page is a still scene that works
+PASS throne 390x844: and its words are readable
+PASS throne 390x844: without WebGL the drawers still open
+PASS throne 390x844: and nothing shows through them
+PASS throne 390x844: with reduced motion the scene still draws
+PASS icehouse 987x963: the stage draws
+PASS icehouse 987x963: no shader or draw errors
+PASS icehouse 987x963: the page does not scroll
+PASS icehouse 987x963: the text box, send, the three readings and the frame controls are all on screen
+PASS icehouse 987x963: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS icehouse 987x963: the keys are on screen
+PASS icehouse 987x963: exactly one open text box
+PASS icehouse 987x963: the box is wide and its text is 16px or more
+PASS icehouse 987x963: nothing pokes out of the window
+PASS icehouse 987x963: the window, keys and readings do not sit on each other
+PASS icehouse 987x963: no words under 12px
+NOTE icehouse 987x963 Ember: her picture 471x707 px, her face 156x148 px (15% of the height); draws 60, canvas 987x963, 16-bit true, tier desk
+PASS icehouse 987x963: words are 4.5:1 or better against what is behind them
+PASS icehouse 987x963: no page errors
+PASS icehouse 987x963: each state of hers looks different from every other
+NOTE icehouse 987x963 state differences (mean of 255): idle/listening 21.6, idle/thinking 20.0, idle/speaking 24.9, idle/error 32.6, listening/thinking 25.5, listening/speaking 30.4, listening/error 23.9, thinking/speaking 17.8, thinking/error 29.5, speaking/error 24.1
+PASS icehouse 987x963: the view turns when the pointer crosses the screen
+NOTE icehouse 987x963 pointer left against right, mean difference over her box (of 255): 32.5
+PASS icehouse 987x963: the answer is readable where it lands
+PASS icehouse 987x963: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
+PASS icehouse 987x963: nothing of the page shows through the big window
+PASS icehouse 987x963: with the big window open the three readings and a way to talk are still there
+PASS icehouse 987x963: the The day key opens its drawer on the page
+PASS icehouse 987x963: nothing of the page shows through the The day drawer
+PASS icehouse 987x963: with The day open, Ember's face and the three readings are still in view
+PASS icehouse 987x963: with The day open, the text box is still there to type in
+PASS icehouse 987x963: words in the The day drawer are readable
+PASS icehouse 987x963: Escape closes The day
+PASS icehouse 987x963: the Needs you key opens its drawer on the page
+PASS icehouse 987x963: nothing of the page shows through the Needs you drawer
+PASS icehouse 987x963: with Needs you open, Ember's face and the three readings are still in view
+PASS icehouse 987x963: with Needs you open, the text box is still there to type in
+PASS icehouse 987x963: words in the Needs you drawer are readable
+PASS icehouse 987x963: Escape closes Needs you
+PASS icehouse 987x963: the To-do key opens its drawer on the page
+PASS icehouse 987x963: nothing of the page shows through the To-do drawer
+PASS icehouse 987x963: with To-do open, Ember's face and the three readings are still in view
+PASS icehouse 987x963: with To-do open, the text box is still there to type in
+PASS icehouse 987x963: Escape closes To-do
+PASS icehouse 987x963: the Goals key opens its drawer on the page
+PASS icehouse 987x963: nothing of the page shows through the Goals drawer
+PASS icehouse 987x963: with Goals open, Ember's face and the three readings are still in view
+PASS icehouse 987x963: with Goals open, the text box is still there to type in
+PASS icehouse 987x963: words in the Goals drawer are readable
+PASS icehouse 987x963: Escape closes Goals
+PASS icehouse 987x963: the Week key opens its drawer on the page
+PASS icehouse 987x963: nothing of the page shows through the Week drawer
+PASS icehouse 987x963: with Week open, Ember's face and the three readings are still in view
+PASS icehouse 987x963: with Week open, the text box is still there to type in
+PASS icehouse 987x963: words in the Week drawer are readable
+PASS icehouse 987x963: Escape closes Week
+PASS icehouse 987x963: the Your mix key opens its drawer on the page
+PASS icehouse 987x963: nothing of the page shows through the Your mix drawer
+PASS icehouse 987x963: with Your mix open, Ember's face and the three readings are still in view
+PASS icehouse 987x963: with Your mix open, the text box is still there to type in
+PASS icehouse 987x963: words in the Your mix drawer are readable
+PASS icehouse 987x963: Escape closes Your mix
+PASS icehouse 987x963: the Counts key opens its drawer on the page
+PASS icehouse 987x963: nothing of the page shows through the Counts drawer
+PASS icehouse 987x963: with Counts open, Ember's face and the three readings are still in view
+PASS icehouse 987x963: with Counts open, the text box is still there to type in
+PASS icehouse 987x963: Escape closes Counts
+PASS icehouse 987x963: the Outside key opens its drawer on the page
+PASS icehouse 987x963: nothing of the page shows through the Outside drawer
+PASS icehouse 987x963: with Outside open, Ember's face and the three readings are still in view
+PASS icehouse 987x963: with Outside open, the text box is still there to type in
+PASS icehouse 987x963: Escape closes Outside
+PASS icehouse 987x963: the Kit key opens its drawer on the page
+PASS icehouse 987x963: nothing of the page shows through the Kit drawer
+PASS icehouse 987x963: with Kit open, Ember's face and the three readings are still in view
+PASS icehouse 987x963: with Kit open, the text box is still there to type in
+PASS icehouse 987x963: Escape closes Kit
+PASS icehouse 987x963: the More key opens its drawer on the page
+PASS icehouse 987x963: nothing of the page shows through the More drawer
+PASS icehouse 987x963: with More open, Ember's face and the three readings are still in view
+PASS icehouse 987x963: with More open, the text box is still there to type in
+PASS icehouse 987x963: words in the More drawer are readable
+PASS icehouse 987x963: Escape closes More
+PASS icehouse 987x963: the picker shows a real picture of each place that exists, and the original Ember
+PASS icehouse 987x963: places that are not built stay out of the picker
+PASS icehouse 1440x900: the stage draws
+PASS icehouse 1440x900: no shader or draw errors
+PASS icehouse 1440x900: the page does not scroll
+PASS icehouse 1440x900: the text box, send, the three readings and the frame controls are all on screen
+PASS icehouse 1440x900: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS icehouse 1440x900: the keys are on screen
+PASS icehouse 1440x900: exactly one open text box
+PASS icehouse 1440x900: the box is wide and its text is 16px or more
+PASS icehouse 1440x900: nothing pokes out of the window
+PASS icehouse 1440x900: the window, keys and readings do not sit on each other
+PASS icehouse 1440x900: no words under 12px
+NOTE icehouse 1440x900 Ember: her picture 648x972 px, her face 214x204 px (23% of the height); draws 60, canvas 1440x900, 16-bit true, tier desk
+PASS icehouse 1440x900: words are 4.5:1 or better against what is behind them
+PASS icehouse 1440x900: no page errors
+PASS icehouse 1440x900: each state of hers looks different from every other
+NOTE icehouse 1440x900 state differences (mean of 255): idle/listening 16.7, idle/thinking 18.4, idle/speaking 23.8, idle/error 25.9, listening/thinking 20.5, listening/speaking 24.3, listening/error 23.4, thinking/speaking 18.6, thinking/error 23.8, speaking/error 19.3
+PASS icehouse 1440x900: the view turns when the pointer crosses the screen
+NOTE icehouse 1440x900 pointer left against right, mean difference over her box (of 255): 34.8
+PASS icehouse 1440x900: the answer is readable where it lands
+PASS icehouse 1440x900: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
+PASS icehouse 1440x900: nothing of the page shows through the big window
+PASS icehouse 1440x900: with the big window open the three readings and a way to talk are still there
+PASS icehouse 1440x900: the The day key opens its drawer on the page
+PASS icehouse 1440x900: nothing of the page shows through the The day drawer
+PASS icehouse 1440x900: with The day open, Ember's face and the three readings are still in view
+PASS icehouse 1440x900: with The day open, the text box is still there to type in
+PASS icehouse 1440x900: words in the The day drawer are readable
+PASS icehouse 1440x900: Escape closes The day
+PASS icehouse 1440x900: the Needs you key opens its drawer on the page
+PASS icehouse 1440x900: nothing of the page shows through the Needs you drawer
+PASS icehouse 1440x900: with Needs you open, Ember's face and the three readings are still in view
+PASS icehouse 1440x900: with Needs you open, the text box is still there to type in
+PASS icehouse 1440x900: words in the Needs you drawer are readable
+PASS icehouse 1440x900: Escape closes Needs you
+PASS icehouse 1440x900: the To-do key opens its drawer on the page
+PASS icehouse 1440x900: nothing of the page shows through the To-do drawer
+PASS icehouse 1440x900: with To-do open, Ember's face and the three readings are still in view
+PASS icehouse 1440x900: with To-do open, the text box is still there to type in
+PASS icehouse 1440x900: Escape closes To-do
+PASS icehouse 1440x900: the Goals key opens its drawer on the page
+PASS icehouse 1440x900: nothing of the page shows through the Goals drawer
+PASS icehouse 1440x900: with Goals open, Ember's face and the three readings are still in view
+PASS icehouse 1440x900: with Goals open, the text box is still there to type in
+PASS icehouse 1440x900: words in the Goals drawer are readable
+PASS icehouse 1440x900: Escape closes Goals
+PASS icehouse 1440x900: the Week key opens its drawer on the page
+PASS icehouse 1440x900: nothing of the page shows through the Week drawer
+PASS icehouse 1440x900: with Week open, Ember's face and the three readings are still in view
+PASS icehouse 1440x900: with Week open, the text box is still there to type in
+PASS icehouse 1440x900: words in the Week drawer are readable
+PASS icehouse 1440x900: Escape closes Week
+PASS icehouse 1440x900: the Your mix key opens its drawer on the page
+PASS icehouse 1440x900: nothing of the page shows through the Your mix drawer
+PASS icehouse 1440x900: with Your mix open, Ember's face and the three readings are still in view
+PASS icehouse 1440x900: with Your mix open, the text box is still there to type in
+PASS icehouse 1440x900: words in the Your mix drawer are readable
+PASS icehouse 1440x900: Escape closes Your mix
+PASS icehouse 1440x900: the Counts key opens its drawer on the page
+PASS icehouse 1440x900: nothing of the page shows through the Counts drawer
+PASS icehouse 1440x900: with Counts open, Ember's face and the three readings are still in view
+PASS icehouse 1440x900: with Counts open, the text box is still there to type in
+PASS icehouse 1440x900: Escape closes Counts
+PASS icehouse 1440x900: the Outside key opens its drawer on the page
+PASS icehouse 1440x900: nothing of the page shows through the Outside drawer
+PASS icehouse 1440x900: with Outside open, Ember's face and the three readings are still in view
+PASS icehouse 1440x900: with Outside open, the text box is still there to type in
+PASS icehouse 1440x900: Escape closes Outside
+PASS icehouse 1440x900: the Kit key opens its drawer on the page
+PASS icehouse 1440x900: nothing of the page shows through the Kit drawer
+PASS icehouse 1440x900: with Kit open, Ember's face and the three readings are still in view
+PASS icehouse 1440x900: with Kit open, the text box is still there to type in
+PASS icehouse 1440x900: Escape closes Kit
+PASS icehouse 1440x900: the More key opens its drawer on the page
+PASS icehouse 1440x900: nothing of the page shows through the More drawer
+PASS icehouse 1440x900: with More open, Ember's face and the three readings are still in view
+PASS icehouse 1440x900: with More open, the text box is still there to type in
+PASS icehouse 1440x900: words in the More drawer are readable
+PASS icehouse 1440x900: Escape closes More
+PASS icehouse 1440x900: the picker shows a real picture of each place that exists, and the original Ember
+PASS icehouse 1440x900: places that are not built stay out of the picker
+PASS icehouse 1728x990: the stage draws
+PASS icehouse 1728x990: no shader or draw errors
+PASS icehouse 1728x990: the page does not scroll
+PASS icehouse 1728x990: the text box, send, the three readings and the frame controls are all on screen
+PASS icehouse 1728x990: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS icehouse 1728x990: the keys are on screen
+PASS icehouse 1728x990: exactly one open text box
+PASS icehouse 1728x990: the box is wide and its text is 16px or more
+PASS icehouse 1728x990: nothing pokes out of the window
+PASS icehouse 1728x990: the window, keys and readings do not sit on each other
+PASS icehouse 1728x990: no words under 12px
+NOTE icehouse 1728x990 Ember: her picture 713x1069 px, her face 235x225 px (23% of the height); draws 60, canvas 1728x990, 16-bit true, tier desk
+PASS icehouse 1728x990: words are 4.5:1 or better against what is behind them
+PASS icehouse 1728x990: no page errors
+PASS icehouse 1920x1080: the stage draws
+PASS icehouse 1920x1080: no shader or draw errors
+PASS icehouse 1920x1080: the page does not scroll
+PASS icehouse 1920x1080: the text box, send, the three readings and the frame controls are all on screen
+PASS icehouse 1920x1080: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS icehouse 1920x1080: the keys are on screen
+PASS icehouse 1920x1080: exactly one open text box
+PASS icehouse 1920x1080: the box is wide and its text is 16px or more
+PASS icehouse 1920x1080: nothing pokes out of the window
+PASS icehouse 1920x1080: the window, keys and readings do not sit on each other
+PASS icehouse 1920x1080: no words under 12px
+NOTE icehouse 1920x1080 Ember: her picture 778x1166 px, her face 257x245 px (23% of the height); draws 60, canvas 1920x1080, 16-bit true, tier desk
+PASS icehouse 1920x1080: words are 4.5:1 or better against what is behind them
+PASS icehouse 1920x1080: no page errors
+PASS icehouse 1280x720: the stage draws
+PASS icehouse 1280x720: no shader or draw errors
+PASS icehouse 1280x720: the page does not scroll
+PASS icehouse 1280x720: the text box, send, the three readings and the frame controls are all on screen
+PASS icehouse 1280x720: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS icehouse 1280x720: the keys are on screen
+PASS icehouse 1280x720: exactly one open text box
+PASS icehouse 1280x720: the box is wide and its text is 16px or more
+PASS icehouse 1280x720: nothing pokes out of the window
+PASS icehouse 1280x720: the window, keys and readings do not sit on each other
+PASS icehouse 1280x720: no words under 12px
+NOTE icehouse 1280x720 Ember: her picture 518x778 px, her face 171x163 px (23% of the height); draws 60, canvas 1280x720, 16-bit true, tier desk
+PASS icehouse 1280x720: words are 4.5:1 or better against what is behind them
+PASS icehouse 1280x720: no page errors
+PASS icehouse 390x844: the stage draws
+PASS icehouse 390x844: no shader or draw errors
+PASS icehouse 390x844: the page does not scroll
+PASS icehouse 390x844: the text box, send, the three readings and the frame controls are all on screen
+PASS icehouse 390x844: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS icehouse 390x844: the keys are on screen
+PASS icehouse 390x844: exactly one open text box
+PASS icehouse 390x844: the box is wide and its text is 16px or more
+PASS icehouse 390x844: nothing pokes out of the window
+PASS icehouse 390x844: the window, keys and readings do not sit on each other
+PASS icehouse 390x844: no words under 12px
+PASS icehouse 390x844: every target is at least 40px
+NOTE icehouse 390x844 Ember: her picture 535x803 px, her face 177x169 px (20% of the height); draws 44, canvas 780x1688, 16-bit true, tier phone
+PASS icehouse 390x844: words are 4.5:1 or better against what is behind them
+PASS icehouse 390x844: no page errors
+PASS icehouse 390x844: each state of hers looks different from every other
+NOTE icehouse 390x844 state differences (mean of 255): idle/listening 23.9, idle/thinking 20.1, idle/speaking 27.2, idle/error 36.0, listening/thinking 27.2, listening/speaking 32.3, listening/error 29.2, thinking/speaking 21.9, thinking/error 35.8, speaking/error 32.1
+PASS icehouse 390x844: the answer is readable where it lands
+PASS icehouse 390x844: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
+PASS icehouse 390x844: nothing of the page shows through the big window
+PASS icehouse 390x844: with the big window open the three readings and a way to talk are still there
+PASS icehouse 390x844: the Day key opens its drawer on the page
+PASS icehouse 390x844: nothing of the page shows through the Day drawer
+PASS icehouse 390x844: with Day open, Ember's face and the three readings are still in view
+PASS icehouse 390x844: words in the Day drawer are readable
+PASS icehouse 390x844: Escape closes Day
+PASS icehouse 390x844: the Needs key opens its drawer on the page
+PASS icehouse 390x844: nothing of the page shows through the Needs drawer
+PASS icehouse 390x844: with Needs open, Ember's face and the three readings are still in view
+PASS icehouse 390x844: words in the Needs drawer are readable
+PASS icehouse 390x844: Escape closes Needs
+PASS icehouse 390x844: the To-do key opens its drawer on the page
+PASS icehouse 390x844: nothing of the page shows through the To-do drawer
+PASS icehouse 390x844: with To-do open, Ember's face and the three readings are still in view
+PASS icehouse 390x844: Escape closes To-do
+PASS icehouse 390x844: the Goals key opens its drawer on the page
+PASS icehouse 390x844: nothing of the page shows through the Goals drawer
+PASS icehouse 390x844: with Goals open, Ember's face and the three readings are still in view
+PASS icehouse 390x844: words in the Goals drawer are readable
+PASS icehouse 390x844: Escape closes Goals
+PASS icehouse 390x844: the More key opens its drawer on the page
+PASS icehouse 390x844: nothing of the page shows through the More drawer
+PASS icehouse 390x844: with More open, Ember's face and the three readings are still in view
+PASS icehouse 390x844: words in the More drawer are readable
+PASS icehouse 390x844: Escape closes More
+PASS icehouse 390x844: the picker shows a real picture of each place that exists, and the original Ember
+PASS icehouse 390x844: places that are not built stay out of the picker
+PASS icehouse 430x932: the stage draws
+PASS icehouse 430x932: no shader or draw errors
+PASS icehouse 430x932: the page does not scroll
+PASS icehouse 430x932: the text box, send, the three readings and the frame controls are all on screen
+PASS icehouse 430x932: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS icehouse 430x932: the keys are on screen
+PASS icehouse 430x932: exactly one open text box
+PASS icehouse 430x932: the box is wide and its text is 16px or more
+PASS icehouse 430x932: nothing pokes out of the window
+PASS icehouse 430x932: the window, keys and readings do not sit on each other
+PASS icehouse 430x932: no words under 12px
+PASS icehouse 430x932: every target is at least 40px
+NOTE icehouse 430x932 Ember: her picture 590x885 px, her face 195x186 px (20% of the height); draws 44, canvas 860x1864, 16-bit true, tier phone
+PASS icehouse 430x932: words are 4.5:1 or better against what is behind them
+PASS icehouse 430x932: no page errors
+PASS icehouse 844x390: the stage draws
+PASS icehouse 844x390: no shader or draw errors
+PASS icehouse 844x390: the page does not scroll
+PASS icehouse 844x390: the text box, send, the three readings and the frame controls are all on screen
+PASS icehouse 844x390: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS icehouse 844x390: the keys are on screen
+PASS icehouse 844x390: exactly one open text box
+PASS icehouse 844x390: the box is wide and its text is 16px or more
+PASS icehouse 844x390: nothing pokes out of the window
+PASS icehouse 844x390: the window, keys and readings do not sit on each other
+PASS icehouse 844x390: no words under 12px
+PASS icehouse 844x390: every target is at least 40px
+NOTE icehouse 844x390 Ember: her picture 281x421 px, her face 93x88 px (23% of the height); draws 48, canvas 1688x780, 16-bit true, tier phone
+PASS icehouse 844x390: words are 4.5:1 or better against what is behind them
+PASS icehouse 844x390: no page errors
+PASS icehouse: the next thing and the time to it are read out
+PASS icehouse: needs you counts people, not machines
+PASS icehouse: the one small step is read out
+PASS icehouse: "/" puts the cursor in the box
+PASS icehouse: just typing lands in the box
+PASS icehouse: Shift+Enter breaks the line and the box grows
+PASS icehouse: Enter sends, and she is thinking while the answer is on its way
+PASS icehouse: the plate under her says so
+PASS icehouse: her answer appears in the same window, above the box
+PASS icehouse: an answer has its lead line, bullets, heading and table
+PASS icehouse: answer text is 16px or more
+PASS icehouse: the reading size changes from the frame
+PASS icehouse: a command is answered without the model
+PASS icehouse: model, effort, deep search and past chats sit on the window's frame
+PASS icehouse: deep search is a switch on the frame
+PASS icehouse: the picked model is the one asked
+PASS icehouse: a past chat opens again in the window
+PASS icehouse: when an answer fails she shows it and the page says why
+PASS icehouse: people come first in Needs you
+PASS icehouse: a machine never gets "Draft a reply"
+PASS icehouse: a reply is drafted in place and nothing is sent
+PASS icehouse: clear your head lives in the to-do drawer and previews how it will sort
+PASS icehouse: sorting empties it and says what it did
+PASS icehouse: a to-do can be ticked and undone
+PASS icehouse: a small step counts toward the goal
+PASS icehouse: your mix has a real fader for each part of the work
+PASS icehouse: Reply helper opens on the page
+PASS icehouse: Class kit opens on the page
+PASS icehouse: Ice check opens on the page
+PASS icehouse: Notes opens on the page
+PASS icehouse: Focus timer opens on the page
+PASS icehouse: the focus timer shows on the page
+PASS icehouse: Caption Studio and the links are in the kit
+PASS icehouse: a typed plan lands on its day in the week
+PASS icehouse: a plan opens to edit
+PASS icehouse: Escape closes the sheet first, the drawer stays
+PASS icehouse: weather and ice are there
+PASS icehouse: settings open on the page
+PASS icehouse: the voice panel exists once, with the one player
+PASS icehouse: a tap on Ember does not move the page
+PASS icehouse: tapping Ember starts a conversation
+PASS icehouse: in a voice turn the window's own parts stay inside it
+PASS icehouse: the voice controls stay inside the window
+PASS icehouse: the console is still whole
+PASS icehouse: and leads back to the one page
+PASS icehouse: the board survives a reload
+PASS icehouse: no page errors while using it
+PASS icehouse: in a voice turn the stage draws at most 30 frames a second
+PASS icehouse: in a voice turn the page's own work for one frame stays under 50 ms
+PASS icehouse: in a voice turn no main-thread task runs over 50 ms
+NOTE icehouse pacing on the software renderer: at rest 1.7 frames a second, 1.71 ms of page work a frame (peak 1.5), long tasks none; in a voice turn 0.5 frames a second, 1.65 ms a frame (peak 1), long tasks none
+PASS icehouse 1440x900: with nothing loaded the page says so and shows no zeros
+PASS icehouse 1440x900: nothing from a sample feed is shown
+PASS icehouse 1440x900: the empty page still has everything on screen
+PASS icehouse 1440x900: no errors with every service down
+PASS icehouse 1440x900: without WebGL the page is a still scene that works
+PASS icehouse 1440x900: and its words are readable
+PASS icehouse 1440x900: without WebGL the drawers still open
+PASS icehouse 1440x900: and nothing shows through them
+PASS icehouse 1440x900: with reduced motion the scene still draws
+PASS icehouse 390x844: with nothing loaded the page says so and shows no zeros
+PASS icehouse 390x844: nothing from a sample feed is shown
+PASS icehouse 390x844: the empty page still has everything on screen
+PASS icehouse 390x844: no errors with every service down
+PASS icehouse 390x844: without WebGL the page is a still scene that works
+PASS icehouse 390x844: and its words are readable
+PASS icehouse 390x844: without WebGL the drawers still open
+PASS icehouse 390x844: and nothing shows through them
+PASS icehouse 390x844: with reduced motion the scene still draws
 PASS cipher 987x963: the stage draws
 PASS cipher 987x963: no shader or draw errors
 PASS cipher 987x963: the page does not scroll
@@ -15,7 +715,7 @@ PASS cipher 987x963: nothing pokes out of the window
 PASS cipher 987x963: the window, keys and readings do not sit on each other
 PASS cipher 987x963: no words under 12px
 NOTE cipher 987x963 Ember: her picture 1115x627 px, her face 256x439 px (46% of the height); draws 51, canvas 987x963, 16-bit true, tier desk
-FAIL cipher 987x963: words are 4.5:1 or better against what is behind them :: .e2-pin "Past chats" 1.11 | .e2-pin "A" 1.10 | .e2-pin "A" 1.10 | .e2-pin "Bigger window" 1.11 | .e2-pin "Deep search" 1.11
+PASS cipher 987x963: words are 4.5:1 or better against what is behind them
 PASS cipher 987x963: no page errors
 PASS cipher 987x963: each state of hers looks different from every other
 NOTE cipher 987x963 state differences (mean of 255): idle/listening 30.9, idle/thinking 28.9, idle/speaking 32.1, idle/error 36.4, listening/thinking 36.8, listening/speaking 32.5, listening/error 24.3, thinking/speaking 27.4, thinking/error 36.3, speaking/error 24.5
@@ -24,7 +724,7 @@ NOTE cipher 987x963 pointer left against right, mean difference over her box (of
 PASS cipher 987x963: the answer is readable where it lands
 PASS cipher 987x963: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
 PASS cipher 987x963: nothing of the page shows through the big window
-FAIL cipher 987x963: with the big window open the three readings and a way to talk are still there :: .r-next, .r-needs, .r-step talk true
+PASS cipher 987x963: with the big window open the three readings and a way to talk are still there
 PASS cipher 987x963: the The day key opens its drawer on the page
 PASS cipher 987x963: nothing of the page shows through the The day drawer
 PASS cipher 987x963: with The day open, Ember's face and the three readings are still in view
@@ -83,6 +783,128 @@ PASS cipher 987x963: words in the More drawer are readable
 PASS cipher 987x963: Escape closes More
 PASS cipher 987x963: the picker shows a real picture of each place that exists, and the original Ember
 PASS cipher 987x963: places that are not built stay out of the picker
+PASS cipher 1440x900: the stage draws
+PASS cipher 1440x900: no shader or draw errors
+PASS cipher 1440x900: the page does not scroll
+PASS cipher 1440x900: the text box, send, the three readings and the frame controls are all on screen
+PASS cipher 1440x900: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS cipher 1440x900: the keys are on screen
+PASS cipher 1440x900: exactly one open text box
+PASS cipher 1440x900: the box is wide and its text is 16px or more
+PASS cipher 1440x900: nothing pokes out of the window
+PASS cipher 1440x900: the window, keys and readings do not sit on each other
+PASS cipher 1440x900: no words under 12px
+NOTE cipher 1440x900 Ember: her picture 959x539 px, her face 221x377 px (42% of the height); draws 51, canvas 1440x900, 16-bit true, tier desk
+PASS cipher 1440x900: words are 4.5:1 or better against what is behind them
+PASS cipher 1440x900: no page errors
+PASS cipher 1440x900: each state of hers looks different from every other
+NOTE cipher 1440x900 state differences (mean of 255): idle/listening 30.7, idle/thinking 26.5, idle/speaking 30.6, idle/error 34.7, listening/thinking 35.5, listening/speaking 31.2, listening/error 23.1, thinking/speaking 26.0, thinking/error 33.9, speaking/error 22.8
+PASS cipher 1440x900: the view turns when the pointer crosses the screen
+NOTE cipher 1440x900 pointer left against right, mean difference over her box (of 255): 41.0
+PASS cipher 1440x900: the answer is readable where it lands
+PASS cipher 1440x900: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
+PASS cipher 1440x900: nothing of the page shows through the big window
+PASS cipher 1440x900: with the big window open the three readings and a way to talk are still there
+PASS cipher 1440x900: the The day key opens its drawer on the page
+FAIL cipher 1440x900: nothing of the page shows through the The day drawer :: B "Fire"
+PASS cipher 1440x900: with The day open, Ember's face and the three readings are still in view
+PASS cipher 1440x900: with The day open, the text box is still there to type in
+PASS cipher 1440x900: words in the The day drawer are readable
+PASS cipher 1440x900: Escape closes The day
+PASS cipher 1440x900: the Needs you key opens its drawer on the page
+FAIL cipher 1440x900: nothing of the page shows through the Needs you drawer :: B "Fire"
+PASS cipher 1440x900: with Needs you open, Ember's face and the three readings are still in view
+PASS cipher 1440x900: with Needs you open, the text box is still there to type in
+PASS cipher 1440x900: words in the Needs you drawer are readable
+PASS cipher 1440x900: Escape closes Needs you
+PASS cipher 1440x900: the To-do key opens its drawer on the page
+FAIL cipher 1440x900: nothing of the page shows through the To-do drawer :: B "Fire"
+PASS cipher 1440x900: with To-do open, Ember's face and the three readings are still in view
+PASS cipher 1440x900: with To-do open, the text box is still there to type in
+PASS cipher 1440x900: Escape closes To-do
+PASS cipher 1440x900: the Goals key opens its drawer on the page
+FAIL cipher 1440x900: nothing of the page shows through the Goals drawer :: B "Fire"
+PASS cipher 1440x900: with Goals open, Ember's face and the three readings are still in view
+PASS cipher 1440x900: with Goals open, the text box is still there to type in
+PASS cipher 1440x900: words in the Goals drawer are readable
+PASS cipher 1440x900: Escape closes Goals
+PASS cipher 1440x900: the Week key opens its drawer on the page
+FAIL cipher 1440x900: nothing of the page shows through the Week drawer :: B "Fire"
+PASS cipher 1440x900: with Week open, Ember's face and the three readings are still in view
+PASS cipher 1440x900: with Week open, the text box is still there to type in
+PASS cipher 1440x900: words in the Week drawer are readable
+PASS cipher 1440x900: Escape closes Week
+PASS cipher 1440x900: the Your mix key opens its drawer on the page
+FAIL cipher 1440x900: nothing of the page shows through the Your mix drawer :: B "Fire"
+PASS cipher 1440x900: with Your mix open, Ember's face and the three readings are still in view
+PASS cipher 1440x900: with Your mix open, the text box is still there to type in
+PASS cipher 1440x900: words in the Your mix drawer are readable
+PASS cipher 1440x900: Escape closes Your mix
+PASS cipher 1440x900: the Counts key opens its drawer on the page
+FAIL cipher 1440x900: nothing of the page shows through the Counts drawer :: B "Fire"
+PASS cipher 1440x900: with Counts open, Ember's face and the three readings are still in view
+PASS cipher 1440x900: with Counts open, the text box is still there to type in
+PASS cipher 1440x900: Escape closes Counts
+PASS cipher 1440x900: the Outside key opens its drawer on the page
+FAIL cipher 1440x900: nothing of the page shows through the Outside drawer :: B "Fire"
+PASS cipher 1440x900: with Outside open, Ember's face and the three readings are still in view
+PASS cipher 1440x900: with Outside open, the text box is still there to type in
+PASS cipher 1440x900: Escape closes Outside
+PASS cipher 1440x900: the Kit key opens its drawer on the page
+FAIL cipher 1440x900: nothing of the page shows through the Kit drawer :: B "Fire"
+PASS cipher 1440x900: with Kit open, Ember's face and the three readings are still in view
+PASS cipher 1440x900: with Kit open, the text box is still there to type in
+PASS cipher 1440x900: Escape closes Kit
+PASS cipher 1440x900: the More key opens its drawer on the page
+FAIL cipher 1440x900: nothing of the page shows through the More drawer :: B "Fire"
+PASS cipher 1440x900: with More open, Ember's face and the three readings are still in view
+PASS cipher 1440x900: with More open, the text box is still there to type in
+PASS cipher 1440x900: words in the More drawer are readable
+PASS cipher 1440x900: Escape closes More
+PASS cipher 1440x900: the picker shows a real picture of each place that exists, and the original Ember
+PASS cipher 1440x900: places that are not built stay out of the picker
+PASS cipher 1728x990: the stage draws
+PASS cipher 1728x990: no shader or draw errors
+PASS cipher 1728x990: the page does not scroll
+PASS cipher 1728x990: the text box, send, the three readings and the frame controls are all on screen
+PASS cipher 1728x990: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS cipher 1728x990: the keys are on screen
+PASS cipher 1728x990: exactly one open text box
+PASS cipher 1728x990: the box is wide and its text is 16px or more
+PASS cipher 1728x990: nothing pokes out of the window
+PASS cipher 1728x990: the window, keys and readings do not sit on each other
+PASS cipher 1728x990: no words under 12px
+NOTE cipher 1728x990 Ember: her picture 1079x607 px, her face 248x425 px (43% of the height); draws 51, canvas 1728x990, 16-bit true, tier desk
+FAIL cipher 1728x990: words are 4.5:1 or better against what is behind them :: .e2-ember-say "Tap her to talk" 4.21
+PASS cipher 1728x990: no page errors
+PASS cipher 1920x1080: the stage draws
+PASS cipher 1920x1080: no shader or draw errors
+PASS cipher 1920x1080: the page does not scroll
+PASS cipher 1920x1080: the text box, send, the three readings and the frame controls are all on screen
+PASS cipher 1920x1080: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS cipher 1920x1080: the keys are on screen
+PASS cipher 1920x1080: exactly one open text box
+PASS cipher 1920x1080: the box is wide and its text is 16px or more
+PASS cipher 1920x1080: nothing pokes out of the window
+PASS cipher 1920x1080: the window, keys and readings do not sit on each other
+PASS cipher 1920x1080: no words under 12px
+NOTE cipher 1920x1080 Ember: her picture 1170x658 px, her face 269x461 px (43% of the height); draws 51, canvas 1920x1080, 16-bit true, tier desk
+PASS cipher 1920x1080: words are 4.5:1 or better against what is behind them
+PASS cipher 1920x1080: no page errors
+PASS cipher 1280x720: the stage draws
+PASS cipher 1280x720: no shader or draw errors
+PASS cipher 1280x720: the page does not scroll
+PASS cipher 1280x720: the text box, send, the three readings and the frame controls are all on screen
+PASS cipher 1280x720: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS cipher 1280x720: the keys are on screen
+PASS cipher 1280x720: exactly one open text box
+PASS cipher 1280x720: the box is wide and its text is 16px or more
+PASS cipher 1280x720: nothing pokes out of the window
+PASS cipher 1280x720: the window, keys and readings do not sit on each other
+PASS cipher 1280x720: no words under 12px
+NOTE cipher 1280x720 Ember: her picture 728x409 px, her face 167x287 px (40% of the height); draws 51, canvas 1280x720, 16-bit true, tier desk
+PASS cipher 1280x720: words are 4.5:1 or better against what is behind them
+PASS cipher 1280x720: no page errors
 PASS cipher 390x844: the stage draws
 PASS cipher 390x844: no shader or draw errors
 PASS cipher 390x844: the page does not scroll
@@ -96,10 +918,10 @@ PASS cipher 390x844: the window, keys and readings do not sit on each other
 PASS cipher 390x844: no words under 12px
 PASS cipher 390x844: every target is at least 40px
 NOTE cipher 390x844 Ember: her picture 707x398 px, her face 163x278 px (33% of the height); draws 37, canvas 780x1688, 16-bit true, tier phone
-FAIL cipher 390x844: words are 4.5:1 or better against what is behind them :: .e2-pin "Past chats" 1.11 | .e2-pin "Bigger window" 1.11 | .e2-pin "Deep search" 1.13 | .e2-pin.pick select "Opus 5.6" 1.13 | .e2-pin.pick select "High" 1.13
+PASS cipher 390x844: words are 4.5:1 or better against what is behind them
 PASS cipher 390x844: no page errors
 PASS cipher 390x844: each state of hers looks different from every other
-NOTE cipher 390x844 state differences (mean of 255): idle/listening 28.3, idle/thinking 21.4, idle/speaking 25.8, idle/error 29.9, listening/thinking 32.0, listening/speaking 27.8, listening/error 19.8, thinking/speaking 19.6, thinking/error 29.5, speaking/error 19.3
+NOTE cipher 390x844 state differences (mean of 255): idle/listening 28.4, idle/thinking 20.3, idle/speaking 25.1, idle/error 30.5, listening/thinking 32.0, listening/speaking 27.2, listening/error 19.9, thinking/speaking 19.9, thinking/error 30.4, speaking/error 20.9
 PASS cipher 390x844: the answer is readable where it lands
 PASS cipher 390x844: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
 PASS cipher 390x844: nothing of the page shows through the big window
@@ -128,21 +950,133 @@ PASS cipher 390x844: nothing of the page shows through the More drawer
 PASS cipher 390x844: with More open, Ember's face and the three readings are still in view
 PASS cipher 390x844: words in the More drawer are readable
 PASS cipher 390x844: Escape closes More
-FAIL cipher at 390x844 ran to the end :: page.evaluate: Target page, context or browser has been closed
-FAIL cipher: using it ran to the end :: browser.newContext: Protocol error (Target.createBrowserContext): Failed to create browser context.
-FAIL cipher: pacing ran to the end :: browser.newContext: Target page, context or browser has been closed
-FAIL cipher: picker picture ran to the end :: browser.newContext: Target page, context or browser has been closed
-FAIL cipher: empty, full and still ran to the end :: browser.newContext: Target page, context or browser has been closed
-FAIL places ran to the end :: browser.newContext: Target page, context or browser has been closed
+PASS cipher 390x844: the picker shows a real picture of each place that exists, and the original Ember
+PASS cipher 390x844: places that are not built stay out of the picker
+PASS cipher 430x932: the stage draws
+PASS cipher 430x932: no shader or draw errors
+PASS cipher 430x932: the page does not scroll
+PASS cipher 430x932: the text box, send, the three readings and the frame controls are all on screen
+PASS cipher 430x932: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS cipher 430x932: the keys are on screen
+PASS cipher 430x932: exactly one open text box
+PASS cipher 430x932: the box is wide and its text is 16px or more
+PASS cipher 430x932: nothing pokes out of the window
+PASS cipher 430x932: the window, keys and readings do not sit on each other
+PASS cipher 430x932: no words under 12px
+PASS cipher 430x932: every target is at least 40px
+NOTE cipher 430x932 Ember: her picture 780x439 px, her face 179x307 px (33% of the height); draws 37, canvas 860x1864, 16-bit true, tier phone
+PASS cipher 430x932: words are 4.5:1 or better against what is behind them
+PASS cipher 430x932: no page errors
+PASS cipher 844x390: the stage draws
+PASS cipher 844x390: no shader or draw errors
+PASS cipher 844x390: the page does not scroll
+PASS cipher 844x390: the text box, send, the three readings and the frame controls are all on screen
+PASS cipher 844x390: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS cipher 844x390: the keys are on screen
+PASS cipher 844x390: exactly one open text box
+PASS cipher 844x390: the box is wide and its text is 16px or more
+PASS cipher 844x390: nothing pokes out of the window
+PASS cipher 844x390: the window, keys and readings do not sit on each other
+PASS cipher 844x390: no words under 12px
+PASS cipher 844x390: every target is at least 40px
+NOTE cipher 844x390 Ember: her picture 816x459 px, her face 188x321 px (82% of the height); draws 36, canvas 1688x780, 16-bit true, tier phone
+PASS cipher 844x390: words are 4.5:1 or better against what is behind them
+PASS cipher 844x390: no page errors
+PASS cipher: the next thing and the time to it are read out
+PASS cipher: needs you counts people, not machines
+PASS cipher: the one small step is read out
+PASS cipher: "/" puts the cursor in the box
+PASS cipher: just typing lands in the box
+PASS cipher: Shift+Enter breaks the line and the box grows
+PASS cipher: Enter sends, and she is thinking while the answer is on its way
+PASS cipher: the plate under her says so
+PASS cipher: her answer appears in the same window, above the box
+PASS cipher: an answer has its lead line, bullets, heading and table
+PASS cipher: answer text is 16px or more
+PASS cipher: the reading size changes from the frame
+PASS cipher: a command is answered without the model
+PASS cipher: model, effort, deep search and past chats sit on the window's frame
+PASS cipher: deep search is a switch on the frame
+PASS cipher: the picked model is the one asked
+PASS cipher: a past chat opens again in the window
+PASS cipher: when an answer fails she shows it and the page says why
+PASS cipher: people come first in Needs you
+PASS cipher: a machine never gets "Draft a reply"
+PASS cipher: a reply is drafted in place and nothing is sent
+PASS cipher: clear your head lives in the to-do drawer and previews how it will sort
+PASS cipher: sorting empties it and says what it did
+PASS cipher: a to-do can be ticked and undone
+PASS cipher: a small step counts toward the goal
+PASS cipher: your mix has a real fader for each part of the work
+PASS cipher: Reply helper opens on the page
+PASS cipher: Class kit opens on the page
+PASS cipher: Ice check opens on the page
+PASS cipher: Notes opens on the page
+PASS cipher: Focus timer opens on the page
+PASS cipher: the focus timer shows on the page
+PASS cipher: Caption Studio and the links are in the kit
+PASS cipher: a typed plan lands on its day in the week
+PASS cipher: a plan opens to edit
+PASS cipher: Escape closes the sheet first, the drawer stays
+PASS cipher: weather and ice are there
+PASS cipher: settings open on the page
+PASS cipher: the voice panel exists once, with the one player
+PASS cipher: a tap on Ember does not move the page
+PASS cipher: tapping Ember starts a conversation
+PASS cipher: in a voice turn the window's own parts stay inside it
+PASS cipher: the voice controls stay inside the window
+PASS cipher: the console is still whole
+PASS cipher: and leads back to the one page
+PASS cipher: the board survives a reload
+PASS cipher: no page errors while using it
+PASS cipher: in a voice turn the stage draws at most 30 frames a second
+PASS cipher: in a voice turn the page's own work for one frame stays under 50 ms
+PASS cipher: in a voice turn no main-thread task runs over 50 ms
+NOTE cipher pacing on the software renderer: at rest 1.7 frames a second, 1.33 ms of page work a frame (peak 2.6), long tasks none; in a voice turn 0.7 frames a second, 1.5 ms a frame (peak 3.6), long tasks none
+PASS cipher 1440x900: with nothing loaded the page says so and shows no zeros
+PASS cipher 1440x900: nothing from a sample feed is shown
+PASS cipher 1440x900: the empty page still has everything on screen
+PASS cipher 1440x900: no errors with every service down
+PASS cipher 1440x900: without WebGL the page is a still scene that works
+PASS cipher 1440x900: and its words are readable
+PASS cipher 1440x900: without WebGL the drawers still open
+PASS cipher 1440x900: and nothing shows through them
+PASS cipher 1440x900: with reduced motion the scene still draws
+PASS cipher 390x844: with nothing loaded the page says so and shows no zeros
+PASS cipher 390x844: nothing from a sample feed is shown
+PASS cipher 390x844: the empty page still has everything on screen
+PASS cipher 390x844: no errors with every service down
+PASS cipher 390x844: without WebGL the page is a still scene that works
+PASS cipher 390x844: and its words are readable
+PASS cipher 390x844: without WebGL the drawers still open
+PASS cipher 390x844: and nothing shows through them
+PASS cipher 390x844: with reduced motion the scene still draws
+PASS a saved old look falls back to the flagship
+PASS a place can be changed by asking, and the new one draws
+PASS the place survives a reload
+PASS no errors changing places
+PASS index.html grew by 150 KB at most (it was 1,009,150 bytes)
+NOTE index.html bytes: 1045157
+PASS throne: a computer loads at most 3.5 MB for this place
+PASS throne: a phone loads at most 1.8 MB for this place
+NOTE throne bytes: {"code":110937,"firstPaint":104060,"computer":1161568,"phone":378010}
+PASS icehouse: a computer loads at most 3.5 MB for this place
+PASS icehouse: a phone loads at most 1.8 MB for this place
+NOTE icehouse bytes: {"code":118198,"firstPaint":142846,"computer":990884,"phone":337546}
+PASS cipher: a computer loads at most 3.5 MB for this place
+PASS cipher: a phone loads at most 1.8 MB for this place
+NOTE cipher bytes: {"code":127925,"firstPaint":209178,"computer":872810,"phone":309232}
 
-117 of 126 passed.
+1006 of 1017 passed.
 Failed:
-- cipher 987x963: words are 4.5:1 or better against what is behind them
-- cipher 987x963: with the big window open the three readings and a way to talk are still there
-- cipher 390x844: words are 4.5:1 or better against what is behind them
-- cipher at 390x844 ran to the end
-- cipher: using it ran to the end
-- cipher: pacing ran to the end
-- cipher: picker picture ran to the end
-- cipher: empty, full and still ran to the end
-- places ran to the end
+- cipher 1440x900: nothing of the page shows through the The day drawer
+- cipher 1440x900: nothing of the page shows through the Needs you drawer
+- cipher 1440x900: nothing of the page shows through the To-do drawer
+- cipher 1440x900: nothing of the page shows through the Goals drawer
+- cipher 1440x900: nothing of the page shows through the Week drawer
+- cipher 1440x900: nothing of the page shows through the Your mix drawer
+- cipher 1440x900: nothing of the page shows through the Counts drawer
+- cipher 1440x900: nothing of the page shows through the Outside drawer
+- cipher 1440x900: nothing of the page shows through the Kit drawer
+- cipher 1440x900: nothing of the page shows through the More drawer
+- cipher 1728x990: words are 4.5:1 or better against what is behind them
