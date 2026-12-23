@@ -420,7 +420,7 @@ export default {
     const side = Math.max(HERO * 1.12 * s, bay * 1.02), kw = side / (HERO * 1.12 * s), cxw = r0[0] + CHIN[0] * s, wx = cxw - side / 2, wy = Math.min(0, r0[1] - 60 * s);
     const onWall = (x, y) => [cxw + (x - CHIN[0]) * s * kw + shW[0], wy + (r0[1] + y * s - wy) * kw + shW[1]];
     st.wall = [wy, kw];
-    f.plate({ tex: "wall", size: [1, 1], rect: [wx, wy, side, side], focus: [0.5, 0.45], depth: 0.3, zoom: 1.05, gain: 0.92 * room, tint: [1, 0.99, 0.97], light: 0.32, clear: true,
+    f.plate({ tex: "wall", size: [1, 1], rect: [wx, wy, side, side], focus: [0.5, 0.45], depth: 0.3, zoom: 1.05, gain: 0.80 * room, tint: [0.84, 0.97, 1.14], light: 0.34, clear: true,
       fog: { amount: 0.07 + 0.05 * heat + 0.3 * st.steam, scale: 1.2, drift: 0.02 + 0.03 * st.steam, lift: 0.9, color: [0.16 + 0.1 * st.steam, 0.12 + 0.1 * st.steam, 0.09 + 0.1 * st.steam] },
       haze: { x: door[0], y: door[1] - 150 * s, r: 330 * s, k: 0.003 * (0.4 + heat) } }).layer = "plate";
 
@@ -480,9 +480,9 @@ export default {
     const cons = f.part("console"), floor = cons ? cons.y : V.h;
     for (const left of [true, false]) {
       const M = wallPlane(V, f.glass, left ? 0 : V.w, left ? deg : -deg), X = (x) => (left ? x : V.w - x), ww = left ? st.wheelL : st.wheelR;
-      const base = { uView: [V.w, V.h], uTint: [0.93, 0.91, 0.88, room], uPx: WING, ...lit };
+      const base = { uView: [V.w, V.h], uTint: [0.76, 0.84, 0.98, room], uPx: WING, ...lit };
       const piece = (px, pw, a0, a1, spin) => f.push({ prog: "wing", layer: "plate", target: "scene", mesh: "quad", blend: "none", tex: { uTex: "wing" },
-        u: { ...base, uM: mul(M, move(left ? px : V.w - px - pw, y0)), uSize: [pw, hgt], uSpin: spin, uOpt: left ? [0.3, 0.36, px / wingW, pw / wingW] : [0.3, 0.36, (px + pw) / wingW, -pw / wingW],
+        u: { ...base, uM: mul(M, move(left ? px : V.w - px - pw, y0)), uSize: [pw, hgt], uSpin: spin, uOpt: left ? [0.3, 0.5, px / wingW, pw / wingW] : [0.3, 0.5, (px + pw) / wingW, -pw / wingW],
           uUVR: left ? [a0 / WING[0], 0, (a1 - a0) / WING[0], hgt / ws / WING[1]] : [a1 / WING[0], 0, (a0 - a1) / WING[0], hgt / ws / WING[1]] } });
       piece(x0 + from * ws, xCut - (x0 + from * ws), from, cut, [WG_WHEELS[0], WG_ROW, 76, ww[0], WG_WHEELS[1], WG_ROW - 2, 76, ww[1]]);
       piece(xCut, pipeW, WG_PIPE, WING[0], new Array(8).fill(0));
