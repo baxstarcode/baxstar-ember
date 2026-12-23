@@ -411,7 +411,7 @@ sets how bright it is (`data-stage-lamp`, 0 to 1).
    browser check measured (`layout-<place>-<size>.json` beside its pictures), so the furniture is exactly where
    the page puts it. `node scripts/stage/check-shaders.mjs <id>` compiles every program. (render.py needs
    moderngl and a Mesa EGL; check-shaders needs glslangValidator.)
-5. **Tokens and layout**: add a block to `src/ember2/92-css-stage.jsx`: the `--e-*` colours and fonts, the still's
+5. **Tokens and layout**: make `src/ember2/93-place-<id>.jsx` with one line, ``E2_CSS_PLACES.push(`...`);``, holding: the `--e-*` colours and fonts, the still's
    address, `--hero-aspect`, the `--stage-*-frame` widths, then whatever the shapes need. Her button
    (`.e2-orb.e2-ember`) must cover the same box as `heroRect()`: the flagship does it with `--hero-fit`, the ice
    house with `--hero-k`, `--hero-up` and `--hero-cx`; both use container units of `.e2-ember-box`. Decide where

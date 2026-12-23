@@ -2,7 +2,7 @@
 // node --test .devtest/ember2-logic.test.mjs   (no browser and no install needed)
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { dir, load } from "./ember2-load.mjs";
 const T = "2026-12-22"; // a Tuesday
 
@@ -251,7 +251,7 @@ test("Google Calendar link and phone numbers", () => {
 });
 
 test("every place keeps its words readable", () => {
-  const css = readFileSync(new URL("92-css-stage.jsx", dir), "utf8");
+  const css = readdirSync(dir).filter((f) => /^9[23]-/.test(f)).sort().map((f) => readFileSync(new URL(f, dir), "utf8")).join("\n");
   const lum = (h) => { const n = h.length === 4 ? [...h.slice(1)].map((c) => c + c) : h.slice(1).match(/../g); const [r, g, b] = n.map((x) => parseInt(x, 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
   const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
   const first = (v) => /#[0-9a-f]{3,6}/i.exec(v || "")?.[0];
@@ -318,7 +318,7 @@ test("the engine and the page agree on the shape of a window", async () => {
 });
 
 test("every built place says where her face is, and her button covers the same box as her picture", async () => {
-  const css = readFileSync(new URL("92-css-stage.jsx", dir), "utf8");
+  const css = readdirSync(dir).filter((f) => /^9[23]-/.test(f)).sort().map((f) => readFileSync(new URL(f, dir), "utf8")).join("\n");
   for (const id of builtPlaces()) {
     const scene = (await import(new URL(`places/${id}/scene.mjs`, stageDir).href)).default;
     assert.equal(scene.id, id); assert.equal(typeof scene.heroRect, "function", `${id} has heroRect`);

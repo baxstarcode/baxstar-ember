@@ -284,4 +284,6 @@ html[data-e2="icehouse"] { --e-body:"Zilla Slab",Georgia,"Times New Roman",serif
 .e2-stage[data-place="icehouse"][data-shape="tall"] { --hero-k:1.6667; --hero-up:.17; --hero-cx:.5; }
 `;
 
-const E2_CSS = E2_CSS_BASE + E2_CSS_STAGE;
+// Every later place keeps its own stylesheet in its own file, 93-place-<id>.jsx, which adds itself here.
+// They all come after the shared rules above. 99-css.jsx joins everything into E2_CSS.
+const E2_CSS_PLACES = [];

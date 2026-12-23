@@ -29,6 +29,8 @@ jobs:
         if: always()
         run: |
           set -o pipefail
+          # a branch that builds one or two places checks only those: put their ids in this file
+          [ -f .devtest/only-places.txt ] && export EMBER_PLACES="$(tr -d ' \n' < .devtest/only-places.txt)"
           EMBER_SHOTS=shots node .devtest/ember2-check.mjs 2>&1 | tee ember2-check.log
         shell: bash
       - name: Keep them on the ember3-shots branch, one folder per branch
