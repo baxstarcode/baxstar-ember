@@ -2,271 +2,271 @@ TAP version 13
 # Subtest: classic/index.html is Ember 1.0 plus a base tag and a tab back
 ok 1 - classic/index.html is Ember 1.0 plus a base tag and a tab back
   ---
-  duration_ms: 11.659755
+  duration_ms: 11.10898
   type: 'test'
   ...
 # Subtest: it is deployed
 ok 2 - it is deployed
   ---
-  duration_ms: 0.33974
+  duration_ms: 0.274405
   type: 'test'
   ...
 # Subtest: plain-English times
 ok 3 - plain-English times
   ---
-  duration_ms: 242.34453
+  duration_ms: 26.598579
   type: 'test'
   ...
 # Subtest: times and dates people really type
 ok 4 - times and dates people really type
   ---
-  duration_ms: 8.778051
+  duration_ms: 6.893236
   type: 'test'
   ...
 # Subtest: a brain dump is sorted into areas, plans and to-dos
 ok 5 - a brain dump is sorted into areas, plans and to-dos
   ---
-  duration_ms: 1.238177
+  duration_ms: 0.979765
   type: 'test'
   ...
 # Subtest: sun, ice and weekly levels
 ok 6 - sun, ice and weekly levels
   ---
-  duration_ms: 1.984938
+  duration_ms: 1.528394
   type: 'test'
   ...
 # Subtest: two devices merge without losing a line
 ok 7 - two devices merge without losing a line
   ---
-  duration_ms: 1.028043
+  duration_ms: 0.815303
   type: 'test'
   ...
 # Subtest: a damaged saved board still opens
 ok 8 - a damaged saved board still opens
   ---
-  duration_ms: 2.118378
+  duration_ms: 1.027806
   type: 'test'
   ...
 # Subtest: a heavy year of use fits the sync limit
 ok 9 - a heavy year of use fits the sync limit
   ---
-  duration_ms: 5.504689
+  duration_ms: 4.05458
   type: 'test'
   ...
 # Subtest: instant commands do what they say
 ok 10 - instant commands do what they say
   ---
-  duration_ms: 34.655318
+  duration_ms: 27.947648
   type: 'test'
   ...
 # Subtest: he can change her look without knowing a name
 ok 11 - he can change her look without knowing a name
   ---
-  duration_ms: 11.955008
+  duration_ms: 9.238105
   type: 'test'
   ...
 # Subtest: the wall: boards, sides and plain words
 ok 12 - the wall: boards, sides and plain words
   ---
-  duration_ms: 3.445089
+  duration_ms: 2.65838
   type: 'test'
   ...
 # Subtest: he can change her voice by its name, spoken or typed
 ok 13 - he can change her voice by its name, spoken or typed
   ---
-  duration_ms: 2.014863
+  duration_ms: 1.609043
   type: 'test'
   ...
 # Subtest: the model can move the app only on his own words
 ok 14 - the model can move the app only on his own words
   ---
-  duration_ms: 1.476656
+  duration_ms: 1.169755
   type: 'test'
   ...
 # Subtest: anything else goes to the model
 ok 15 - anything else goes to the model
   ---
-  duration_ms: 2.519681
+  duration_ms: 1.978338
   type: 'test'
   ...
 # Subtest: questions that look like commands go to the model
 ok 16 - questions that look like commands go to the model
   ---
-  duration_ms: 8.068486
+  duration_ms: 6.850303
   type: 'test'
   ...
 # Subtest: ice is never called safe on a guess
 ok 17 - ice is never called safe on a guess
   ---
-  duration_ms: 1.815313
+  duration_ms: 0.906737
   type: 'test'
   ...
 # Subtest: timers hear hours and bare numbers
 ok 18 - timers hear hours and bare numbers
   ---
-  duration_ms: 0.503636
+  duration_ms: 0.409805
   type: 'test'
   ...
 # Subtest: a dry run answers yes or no and changes nothing
 ok 19 - a dry run answers yes or no and changes nothing
   ---
-  duration_ms: 0.851567
+  duration_ms: 0.715956
   type: 'test'
   ...
 # Subtest: the model can only add harmless things, and only from the end of a reply
 ok 20 - the model can only add harmless things, and only from the end of a reply
   ---
-  duration_ms: 2.464417
+  duration_ms: 1.896397
   type: 'test'
   ...
 # Subtest: undo covers a whole dump, a tick and a deletion
 ok 21 - undo covers a whole dump, a tick and a deletion
   ---
-  duration_ms: 1.544107
+  duration_ms: 1.188513
   type: 'test'
   ...
 # Subtest: undo takes back one change and leaves the other device's work alone
 ok 22 - undo takes back one change and leaves the other device's work alone
   ---
-  duration_ms: 1.816636
+  duration_ms: 1.446052
   type: 'test'
   ...
 # Subtest: goal steps from both devices are kept, and an undone one stays gone
 ok 23 - goal steps from both devices are kept, and an undone one stays gone
   ---
-  duration_ms: 0.902254
+  duration_ms: 0.6716
   type: 'test'
   ...
 # Subtest: a full or blocked browser store is said out loud and loses nothing
 ok 24 - a full or blocked browser store is said out loud and loses nothing
   ---
-  duration_ms: 1.780011
+  duration_ms: 1.481976
   type: 'test'
   ...
 # Subtest: nothing on the list drops out of sight when two devices fill the top 3
 ok 25 - nothing on the list drops out of sight when two devices fill the top 3
   ---
-  duration_ms: 1.256395
+  duration_ms: 1.133321
   type: 'test'
   ...
 # Subtest: a saved copy brings back what was removed, and keeps newer edits
 ok 26 - a saved copy brings back what was removed, and keeps newer edits
   ---
-  duration_ms: 1.115474
+  duration_ms: 1.641341
   type: 'test'
   ...
 # Subtest: sync sends a change made while it was busy, and says why it stops
 ok 27 - sync sends a change made while it was busy, and says why it stops
   ---
-  duration_ms: 15.529491
+  duration_ms: 17.413568
   type: 'test'
   ...
 # Subtest: Google Calendar link and phone numbers
 ok 28 - Google Calendar link and phone numbers
   ---
-  duration_ms: 0.885088
+  duration_ms: 1.0509
   type: 'test'
   ...
 # Subtest: every place keeps its words readable
 ok 29 - every place keeps its words readable
   ---
-  duration_ms: 5.280654
+  duration_ms: 4.894008
   type: 'test'
   ...
 # Subtest: needs you puts people first and never offers a reply to a machine
 ok 30 - needs you puts people first and never offers a reply to a machine
   ---
-  duration_ms: 3.539761
+  duration_ms: 3.367336
   type: 'test'
   ...
 # Subtest: a voice turn never draws more than 30 frames a second, whatever the screen
 ok 31 - a voice turn never draws more than 30 frames a second, whatever the screen
   ---
-  duration_ms: 18.568066
+  duration_ms: 12.70021
   type: 'test'
   ...
 # Subtest: the engine and the page agree on the shape of a window
 ok 32 - the engine and the page agree on the shape of a window
   ---
-  duration_ms: 0.65293
+  duration_ms: 0.606465
   type: 'test'
   ...
 # Subtest: every built place says where her face is, and her button covers the same box as her picture
 ok 33 - every built place says where her face is, and her button covers the same box as her picture
   ---
-  duration_ms: 30.955697
+  duration_ms: 23.849695
   type: 'test'
   ...
 # Subtest: a shorter window on a computer is not a keyboard
 ok 34 - a shorter window on a computer is not a keyboard
   ---
-  duration_ms: 2.117858
+  duration_ms: 1.66822
   type: 'test'
   ...
 # Subtest: on a phone the keyboard is seen while typing, until it is all the way down
 ok 35 - on a phone the keyboard is seen while typing, until it is all the way down
   ---
-  duration_ms: 2.188413
+  duration_ms: 1.510448
   type: 'test'
   ...
 # Subtest: pinching in does not change the page
 ok 36 - pinching in does not change the page
   ---
-  duration_ms: 0.308533
+  duration_ms: 0.241566
   type: 'test'
   ...
 # Subtest: the first open after an update works without a signal
 ok 37 - the first open after an update works without a signal
   ---
-  duration_ms: 1.54655
+  duration_ms: 1.127583
   type: 'test'
   ...
 # Subtest: an old open tab does not push the new build out of the offline copy, and copies do not pile up
 ok 38 - an old open tab does not push the new build out of the offline copy, and copies do not pile up
   ---
-  duration_ms: 1.408904
+  duration_ms: 0.928665
   type: 'test'
   ...
 # Subtest: two looks picked quickly: the late one leaves the page to the new one
 ok 39 - two looks picked quickly: the late one leaves the page to the new one
   ---
-  duration_ms: 316.843419
+  duration_ms: 314.523472
   type: 'test'
   ...
 # Subtest: a late look that finished anyway is taken away without touching the new one
 ok 40 - a late look that finished anyway is taken away without touching the new one
   ---
-  duration_ms: 51.49885
+  duration_ms: 47.207854
   type: 'test'
   ...
 # Subtest: a look picked after a voice turn comes alive while the voice panel is still open
 ok 41 - a look picked after a voice turn comes alive while the voice panel is still open
   ---
-  duration_ms: 21.270565
+  duration_ms: 20.621213
   type: 'test'
   ...
 # Subtest: nothing is loaded into the graphics chip while she thinks or speaks
 ok 42 - nothing is loaded into the graphics chip while she thinks or speaks
   ---
-  duration_ms: 921.242225
+  duration_ms: 922.100867
   type: 'test'
   ...
 # Subtest: a graphics chip taken away and given back never shows an empty room
 ok 43 - a graphics chip taken away and given back never shows an empty room
   ---
-  duration_ms: 974.82469
+  duration_ms: 973.46829
   type: 'test'
   ...
 # Subtest: 30 frames a second, as in Low Power Mode, keeps the full picture; a machine that is truly slow gets a lighter one
 ok 44 - 30 frames a second, as in Low Power Mode, keeps the full picture; a machine that is truly slow gets a lighter one
   ---
-  duration_ms: 184.20665
+  duration_ms: 140.16453
   type: 'test'
   ...
 # Subtest: weak signal: a picture that fails to load is asked for again
 ok 45 - weak signal: a picture that fails to load is asked for again
   ---
-  duration_ms: 2825.685666
+  duration_ms: 2824.989038
   type: 'test'
   ...
 1..45
@@ -277,4 +277,4 @@ ok 45 - weak signal: a picture that fails to load is asked for again
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 5435.266828
+# duration_ms 5357.05508

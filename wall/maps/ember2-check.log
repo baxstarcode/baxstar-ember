@@ -1,6 +1,6 @@
 build: wrote index.html — self-contained, no CDN
   react + react-dom  139.2KB  (inlined, was fetched from unpkg)
-  compiled app       989.7KB  (was 994.0KB of JSX compiled in-browser)
+  compiled app       989.8KB  (was 994.0KB of JSX compiled in-browser)
   tailwind css       12.7KB
   total              1143.6KB
 PASS maps 1722x963: the wall hangs whole and touches nothing else

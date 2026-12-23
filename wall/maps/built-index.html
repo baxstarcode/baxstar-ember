@@ -3134,9 +3134,9 @@ html.e2-locked, html.e2-locked body { overflow:hidden; } html.e2-locked .e2-orb 
 .e2-frame.brass::before { background:linear-gradient(#c5a774,#c5a774) center/calc(100% - var(--fw) * .1) calc(100% - var(--fw) * .1) no-repeat border-box,#3a2214 border-box; border-image:url(assets/ember/stage/places/maps/wall-plaque.webp) 84 fill / var(--edge) stretch; }
 .e2-frame:not([data-fit="0"]) { min-height:0; } .e2-frame:is([data-fit="2"],[data-fit="3"],[data-fit="4"],[data-fit="5"]) { gap:0; padding-top:calc(var(--fw) * .098); padding-bottom:calc(var(--fw) * .098); } .e2-frame.photo { min-height:0; padding:calc(var(--fw) * .078); }
 .e2-frame > b { font:400 17px/1.12 var(--e-disp); letter-spacing:.02em; text-wrap:balance; } .e2-frame > strong { font:600 14px/1.2 var(--e-body); text-wrap:balance; } .e2-frame > small:not(.e2-sr) { font:italic 400 13px/1.2 var(--e-body); text-wrap:balance; }
-.e2-frame.brass > b { padding:0 6px; }
+.e2-frame.brass > b { padding:0 2px; }
 .e2-frame > img { display:block; max-width:86%; max-height:calc(var(--fw) * .23); margin-bottom:3px; object-fit:contain; } .e2-frame > img.ink { mix-blend-mode:multiply; } .e2-frame.photo > img { width:100%; max-width:none; max-height:none; margin:0; }
-.e2-frame-rows { display:grid; align-self:stretch; margin-top:4px; text-align:left; } .e2-frame-rows > span { display:flex; flex-wrap:wrap; justify-content:space-between; gap:0 8px; padding:3px 0 2px; border-top:1px solid rgba(40,24,4,.42); box-shadow:0 -1px 0 rgba(255,244,205,.35); } .e2-frame-rows b { font:600 14px/1.2 var(--e-body); } .e2-frame-rows i { font:400 13px/1.2 var(--e-body); }
+.e2-frame-rows { display:grid; align-self:stretch; margin-top:4px; text-align:left; } .e2-frame-rows > span { display:flex; flex-wrap:wrap; justify-content:space-between; gap:0 8px; padding:3px 0 2px; border-top:1px solid rgba(40,24,4,.42); box-shadow:0 -1px 0 rgba(255,244,205,.35); } .e2-frame-rows b { font:600 14px/1.2 var(--e-body); text-wrap:balance; } .e2-frame-rows i { font:400 13px/1.2 var(--e-body); }
 .e2-frame-light { position:absolute; inset:1px; pointer-events:none; border-radius:2px; background:linear-gradient(112deg,rgba(255,255,255,0) 36%,rgba(255,255,255,.13) 37%,rgba(255,255,255,.05) 52%,rgba(255,255,255,0) 53%); } .e2-frame.brass .e2-frame-light { background:none; }
 .e2-frame.big { --fw:300px; max-width:400px; margin:0 auto; gap:4px; } .e2-frame.big > b { font-size:25px; } .e2-frame.big > strong { font-size:18px; } .e2-frame.big > small:not(.e2-sr) { font-size:16px; } .e2-frame.big .e2-frame-rows b { font-size:16px; } .e2-frame.big .e2-frame-rows i { font-size:15px; }
 /* the wall's drawer: every piece large */
@@ -4098,8 +4098,8 @@ html[data-e2="maps"] { --e-body:"Spectral",Georgia,"Times New Roman",serif; --e-
 .e2-stage[data-place="maps"]:is([data-shape="tall"],[data-shape="low"]) .e2-read-top { font-size:13px; letter-spacing:.07em; }
 
 /* His boards, hung on the panels between each lamp and her ring. --u is one pixel of the room's picture on the screen (the sums of lay() in the scene). */
-.e2-stage[data-place="maps"][data-shape="wide"] { --u:calc(max(100cqw / 2720,100cqh / 1530) * 1.015); --wall-x:max(calc(50cqw - var(--u) * 1008 + 2px),calc(var(--m) + clamp(96px,14cqh,150px) + 8px)); --wall-r:max(calc(50cqw - var(--u) * 944),calc(var(--m) + clamp(96px,14cqh,150px) + 8px)); --wall-w:clamp(160px,calc(var(--u) * 250),220px); }
-.e2-walls { display:contents; } .e2-wallside { position:absolute; top:calc(var(--m) + var(--hang) + 12px); width:var(--wall-w); height:calc(100cqh - var(--hold) - var(--hang) - var(--m) * 2 - 40px); display:flex; flex-direction:column; gap:12px; pointer-events:none; } .e2-wallside.l { left:var(--wall-x); } .e2-wallside.r { right:var(--wall-r); }
+.e2-stage[data-place="maps"][data-shape="wide"] { --u:calc(max(100cqw / 2720,100cqh / 1530) * 1.015); --wall-x:max(calc(50cqw - var(--u) * 1008 + 2px),calc(var(--m) + clamp(96px,14cqh,150px) + 8px)); --wall-r:max(calc(50cqw - var(--u) * 953),calc(var(--m) + clamp(96px,14cqh,150px) + 8px)); --wall-w:clamp(160px,calc(var(--u) * 250),220px); }
+.e2-walls { display:contents; } .e2-wallside { position:absolute; top:calc(var(--m) + var(--hang) + 12px); width:var(--wall-w); height:calc(100cqh - var(--hold) - var(--hang) - var(--m) * 2 - 40px); display:flex; flex-direction:column; gap:10px; pointer-events:none; } .e2-wallside.l { left:var(--wall-x); } .e2-wallside.r { right:var(--wall-r); }
 .e2-hung { flex:none; display:block; padding:0; border:0; background:none; text-align:left; color:var(--e-ink); pointer-events:auto; cursor:pointer; } .e2-hung .e2-frame { --fw:var(--wall-w); }
 /* the lamp hangs between the first piece and the second: it lights one from below and the next from above */
 .e2-wallside { --cast:5px; } .e2-wallside.r { --lamp:100%; --cast:-5px; } .e2-hung { --lampy:92%; } .e2-hung ~ .e2-hung { --lampy:-6%; } .e2-hung ~ .e2-hung ~ .e2-hung { --lampy:-90%; }
@@ -4825,7 +4825,7 @@ READ ONLY \u2014 never modify files. BLUF answers. Name the doc(s) you pulled fr
       { time: "2:00 PM", title: "Pontoon turnover", detail: "SLIP 3" }
     ]
   };
-  const BUILD_STAMP = "2026-12-23 20:19Z".startsWith("__") ? "dev" : "2026-12-23 20:19Z";
+  const BUILD_STAMP = "2026-12-23 20:26Z".startsWith("__") ? "dev" : "2026-12-23 20:26Z";
   const API_ENDPOINT = typeof window !== "undefined" && window.EMBER_API_PROXY || "/api/messages";
   const STATUS_ENDPOINT = /\/messages$/.test(API_ENDPOINT) ? API_ENDPOINT.replace(/\/messages$/, "/connectors/status") : "/api/connectors/status";
   const OPS_FEEDS = [
