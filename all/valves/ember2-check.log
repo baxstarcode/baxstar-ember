@@ -4,7 +4,7 @@ build: wrote index.html — self-contained, no CDN
   tailwind css       12.7KB
   total              1104.1KB
 PASS valves 987x963: the stage draws
-NOTE valves 987x963 speed here: the stage was ready 1413 ms after the page was asked for, a frame took 44 and 41 ms, 3 s into the run
+NOTE valves 987x963 speed here: the stage was ready 1330 ms after the page was asked for, a frame took 41 and 48 ms, 3 s into the run
 PASS valves 987x963: no shader or draw errors
 PASS valves 987x963: the page does not scroll
 PASS valves 987x963: the text box, send, the three readings and the frame controls are all on screen
@@ -19,9 +19,9 @@ NOTE valves 987x963 Ember: her picture 376x502 px, her face 188x193 px (20% of t
 PASS valves 987x963: words are 4.5:1 or better against what is behind them
 PASS valves 987x963: no page errors
 PASS valves 987x963: each state of hers looks different from every other
-NOTE valves 987x963 state differences (mean of 255): idle/listening 24.9, idle/thinking 15.5, idle/speaking 22.2, idle/error 30.1, listening/thinking 28.8, listening/speaking 36.3, listening/error 15.6, thinking/speaking 17.2, thinking/error 34.0, speaking/error 41.9
+NOTE valves 987x963 state differences (mean of 255): idle/listening 24.6, idle/thinking 13.7, idle/speaking 22.4, idle/error 30.2, listening/thinking 28.8, listening/speaking 36.5, listening/error 15.7, thinking/speaking 19.2, thinking/error 34.4, speaking/error 41.7
 PASS valves 987x963: the view turns when the pointer crosses the screen
-NOTE valves 987x963 pointer left against right, mean difference over her box (of 255): 21.9
+NOTE valves 987x963 pointer left against right, mean difference over her box (of 255): 21.8
 PASS valves 987x963: a typed answer lands with its first line in view
 PASS valves 987x963: the answer is readable where it lands
 PASS valves 987x963: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
@@ -86,7 +86,7 @@ PASS valves 987x963: Escape closes More
 PASS valves 987x963: the picker shows a real picture of each place that exists, and the original Ember
 PASS valves 987x963: places that are not built stay out of the picker
 PASS valves 1440x900: the stage draws
-NOTE valves 1440x900 speed here: the stage was ready 1186 ms after the page was asked for, a frame took 23 and 49 ms, 76 s into the run
+NOTE valves 1440x900 speed here: the stage was ready 1027 ms after the page was asked for, a frame took 16 and 50 ms, 60 s into the run
 PASS valves 1440x900: no shader or draw errors
 PASS valves 1440x900: the page does not scroll
 PASS valves 1440x900: the text box, send, the three readings and the frame controls are all on screen
@@ -168,7 +168,7 @@ PASS valves 1440x900: Escape closes More
 PASS valves 1440x900: the picker shows a real picture of each place that exists, and the original Ember
 PASS valves 1440x900: places that are not built stay out of the picker
 PASS valves 1728x990: the stage draws
-NOTE valves 1728x990 speed here: the stage was ready 1188 ms after the page was asked for, a frame took 44 and 50 ms, 166 s into the run
+NOTE valves 1728x990 speed here: the stage was ready 850 ms after the page was asked for, a frame took 44 and 46 ms, 127 s into the run
 PASS valves 1728x990: no shader or draw errors
 PASS valves 1728x990: the page does not scroll
 PASS valves 1728x990: the text box, send, the three readings and the frame controls are all on screen
@@ -183,7 +183,7 @@ NOTE valves 1728x990 Ember: her picture 615x820 px, her face 307x316 px (32% of 
 PASS valves 1728x990: words are 4.5:1 or better against what is behind them
 PASS valves 1728x990: no page errors
 PASS valves 1920x1080: the stage draws
-NOTE valves 1920x1080 speed here: the stage was ready 1906 ms after the page was asked for, a frame took 44 and 44 ms, 181 s into the run
+NOTE valves 1920x1080 speed here: the stage was ready 1143 ms after the page was asked for, a frame took 17 and 48 ms, 137 s into the run
 PASS valves 1920x1080: no shader or draw errors
 PASS valves 1920x1080: the page does not scroll
 PASS valves 1920x1080: the text box, send, the three readings and the frame controls are all on screen
@@ -198,7 +198,7 @@ NOTE valves 1920x1080 Ember: her picture 689x918 px, her face 344x354 px (33% of
 PASS valves 1920x1080: words are 4.5:1 or better against what is behind them
 PASS valves 1920x1080: no page errors
 PASS valves 1280x720: the stage draws
-NOTE valves 1280x720 speed here: the stage was ready 597 ms after the page was asked for, a frame took 41 and 45 ms, 197 s into the run
+NOTE valves 1280x720 speed here: the stage was ready 549 ms after the page was asked for, a frame took 32 and 46 ms, 149 s into the run
 PASS valves 1280x720: no shader or draw errors
 PASS valves 1280x720: the page does not scroll
 PASS valves 1280x720: the text box, send, the three readings and the frame controls are all on screen
@@ -213,7 +213,7 @@ NOTE valves 1280x720 Ember: her picture 443x590 px, her face 221x227 px (32% of 
 PASS valves 1280x720: words are 4.5:1 or better against what is behind them
 PASS valves 1280x720: no page errors
 PASS valves 390x844: the stage draws
-NOTE valves 390x844 speed here: the stage was ready 526 ms after the page was asked for, a frame took 50 and 31 ms, 210 s into the run
+NOTE valves 390x844 speed here: the stage was ready 382 ms after the page was asked for, a frame took 47 and 49 ms, 157 s into the run
 PASS valves 390x844: no shader or draw errors
 PASS valves 390x844: the page does not scroll
 PASS valves 390x844: the text box, send, the three readings and the frame controls are all on screen
@@ -262,7 +262,7 @@ PASS valves 390x844: Escape closes More
 PASS valves 390x844: the picker shows a real picture of each place that exists, and the original Ember
 PASS valves 390x844: places that are not built stay out of the picker
 PASS valves 430x932: the stage draws
-NOTE valves 430x932 speed here: the stage was ready 523 ms after the page was asked for, a frame took 15 and 51 ms, 272 s into the run
+NOTE valves 430x932 speed here: the stage was ready 418 ms after the page was asked for, a frame took 24 and 49 ms, 202 s into the run
 PASS valves 430x932: no shader or draw errors
 PASS valves 430x932: the page does not scroll
 PASS valves 430x932: the text box, send, the three readings and the frame controls are all on screen
@@ -278,7 +278,7 @@ NOTE valves 430x932 Ember: her picture 337x450 px, her face 169x173 px (19% of t
 PASS valves 430x932: words are 4.5:1 or better against what is behind them
 PASS valves 430x932: no page errors
 PASS valves 844x390: the stage draws
-NOTE valves 844x390 speed here: the stage was ready 472 ms after the page was asked for, a frame took 19 and 46 ms, 291 s into the run
+NOTE valves 844x390 speed here: the stage was ready 362 ms after the page was asked for, a frame took 47 and 44 ms, 211 s into the run
 PASS valves 844x390: no shader or draw errors
 PASS valves 844x390: the page does not scroll
 PASS valves 844x390: the text box, send, the three readings and the frame controls are all on screen
@@ -343,12 +343,13 @@ PASS valves: no page errors while using it
 PASS valves: in a voice turn the stage draws at most 30 frames a second
 PASS valves: in a voice turn the page's own work for one frame stays under 50 ms
 PASS valves: in a voice turn no main-thread task runs over 50 ms
-NOTE valves pacing on the software renderer: at rest 1.3 frames a second, 3.16 ms of page work a frame (peak 3.1), long tasks none; in a voice turn 0.5 frames a second, 2.8 ms a frame (peak 1.4), long tasks none
+NOTE valves pacing on the software renderer: at rest 1.7 frames a second, 2.03 ms of page work a frame (peak 1.5), long tasks none; in a voice turn 0.5 frames a second, 2.01 ms a frame (peak 1.6), long tasks none
 PASS valves 1440x900: with nothing loaded the page says so and shows no zeros
 PASS valves 1440x900: nothing from a sample feed is shown
 PASS valves 1440x900: the empty page still has everything on screen
 PASS valves 1440x900: no errors with every service down
 PASS valves 1440x900: without WebGL the page is a still scene that works
+PASS valves 1440x900: and the still of her is where she will be
 PASS valves 1440x900: and its words are readable
 PASS valves 1440x900: without WebGL the drawers still open
 PASS valves 1440x900: and nothing shows through them
@@ -358,6 +359,7 @@ PASS valves 390x844: nothing from a sample feed is shown
 PASS valves 390x844: the empty page still has everything on screen
 PASS valves 390x844: no errors with every service down
 PASS valves 390x844: without WebGL the page is a still scene that works
+PASS valves 390x844: and the still of her is where she will be
 PASS valves 390x844: and its words are readable
 PASS valves 390x844: without WebGL the drawers still open
 PASS valves 390x844: and nothing shows through them
@@ -367,7 +369,7 @@ PASS a place can be changed by asking, and the new one draws
 PASS the place survives a reload
 PASS no errors changing places
 PASS index.html grew by 150 KB at most (it was 1,009,150 bytes)
-NOTE index.html bytes: 1130616
+NOTE index.html bytes: 1130626
 PASS engine: a computer loads at most 3.5 MB for this place
 PASS engine: a phone loads at most 1.8 MB for this place
 NOTE engine bytes: {"code":144886,"firstPaint":134004,"computer":928382,"phone":333380}
@@ -399,4 +401,4 @@ PASS footlights: a computer loads at most 3.5 MB for this place
 PASS footlights: a phone loads at most 1.8 MB for this place
 NOTE footlights bytes: {"code":140140,"firstPaint":141382,"computer":1142190,"phone":359590}
 
-362 of 362 passed.
+364 of 364 passed.
