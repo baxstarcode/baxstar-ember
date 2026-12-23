@@ -24,6 +24,8 @@ html[data-e2="train"] { --e-body:"Barlow","Inter",system-ui,sans-serif; --e-disp
 .e2-stage[data-place="train"] .e2-odo { font-weight:500; font-variant-numeric:lining-nums tabular-nums; font-feature-settings:"lnum" 1,"tnum" 1; } .e2-stage[data-place="train"] .e2-odo span { text-shadow:0 0 12px rgba(255,180,100,.38); }
 .e2-stage[data-place="train"] .e2-read.r-now strong { color:var(--e-ink); }
 .e2-stage[data-place="train"] :is(.e2-dial,.e2-post) { display:none; }
+/* the engine's picture stands in at once when it is ready: while it faded in, the page's own plates were already gone and the words stood on the bare still */
+.e2-stage[data-place="train"] .e2-canvas { transition:none; }
 .e2-stage[data-place="train"] .e2-key { font-family:var(--e-body); letter-spacing:.02em; }
 .e2-stage[data-place="train"] .e2-pin { font-family:var(--e-body); } .e2-stage[data-place="train"] .e2-pin.sq { font-family:var(--e-disp); }
 .e2-stage[data-place="train"] .e2-thread .e2-chip { background:linear-gradient(180deg,#2b231a,#16110c); border:1px solid #675840; box-shadow:inset 0 1px 0 rgba(255,228,176,.14),0 2px 5px rgba(0,0,0,.6); }

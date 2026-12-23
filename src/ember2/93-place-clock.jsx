@@ -20,6 +20,8 @@ html[data-e2="clock"] { --e-body:"Source Serif 4",Georgia,"Times New Roman",seri
 .e2-stage[data-place="clock"] .e2-odo { font-variant-numeric:lining-nums tabular-nums; font-feature-settings:"lnum" 1,"tnum" 1; } .e2-stage[data-place="clock"] .e2-odo span { text-shadow:0 0 12px rgba(255,200,120,.38); }
 .e2-stage[data-place="clock"] .e2-read.r-now strong { color:var(--e-ink); }
 .e2-stage[data-place="clock"] .d-fire { display:none; }
+/* the engine's picture stands in at once when it is ready: while it faded in, the page's own plates were already gone and the words stood on the bare still */
+.e2-stage[data-place="clock"] .e2-canvas { transition:none; }
 /* the setting dial keeps its place before the stage is live, unseen: so the stage has measured it by its first frame, which is the only one it draws for someone who asked for less motion */
 .e2-stage[data-place="clock"][data-shape="wide"]:not([data-live]) .e2-dial.d-clock { display:grid; visibility:hidden; }
 .e2-stage[data-place="clock"] .e2-key { font-family:var(--e-body); }

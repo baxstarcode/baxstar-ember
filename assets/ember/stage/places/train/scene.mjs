@@ -410,7 +410,7 @@ vec3 night(vec2 P, float side){
   c = mix(c, vec3(0.004, 0.006, 0.011), smoothstep(top - 0.018, top + 0.018, y)*0.95);
   // the bank beside the track, rushing through the light the fire throws down from the cab
   float bx = x + T*1.5, by = 0.875 + 0.022*n1(bx/170.0), bank = smoothstep(by - 0.006, by + 0.008, y);
-  float rush = vnoise(vec2(bx/90.0, y*110.0))*0.65 + 0.35*vnoise(vec2(bx/23.0, y*260.0));
+  float rush = vnoise(vec2(bx/170.0, y*110.0))*0.7 + 0.3*vnoise(vec2(bx/64.0, y*230.0));
   c = mix(c, vec3(0.006, 0.008, 0.012) + vec3(1.30, 0.52, 0.15)*uLamp.y*uFireAt.w*rush*rush*smoothstep(by - 0.02, 1.0, y), bank);
   // her steam goes back past the windows, lit from below by the fire, and sparks ride in it
   vec2 sp = vec2((x + T*0.55)/560.0, y*2.0 - tm*0.05);
@@ -467,7 +467,7 @@ function stepMachine(core, dt) {
     for (let k = 0; k < steps; k++) { M.needV[i] += (-2 * z * w * M.needV[i] - w * w * (M.need[i] - to)) * h; M.need[i] += M.needV[i] * h; }
   }
   // the governor is driven off the axle: its balls fly out as she gathers speed and hang when she stands
-  M.gov += dt * TAU * (0.12 + 0.5 * M.speed) * clamp(M.speed / 0.05);
+  M.gov += dt * TAU * (0.08 + 0.32 * M.speed) * clamp(M.speed / 0.05);
   M.alpha = ease(M.alpha, (15 + 29 * Math.min(M.speed, 1.9) ** 0.8) * RAD, 2.2);
   // the little engine on the right wall turns with her too
   M.crank += dt * TAU * 0.42 * M.speed;
@@ -555,16 +555,21 @@ function meshed(a, n, dirDeg) {
 const GOV = { arm: 156, link: 156, ball: 40 }, ENG = { R: 78, crank: 24, rod: 128 };
 const G2 = { n: 16, m: 4.6, rp: 36.8, R: 41.2, dep: 9.9, at: [-100, 407], k: -1.5, phase: 0.2 };
 const G1_SIDE = meshed(G2, 30, 205), G1_UNDER = meshed(G2, 30, 128);      // the big wheel beside the small one where the desk is near, under it where the wall is narrow
-const placing = (shape) => shape === "low" ? null : shape === "tall"
-  ? { gov: { x: 405, top: 500, g: 0.62, wheel: null }, eng: { x: CAB[0] - 432, y: 770, g: 0.62 } }
-  : { gov: { x: 495, top: 540, g: 1, wheel: shape === "square" ? G1_UNDER : G1_SIDE }, eng: { x: CAB[0] - 452, y: 855, g: 1 } };
+function placing(S) {
+  if (S.shape === "low") return null;
+  const tall = S.shape === "tall", eng = tall ? { x: CAB[0] - 432, y: 770, g: 0.62 } : { x: CAB[0] - 452, y: 855, g: 1 };
+  const rim = S.r[0] + 0.10 * S.r[2];                  // the rim of her door, which the governor must not cross
+  if (!tall && S.PPL(495, 0)[0] + 165 * S.s < rim) return { gov: { x: 495, top: 540, g: 1, wheel: S.shape === "square" ? G1_UNDER : G1_SIDE }, eng };
+  const xs = S.PPL(405, 0)[0];                         // no room beside her door: a smaller governor in front of the pane
+  return { gov: { x: 405, top: tall ? 500 : 560, g: clamp(Math.min(rim - xs, xs - 2) / (165 * S.s), 0.45, 0.62), wheel: null }, eng };
+}
 
 /* The governor: two brass balls on arms, spinning about an upright spindle. Seen from the side they cross in
    front of and behind it. As she gathers speed they fly out and lift the sleeve, and the lever follows. */
 function governor(f, S, m, at) {
   const g = at.g, P = (x, y) => S.PPL(at.x + x * g, at.top + y * g), sp = (v) => v * S.s * g, a = m.alpha, c = Math.cos(m.gov), sn = Math.sin(m.gov);
   const bx = GOV.arm * Math.sin(a), by = GOV.arm * Math.cos(a), sy = by + Math.sqrt(Math.max(0, GOV.link * GOV.link - bx * bx));
-  const shadow = { x: sp(8), y: sp(10), blur: sp(12), a: 0.38 }, lit = { gain: 1.6 }, G1 = at.wheel, base = G1 ? 397 : 372;
+  const fine = g > 0.9, shadow = fine ? { x: sp(8), y: sp(10), blur: sp(12), a: 0.38 } : null, lit = { gain: 1.6 }, G1 = at.wheel, base = G1 ? 397 : 372;
   // the bracket on the wall, the two wheels that bring the motion up from the axle, and the box that turns it upright
   if (G1) for (const w of [G1, G2]) { const q = P(w.at[0], w.at[1]);
     gear(f, S, { x: q[0], y: q[1], R: sp(w.R), ang: w.phase + w.k * m.gov, n: w.n, dep: sp(w.dep), rim: sp(w === G1 ? 10 : 8), hub: sp(w === G1 ? 17 : 13), spokes: w === G1 ? 5 : 4, sw: [sp(6.5), sp(5)], arbor: sp(5.5), kind: 0, thick: sp(9), ...(w === G1 ? BRONZE : BRASS), seed: w.n, gain: 1.6, shadow }); }
@@ -574,7 +579,7 @@ function governor(f, S, m, at) {
     const q = P(side * bx * c, by), z = side * sn, R = sp(GOV.ball) * (1 + 0.10 * z), topQ = P(side * 11 * c, 0), sl = P(side * 15 * c, sy);
     bar(f, S, { ...STEEL, a: topQ, b: q, w: sp(9.5), radius: sp(3), seed: 83 + side, gain: 1.9 });
     bar(f, S, { ...STEEL, a: q, b: sl, w: sp(7.5), radius: sp(2.5), seed: 85 + side, gain: 1.9 });
-    gear(f, S, { x: q[0], y: q[1], R, kind: 7, ...BRASS, rough: 0.26, age: 0.5, seed: 87 + side, gain: 1.7 + 0.2 * z, shadow: z > 0 ? null : undefined });
+    gear(f, S, { x: q[0], y: q[1], R, kind: 7, ...BRASS, rough: 0.26, age: 0.5, seed: 87 + side, gain: 1.7 + 0.2 * z });
   };
   ball(sn > 0 ? -1 : 1);                               // the ball that is behind the spindle first
   bar(f, S, { ...STEEL, a: P(0, base - 38), b: P(0, -18), w: sp(9.5), round: true, seed: 90, gain: 1.9 });
@@ -590,33 +595,32 @@ function governor(f, S, m, at) {
    piston rod and crosshead between two guide bars, a connecting rod and a crank, and a heavy flywheel below. Steam
    comes down to it in a copper pipe from the roof. It runs with her speed and stands when she stands. */
 function engine(f, S, m, at) {
-  const g = at.g, P = (x, y) => S.PPR(at.x + x * g, at.y + y * g), sp = (v) => v * S.s * g, th = m.crank;
+  const g = at.g, fine = g > 0.9, P = (x, y) => S.PPR(at.x + x * g, at.y + y * g), sp = (v) => v * S.s * g, th = m.crank;
   const pin = [ENG.crank * Math.sin(th), -ENG.crank * Math.cos(th)], yc = pin[1] - Math.sqrt(ENG.rod * ENG.rod - pin[0] * pin[0]);      // the crosshead's pin, above the shaft
   const shadow = { x: sp(9), y: sp(11), blur: sp(13), a: 0.48 }, lit = { gain: 1.8 };
   const level = (x0, x1, y, o) => bar(f, S, { a: P(x0, y), b: P(x1, y), ...o }), upright = (x, y0, y1, o) => bar(f, S, { a: P(x, y0), b: P(x, y1), ...o });
+  // what it throws on the wall behind it: one shadow for the cylinder and its chest, one for the frame under them
+  if (fine) { barItem(f, S, { a: P(-20, -350), b: P(-20, -204), w: sp(50), radius: sp(8), shadow }, true); barItem(f, S, { a: P(0, -200), b: P(0, 104), w: sp(58), radius: sp(10), shadow: { ...shadow, a: 0.34, blur: sp(18) } }, true); }
   // the steam pipe from the roof, and the two standards that carry the cylinder over the shaft
-  upright(-47, -790, -330, { ...BRONZE, rough: 0.4, w: sp(6.5), round: true, seed: 101, gain: 1.9, shadow });
-  for (const y of [-610, -430]) level(-58, -36, y, { ...BRASS, w: sp(5), radius: sp(2), seed: 102 + y, gain: 1.9 });                 // its unions
-  for (const sd of [-1, 1]) bar(f, S, { ...IRON, rough: 0.45, a: P(sd * 37, -204), b: P(sd * 64, 98), w: sp(8), taper: 1.35, radius: sp(2.5), seed: 104 + sd, gain: 2.0, shadow });
-  level(-86, 86, 102, { ...IRON, rough: 0.45, w: sp(7.5), radius: sp(3), bolt: { r: sp(3.2), pitch: sp(46) }, seed: 106, gain: 2.1, shadow });                // the foot, bolted to the post
-  level(-45, 45, -86, { ...IRON, w: sp(5), radius: sp(2), seed: 107, gain: 2.0 });                                                // the tie that holds the guide bars
+  upright(-47, -790, -330, { ...BRONZE, rough: 0.4, w: sp(6.5), round: true, seed: 101, gain: 1.9, shadow: fine ? shadow : null });
+  for (const sd of [-1, 1]) bar(f, S, { ...IRON, rough: 0.45, a: P(sd * 37, -204), b: P(sd * 64, 98), w: sp(8), taper: 1.35, radius: sp(2.5), seed: 104 + sd, gain: 2.0 });
+  level(-86, 86, 102, { ...IRON, rough: 0.45, w: sp(7.5), radius: sp(3), bolt: { r: sp(3.2), pitch: sp(46) }, seed: 106, gain: 2.1 });                        // the foot, bolted to the post
   // the valve chest on its side, the cylinder in its brass jacket with an iron band at each end, the oil cup on top
-  upright(-47, -336, -220, { ...IRON, rough: 0.42, w: sp(14), radius: sp(3), bolt: { r: sp(2.4), pitch: sp(38) }, seed: 108, gain: 2.1, shadow });
-  upright(0, -348, -206, { ...BRASS, rough: 0.34, age: 0.65, w: sp(31), round: true, seed: 110, gain: 1.9, shadow });
-  for (const y of [-322, -234]) level(-31.5, 31.5, y, { ...IRON, w: sp(3.2), radius: 1, seed: 111 + y, gain: 1.9 });
+  upright(-47, -336, -220, { ...IRON, rough: 0.42, w: sp(14), radius: sp(3), bolt: { r: sp(2.4), pitch: sp(38) }, seed: 108, gain: 2.1 });
+  upright(0, -348, -206, { ...BRASS, rough: 0.34, age: 0.65, w: sp(31), round: true, seed: 110, gain: 1.9 });
+  if (fine) for (const y of [-322, -234]) level(-31.5, 31.5, y, { ...IRON, w: sp(3.2), radius: 1, seed: 111 + y, gain: 1.9 });
   for (const y of [-352, -202]) level(-38, 38, y, { ...IRON, rough: 0.42, w: sp(5.6), radius: sp(2), bolt: { r: sp(2.3), pitch: sp(15.5) }, seed: 113 + y, gain: 2.2 });
-  upright(0, -372, -358, { ...BRASS, w: sp(4), radius: 1, seed: 114, ...lit });
-  { const q = P(0, -378); gear(f, S, { x: q[0], y: q[1], R: sp(9), kind: 7, ...BRASS, rough: 0.28, age: 0.5, seed: 109, gain: 2.0 }); }
+  { const q = P(0, -368); gear(f, S, { x: q[0], y: q[1], R: sp(10), kind: 7, ...BRASS, rough: 0.28, age: 0.5, seed: 109, gain: 2.0 }); }
   upright(0, -198, -182, { ...BRASS, w: sp(9), round: true, seed: 115, ...lit });                                                 // the gland the rod runs through
   // the guide bars, the piston rod and the crosshead that slides between them
-  for (const sd of [-1, 1]) upright(sd * 22, -184, -86, { ...STEEL, w: sp(3.8), radius: 1, seed: 116 + sd, gain: 2.0, shadow });
+  for (const sd of [-1, 1]) upright(sd * 22, -184, -84, { ...STEEL, w: sp(3.8), radius: 1, seed: 116 + sd, gain: 2.0 });
   upright(0, -186, yc - 12, { ...STEEL, rough: 0.25, w: sp(4.2), round: true, seed: 121, gain: 2.1 });
   upright(0, yc - 15, yc + 15, { ...BRASS, rough: 0.34, w: sp(17.5), radius: sp(3.5), seed: 122, ...lit });
   // the flywheel, the crank on its face, the connecting rod
   { const q = P(0, 0); gear(f, S, { x: q[0], y: q[1], R: sp(ENG.R), ang: th, n: 0, rim: sp(15), hub: sp(20), spokes: 6, sw: [sp(9.5), sp(7)], arbor: sp(6.5), kind: 0, thick: sp(14), ...BRONZE, seed: 123, gain: 1.75, shadow });
     gear(f, S, { x: q[0], y: q[1], R: sp(29), ang: th, kind: 3, ...BRASS, rough: 0.4, seed: 124, gain: 1.7 }); }
   { const a = P(pin[0], pin[1]), b = P(0, yc), half = Math.hypot(b[0] - a[0], b[1] - a[1]) / 2;
-    bar(f, S, { ...STEEL, rough: 0.3, a, b, w: sp(7), taper: 0.72, radius: sp(2), seed: 125, gain: 2.0, boss: { r: sp(11.5), arbor: sp(4.5), at: [-half, half] }, shadow: { ...shadow, a: 0.3 } }); }
+    bar(f, S, { ...STEEL, rough: 0.3, a, b, w: sp(7), taper: 0.72, radius: sp(2), seed: 125, gain: 2.0, boss: { r: sp(11.5), arbor: sp(4.5), at: [-half, half] }, shadow: fine ? { ...shadow, a: 0.3 } : null }); }
 }
 
 /* What hangs from the roof and swings with the cab: a signal lantern on the left, the whistle cord on the right. */
@@ -631,12 +635,9 @@ function hanging(f, S, m, md) {
     bar(f, S, { ...wire, a: along(0), b: along(40, 25), w: sp(1.9), seed: 123 });
     { const g = along(71); gear(f, S, { x: g[0], y: g[1], R: sp(25), kind: 7, ...IRON, rough: 0.2, seed: 124, glow: 0.05 + 2.6 * md.alarm * (f.reduced ? 1 : 0.75 + 0.25 * Math.sin(f.t * 6)), gain: 1.3 }); }      // its red glass
     for (const c of [-26, 26]) bar(f, S, { ...wire, a: along(42, c), b: along(100, c), w: sp(1.8), seed: 125 });      // the guard round the glass
-    across(71, 27, { ...wire, w: sp(1.5), seed: 126 });
     across(23, 9, { ...IRON, w: sp(6.5), round: true, seed: 127, gain: 1.6 });                             // the chimney and its cap
-    across(33, 16, { ...IRON, w: sp(3.6), radius: sp(1.5), seed: 128, gain: 1.6 });
     across(42, 28, { ...BRASS, w: sp(5), radius: sp(2.5), seed: 129, gain: 1.6 });
-    across(101, 28, { ...BRASS, w: sp(5.5), radius: sp(2.5), seed: 130, gain: 1.6 });                      // the burner, and the fount the oil is in
-    across(114, 22, { ...IRON, w: sp(8.5), radius: sp(4), seed: 131, gain: 1.6 }); }
+    across(106, 27, { ...BRASS, rough: 0.45, w: sp(9), radius: sp(4), seed: 130, gain: 1.6 }); }           // the fount the oil is in
   { const [p, e] = swing(S, S.shape === "tall" ? CORD_TALL : CORD, m.hang2), a = m.hang2, dir = [Math.sin(a), Math.cos(a)];
     bar(f, S, { ...STEEL, rough: 0.6, a: p, b: e, w: sp(2.4), radius: 1, seed: 126, gain: 1.6 });
     bar(f, S, { ...BRONZE, rough: 0.5, a: e, b: [e[0] + dir[0] * sp(56), e[1] + dir[1] * sp(56)], w: sp(9.5), round: true, seed: 127, gain: 1.5 });
@@ -728,7 +729,7 @@ export default {
     GAUGES.forEach((g, i) => { const c = S.PP(g[0], g[1]), R = g[2] * S.s + 1.5; piece("needle", c[0] - R, c[1] - R, c[0] + R, c[1] + R, [g[0], g[1], g[2], (135 + 270 * m.need[i]) * RAD]); });
     { const a = S.PP(0, 60), b = S.PP(WALL.end - 0.01, 940); piece("night", Math.max(0, a[0]), a[1], b[0], b[1], [m.travel, m.speed, m.steam, m.sparks]); }
     { const a = S.PP(CAB[0] - WALL.end + 0.01, 60), b = S.PP(CAB[0], 940); piece("night", a[0], a[1], Math.min(V.w, b[0]), b[1], [m.travel, m.speed, m.steam, m.sparks]); }
-    const where = placing(S.shape), machines = () => { if (where) { governor(f, S, m, where.gov); engine(f, S, m, where.eng); } };
+    const where = placing(S), machines = () => { if (where) { governor(f, S, m, where.gov); engine(f, S, m, where.eng); } };
     if (S.shape !== "tall") machines();
     hanging(f, S, m, md);
     // Ember: the firebox door, and the shadow it throws on the backhead
