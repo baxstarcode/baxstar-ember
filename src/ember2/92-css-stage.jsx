@@ -49,7 +49,7 @@ html[data-e2="throne"] { --e-body:"Inter",system-ui,sans-serif; --e-disp:"Cinzel
 /* Ember: the whole of her is the talk control. She is as tall as her box allows, or as wide, whichever is less */
 .e2-ember-box { position:absolute; left:calc(50% - var(--win-w) / 2); width:var(--win-w); top:8px; bottom:calc(var(--m) + var(--hold) + 4px); pointer-events:none; container-type:size; }
 .e2-stage .e2-orb.e2-ember { position:absolute; --oh:min(calc(100cqh / var(--hero-fit,.945)),calc(100cqw / var(--hero-aspect,.8))); height:var(--oh); width:calc(var(--oh) * var(--hero-aspect,.8)); aspect-ratio:auto; left:calc(50% - var(--oh) * var(--hero-aspect,.8) / 2); bottom:calc(var(--oh) * (var(--hero-fit,.945) - 1)); margin:0; border-radius:46% 46% 16% 16% / 30% 30% 10% 10%; pointer-events:auto; cursor:pointer; display:block; }
-.e2-hero-still { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; transition:opacity .7s,filter .5s; pointer-events:none; }
+.e2-stage .e2-hero-still { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; transition:opacity .7s,filter .5s; pointer-events:none; }
 .e2-ember-say { position:absolute; left:0; right:0; bottom:9px; margin:0 auto; width:max-content; max-width:92%; padding:7px 18px; font:700 12px/1.2 var(--e-disp); letter-spacing:.18em; text-transform:uppercase; color:var(--s-odo); text-shadow:0 0 10px rgba(255,140,50,.55); white-space:nowrap; pointer-events:none; }
 .e2-stage[data-phase="error"] .e2-ember-say { color:#ffb09a; }
 .e2-stage .e2-orb.e2-ember:focus-visible { outline:none; } .e2-stage .e2-orb.e2-ember:focus-visible + .e2-ember-say { outline:2px solid var(--e-focus); outline-offset:4px; }

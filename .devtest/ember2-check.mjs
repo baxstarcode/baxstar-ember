@@ -475,6 +475,8 @@ try {
         await s.page.waitForTimeout(800);      // the counter wheels have rolled to a stop
         const still = await resting(s.page), fs = await face(s.page, place);
         check(`${place} ${name}: without WebGL the page is a still scene that works`, none === "none" && !still.missing.length && !still.cut.length && fs.inView && fs.hit && await s.page.locator(".e2-hero-still").evaluate((i) => i.complete && i.naturalWidth > 100), JSON.stringify({ none, cut: still.cut, missing: still.missing }));
+        // the still picture of her stands where the scene will draw her: laid over her box, not pushed aside by the button's own flow
+        check(`${place} ${name}: and the still of her is where she will be`, await s.page.locator(".e2-hero-still").evaluate((i) => { const b = i.parentElement.getBoundingClientRect(), r = i.getBoundingClientRect(), cs = getComputedStyle(i), x = parseFloat(cs.left) || 0; return cs.position === "absolute" && Math.abs(r.left - b.left - x) < 3; }));
         const lowS = (await contrast(s.page, sz, WORDS)).filter((w) => w.ratio < 4.5);
         check(`${place} ${name}: and its words are readable`, !lowS.length, lowS.slice(0, 5).map((w) => `${w.sel} "${w.text}" ${w.ratio.toFixed(2)}`).join(" | "));
         if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await s.page.screenshot({ path: `${SHOTS}/${place}-${name}-7-still.jpg`, type: "jpeg", quality: 84, timeout: 45000 }); }
