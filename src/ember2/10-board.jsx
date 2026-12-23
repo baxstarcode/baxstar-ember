@@ -43,7 +43,7 @@ function e2ValidBoard(b) {
   out.blocks = out.blocks.map((x) => ({ ...x, title: String(x.title || ""), start: clock(x.start), end: clock(x.end), rep: list(x.rep)?.length ? x.rep : undefined, doneOn: list(x.doneOn), skip: list(x.skip) })).filter((x) => x.title && dayish(x.day));
   out.ice = out.ice.filter((x) => Number.isFinite(x.inches) && Number.isFinite(x.t)).map((x) => ({ ...x, lake: String(x.lake || "Unnamed spot") }));
   out.notes = out.notes.map((x) => ({ ...x, text: String(x.text || ""), t: Number.isFinite(x.t) ? x.t : 0 })).filter((x) => x.text);
-  out.wall = out.wall.map((x) => ({ ...x, ...Object.fromEntries(["title", "line", "from", "when", "note"].map((k) => [k, String(x[k] || "").slice(0, 200)])) })).filter((x) => x.title);
+  out.wall = out.wall.map((x) => ({ ...x, ...Object.fromEntries(["title", "line", "from", "when", "note"].map((k) => [k, String(x[k] || "").slice(0, 200)])), pic: e2PicOk(x.pic) ? x.pic : "", fill: Boolean(e2PicOk(x.pic) && x.fill), look: ["paper", "brass"].includes(x.look) ? x.look : "" })).filter((x) => x.title);
   out.lines = Object.fromEntries(Object.entries(out.lines).filter(([, v]) => typeof v?.text === "string"));
   // Old moves keep only their day and area (the year lights need no more), and old
   // delete marks go, so a full year still fits the sync limit.
@@ -204,7 +204,7 @@ const e2Do = {
   line(text, day = e2DayKey()) { e2Change((b) => ({ ...b, lines: { ...b.lines, [day]: { text: e2Clip(text, 280), u: Date.now() } } })); },
   want(id, want) { e2Change((b) => e2Put(b, "areas", { id, want: e2Clamp(Math.round(want), 0, 7) })); },
   ice(lake, inches, clear) { e2Change((b) => e2Put(b, "ice", { id: e2Uid(), lake: e2Clip(lake, 60), inches: e2Clamp(inches, 0, 60), clear, t: Date.now() }), "Reading saved."); },
-  hang(piece) { const x = Object.fromEntries(["title", "line", "from", "when", "note"].map((k) => [k, e2Clip(piece[k], k === "note" ? 200 : 90)])); if (x.title) e2Change((b) => e2Put(b, "wall", { id: piece.id || e2Uid(), ...x }), piece.id ? "Changed on your wall." : "It’s on your wall."); return Boolean(x.title); },
+  hang(piece) { const x = Object.fromEntries(["title", "line", "from", "when", "note"].map((k) => [k, e2Clip(piece[k], k === "note" ? 200 : 90)])); Object.assign(x, { pic: e2PicOk(piece.pic) ? piece.pic : "", fill: Boolean(e2PicOk(piece.pic) && piece.fill), look: piece.look || "" }); if (x.title) e2Change((b) => e2Put(b, "wall", { id: piece.id || e2Uid(), ...x }), piece.id ? "Changed on your wall." : "It’s on your wall."); return Boolean(x.title); },
   note(text) { const t = e2Clip(text, 2000); if (t) e2Change((b) => e2Put(b, "notes", { id: e2Uid(), text: t, t: Date.now() }), "Note saved."); },
 };
 // Un-ticking takes its move back out of the week's count.

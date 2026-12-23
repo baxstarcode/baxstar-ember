@@ -57,6 +57,7 @@ BOARDS.wall = () => ({ ...BOARDS.likely(), wall: [
   { id: "w3", title: "Certificate", line: "Wilderness First Aid", from: "Northern Example College Riverside", when: "", note: "", u: 1 },
   ...[["Smallmouth, 21 in", "June 2018"], ["Northern Pike, 44 in", "October 2018"], ["Largemouth, 22 in", "June 2019"], ["Channel Catfish, 36 in", "July 2019"], ["Black Crappie, 15 in", "May 2020"]].map(([line, d], i) => ({ id: `f${i}`, title: "Example Big Fish Club", from: "Fishing League of Example County", line, when: `Caught ${d}`, note: "Example Lake. Caught and released.", u: 1 })),
 ] });
+BOARDS.wall4 = () => { const b = BOARDS.wall(); b.wall = [...b.wall.slice(1, 3), { ...b.wall[0] }, { id: "w4", title: "Example Master Angler", line: "3 times", from: "Example Fishing Hall of Fame", when: "", note: "Example Lake. Caught and released.", u: 1 }]; return b; };
 BOARDS.long = () => ({ ...BOARDS.likely(), goals: [{ id: "g1", name: "Three steady consulting clients by the end of summer", why: "", area: "consult", next: "Message one person who already knows your work and ask how it goes", steps: [], u: 1 }] });
 const events = [{ time: "8:00 AM", start: "2026-12-22T08:00:00-06:00", title: "Staff meeting", detail: "Library", link: "https://calendar.google.com/calendar/event?eid=a" }, { time: "1:00 PM", start: "2026-12-22T13:00:00-06:00", title: "Ice house turnover", detail: "House 3", link: "https://calendar.google.com/calendar/event?eid=b" }, { time: "3:30 PM", start: "2026-12-22T15:30:00-06:00", title: "Client call", detail: "", link: "https://calendar.google.com/calendar/event?eid=c" }];
 const FEEDS = {
@@ -112,6 +113,8 @@ const fonts = (page) => page.evaluate(() => document.fonts.ready.then(() => Prom
 const live = async (page) => { await page.waitForFunction(() => window.__emberStage || window.__emberStageError || document.querySelector('.e2-stage[data-stage="none"]'), null, { timeout: 60000 }); return page.evaluate(() => (window.__emberStage ? "live" : window.__emberStageError || "none")); };
 const paint = (page, settle = 1.5) => page.evaluate((s) => (window.__emberStage ? window.__emberStage.renderOnce({ settle: s }) : null), settle);
 const calm = (page) => page.waitForTimeout(220);
+// Fades run on the page's own frames, and a busy runner draws few: wait for them to end, up to 4 seconds, before judging what is left.
+const faded = (page) => page.waitForFunction(() => !document.getAnimations().some((a) => a.transitionProperty && a.playState === "running"), null, { timeout: 4000 }).catch(() => {});
 const shot = async (page, name, settle = 1.5) => { if (!SHOTS) return; mkdirSync(SHOTS, { recursive: true }); await fonts(page); await calm(page); await paint(page, settle); await page.screenshot({ path: `${SHOTS}/${name}.jpg`, type: "jpeg", quality: 84, timeout: 45000 }); };
 const force = async (page, phase, phrase) => { await page.evaluate(([p, words]) => { window.__emberPhase?.(p); if (words) window.__emberStage?.signal("phrase", words); }, [phase, phrase || ""]); await calm(page); };
 
@@ -297,7 +300,7 @@ try {
         await shot(page, `${place}-${sz.name}-3-answer`);
         // the big window: nothing shows through it, the readings stay, and there is still a way to talk
         await page.getByRole("button", { name: "Bigger window" }).click(); await calm(page); await calm(page);
-        const through = await bleed(page), gone = await lost(page);
+        const through = (await faded(page), await bleed(page)), gone = await lost(page);
         check(`${place} ${sz.name}: nothing of the page shows through the big window`, !through.length, through.join(" | "));
         const talkWay = sz.phone ? (await face(page, place)).hit : await page.getByRole("button", { name: "Talk", exact: true }).count() === 1;      // on a phone she stays in view above the big window
         check(`${place} ${sz.name}: with the big window open the three readings and a way to talk are still there`, !gone.length && talkWay && await page.locator("#e2-box").isVisible(), `${gone.join(", ")} talk ${talkWay}`);
@@ -309,7 +312,7 @@ try {
           const ok = await page.locator('.e2-drawer[data-stage-open="1"]').evaluate((el) => { const r = el.getBoundingClientRect(); return getComputedStyle(el).visibility !== "hidden" && r.left >= -3 && r.right <= innerWidth + 3 && r.top >= -3 && r.height > 200 && document.documentElement.scrollHeight <= innerHeight; });
           check(`${place} ${sz.name}: the ${label} key opens its drawer on the page`, ok);
           await calm(page);
-          const seep = await bleed(page), fd = await face(page, place), hid = await lost(page);
+          const seep = (await faded(page), await bleed(page)), fd = await face(page, place), hid = await lost(page);
           check(`${place} ${sz.name}: nothing of the page shows through the ${label} drawer`, !seep.length, seep.join(" | "));
           check(`${place} ${sz.name}: with ${label} open, Ember's face and the three readings are still in view`, fd.inView && !fd.covered && fd.hit && !hid.length, JSON.stringify({ face: fd.rect, covered: fd.covered, hit: fd.hit, hid }));
           if (!sz.phone) check(`${place} ${sz.name}: with ${label} open, the text box is still there to type in`, await page.locator("#e2-box").isVisible());
@@ -513,28 +516,49 @@ try {
 
     /* ---------- the wall: his boards hang where there is wall, whole and readable, and open the drawer ---------- */
     if (/E2_PLACE_PARTS\.maps = E2Hung/.test(readFileSync(new URL("../src/ember2/93-place-maps.jsx", import.meta.url), "utf8")) && place === "maps") await part(`${place}: the wall`, async () => {
-      const WALL = [".e2-hung b", ".e2-hung strong", ".e2-hung small", ".e2-hung i"];
+      const WALL = [".e2-hung b", ".e2-hung strong", ".e2-hung small:not(.e2-sr)", ".e2-hung .e2-frame-rows i"];
       for (const sz of [{ name: "1722x963", width: 1722, height: 963, phone: false, dsf: 1 }, ...["1512x796", "1280x720", "1440x900", "1920x1080", "987x963", "390x844"].map(size)]) {
         const { page, context, errors } = await open(sz, { place, board: "wall" }); page.setDefaultTimeout(20000); await live(page); await fonts(page); await calm(page); await calm(page); await paint(page, 2);
         const r = await page.evaluate(() => {
           const seen = (sel) => [...document.querySelectorAll(sel)].filter((el) => el.getClientRects().length && getComputedStyle(el).visibility !== "hidden"), box = (el) => el.getBoundingClientRect(), hit = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
           const boards = seen(".e2-hung"), rest = seen(".e2-read, .e2-dial, .e2-win, .e2-key, .e2-ember-say, .e2-pin");
-          return { n: boards.length, text: boards.map((b) => b.innerText).join(" / "), out: boards.filter((b) => { const q = box(b); return q.left < 0 || q.top < 0 || q.right > innerWidth || q.bottom > innerHeight; }).length, over: boards.flatMap((b) => [...rest, ...boards].filter((x) => x !== b && hit(box(b), box(x))).map((x) => x.className)), cut: boards.flatMap((b) => [...b.querySelectorAll("b,strong,small,i")].filter((x) => x.scrollWidth > x.clientWidth + 1 && getComputedStyle(x).display !== "inline").map((x) => x.textContent)), spill: boards.filter((b) => b.scrollHeight > b.clientHeight + 1 || b.scrollWidth > b.clientWidth + 1).length, sizes: boards.map((b) => `${Math.round(box(b).width)}x${Math.round(box(b).height)}`) };
+          return { n: boards.length, text: boards.map((b) => b.innerText).join(" / "), out: boards.filter((b) => { const q = box(b); return q.left < 0 || q.top < 0 || q.right > innerWidth || q.bottom > innerHeight; }).length, over: boards.flatMap((b) => [...rest, ...boards].filter((x) => x !== b && hit(box(b), box(x))).map((x) => x.className)), cut: boards.flatMap((b) => [...b.querySelectorAll("b,strong,small:not(.e2-sr),.e2-frame-rows i")].filter((x) => x.scrollWidth > x.clientWidth + 1 && getComputedStyle(x).display !== "inline").map((x) => x.textContent)), spill: boards.filter((b) => { const f = b.querySelector(".e2-frame") || b; return f.scrollHeight > f.clientHeight + 1 || f.scrollWidth > f.clientWidth + 1; }).length, sizes: boards.map((b) => `${Math.round(box(b).width)}x${Math.round(box(b).height)}`) };
         });
         const wide = sz.width > 1100;
         check(`${place} ${sz.name}: the wall hangs whole and touches nothing else`, r.n === (wide ? 4 : 1) && !r.out && !r.over.length && !r.cut.length && !r.spill, JSON.stringify(r));
         if (wide) check(`${place} ${sz.name}: every piece is on it`, ["Boat captain", "Diploma in Radio", "Wilderness First Aid", "Smallmouth, 21 in", "Black Crappie, 15 in"].every((t) => r.text.includes(t)), r.text);
         const low = (await contrast(page, sz, WALL)).filter((w) => w.ratio < 4.5); check(`${place} ${sz.name}: its words are readable on the picture`, !low.length, low.slice(0, 5).map((w) => `${w.sel} "${w.text}" ${w.ratio.toFixed(2)}`).join(" | "));
         await shot(page, `${place}-${sz.name}-9-wall`);
-        if (sz.name === "1512x796") { await page.locator("#e2-box").fill("Is 8 inches enough for a side-by-side?"); await page.keyboard.press("Enter"); await page.locator(".e2-answer table").waitFor(); await calm(page); await calm(page); await shot(page, `${place}-${sz.name}-9-wall-talk`); check(`${place} ${sz.name}: with an answer showing, no board is cut and both sides keep one`, await page.evaluate(() => [...document.querySelectorAll(".e2-wallside")].every((c) => c.children.length) && [...document.querySelectorAll(".e2-hung")].every((b) => b.scrollHeight <= b.clientHeight + 1 && b.getBoundingClientRect().bottom < document.querySelector(".e2-win").getBoundingClientRect().top + 4))); await page.getByRole("button", { name: "New chat" }).click(); await calm(page); }
+        if (sz.name === "1722x963") {      // hung on the wall: when the view turns they go as far as the painted wall does, a quarter of the way the page's glass goes
+          const at = async (x) => { await page.mouse.move(sz.width * x, sz.height * 0.45); await paint(page, 2.6); return page.evaluate(() => [".e2-wallside.l .e2-frame", ".r-next"].map((q) => document.querySelector(q).getBoundingClientRect().left)); };
+          const l = await at(0.03), r2 = await at(0.97), frame = r2[0] - l[0], glass = r2[1] - l[1]; await page.mouse.move(sz.width * 0.5, sz.height * 0.45); await paint(page, 2);
+          check(`${place}: the frames move with the wall, not with the page`, Math.abs(glass) > 8 && Math.abs(frame) > 1 && Math.sign(frame) === Math.sign(glass) && Math.abs(frame) < Math.abs(glass) * 0.75, `frames ${frame.toFixed(1)} px, page ${glass.toFixed(1)} px`);
+        }
+        if (sz.name === "1512x796") { await page.locator("#e2-box").fill("Is 8 inches enough for a side-by-side?"); await page.keyboard.press("Enter"); await page.locator(".e2-answer table").waitFor(); await calm(page); await calm(page); await shot(page, `${place}-${sz.name}-9-wall-talk`); check(`${place} ${sz.name}: with an answer showing, no board is cut and both sides keep one`, await page.evaluate(() => [...document.querySelectorAll(".e2-wallside")].every((c) => c.children.length) && [...document.querySelectorAll(".e2-hung .e2-frame")].every((b) => b.scrollHeight <= b.clientHeight + 1 && b.getBoundingClientRect().bottom < document.querySelector(".e2-win").getBoundingClientRect().top + 4))); await page.getByRole("button", { name: "New chat" }).click(); await calm(page); }
         await page.locator(".e2-hung").first().click(); await page.locator('.e2-drawer[data-tool="wall"][data-stage-open="1"]').waitFor(); await calm(page); await calm(page);
         check(`${place} ${sz.name}: a tap opens the wall with every piece large`, await page.locator(".e2-wall-board li").count() === 8 && /Caught and released/.test(await page.locator(".e2-drawer").innerText())); await shot(page, `${place}-${sz.name}-9-wall-open`);
         if (sz.name === "1722x963") {
           await page.getByRole("button", { name: "Add a piece" }).click(); await page.getByLabel("What it is").fill("Example Medal"); await page.getByLabel("Who gave it").fill("Example Society"); await page.getByRole("button", { name: "Hang it" }).click(); await calm(page);
           check(`${place}: a new piece is kept`, await page.evaluate(() => JSON.parse(localStorage.getItem("ember2-board")).wall.some((x) => x.title === "Example Medal")));
+          // a logo and a photo, picked the way he would: the logo keeps its clear ground and sits over the words, the photo takes the frame
+          const logo = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 120"><circle cx="60" cy="60" r="46" fill="#1f6b4f"/><path d="M36 60h48M60 36v48" stroke="#fff" stroke-width="9"/><text x="122" y="56" font-family="Georgia" font-size="34" font-weight="700" fill="#1f6b4f">Example</text><text x="122" y="92" font-family="Georgia" font-size="28" fill="#1f6b4f">College</text></svg>`;
+          await page.getByRole("button", { name: "Change Broadcast Voice and Sound" }).click(); await page.locator('.e2-wall-form input[type="file"]').setInputFiles({ name: "logo.svg", mimeType: "image/svg+xml", buffer: Buffer.from(logo) }); await page.locator(".e2-wall-form .e2-frame img").waitFor(); await calm(page); await shot(page, `${place}-${sz.name}-9-wall-form`); await page.getByRole("button", { name: "Save" }).click(); await calm(page);
+          const photo = await page.evaluate(() => { const c = document.createElement("canvas"); c.width = 1300; c.height = 1000; const g = c.getContext("2d"); g.fillStyle = "#e9dfc6"; g.fillRect(0, 0, 1300, 1000); g.fillStyle = "#3a2a18"; g.font = "80px Georgia"; g.textAlign = "center"; g.fillText("A photo of the real thing", 650, 460); return c.toDataURL("image/jpeg", 0.8).split(",")[1]; });
+          await page.getByRole("button", { name: "Change Wilderness First Aid" }).click(); await page.locator('.e2-wall-form input[type="file"]').setInputFiles({ name: "photo.jpg", mimeType: "image/jpeg", buffer: Buffer.from(photo, "base64") }); await page.locator(".e2-wall-form .e2-frame.photo img").waitFor(); await page.getByRole("button", { name: "Save" }).click(); await calm(page);
+          await page.getByRole("button", { name: "Change Inland Waters and Harbor Piloting" }).click(); await page.locator('.e2-wall-form input[type="file"]').setInputFiles({ name: "notes.png", mimeType: "image/png", buffer: Buffer.from("not a picture") }); await page.getByText("not a picture I can open").waitFor(); await page.getByRole("button", { name: "Never mind" }).click(); await calm(page);
+          const pics = await page.evaluate(() => JSON.parse(localStorage.getItem("ember2-board")).wall.filter((x) => x.pic).map((x) => [x.id, x.pic.slice(0, 15), x.fill, x.pic.length])); check(`${place}: a logo and a photo go into their frames, small enough to keep`, pics.length === 2 && /webp|png/.test(pics[0][1]) && !pics[0][2] && /jpeg/.test(pics[1][1]) && pics[1][2] && pics.every((x) => x[3] <= 44000), JSON.stringify(pics));
           await page.getByRole("button", { name: "Take down Example Medal" }).click(); await calm(page); check(`${place}: and can be taken down`, await page.evaluate(() => JSON.parse(localStorage.getItem("ember2-board")).wall.length === 8));
+          await page.keyboard.press("Escape"); await calm(page); await faded(page); await paint(page, 1); const lowP = (await contrast(page, sz, WALL)).filter((w) => w.ratio < 4.5); check(`${place}: with pictures in them the frames are whole and readable`, !lowP.length && await page.evaluate(() => [...document.querySelectorAll(".e2-hung .e2-frame")].every((f) => f.scrollHeight <= f.clientHeight + 1) && document.querySelectorAll(".e2-hung .e2-frame > img").length === 2), lowP.slice(0, 5).map((w) => `${w.sel} "${w.text}" ${w.ratio.toFixed(2)}`).join(" | ")); await shot(page, `${place}-${sz.name}-9-wall-pictures`);
         }
         check(`${place} ${sz.name}: no page errors at the wall`, !errors.length, errors.join(" | ")); await context.close();
+        if (wide) {
+          const f = await open(sz, { place, board: "wall4" }); f.page.setDefaultTimeout(20000); await live(f.page); await fonts(f.page); await calm(f.page); await calm(f.page); await faded(f.page); await paint(f.page, 2); await shot(f.page, `${place}-${sz.name}-9-wall-four`);
+          const four = await f.page.evaluate(() => ({ sides: [...document.querySelectorAll(".e2-wallside")].map((c) => c.children.length), whole: [...document.querySelectorAll(".e2-hung .e2-frame")].every((x) => x.scrollHeight <= x.clientHeight + 1 && x.scrollWidth <= x.clientWidth + 1), kinds: [...document.querySelectorAll(".e2-hung .e2-frame")].map((x) => (x.classList.contains("brass") ? "brass" : "paper")) }));
+          const front = await f.page.evaluate(() => { const lost = []; for (const el of document.querySelectorAll(".e2-hung :is(b,strong,small:not(.e2-sr),i:not(.e2-frame-light))")) { const g = document.createRange(); g.selectNodeContents(el); for (const q of g.getClientRects()) for (const x of [q.left + 1, (q.left + q.right) / 2, q.right - 1]) if (!document.elementFromPoint(x, (q.top + q.bottom) / 2)?.closest(".e2-hung")) lost.push(el.textContent); } return { lost, clips: [...document.querySelectorAll(".e2-wallside")].map((c) => getComputedStyle(c).clipPath) }; });
+          check(`${place} ${sz.name}: nothing in the room covers a word on the wall`, !front.lost.length, JSON.stringify(front)); if (sz.name === "1722x963") check(`${place}: the cabinet and the globe stand in front of the frames`, /M.*M/.test(front.clips[0]) && /a/i.test((front.clips[1].match(/"(.*)"/) || [])[1] || ""), JSON.stringify(front.clips));
+          const low4 = (await contrast(f.page, sz, WALL)).filter((w) => w.ratio < 4.5);
+          check(`${place} ${sz.name}: four pieces hang two a side, whole and readable`, four.sides.join() === "2,2" && four.whole && four.kinds.join() === "paper,paper,brass,brass" && !low4.length, JSON.stringify({ ...four, low: low4.slice(0, 5).map((w) => `${w.sel} "${w.text}" ${w.ratio.toFixed(2)}`) })); await f.context.close();
+        }
       }
     });
 
@@ -569,7 +593,7 @@ try {
         await s.page.locator("#e2-box").fill("add check the heater"); await s.page.keyboard.press("Enter"); await s.page.getByText("Answered on this device").waitFor();
         await s.page.locator(".e2-key.k-day").click(); await s.page.locator('.e2-drawer[data-tool="day"]').waitFor();
         check(`${place} ${name}: without WebGL the drawers still open`, await s.page.locator('.e2-drawer[data-tool="day"]').evaluate((el) => getComputedStyle(el).display !== "none" && el.getBoundingClientRect().height > 200));
-        await calm(s.page); await calm(s.page); const seepS = await bleed(s.page);
+        await calm(s.page); await calm(s.page); const seepS = (await faded(s.page), await bleed(s.page));
         check(`${place} ${name}: and nothing shows through them`, !seepS.length, seepS.join(" | "));
         if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await s.page.screenshot({ path: `${SHOTS}/${place}-${name}-7-no-webgl.jpg`, type: "jpeg", quality: 84, timeout: 45000 }); }
         await s.context.close();
