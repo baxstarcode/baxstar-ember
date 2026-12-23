@@ -106,7 +106,7 @@ const face = async (page, place) => {
     const covers = [...root.querySelectorAll('.e2-drawer[data-stage-open="1"]'), ...(root.dataset.tall === "true" ? [root.querySelector(".e2-win")] : [])].map((c) => { const r = c.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; });
     return { box: { x, y, w: el.offsetWidth, h: el.offsetHeight }, shape: root.dataset.shape, w: innerWidth, h: innerHeight, covers };
   });
-  const sc = SCENES[place], r = sc.heroRect(box, shape), f = sc.face, q = [r[0] + f[0] * r[2], r[1] + f[1] * r[3], r[0] + (f[0] + f[2]) * r[2], r[1] + (f[1] + f[3]) * r[3]];
+  const sc = SCENES[place], r = sc.heroRect(box, shape, { w, h }), f = sc.face, q = [r[0] + f[0] * r[2], r[1] + f[1] * r[3], r[0] + (f[0] + f[2]) * r[2], r[1] + (f[1] + f[3]) * r[3]];
   const hit = await page.evaluate(([x, y]) => Boolean(document.elementFromPoint(x, y)?.closest(".e2-orb.e2-ember")), [(q[0] + q[2]) / 2, (q[1] + q[3]) / 2]);
   return { rect: q.map(Math.round), size: [Math.round(q[2] - q[0]), Math.round(q[3] - q[1])], hero: [Math.round(r[2]), Math.round(r[3])], share: Math.round((q[3] - q[1]) / h * 100),
     inView: q[0] >= -2 && q[1] >= -2 && q[2] <= w + 2 && q[3] <= h + 2, covered: covers.some((c) => q[0] < c[2] - 2 && q[2] > c[0] + 2 && q[1] < c[3] - 2 && q[3] > c[1] + 2), hit };
