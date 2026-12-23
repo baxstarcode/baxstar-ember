@@ -139,6 +139,8 @@ void main(){
     vec3 rc = texture(uA, u2).rgb, lowR = textureLod(uA, u2, 4.0).rgb, lowS = textureLod(uA, su, 4.0).rgb;
     a = mix(a, rc/max(lowR, vec3(0.03))*lowS, k);
   }
+  // Her finish is the test plate's: old brass, a little darker and less yellow than the cut-out came back (measured on her face and forehead against the plate).
+  a = mix(vec3(lum(a)), a, 0.85)*0.84;
   float heat = max(uFire.x, 0.0), cold = clamp(-uFire.x, 0.0, 1.0), fl = uLook.z;
   // The same skull painted with every fire up. What differs between the two pictures is put on by how hot she is,
   // around her eyes by how bright they are, around her mouth by her voice: so eyes and fire throw light on the brass.
@@ -209,6 +211,7 @@ void main(){
       a = mix(a, rc/max(lowR, vec3(0.03))*lowS, k);
     }
   }
+  a = mix(vec3(lum(a)), a, 0.85)*0.84;      // the same finish as her skull
   float heat = max(uFire.x, 0.0), cold = clamp(-uFire.x, 0.0, 1.0), fl = uFire.y;
   vec3 bs = texture(uB, vH).rgb; vec4 Al = textureLod(uA, vH, 1.6); vec3 al = Al.rgb/max(Al.a, 0.001);
   vec3 ratio = clamp((bs + 0.015)/(al + 0.015), 0.0, 6.0);
@@ -352,11 +355,11 @@ export default {
   skins: {
     console: { ...brass, rough: 0.62, wear: 0.85, radius: 3, frame: 14, bevel: 6, bead: 3, rivet: { pitch: 58, r: 3.8, inset: 7, kind: 1 }, fill: { kind: "plate", color: [1.0, 0.98, 0.95], scale: 264, extra: 1 }, shadow: { y: -12, blur: 44, a: 0.8 } },
     window: { ...brass, radius: 12, frame: 22, bevel: 7, bead: 5, rivet: { pitch: 50, r: 3.4, inset: 11.5, kind: 1 }, gusset: { len: 52, bolt: 4.6 }, fill: glass(0.92, 1), shadow: { y: 6, blur: 16, a: 0.5 } },
-    reading: { ...brass, radius: 9, frame: 14, bevel: 5, bead: 3.6, rivet: { pitch: 42, r: 2.6, inset: 7.4, kind: 1 }, gusset: { len: 30, bolt: 3.2 }, fill: glass(0.86, 1.4), shadow: { y: 8, blur: 22, a: 0.7 } },
+    reading: { ...brass, radius: 9, frame: 14, bevel: 5, bead: 3.6, rivet: { pitch: 42, r: 2.6, inset: 7.4, kind: 1 }, gusset: { len: 30, bolt: 3.2 }, fill: { kind: "glass", color: [0.17, 0.118, 0.074], opacity: 0.72, sheen: 1.9 }, shadow: { y: 8, blur: 22, a: 0.7 } },
     drawer: { ...brass, radius: 11, frame: 18, bevel: 6, bead: 4.5, rivet: { pitch: 50, r: 3, inset: 10, kind: 1 }, gusset: { len: 44, bolt: 4.2 }, fill: { kind: "glass", color: [0.13, 0.095, 0.066], opacity: 0.972, sheen: 0.8 }, shadow: { y: 16, blur: 44, a: 0.8 } },
     key: { ...brass, radius: 6, frame: 6, bevel: 3.4, bead: 1.6, fill: { kind: "plate", color: [0.30, 0.29, 0.28], extra: 1 }, press: true },
     // the readings in a short computer window: a thinner frame, so three lines of words still fit (the stylesheet's --rf follows)
-    "reading-m": { ...brass, radius: 8, frame: 10, bevel: 4.2, bead: 2.8, rivet: { pitch: 38, r: 2.2, inset: 5.4, kind: 1 }, gusset: { len: 24, bolt: 2.6 }, fill: glass(0.86, 1.4), shadow: { y: 7, blur: 18, a: 0.7 } },
+    "reading-m": { ...brass, radius: 8, frame: 10, bevel: 4.2, bead: 2.8, rivet: { pitch: 38, r: 2.2, inset: 5.4, kind: 1 }, gusset: { len: 24, bolt: 2.6 }, fill: { kind: "glass", color: [0.17, 0.118, 0.074], opacity: 0.72, sheen: 1.9 }, shadow: { y: 7, blur: 18, a: 0.7 } },
     // a key that stands in the console (a computer's wide window): a dark module that carries a tube and a lever
     module: { ...brass, rough: 0.6, radius: 7, frame: 5, bevel: 3, bead: 1.4, fill: { kind: "plate", color: [0.21, 0.20, 0.19], extra: 1 }, press: true },
     chip: { ...brass, rough: 0.46, radius: 6, frame: 4.4, bevel: 3, bead: 1.3, fill: { kind: "enamel", color: [0.09, 0.066, 0.048] }, press: true },
@@ -422,7 +425,7 @@ export default {
     const side = Math.max(HERO * 1.12 * s, bay * 1.02), kw = side / (HERO * 1.12 * s), cxw = r0[0] + CHIN[0] * s, wx = cxw - side / 2, wy = Math.min(0, r0[1] - 60 * s);
     const onWall = (x, y) => [cxw + (x - CHIN[0]) * s * kw + shW[0], wy + (r0[1] + y * s - wy) * kw + shW[1]];
     st.wall = [wy, kw];
-    f.plate({ tex: "wall", size: [1, 1], rect: [wx, wy, side, side], focus: [0.5, 0.45], depth: 0.3, zoom: 1.05, gain: 0.80 * room, tint: [0.84, 0.97, 1.14], light: 0.34, clear: true,
+    f.plate({ tex: "wall", size: [1, 1], rect: [wx, wy, side, side], focus: [0.5, 0.45], depth: 0.3, zoom: 1.05, gain: 0.68 * room, tint: [0.84, 0.97, 1.14], light: 0.34, clear: true,
       fog: { amount: 0.07 + 0.05 * heat + 0.3 * st.steam, scale: 1.2, drift: 0.02 + 0.03 * st.steam, lift: 0.9, color: [0.16 + 0.1 * st.steam, 0.12 + 0.1 * st.steam, 0.09 + 0.1 * st.steam] },
       haze: { x: door[0], y: door[1] - 150 * s, r: 330 * s, k: 0.003 * (0.4 + heat) } }).layer = "plate";
 
@@ -463,7 +466,7 @@ export default {
     const rot = [f.pose.yaw.x, f.pose.pitch.x, f.pose.roll.x], eye = clamp(f.ch.eye, 0, 1.3);
     const skullU = { uCrop: SK, uXf: [1, 0, 0, 0], uBox: [r[0], r[1], s, 0], uView: [V.w, V.h], uRot: rot, uGeo: [430, 2500, 0, 0], uPivot: [CHIN[0], 720, 0.35], uTime: f.t,
       uFire: [f.ch.heat, eye, f.ch.mouth, 1], uEye: [EYES[0][0], EYES[0][1], LENS, SOCKET, EYES[1][0], EYES[1][1], LENS, SOCKET], uMouth: MOUTH, uGaze: [f.pose.gx.x, f.pose.gy.x, f.pose.blink],
-      uHot: [1, 0.55, 0.16], uEyeC: [1, 0.2, 0.07], uSpin: [GEAR[0], GEAR[1], GEAR[2], st.fore], uLook: look, uCool: [-0.4 - f.cam.x * 0.5, -0.6, 0.55 * room, 0] };
+      uHot: [1, 0.55, 0.16], uEyeC: [1, 0.2, 0.07], uSpin: [GEAR[0], GEAR[1], GEAR[2], st.fore], uLook: look, uCool: [-0.4 - f.cam.x * 0.5, -0.6, 0.30 * room, 0] };
     const skullT = { uA: "skull", uB: "blaze", uAux: "aux" }, grid = phone ? [96, 116] : [150, 180];
     f.push({ prog: "skull", layer: "hero", target: "scene", mesh: { grid }, blend: "premul", depth: 2, tex: skullT, u: { ...skullU, uJaw: [JAW.y, JAW.depth, 0, 0] } });
     f.push({ prog: "skull", layer: "hero", target: "scene", mesh: { grid }, blend: "premul", depth: 2, tex: skullT, u: { ...skullU, uJaw: [JAW.y, JAW.depth, JAW.open * f.ch.jaw, 1] } });
@@ -575,9 +578,9 @@ export default {
         return { x: p[0], y: p[1], vx: Math.cos(a) * v, vy: Math.sin(a) * v, gy: r[2] * 0.2, drag: 0.9, life: 0.6 + f.random() * 1.0, size: (1.0 + f.random() * 1.5) * f.k + 0.6, color: [1, 0.5 + 0.3 * f.random(), 0.15], a: 0.9 }; } });
     // steam from the joints at her shoulders: a wisp at rest, rolling when she thinks, a burst when something fails
     core.emitter({ kind: 1, max: 70, layer: "mid", depth: 0.85, fadeIn: 0.2, fadeOut: 0.35, warm: 80,
-      rate: (f) => (R() ? 1.1 + 22 * f.ch.work + 15 * f.ch.alarm : 0),
+      rate: (f) => (R() ? 3 + 20 * f.ch.work + 15 * f.ch.alarm : 0),
       spawn(f) { const r = R(), side = f.random() < 0.5 ? -1 : 1, p = at(r, ...lower(CHIN[0] + side * (455 + 60 * f.random()), 1200 + 50 * f.random()));
-        return { x: p[0], y: p[1], vx: side * (8 + 22 * f.random()), vy: -(18 + 30 * f.random()), drag: 0.25, life: 3.0 + 2.6 * f.random(), size: r[2] * (0.04 + 0.035 * f.random()), grow: r[2] * (0.045 + 0.03 * f.ch.work), spin: (f.random() - 0.5) * 0.5, turn: f.random() * 6, color: [0.66, 0.60, 0.53], a: 0.10 + 0.08 * f.random() + 0.10 * f.ch.work, seed: f.random() }; } });
+        return { x: p[0], y: p[1], vx: side * (8 + 22 * f.random()), vy: -(18 + 30 * f.random()), drag: 0.25, life: 3.0 + 2.6 * f.random(), size: r[2] * (0.04 + 0.035 * f.random()), grow: r[2] * (0.045 + 0.03 * f.ch.work), spin: (f.random() - 0.5) * 0.5, turn: f.random() * 6, color: [0.66, 0.60, 0.53], a: 0.24 + 0.1 * f.random() + 0.04 * f.ch.work, seed: f.random() }; } });
     // a jet from each valve beside her jaw while she works
     core.emitter({ kind: 1, max: 60, layer: "mid", depth: 0.6, fadeIn: 0.1, fadeOut: 0.3, warm: 0,
       rate: (f) => (R() ? 30 * Math.max(0, f.ch.work - 0.2) + 10 * f.ch.alarm : 0),
