@@ -4,7 +4,7 @@ build: wrote index.html — self-contained, no CDN
   tailwind css       12.7KB
   total              1104.1KB
 PASS icehouse 987x963: the stage draws
-NOTE icehouse 987x963 speed here: the stage was ready 2284 ms after the page was asked for, a frame took 28 and 47 ms, 4 s into the run
+NOTE icehouse 987x963 speed here: the stage was ready 1864 ms after the page was asked for, a frame took 41 and 53 ms, 3 s into the run
 PASS icehouse 987x963: no shader or draw errors
 PASS icehouse 987x963: the page does not scroll
 PASS icehouse 987x963: the text box, send, the three readings and the frame controls are all on screen
@@ -15,13 +15,13 @@ PASS icehouse 987x963: the box is wide and its text is 16px or more
 PASS icehouse 987x963: nothing pokes out of the window
 PASS icehouse 987x963: the window, keys and readings do not sit on each other
 PASS icehouse 987x963: no words under 12px
-NOTE icehouse 987x963 Ember: her picture 471x707 px, her face 156x148 px (15% of the height); draws 61, canvas 987x963, 16-bit true, tier desk
+NOTE icehouse 987x963 Ember: her picture 471x707 px, her face 156x148 px (15% of the height); draws 60, canvas 987x963, 16-bit true, tier desk
 PASS icehouse 987x963: words are 4.5:1 or better against what is behind them
 PASS icehouse 987x963: no page errors
 PASS icehouse 987x963: each state of hers looks different from every other
-NOTE icehouse 987x963 state differences (mean of 255): idle/listening 32.8, idle/thinking 22.0, idle/speaking 27.1, idle/error 42.6, listening/thinking 41.1, listening/speaking 43.9, listening/error 20.3, thinking/speaking 19.5, thinking/error 47.7, speaking/error 44.7
+NOTE icehouse 987x963 state differences (mean of 255): idle/listening 34.1, idle/thinking 20.9, idle/speaking 26.6, idle/error 44.5, listening/thinking 41.4, listening/speaking 44.5, listening/error 20.7, thinking/speaking 19.4, thinking/error 49.4, speaking/error 49.0
 PASS icehouse 987x963: the view turns when the pointer crosses the screen
-NOTE icehouse 987x963 pointer left against right, mean difference over her box (of 255): 32.4
+NOTE icehouse 987x963 pointer left against right, mean difference over her box (of 255): 32.3
 PASS icehouse 987x963: a typed answer lands with its first line in view
 PASS icehouse 987x963: the answer is readable where it lands
 PASS icehouse 987x963: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
@@ -86,7 +86,7 @@ PASS icehouse 987x963: Escape closes More
 PASS icehouse 987x963: the picker shows a real picture of each place that exists, and the original Ember
 PASS icehouse 987x963: places that are not built stay out of the picker
 PASS icehouse 1440x900: the stage draws
-NOTE icehouse 1440x900 speed here: the stage was ready 1317 ms after the page was asked for, a frame took 46 and 31 ms, 69 s into the run
+NOTE icehouse 1440x900 speed here: the stage was ready 1533 ms after the page was asked for, a frame took 41 and 54 ms, 83 s into the run
 PASS icehouse 1440x900: no shader or draw errors
 PASS icehouse 1440x900: the page does not scroll
 PASS icehouse 1440x900: the text box, send, the three readings and the frame controls are all on screen
@@ -97,11 +97,11 @@ PASS icehouse 1440x900: the box is wide and its text is 16px or more
 PASS icehouse 1440x900: nothing pokes out of the window
 PASS icehouse 1440x900: the window, keys and readings do not sit on each other
 PASS icehouse 1440x900: no words under 12px
-NOTE icehouse 1440x900 Ember: her picture 648x972 px, her face 214x204 px (23% of the height); draws 60, canvas 1440x900, 16-bit true, tier desk
+NOTE icehouse 1440x900 Ember: her picture 648x972 px, her face 214x204 px (23% of the height); draws 61, canvas 1440x900, 16-bit true, tier desk
 PASS icehouse 1440x900: words are 4.5:1 or better against what is behind them
 PASS icehouse 1440x900: no page errors
 PASS icehouse 1440x900: each state of hers looks different from every other
-NOTE icehouse 1440x900 state differences (mean of 255): idle/listening 23.6, idle/thinking 20.0, idle/speaking 25.4, idle/error 31.7, listening/thinking 30.2, listening/speaking 32.8, listening/error 18.2, thinking/speaking 20.2, thinking/error 35.9, speaking/error 34.8
+NOTE icehouse 1440x900 state differences (mean of 255): idle/listening 23.3, idle/thinking 21.5, idle/speaking 26.4, idle/error 31.4, listening/thinking 30.6, listening/speaking 33.2, listening/error 17.8, thinking/speaking 21.0, thinking/error 35.8, speaking/error 33.5
 PASS icehouse 1440x900: the view turns when the pointer crosses the screen
 NOTE icehouse 1440x900 pointer left against right, mean difference over her box (of 255): 34.8
 PASS icehouse 1440x900: a typed answer lands with its first line in view
@@ -168,7 +168,7 @@ PASS icehouse 1440x900: Escape closes More
 PASS icehouse 1440x900: the picker shows a real picture of each place that exists, and the original Ember
 PASS icehouse 1440x900: places that are not built stay out of the picker
 PASS icehouse 1728x990: the stage draws
-NOTE icehouse 1728x990 speed here: the stage was ready 1350 ms after the page was asked for, a frame took 29 and 51 ms, 145 s into the run
+NOTE icehouse 1728x990 speed here: the stage was ready 1415 ms after the page was asked for, a frame took 40 and 53 ms, 191 s into the run
 PASS icehouse 1728x990: no shader or draw errors
 PASS icehouse 1728x990: the page does not scroll
 PASS icehouse 1728x990: the text box, send, the three readings and the frame controls are all on screen
@@ -179,11 +179,11 @@ PASS icehouse 1728x990: the box is wide and its text is 16px or more
 PASS icehouse 1728x990: nothing pokes out of the window
 PASS icehouse 1728x990: the window, keys and readings do not sit on each other
 PASS icehouse 1728x990: no words under 12px
-NOTE icehouse 1728x990 Ember: her picture 713x1069 px, her face 235x225 px (23% of the height); draws 60, canvas 1728x990, 16-bit true, tier desk
+NOTE icehouse 1728x990 Ember: her picture 713x1069 px, her face 235x225 px (23% of the height); draws 61, canvas 1728x990, 16-bit true, tier desk
 PASS icehouse 1728x990: words are 4.5:1 or better against what is behind them
 PASS icehouse 1728x990: no page errors
 PASS icehouse 1920x1080: the stage draws
-NOTE icehouse 1920x1080 speed here: the stage was ready 1674 ms after the page was asked for, a frame took 46 and 37 ms, 159 s into the run
+NOTE icehouse 1920x1080 speed here: the stage was ready 1652 ms after the page was asked for, a frame took 42 and 44 ms, 207 s into the run
 PASS icehouse 1920x1080: no shader or draw errors
 PASS icehouse 1920x1080: the page does not scroll
 PASS icehouse 1920x1080: the text box, send, the three readings and the frame controls are all on screen
@@ -198,7 +198,7 @@ NOTE icehouse 1920x1080 Ember: her picture 778x1166 px, her face 257x245 px (23%
 PASS icehouse 1920x1080: words are 4.5:1 or better against what is behind them
 PASS icehouse 1920x1080: no page errors
 PASS icehouse 1280x720: the stage draws
-NOTE icehouse 1280x720 speed here: the stage was ready 779 ms after the page was asked for, a frame took 25 and 49 ms, 174 s into the run
+NOTE icehouse 1280x720 speed here: the stage was ready 889 ms after the page was asked for, a frame took 35 and 50 ms, 226 s into the run
 PASS icehouse 1280x720: no shader or draw errors
 PASS icehouse 1280x720: the page does not scroll
 PASS icehouse 1280x720: the text box, send, the three readings and the frame controls are all on screen
@@ -209,11 +209,11 @@ PASS icehouse 1280x720: the box is wide and its text is 16px or more
 PASS icehouse 1280x720: nothing pokes out of the window
 PASS icehouse 1280x720: the window, keys and readings do not sit on each other
 PASS icehouse 1280x720: no words under 12px
-NOTE icehouse 1280x720 Ember: her picture 518x778 px, her face 171x163 px (23% of the height); draws 60, canvas 1280x720, 16-bit true, tier desk
+NOTE icehouse 1280x720 Ember: her picture 518x778 px, her face 171x163 px (23% of the height); draws 61, canvas 1280x720, 16-bit true, tier desk
 PASS icehouse 1280x720: words are 4.5:1 or better against what is behind them
 PASS icehouse 1280x720: no page errors
 PASS icehouse 390x844: the stage draws
-NOTE icehouse 390x844 speed here: the stage was ready 576 ms after the page was asked for, a frame took 47 and 43 ms, 183 s into the run
+NOTE icehouse 390x844 speed here: the stage was ready 691 ms after the page was asked for, a frame took 19 and 49 ms, 237 s into the run
 PASS icehouse 390x844: no shader or draw errors
 PASS icehouse 390x844: the page does not scroll
 PASS icehouse 390x844: the text box, send, the three readings and the frame controls are all on screen
@@ -262,7 +262,7 @@ PASS icehouse 390x844: Escape closes More
 PASS icehouse 390x844: the picker shows a real picture of each place that exists, and the original Ember
 PASS icehouse 390x844: places that are not built stay out of the picker
 PASS icehouse 430x932: the stage draws
-NOTE icehouse 430x932 speed here: the stage was ready 563 ms after the page was asked for, a frame took 47 and 43 ms, 249 s into the run
+NOTE icehouse 430x932 speed here: the stage was ready 610 ms after the page was asked for, a frame took 19 and 54 ms, 324 s into the run
 PASS icehouse 430x932: no shader or draw errors
 PASS icehouse 430x932: the page does not scroll
 PASS icehouse 430x932: the text box, send, the three readings and the frame controls are all on screen
@@ -278,7 +278,7 @@ NOTE icehouse 430x932 Ember: her picture 590x885 px, her face 195x186 px (20% of
 PASS icehouse 430x932: words are 4.5:1 or better against what is behind them
 PASS icehouse 430x932: no page errors
 PASS icehouse 844x390: the stage draws
-NOTE icehouse 844x390 speed here: the stage was ready 487 ms after the page was asked for, a frame took 20 and 43 ms, 263 s into the run
+NOTE icehouse 844x390 speed here: the stage was ready 2659 ms after the page was asked for, a frame took 47 and 54 ms, 342 s into the run
 PASS icehouse 844x390: no shader or draw errors
 PASS icehouse 844x390: the page does not scroll
 PASS icehouse 844x390: the text box, send, the three readings and the frame controls are all on screen
@@ -343,12 +343,13 @@ PASS icehouse: no page errors while using it
 PASS icehouse: in a voice turn the stage draws at most 30 frames a second
 PASS icehouse: in a voice turn the page's own work for one frame stays under 50 ms
 PASS icehouse: in a voice turn no main-thread task runs over 50 ms
-NOTE icehouse pacing on the software renderer: at rest 1.7 frames a second, 2.88 ms of page work a frame (peak 5), long tasks none; in a voice turn 0.7 frames a second, 2.31 ms a frame (peak 1.4), long tasks none
+NOTE icehouse pacing on the software renderer: at rest 0.7 frames a second, 3.42 ms of page work a frame (peak 3.6), long tasks none; in a voice turn 0.7 frames a second, 3.09 ms a frame (peak 3), long tasks none
 PASS icehouse 1440x900: with nothing loaded the page says so and shows no zeros
 PASS icehouse 1440x900: nothing from a sample feed is shown
 PASS icehouse 1440x900: the empty page still has everything on screen
 PASS icehouse 1440x900: no errors with every service down
 PASS icehouse 1440x900: without WebGL the page is a still scene that works
+PASS icehouse 1440x900: and the still of her is where she will be
 PASS icehouse 1440x900: and its words are readable
 PASS icehouse 1440x900: without WebGL the drawers still open
 PASS icehouse 1440x900: and nothing shows through them
@@ -358,6 +359,7 @@ PASS icehouse 390x844: nothing from a sample feed is shown
 PASS icehouse 390x844: the empty page still has everything on screen
 PASS icehouse 390x844: no errors with every service down
 PASS icehouse 390x844: without WebGL the page is a still scene that works
+PASS icehouse 390x844: and the still of her is where she will be
 PASS icehouse 390x844: and its words are readable
 PASS icehouse 390x844: without WebGL the drawers still open
 PASS icehouse 390x844: and nothing shows through them
@@ -367,7 +369,7 @@ PASS a place can be changed by asking, and the new one draws
 PASS the place survives a reload
 PASS no errors changing places
 PASS index.html grew by 150 KB at most (it was 1,009,150 bytes)
-NOTE index.html bytes: 1130616
+NOTE index.html bytes: 1130626
 PASS engine: a computer loads at most 3.5 MB for this place
 PASS engine: a phone loads at most 1.8 MB for this place
 NOTE engine bytes: {"code":144886,"firstPaint":134004,"computer":928382,"phone":333380}
@@ -399,4 +401,4 @@ PASS footlights: a computer loads at most 3.5 MB for this place
 PASS footlights: a phone loads at most 1.8 MB for this place
 NOTE footlights bytes: {"code":140140,"firstPaint":141382,"computer":1142190,"phone":359590}
 
-362 of 362 passed.
+364 of 364 passed.
