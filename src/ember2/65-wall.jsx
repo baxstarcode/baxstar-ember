@@ -25,8 +25,9 @@ function E2WallBoard({ g, fit, open }) {
 }
 /* The boards on both sides of a place's wall. Each side says only what it has room for: never half a board. */
 function E2Hung({ shape, drawer, tall, open }) {
-  const b = useE2(e2Board), root = useRef(null), [fit, setFit] = useState([0, 0]), seen = useRef("");
+  const b = useE2(e2Board), root = useRef(null), [fit, setFit] = useState([0, 0]), [, look] = useState(0), seen = useRef("");
   const boards = e2WallBoards(b.wall), sides = e2WallSides(boards), wide = shape === "wide";
+  useEffect(() => { let on = true; document.fonts?.ready.then(() => { if (on) look((n) => n + 1); }); return () => { on = false; }; }, []);      // measured again in its own lettering
   React.useLayoutEffect(() => {
     const cols = root.current ? [...root.current.children] : [], now = cols.map((c) => `${c.clientWidth}x${c.clientHeight}`).join() + JSON.stringify(b.wall) + document.fonts?.status;
     if (!wide || !cols.length) return;
