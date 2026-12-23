@@ -159,7 +159,7 @@ export function createCore(scene, opts = {}) {
     emitter(e) { const em = { max: 120, layer: "mid", kind: 0, acc: 0, list: [], ...e }; emitters.push(em); return em; },
     box(name) { const b = boxes.get(name); return b ? { x: b.x.x, y: b.y.x, w: b.w.x, h: b.h.x } : null; },
     /* One piece of furniture as the page measured it, with where its motion is now: lamp, press, hover, open and show (0 to 1). */
-    part(id) { const s = parts.get(id); if (!s) return null; const p = s.p; return { id, skin: p.skin, x: p.x, y: p.y, w: p.w, h: p.h, tilt: p.tilt || 0, value: p.value, under: Boolean(p.under), lamp: s.lamp.x, press: s.press.x, hover: s.hover.x, open: s.open.x, show: s.show.x }; },
+    part(id) { const s = parts.get(id); if (!s) return null; const p = s.p; return { id, skin: p.skin, x: p.x, y: p.y, w: p.w, h: p.h, tilt: p.tilt || 0, value: p.value, under: Boolean(p.under), lamp: s.lamp.x, lit: p.lamp || 0, press: s.press.x, hover: s.hover.x, open: s.open.x, show: s.show.x }; },
     partIds() { return order.slice(); },
     /* The matrix a piece stands in (the same one its words are moved by), so a scene can draw on its plane. */
     partMatrix(id) { const s = parts.get(id); return s ? partMatrix(s, makeGlass()).gl : null; },
