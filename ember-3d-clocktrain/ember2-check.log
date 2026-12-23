@@ -98,9 +98,9 @@ NOTE clock 1440x900 Ember: her picture 481x602 px, her face 289x446 px (50% of t
 PASS clock 1440x900: words are 4.5:1 or better against what is behind them
 PASS clock 1440x900: no page errors
 PASS clock 1440x900: each state of hers looks different from every other
-NOTE clock 1440x900 state differences (mean of 255): idle/listening 43.7, idle/thinking 33.5, idle/speaking 40.4, idle/error 46.7, listening/thinking 57.6, listening/speaking 52.2, listening/error 73.9, thinking/speaking 40.7, thinking/error 32.2, speaking/error 46.0
+NOTE clock 1440x900 state differences (mean of 255): idle/listening 43.7, idle/thinking 33.6, idle/speaking 40.3, idle/error 46.7, listening/thinking 57.6, listening/speaking 52.2, listening/error 73.9, thinking/speaking 40.6, thinking/error 32.2, speaking/error 46.0
 PASS clock 1440x900: the view turns when the pointer crosses the screen
-NOTE clock 1440x900 pointer left against right, mean difference over her box (of 255): 45.3
+NOTE clock 1440x900 pointer left against right, mean difference over her box (of 255): 45.1
 PASS clock 1440x900: the answer is readable where it lands
 PASS clock 1440x900: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
 PASS clock 1440x900: nothing of the page shows through the big window
@@ -332,7 +332,7 @@ PASS clock: no page errors while using it
 PASS clock: in a voice turn the stage draws at most 30 frames a second
 PASS clock: in a voice turn the page's own work for one frame stays under 50 ms
 PASS clock: in a voice turn no main-thread task runs over 50 ms
-NOTE clock pacing on the software renderer: at rest 1.3 frames a second, 2.7 ms of page work a frame (peak 3.5), long tasks none; in a voice turn 0.5 frames a second, 3.39 ms a frame (peak 7.4), long tasks none
+NOTE clock pacing on the software renderer: at rest 0.3 frames a second, 4.28 ms of page work a frame (peak 2.3), long tasks none; in a voice turn 0.7 frames a second, 4.06 ms a frame (peak 4.6), long tasks none
 PASS clock 1440x900: with nothing loaded the page says so and shows no zeros
 PASS clock 1440x900: nothing from a sample feed is shown
 PASS clock 1440x900: the empty page still has everything on screen
