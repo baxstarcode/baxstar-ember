@@ -3058,7 +3058,7 @@ html[data-e2="throne"] { --e-body:"Inter",system-ui,sans-serif; --e-disp:"Cinzel
 .e2-stage .e2-key { display:flex; align-items:center; min-width:0; padding:0 12px 0 34px; font:600 15px/1.1 var(--e-body); letter-spacing:.03em; color:var(--e-ink); white-space:nowrap; overflow:hidden; }
 .e2-key[aria-expanded="true"] { color:var(--s-odo); }
 /* what a key can tell before it is opened: a figure on small wheels at its far end, where the key is long enough for one */
-.e2-key-v { display:none; margin-left:auto; padding-left:10px; white-space:nowrap; } .e2-key-v u { text-decoration:none; font:700 17px/1 var(--e-num); color:var(--s-odo); margin-left:3px; vertical-align:7px; } .e2-key .e2-odo { margin:0; font-size:19px; vertical-align:0; } .e2-key .e2-odo i { padding:4px 3px 3px; }
+.e2-key-v { display:none; margin-left:auto; padding-left:10px; white-space:nowrap; } .e2-key-v u { text-decoration:none; font:700 20px/1 var(--e-body); color:var(--s-odo); margin-left:3px; vertical-align:5px; } .e2-key .e2-odo { margin:0; font-size:19px; vertical-align:0; } .e2-key .e2-odo i { padding:4px 3px 3px; }
 .e2-stage[data-place="throne"][data-shape="wide"] .e2-key-v { display:block; } .e2-stage[data-place="throne"][data-shape="wide"] .e2-key { padding-right:17px; }
 @container (max-width:1500px) { .e2-stage[data-place="throne"][data-shape="wide"] .e2-hint { display:none; } }      /* no room for the whole sentence: none of it */
 .e2-console { position:absolute; left:-40px; right:-40px; bottom:-40px; height:calc(var(--m) + var(--rest) + 62px); pointer-events:none; }
@@ -3156,6 +3156,7 @@ html[data-e2="throne"] { --e-body:"Inter",system-ui,sans-serif; --e-disp:"Cinzel
 .e2-stage[data-shape="low"] .e2-ember-box { left:0; width:var(--left); top:0; bottom:0; }
 .e2-stage[data-shape="low"] .e2-col.l { top:var(--m); left:calc(var(--left) + 4px); width:calc(100% - var(--left) - 4px - var(--m)); }
 .e2-stage[data-shape="low"] .e2-read small { display:none; } .e2-stage[data-shape="low"] .e2-when { display:inline; } .e2-stage[data-shape="low"] .e2-read strong { -webkit-line-clamp:1; }
+.e2-stage[data-shape="low"] .e2-odo { font-size:16px; vertical-align:-3px; } .e2-stage[data-place="icehouse"][data-shape="low"] .e2-odo i { padding-top:4px; padding-bottom:0; }
 .e2-stage[data-shape="low"] :is(.e2-win,.e2-drawer) { left:calc(var(--left) + 4px); right:var(--m); top:calc(var(--m) + var(--read-h) + 8px); bottom:calc(var(--m) + var(--key-h) + 8px); }
 .e2-stage[data-shape="low"]:is([data-tall="true"],[data-talking="true"]) .e2-win { top:var(--m); } .e2-stage[data-shape="low"]:is([data-tall="true"],[data-talking="true"]) .e2-col { display:none; }
 .e2-stage[data-shape="low"] .e2-chest.a { left:calc(var(--left) + 4px); width:calc((100% - var(--left) - 4px - var(--m) - 24px) * 4 / 5 + 18px); } .e2-stage[data-shape="low"] .e2-chest.b { width:calc((100% - var(--left) - 4px - var(--m) - 24px) / 5); }
@@ -3698,7 +3699,7 @@ READ ONLY \u2014 never modify files. BLUF answers. Name the doc(s) you pulled fr
       { time: "2:00 PM", title: "Pontoon turnover", detail: "SLIP 3" }
     ]
   };
-  const BUILD_STAMP = "2026-12-23 11:54Z".startsWith("__") ? "dev" : "2026-12-23 11:54Z";
+  const BUILD_STAMP = "2026-12-23 12:05Z".startsWith("__") ? "dev" : "2026-12-23 12:05Z";
   const API_ENDPOINT = typeof window !== "undefined" && window.EMBER_API_PROXY || "/api/messages";
   const STATUS_ENDPOINT = /\/messages$/.test(API_ENDPOINT) ? API_ENDPOINT.replace(/\/messages$/, "/connectors/status") : "/api/connectors/status";
   const OPS_FEEDS = [
