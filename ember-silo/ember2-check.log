@@ -1,0 +1,43 @@
+build: wrote index.html — self-contained, no CDN
+  react + react-dom  139.2KB  (inlined, was fetched from unpkg)
+  compiled app       988.4KB  (was 993.1KB of JSX compiled in-browser)
+  tailwind css       12.7KB
+  total              1142.3KB
+PASS a saved old look falls back to the flagship
+PASS a place can be changed by asking, and the new one draws
+PASS the place survives a reload
+PASS no errors changing places
+PASS the page is 340 KB at most to download, and 1190 KB to read
+NOTE index.html bytes: 1169780
+PASS engine: a computer loads at most 3.5 MB for this place
+PASS engine: a phone loads at most 1.8 MB for this place
+NOTE engine bytes: {"code":144886,"firstPaint":134004,"computer":928382,"phone":333380}
+PASS throne: a computer loads at most 3.5 MB for this place
+PASS throne: a phone loads at most 1.8 MB for this place
+NOTE throne bytes: {"code":117268,"firstPaint":104060,"computer":1161568,"phone":378010}
+PASS icehouse: a computer loads at most 3.5 MB for this place
+PASS icehouse: a phone loads at most 1.8 MB for this place
+NOTE icehouse bytes: {"code":124529,"firstPaint":142846,"computer":990884,"phone":337546}
+PASS valves: a computer loads at most 3.5 MB for this place
+PASS valves: a phone loads at most 1.8 MB for this place
+NOTE valves bytes: {"code":141188,"firstPaint":132440,"computer":1278332,"phone":377226}
+PASS train: a computer loads at most 3.5 MB for this place
+PASS train: a phone loads at most 1.8 MB for this place
+NOTE train bytes: {"code":156444,"firstPaint":162802,"computer":977906,"phone":420268}
+PASS clock: a computer loads at most 3.5 MB for this place
+PASS clock: a phone loads at most 1.8 MB for this place
+NOTE clock bytes: {"code":140922,"firstPaint":141776,"computer":829506,"phone":359944}
+PASS maps: a computer loads at most 3.5 MB for this place
+PASS maps: a phone loads at most 1.8 MB for this place
+NOTE maps bytes: {"code":142131,"firstPaint":117146,"computer":678760,"phone":226378}
+PASS deep: a computer loads at most 3.5 MB for this place
+PASS deep: a phone loads at most 1.8 MB for this place
+NOTE deep bytes: {"code":148589,"firstPaint":178726,"computer":1441996,"phone":491848}
+PASS cipher: a computer loads at most 3.5 MB for this place
+PASS cipher: a phone loads at most 1.8 MB for this place
+NOTE cipher bytes: {"code":134304,"firstPaint":209178,"computer":872810,"phone":309232}
+PASS footlights: a computer loads at most 3.5 MB for this place
+PASS footlights: a phone loads at most 1.8 MB for this place
+NOTE footlights bytes: {"code":140140,"firstPaint":141382,"computer":1142190,"phone":359590}
+
+25 of 25 passed.
