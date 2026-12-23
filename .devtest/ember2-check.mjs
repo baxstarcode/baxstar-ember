@@ -8,7 +8,7 @@
 // work for a frame, and that no main-thread task runs long. The 30-a-second rule itself is a unit test
 // (.devtest/ember2-logic.test.mjs), because it is arithmetic.
 // All people, numbers, messages and events here are made up.
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { chromium } from "playwright";
 import { createChatTestServer } from "./chat-test-server.mjs";
@@ -16,10 +16,13 @@ import { createChatTestServer } from "./chat-test-server.mjs";
 const SHOTS = process.env.EMBER_SHOTS || "", ROOT = new URL("../", import.meta.url);
 const stageSrc = readFileSync(new URL("src/ember2/30-stage.jsx", ROOT), "utf8");
 const BUILT = [...stageSrc.matchAll(/\{ id: "(\w+)", built: true/g)].map((m) => m[1]);
+// In a place with a crew two men answer in her place, and the page words it their way (E2_CREW_STATE_SAY and E2_CREW_ORB_SAY in 30-stage.jsx).
+const CREW = [...stageSrc.matchAll(/\{ id: "(\w+)", built: true, crew: true/g)].map((m) => m[1]);
+const says = (place) => (CREW.includes(place) ? { thinking: /Decoding/i, failed: /No copy/i, talk: "Talk to the crew" } : { thinking: /Thinking/i, failed: /did not work/i, talk: "Talk to Ember" });
 const SCENES = Object.fromEntries(await Promise.all(BUILT.map(async (p) => [p, (await import(new URL(`assets/ember/stage/places/${p}/scene.mjs`, ROOT).href)).default])));
 const PLACES = BUILT.filter((p) => !process.env.EMBER_PLACES || process.env.EMBER_PLACES.split(",").includes(p));
 const onlySizes = new URL(".devtest/only-sizes.txt", ROOT), SIZE_NAMES = (process.env.EMBER_SIZES || (existsSync(onlySizes) ? readFileSync(onlySizes, "utf8").replace(/\s+/g, "") : "")).split(",").filter(Boolean);
-const SIZES = [["987x963", 987, 963], ["1440x900", 1440, 900], ["1728x990", 1728, 990], ["1920x1080", 1920, 1080], ["1280x720", 1280, 720], ["1512x796", 1512, 796], ["390x844", 390, 844, 1], ["430x932", 430, 932, 1], ["844x390", 844, 390, 1]]
+const SIZES = [["987x963", 987, 963], ["1440x900", 1440, 900], ["1728x990", 1728, 990], ["1722x963", 1722, 963], ["1920x1080", 1920, 1080], ["1280x720", 1280, 720], ["1512x796", 1512, 796], ["390x844", 390, 844, 1], ["430x932", 430, 932, 1], ["844x390", 844, 390, 1]]
   .map(([name, width, height, phone]) => ({ name, width, height, phone: Boolean(phone) })).filter((s) => !SIZE_NAMES.length || SIZE_NAMES.includes(s.name));
 const MAIN = ["1440x900", "987x963", "390x844"];          // the sizes that get every state and every drawer pictured
 const size = (name) => SIZES.find((s) => s.name === name) || SIZES[0];
@@ -354,7 +357,7 @@ try {
       await page.keyboard.press("Enter");
       await page.locator('.e2-stage[data-phase="thinking"]').waitFor();
       check(`${place}: Enter sends, and she is thinking while the answer is on its way`, await page.locator(".e2-asked").count() === 1 && await page.locator("#e2-box").inputValue() === "");
-      check(`${place}: the plate under her says so`, /Thinking/i.test(await page.locator(".e2-ember-say").innerText()));
+      check(`${place}: the plate under her says so`, says(place).thinking.test(await page.locator(".e2-ember-say").innerText()), await page.locator(".e2-ember-say").innerText());
       release(); hold.wait = null; await page.locator(".e2-answer table").waitFor();
       check(`${place}: her answer appears in the same window, above the box`, await page.evaluate(() => { const t = document.querySelector(".e2-win .e2-thread"), a = t.querySelector(".e2-answer"), tr = t.getBoundingClientRect(), b = document.querySelector("#e2-box").getBoundingClientRect(), w = document.querySelector(".e2-win").getBoundingClientRect(); return Boolean(a) && tr.top >= w.top && tr.bottom <= b.top + 2 && tr.left >= w.left && tr.right <= w.right && tr.height > 100; }));
       check(`${place}: an answer has its lead line, bullets, heading and table`, await page.locator(".e2-answer h3").count() === 1 && await page.locator(".e2-answer li").count() === 5);
@@ -381,7 +384,7 @@ try {
       // an answer that fails
       hold.fail = true; await page.locator("#e2-box").fill("What is on tomorrow?"); await page.keyboard.press("Enter");
       await page.locator('.e2-stage[data-phase="error"]').waitFor({ timeout: 30000 });
-      check(`${place}: when an answer fails she shows it and the page says why`, await page.locator(".e2-win .e2-alert").count() === 1 && /did not work/i.test(await page.locator(".e2-ember-say").innerText()));
+      check(`${place}: when an answer fails she shows it and the page says why`, await page.locator(".e2-win .e2-alert").count() === 1 && says(place).failed.test(await page.locator(".e2-ember-say").innerText()), await page.locator(".e2-ember-say").innerText());
       await shot(page, `${place}-1440x900-5-real-error`);
       hold.fail = false; await page.getByRole("button", { name: "New chat" }).click();
       // tools, each without leaving the page
@@ -444,7 +447,7 @@ try {
       await page.keyboard.press("Escape"); await calm(page);
       await page.locator(".e2-orb.e2-ember").click(); await page.waitForSelector('.e2-stage[data-talking="true"]');
       check(`${place}: a tap on Ember does not move the page`, await page.evaluate(() => { const el = document.querySelector(".e2-stage"); return el.scrollLeft === 0 && el.scrollTop === 0 && scrollX === 0 && scrollY === 0; }));
-      check(`${place}: tapping Ember starts a conversation`, await page.locator(".foreground-voice:not([hidden])").count() === 1 && await page.locator(".e2-orb.e2-ember").getAttribute("aria-label") !== "Talk to Ember");
+      check(`${place}: tapping Ember starts a conversation`, await page.locator(".foreground-voice:not([hidden])").count() === 1 && await page.locator(".e2-orb.e2-ember").getAttribute("aria-label") !== says(place).talk);
       check(`${place}: in a voice turn the window's own parts stay inside it`, await page.evaluate(() => { const w = document.querySelector(".e2-win").getBoundingClientRect(); return [".e2-compose", ".e2-rail.bottom", ".e2-voice-slot", ".e2-timer"].every((sel) => { const el = document.querySelector(sel); if (!el || !el.offsetHeight) return true; const r = el.getBoundingClientRect(); return r.top >= w.top - 6 && r.bottom <= w.bottom + 6; }); }));
       check(`${place}: the voice controls stay inside the window`, await page.locator(".foreground-voice").evaluate((el) => { const r = el.getBoundingClientRect(), w = document.querySelector(".e2-win").getBoundingClientRect(); return r.top >= w.top && r.bottom <= w.bottom && r.height > 20; }));
       await shot(page, `${place}-1440x900-5-voice`);
@@ -471,6 +474,138 @@ try {
       check(`${place}: the board survives a reload`, await page.evaluate(() => /Buy hand warmers/.test(localStorage.getItem("ember2-board"))));
       check(`${place}: no page errors while using it`, errors.length === 0, errors.join(" | "));
       await context.close();
+    });
+
+    /* ---------- The Silo: two men on two monitors, the words on the tube, and the disk ----------
+       The officers' windows are buttons with names. The one who has the floor comes forward: on a computer his window
+       grows, over the machine and never over the tube, the readings, the text window, the keys, the board or a drawer;
+       where it may not grow it lights up. A tap on a man gives him the floor and starts a conversation. A turn that
+       goes to work puts a disk in the drive (the hand at three moments, then the lamp), and lets it out when the
+       answer is whole. Films are loaded whole, play only where they are seen, and are left out where nothing may move. */
+    if (place === "silo") await part(`${place}: the crew and the disk`, async () => {
+      const drive = (page) => page.evaluate(() => { const d = window.__emberStage.core.scene.drive(); return { phase: d.phase, t: Math.round(d.t * 1000) / 1000, label: d.label, led: Math.round(d.led * 100) / 100 }; });
+      const sig = (page, kind, value) => page.evaluate(([k, v]) => window.__emberStage.signal(k, v), [kind, value]);
+      const pic = async (page, name) => { if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: `${SHOTS}/${name}.jpg`, type: "jpeg", quality: 84, timeout: 45000 }); } };
+      const say = (page, words) => page.evaluate((w) => { window.__emberSaid = w; }, words);
+      // where the monitors are, what they lie over, and whether a tap reaches them
+      const geo = (page) => page.evaluate(() => {
+        const box = (el) => { const r = el.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); }, seen = (sel) => [...document.querySelectorAll(sel)].filter((el) => el.getClientRects().length && getComputedStyle(el).visibility !== "hidden");
+        const hit = (a, b) => a[0] < b[2] - 1 && b[0] < a[2] - 1 && a[1] < b[3] - 1 && b[1] < a[3] - 1;
+        const cams = seen(".silo-cam").map((el) => { const r = el.getBoundingClientRect(), at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { side: el.className.replace("silo-cam ", ""), name: `${el.tagName} ${el.getAttribute("aria-label")}`, fwd: el.dataset.fwd, r: box(el), w: Math.round(r.width), films: el.querySelectorAll("video").length, top: Boolean(at && el.contains(at)) }; });
+        const words = seen('.e2-read, .e2-win, .e2-key, .silo-board, .e2-drawer[data-stage-open="1"]').map((el) => [el.className.split(" ").slice(0, 2).join("."), box(el)]);
+        const over = cams.flatMap((c) => [...words.filter(([, r]) => hit(c.r, r)).map(([n]) => `${c.side} over ${n}`), ...cams.filter((o) => o !== c && hit(c.r, o.r)).map((o) => `${c.side} over ${o.side}`)]);
+        return { cams, over: [...new Set(over)], out: cams.filter((c) => c.r[0] < -1 || c.r[1] < -1 || c.r[2] > innerWidth + 1 || c.r[3] > innerHeight + 1).map((c) => c.side), hidden: [...document.querySelectorAll(".silo-cam")].filter((el) => getComputedStyle(el).visibility === "hidden").map((el) => ({ side: el.className.replace("silo-cam ", ""), films: el.querySelectorAll("video").length })) };
+      });
+      // the window of the man with the floor: forward, clear of every word and of the tube, and (where it grows) about twice its size
+      const forward = async (page, sz, label, man, grown, atRest) => {
+        const g = await geo(page), fc = await face(page, place), f = g.cams.find((c) => c.fwd !== "false");
+        const tube = f ? f.r[0] < fc.rect[2] - 1 && fc.rect[0] < f.r[2] - 1 && f.r[1] < fc.rect[3] - 1 && fc.rect[1] < f.r[3] - 1 : false;
+        check(`${place} ${sz.name}: ${label}, the ${man}'s window is the one that comes forward`, Boolean(f) && f.name === `BUTTON Talk to the ${man}` && f.fwd === (grown ? "true" : sz.phone ? "true" : "lit"), JSON.stringify(g.cams));
+        check(`${place} ${sz.name}: ${label}, his window lies over no words, no key and not over the tube, and is whole on the screen`, Boolean(f) && !g.over.length && !g.out.length && !tube && fc.hit, JSON.stringify({ over: g.over, out: g.out, tube, hit: fc.hit, cams: g.cams.map((c) => c.r), face: fc.rect }));
+        if (grown) check(`${place} ${sz.name}: ${label}, it has grown to about twice its size or more`, Boolean(f) && f.w >= atRest * 1.8, `${f?.w} against ${atRest}`);
+        return g;
+      };
+      for (const name of ["1722x963", "1728x990", "1440x900", "987x963", "390x844"]) {
+        const sz = size(name); if (sz.name !== name) continue;      // a run that names its sizes leaves the others out
+        const { page, context, errors, hold } = await open(sz, { place, board: "full" }); page.setDefaultTimeout(20000);
+        await live(page); await page.locator(".r-needs").filter({ hasText: "Sam" }).waitFor(); await fonts(page); await paint(page, 2); await calm(page);
+        const wide = (await page.locator(".e2-stage").getAttribute("data-shape")) === "wide", brief = name === "1728x990";      // 1728 by 990 is 1722 by 963 again, a little taller: one picture of it is enough
+        let g = await geo(page); const atRest = g.cams[0]?.w || 0;
+        check(`${place} ${name}: each man's window is a button with his name, in sight and within reach`, (sz.phone ? g.cams.length === 1 && g.cams[0].name === "BUTTON Talk to the commander" : g.cams.map((c) => c.name).join("|") === "BUTTON Talk to the commander|BUTTON Talk to the deputy") && g.cams.every((c) => c.top && c.fwd === "false") && !g.over.length && !g.out.length, JSON.stringify(g));
+        const lowS = (await contrast(page, sz, [".silo-tag", ".silo-tag b", ".silo-tag time", ".silo-board b", ".silo-board small", ".silo-board i:not([data-on])"])).filter((w) => w.ratio < 4.5);
+        check(`${place} ${name}: the camera tags and the status board are 4.5:1 or better (its lit window blinks between dark on yellow and yellow on dark, 13:1 both ways)`, !lowS.length, lowS.slice(0, 5).map((w) => `${w.sel} "${w.text}" ${w.ratio.toFixed(2)}`).join(" | "));
+        check(`${place} ${name}: the status board says what it shows, and its 3 is the lit one`, await page.getByRole("img", { name: "Defense condition 3" }).count() === 1 && await page.locator(".silo-board i[data-on]").innerText() === "3");
+        if (!brief) {
+          // he speaks: the commander has the floor until someone else is called
+          await force(page, "listening"); await forward(page, sz, "while he speaks", "commander", !sz.phone, atRest);
+          await paint(page, 1.5); await pic(page, `${place}-${name}-6-listening`);
+          // the turn goes to work: a disk, by hand
+          await force(page, "thinking"); await page.waitForTimeout(150);
+          const first = await drive(page);
+          check(`${place} ${name}: a turn that goes to work puts a disk in the drive`, first.phase === "in" || first.phase === "loaded", JSON.stringify(first));
+          await sig(page, "clear", 1); await sig(page, "disk", "weather");
+          const seen = [];
+          for (const [i, settle] of [[1, 0.34], [2, 0.56], [3, 0.42]]) { await paint(page, settle); await pic(page, `${place}-${name}-6-hand-${i}`); seen.push(await drive(page)); }
+          check(`${place} ${name}: the hand brings the disk, pushes it home and thumbs the bar, and the lamp comes on`, seen.every((d) => d.phase === "in" && d.label === "weather") && seen[0].t > 0.15 && seen[0].t < 0.6 && seen[1].t > 0.72 && seen[1].t < 1.12 && seen[2].t > 1.28 && seen[2].t < 1.42 && seen[2].led > 0.5, JSON.stringify(seen));
+          await paint(page, 1.5); await pic(page, `${place}-${name}-6-thinking`);
+          const working = await drive(page);
+          check(`${place} ${name}: the hand is gone and the drive works for as long as the thinking lasts`, working.phase === "loaded", JSON.stringify(working));
+          await force(page, "idle"); await paint(page, 1.2);
+          const out = await drive(page);
+          check(`${place} ${name}: when the answer is whole the drive lets the disk out`, out.phase === "out", JSON.stringify(out));
+          await pic(page, `${place}-${name}-6-disk-out`);
+        }
+        // the commander answers: the words he is on show on the tube
+        await say(page, "Nothing on the wire."); await force(page, "speaking", "Nothing on the wire.");
+        g = await forward(page, sz, "while the commander answers", "commander", !sz.phone, atRest);
+        if (!sz.phone) {
+          const tubeWords = await page.locator(".silo-phrase").innerText().catch(() => "");
+          const lowP = (await contrast(page, sz, [".silo-phrase", ".e2-ember-say"])).filter((w) => w.ratio < 4.5);
+          check(`${place} ${name}: what he is saying shows on the tube, readable, with the state under it`, tubeWords === "Nothing on the wire." && /Transmitting/i.test(await page.locator(".e2-ember-say").innerText()) && !lowP.length, `${tubeWords} | ${lowP.map((w) => `${w.sel} ${w.ratio.toFixed(2)}`).join(", ")}`);
+        }
+        await paint(page, 1.5); await pic(page, `${place}-${name}-6-commander`);
+        await force(page, null); await say(page, "");
+        if (!brief) {
+          // the deputy is called by name, by typing: the turn is his and so is the answer
+          let release; hold.wait = new Promise((r) => { release = r; });
+          await page.locator("#e2-box").fill("Deputy, is 8 inches enough for a side-by-side?"); await page.keyboard.press("Enter");
+          await page.locator('.e2-stage[data-phase="thinking"]').waitFor();
+          await forward(page, sz, "called by name, while the deputy works", "deputy", !sz.phone, atRest);
+          release(); hold.wait = null; await page.locator(".e2-answer table").waitFor(); await calm(page);
+          check(`${place} ${name}: the answer carries the name of the man who gave it`, /Deputy/i.test(await page.locator(".e2-answer .e2-by").first().innerText()), await page.locator(".e2-answer footer").first().innerText());
+          await say(page, "Seven to eight inches."); await force(page, "speaking", "Seven to eight inches.");
+          await forward(page, sz, "with his answer in the window", "deputy", !sz.phone, atRest);
+          await paint(page, 1.5); await pic(page, `${place}-${name}-6-deputy`);
+          await force(page, null); await say(page, ""); await calm(page);
+          await page.getByRole("button", { name: "New chat" }).click(); await calm(page);
+          // a drawer open: on a computer it covers the right-hand monitor, so the man with the floor is shown on the left one, inside the space that is left
+          await page.locator(".e2-key.k-needs").click(); await page.locator('.e2-drawer[data-stage-open="1"][data-tool="needs"]').waitFor(); await calm(page);
+          await say(page, "Three people are waiting."); await force(page, "speaking", "Three people are waiting."); await faded(page);
+          g = await forward(page, sz, "with a drawer open", "deputy", wide, atRest);
+          const seep = await bleed(page);
+          check(`${place} ${name}: with a drawer open nothing shows through it, and the monitor under it is out of sight with no film in it`, !seep.length && (sz.phone || (g.hidden.length === 1 && g.hidden[0].side === "r" && g.hidden[0].films === 0)), `${seep.join(" | ")} ${JSON.stringify(g.hidden)}`);
+          await paint(page, 1.5); await pic(page, `${place}-${name}-6-drawer`);
+          await force(page, null); await say(page, ""); await page.keyboard.press("Escape"); await page.locator('.e2-drawer[data-stage-open="1"]').waitFor({ state: "detached" }).catch(() => {}); await calm(page);
+          // a tap on a man gives him the floor and starts a conversation (a phone shows one window: the man who had the floor last)
+          const called = sz.phone ? "deputy" : "commander";
+          await page.locator(".silo-cam").first().click(); await page.waitForSelector('.e2-stage[data-talking="true"]'); await calm(page); await calm(page);
+          check(`${place} ${name}: a tap on a man's window starts a conversation`, await page.locator(".foreground-voice:not([hidden])").count() === 1 && await page.locator(".e2-orb.e2-ember").getAttribute("aria-label") !== says(place).talk);
+          await forward(page, sz, "after a tap on him", called, !sz.phone, atRest);
+          await paint(page, 1.5); await pic(page, `${place}-${name}-6-voice`);
+          await page.locator(".e2-orb.e2-ember").click(); await page.waitForSelector('.e2-stage[data-talking="true"]', { state: "detached" }).catch(() => {}); await calm(page);
+        }
+        if (name === "1440x900") {
+          // the films: fetched whole and kept, playing where they are seen, never where a drawer or a room covers them
+          await page.waitForFunction(() => [...document.querySelectorAll(".silo-cam")].every((c) => c.querySelector("video")), null, { timeout: 30000 }).catch(() => {});
+          await page.waitForTimeout(800);
+          const films = await page.evaluate(() => [...document.querySelectorAll(".silo-tube video")].map((v) => ({ blob: /^blob:/.test(v.src), muted: v.muted, loop: v.loop, inline: v.playsInline, paused: v.paused, ready: v.readyState, error: v.error?.code || 0, at: Math.round(v.currentTime * 100) / 100 })));
+          check(`${place}: both men are on film, from clips fetched whole and kept, silent, looping and in the page`, films.length === 2 && films.every((f) => f.blob && f.muted && f.loop && f.inline), JSON.stringify(films));
+          // The clips are H.264, which every browser he uses plays; the browser of this check may be built without it. Then the stills stand in, as on a phone that refuses to play.
+          note(`${place} films in this browser`, films.every((f) => f.ready >= 2 && !f.paused) ? "both are playing" : `not playing here (${JSON.stringify(films)}); the stills are what the pictures show`);
+          await page.locator(".e2-key.k-more").click(); await page.locator('.e2-drawer[data-tool="more"][data-stage-open="1"]').waitFor(); await calm(page);
+          check(`${place}: a monitor under a drawer plays no film`, await page.locator(".silo-cam.r video").count() === 0 && await page.locator(".silo-cam.l video").count() === 1);
+          await page.locator(".e2-drawer").getByRole("button", { name: /^Caption Studio/ }).click(); await page.waitForSelector(".e2-room .upzone");
+          check(`${place}: no film plays while a room covers the page`, await page.locator(".silo-tube video").count() === 0);
+          await page.getByRole("button", { name: "Back to Ember" }).click(); await page.waitForSelector(".e2-room", { state: "detached" });
+        }
+        check(`${place} ${name}: no page errors with the crew at work`, errors.length === 0, errors.join(" | "));
+        await context.close();
+      }
+      // where nothing may move: no hand, no growing window (it lights up), stills in place of the films
+      if (size("1440x900").name === "1440x900") {
+        const sz = size("1440x900"), { page, context, errors } = await open(sz, { place, board: "full", reduce: true }); page.setDefaultTimeout(20000);
+        await live(page); await page.locator(".r-needs").filter({ hasText: "Sam" }).waitFor(); await fonts(page); await paint(page, 1);
+        await force(page, "listening"); const g = await forward(page, sz, "where nothing may move", "commander", false, 0);
+        check(`${place}: where nothing may move his window stays its size`, g.cams.length === 2 && g.cams[0].w === g.cams[1].w, JSON.stringify(g.cams.map((c) => c.w)));
+        await sig(page, "clear", 1); await force(page, "thinking"); await page.waitForTimeout(150); await paint(page, 0.1);
+        const d = await drive(page);
+        check(`${place}: where nothing may move the disk is simply in, with no hand`, d.phase === "loaded", JSON.stringify(d));
+        await page.waitForTimeout(1500);
+        check(`${place}: where nothing may move there are stills in place of the films`, await page.locator(".silo-tube video").count() === 0 && await page.locator(".silo-tube").first().evaluate((el) => /cmd-\w+\.jpg/.test(el.style.backgroundImage)));
+        await paint(page, 1); await pic(page, `${place}-1440x900-6-reduced`);
+        check(`${place}: no page errors where nothing may move`, errors.length === 0, errors.join(" | "));
+        await context.close();
+      }
     });
 
     /* ---------- pacing, on the real clock ---------- */
@@ -630,9 +765,11 @@ try {
       const dir = new URL(`assets/ember/stage/places/${place}/`, ROOT), scene = (await import(new URL("scene.mjs", dir).href)).default, code = ["boot.mjs", "engine.mjs", "core.mjs", "shaders.mjs"].reduce((n, f) => n + statSync(new URL(`assets/ember/stage/${f}`, ROOT)).size, 0) + statSync(new URL("scene.mjs", dir)).size;
       const first = ["still.webp", "still-hero.webp"].reduce((n, f) => n + statSync(new URL(f, dir)).size, 0);
       const sum = (tier) => Object.values(scene.textures).reduce((n, t) => n + statSync(new URL(tier === "phone" && t.phone ? t.phone : t.src, dir)).size, 0);
-      check(`${place}: a computer loads at most 3.5 MB for this place`, code + first + sum("desk") <= 3.5e6, `${code + first + sum("desk")}`);
-      check(`${place}: a phone loads at most 1.8 MB for this place`, code + first + sum("phone") <= 1.8e6, `${code + first + sum("phone")}`);
-      note(`${place} bytes`, { code, firstPaint: first, computer: sum("desk"), phone: sum("phone") });
+      // film loops and the stills that stand behind them (The Silo's two officers) are loaded by the page, not as textures: they count as well
+      const films = readdirSync(dir).filter((f) => /\.mp4$/.test(f) || (/\.jpg$/.test(f) && f !== "thumb.jpg")).reduce((n, f) => n + statSync(new URL(f, dir)).size, 0);
+      check(`${place}: a computer loads at most 3.5 MB for this place`, code + first + films + sum("desk") <= 3.5e6, `${code + first + films + sum("desk")}`);
+      check(`${place}: a phone loads at most 1.8 MB for this place`, code + first + films + sum("phone") <= 1.8e6, `${code + first + films + sum("phone")}`);
+      note(`${place} bytes`, { code, firstPaint: first, films, computer: sum("desk"), phone: sum("phone") });
     }
   });
 } finally {

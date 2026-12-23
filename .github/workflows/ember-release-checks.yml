@@ -19,7 +19,7 @@ jobs:
     timeout-minutes: 40
     env:
       CI: 'true'
-      EMBER_PLACES: engine   # the other nine looks are checked side by side in the job below
+      EMBER_PLACES: engine   # the other ten looks are checked side by side in the job below
     steps:
       - uses: actions/checkout@v6
         with:
@@ -63,7 +63,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        places: ['throne', 'icehouse', 'valves', 'train', 'clock', 'maps', 'deep', 'cipher', 'footlights']
+        places: ['throne', 'icehouse', 'valves', 'train', 'clock', 'maps', 'deep', 'cipher', 'footlights', 'silo']
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     env:
