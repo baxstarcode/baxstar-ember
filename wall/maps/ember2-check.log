@@ -1,8 +1,8 @@
 build: wrote index.html — self-contained, no CDN
   react + react-dom  139.2KB  (inlined, was fetched from unpkg)
-  compiled app       980.8KB  (was 984.6KB of JSX compiled in-browser)
+  compiled app       980.7KB  (was 984.7KB of JSX compiled in-browser)
   tailwind css       12.7KB
-  total              1134.6KB
+  total              1134.5KB
 PASS maps 1722x963: the wall hangs whole and touches nothing else
 PASS maps 1722x963: every piece is on it
 PASS maps 1722x963: its words are readable on the picture
@@ -13,8 +13,33 @@ PASS maps 1722x963: no page errors at the wall
 PASS maps 1512x796: the wall hangs whole and touches nothing else
 PASS maps 1512x796: every piece is on it
 PASS maps 1512x796: its words are readable on the picture
-FAIL maps: the wall ran to the end :: locator.waitFor: Timeout 20000ms exceeded. / Call log: /   - waiting for locator('.e2-answer table') to be visible / 
+PASS maps 1512x796: with an answer showing, no board is cut
+PASS maps 1512x796: a tap opens the wall with every piece large
+PASS maps 1512x796: no page errors at the wall
+PASS maps 1280x720: the wall hangs whole and touches nothing else
+PASS maps 1280x720: every piece is on it
+PASS maps 1280x720: its words are readable on the picture
+PASS maps 1280x720: a tap opens the wall with every piece large
+PASS maps 1280x720: no page errors at the wall
+FAIL maps 1440x900: the wall hangs whole and touches nothing else :: {"n":4,"text":"Example Big Fish Club\nFishing League of Example County\nSmallmouth, 21 in\nNorthern Pike, 44 in\nLargemouth, 22 in\nChannel Catfish, 36 in\nBlack Crappie, 15 in / Boat captain\nInland Waters and Harbor Piloting\nExample Institute of Navigation / Diploma in Radio\nBroadcast Voice and Sound\nNorthern Example College Riverside / Certificate\nWilderness First Aid\nNorthern Example College Riverside","out":0,"over":["e2-dial d-fire","e2-dial d-clock"],"cut":[],"spill":0,"sizes":["182x225","182x124","182x139","182x106"]}
+PASS maps 1440x900: every piece is on it
+PASS maps 1440x900: its words are readable on the picture
+PASS maps 1440x900: a tap opens the wall with every piece large
+PASS maps 1440x900: no page errors at the wall
+PASS maps 1920x1080: the wall hangs whole and touches nothing else
+PASS maps 1920x1080: every piece is on it
+PASS maps 1920x1080: its words are readable on the picture
+PASS maps 1920x1080: a tap opens the wall with every piece large
+PASS maps 1920x1080: no page errors at the wall
+PASS maps 987x963: the wall hangs whole and touches nothing else
+PASS maps 987x963: its words are readable on the picture
+PASS maps 987x963: a tap opens the wall with every piece large
+PASS maps 987x963: no page errors at the wall
+PASS maps 390x844: the wall hangs whole and touches nothing else
+PASS maps 390x844: its words are readable on the picture
+PASS maps 390x844: a tap opens the wall with every piece large
+PASS maps 390x844: no page errors at the wall
 
-10 of 11 passed.
+35 of 36 passed.
 Failed:
-- maps: the wall ran to the end
+- maps 1440x900: the wall hangs whole and touches nothing else
