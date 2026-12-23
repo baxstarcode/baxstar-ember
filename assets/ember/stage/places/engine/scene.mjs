@@ -44,13 +44,18 @@ const TILT = { wide: 20, square: 15 };                    // how far the side wa
 const RAD = Math.PI / 180, TAU = Math.PI * 2;
 
 const FIT = { wide: [18, 1010], square: [18, 1010], tall: [8, 1700], low: [6, 1010] };       // room above her crown in px; what must fit across, in px of her picture
-export function heroRect(box, shape = "wide") {
+const SINK = 1400;      // her collar, in px of her picture: in a short box her chest goes down behind the text window as far as this
+export function heroRect(box, shape = "wide", view) {
   // The page gives the free space above the text window. She stands on its bottom edge (the furnace door sits on
   // the console) and her crown comes to the top of it; in a narrow box (she has stepped aside for a drawer, or a
-  // phone) she is as wide as the box lets her be. The stylesheet repeats this sum for her button (--u).
-  const [pad, across] = FIT[shape] || FIT.wide;
-  const s = Math.max(0.02, Math.min((box.h - pad) / (HV - CROWN), box.w / across));
-  return [box.x + box.w / 2 - CHIN[0] * s, box.y + box.h - HV * s, HERO * s, HV * s];
+  // phone) she is as wide as the box lets her be. In a short box (a conversation has opened the window, or a
+  // phone) she keeps her size instead of shrinking to fit: her crown stays at the top and her chest goes down
+  // behind the window, never past her collar, and never to make her skull more than half the page high.
+  // The stylesheet repeats this sum for her button (--u).
+  const [pad, across] = FIT[shape] || FIT.wide, room = box.h - pad;
+  const keep = view ? Math.min(room / (SINK - CROWN), view.h / (2 * (CHIN[1] - CROWN))) : 0;
+  const s = Math.max(0.02, Math.min(Math.max(room / (HV - CROWN), keep), box.w / across));
+  return [box.x + box.w / 2 - CHIN[0] * s, Math.max(box.y + box.h - HV * s, box.y + pad - CROWN * s), HERO * s, HV * s];
 }
 const lower = (x, y) => [CHIN[0] + (x - CHIN[0]) * BODY_K, CHIN[1] - BODY_UP + (y - CHIN[1]) * BODY_K];      // a point of her chest, where it stands in her figure
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -300,7 +305,7 @@ function needle(b, x, y, len, v, k = 1) {
 const mesh = (psi, aDriver, nDriver, n) => psi + Math.PI - Math.PI / n + (psi - aDriver) * nDriver / n;
 
 const SPEED = { idle: 1, open: 0.85, listening: 0, thinking: 3.3, speaking: 1.7, error: 0 };
-const ROOM = { idle: 1, open: 1.03, listening: 0.4, thinking: 1.1, speaking: 0.94, error: 0.34 };
+const ROOM = { idle: 1, open: 1.03, listening: 0.4, thinking: 1.12, speaking: 0.8, error: 0.34 };
 const GRADE = { exposure: 1.0, contrast: 1.06, saturation: 0.97, bloom: 0.78, vignette: 0.44, vignetteReach: 0.38, grain: 0.04, lift: [0.012, 0.009, 0.007], gain: [1.0, 0.995, 0.975] };
 
 const brass = { metal: "brass", rough: 0.56, wear: 0.75, patina: 0.8, mat: "brass", matScale: 300, matGain: 1.5, matMix: 0.9 };
@@ -332,6 +337,9 @@ export default {
   sky: [0.60, 0.53, 0.42],
   camera: { x: 30, y: 18, glass: 1 },
   grade: GRADE,
+  stateLook: false,   // this room lights its states itself (update() below)
+  // thinking is steam and lamplight, speaking is firelight: so the fire is kept lower while she thinks than while she speaks
+  moods: { thinking: { heat: 0.46, eye: 0.3, work: 0.75 }, speaking: { heat: 0.78 }, listening: { heat: 0.12 } },
 
   /* Furniture, in the room's own brass (mat). frame, bevel and bead are in CSS px; the page reads --stage-<name>-frame for its padding. */
   skins: {
@@ -355,12 +363,12 @@ export default {
   /* Where the page's boxes and columns stand in a wide window, by the sums of the stylesheet (93-place-engine.jsx): only for the
      still picture of the room (scripts/stage/stills.py), which has no page to measure. */
   stillLayout(w, h) {
-    const cl = (a, x, b) => Math.min(b, Math.max(a, x)), m = 18, rest = cl(206, 0.26 * h, 300), winW = Math.min(1000, 0.64 * w), u0 = (h - m - rest - 30) / (HV - CROWN);
-    const wing = 0.867 * ((w - u0 * 1590 - 16) / 2 - m - 10), top = Math.min(wing * 0.581 - 0.048 * h + 6, 0.21 * h), floor = m + rest + 6, now = cl(96, 0.135 * h, 150), dial = Math.min(wing / 2 - 8, cl(92, 0.15 * h, 170)), gap = cl(10, 0.018 * h, 16);
-    const P = (id, skin, x, y, pw, ph) => ({ id, skin, x, y, w: pw, h: ph }), rx = w - m - wing;
+    const cl = (a, x, b) => Math.min(b, Math.max(a, x)), m = 18, rest = cl(206, 0.26 * h, 300), winW = Math.min(1000, 0.6 * w), col = (w - winW) / 2 - 2 * m;
+    const top = Math.min(Math.min(col * 0.958, 253) - 0.04 * h + 6, 0.21 * h), floor = m + rest + 6, now = cl(96, 0.135 * h, 150), dial = Math.min(col / 2 - 8, cl(92, 0.15 * h, 170)), gap = cl(10, 0.018 * h, 16);
+    const P = (id, skin, x, y, pw, ph) => ({ id, skin, x, y, w: pw, h: ph }), rx = w - m - col;
     return { view: [w, h], boxes: { ember: [w / 2 - winW / 2, 8, winW, h - 8 - (m + rest + 4)] },
-      parts: [P("console", "console", -40, h - floor, w + 80, floor + 40), P("read-next", "reading", m, top, wing, 120), P("read-now", "reading", rx, top, wing, now),
-        P("dial-fire", "dial", rx + wing / 4 - dial / 2, top + now + gap, dial, dial), P("dial-clock", "clock", rx + wing * 0.75 - dial / 2, top + now + gap, dial, dial)] };
+      parts: [P("console", "console", -40, h - floor, w + 80, floor + 40), P("read-next", "reading", m, top, col, 120), P("read-now", "reading", rx, top, col, now),
+        P("dial-fire", "dial", rx + col / 4 - dial / 2, top + now + gap, dial, dial), P("dial-clock", "clock", rx + col * 0.75 - dial / 2, top + now + gap, dial, dial)] };
   },
 
   /* The side walls stand at an angle, and so does everything the page hangs on them. */
@@ -375,12 +383,12 @@ export default {
 
   lights(f) {
     const box = f.box("ember"); if (!box) return [];
-    const st = this.st, r = heroRect(box, f.view.shape), s = r[2] / HERO, d = lower(DOOR[0], DOOR[1]);
-    const heat = Math.max(0, f.ch.heat), cold = clamp(-f.ch.heat), room = st ? st.room.x : 1, fl = st ? st.flick : 1;
+    const st = this.st, r = heroRect(box, f.view.shape, f.view), s = r[2] / HERO, d = lower(DOOR[0], DOOR[1]);
+    const heat = Math.max(0, f.ch.heat), cold = clamp(-f.ch.heat), room = st ? st.room.x : 1, fl = st ? st.flick : 1, steam = st ? st.steam : 0;
     return [
       { x: r[0] + d[0] * s, y: r[1] + d[1] * s, z: r[2] * 0.2, reach: r[2] * (0.6 + 0.6 * heat), color: [1, 0.52, 0.18], power: (0.1 + 2.5 * heat ** 1.5) * fl * (1 - cold) },
       { x: r[0] + 1021 * s, y: r[1] + 658 * s, z: r[2] * 0.22, reach: r[2] * 0.55, color: [1, 0.14, 0.05], power: 0.04 + 1.1 * Math.max(0, f.ch.eye) ** 2 },
-      { x: f.view.w * 0.5, y: -f.view.h * 0.25, z: 520, reach: f.view.w * 1.1, color: [0.80, 0.75, 0.66], power: 1.0 * room },
+      { x: f.view.w * 0.5, y: -f.view.h * 0.25, z: 520, reach: f.view.w * 1.1, color: [0.80 + 0.06 * steam, 0.75 + 0.1 * steam, 0.66 + 0.16 * steam], power: (1.0 + 0.3 * steam) * room },
       { x: f.view.w * 0.5, y: f.view.h * 1.15, z: 300, reach: f.view.w * 0.6, color: [1, 0.1, 0.04], power: f.ch.alarm * (0.55 + 0.45 * Math.sin(f.t * 6.3)) },
     ];
   },
@@ -390,25 +398,30 @@ export default {
     const room = st.room.x, heat = Math.max(0, f.ch.heat), fl = st.flick, look = [room, f.ch.alarm, fl, 0];
     const lit = { uLP: f.lights.p, uLC: f.lights.c, uAmb: f.lights.amb, uSky: f.lights.sky };
     if (!box) { f.plate({ tex: "wall", size: [1, 1], gain: 0.7 * room, clear: true }).layer = "plate"; return; }
-    const r0 = heroRect(box, shape), s = r0[2] / HERO, sh = f.shift(0.55), shW = f.shift(0.3);
+    const r0 = heroRect(box, shape, V), s = r0[2] / HERO, sh = f.shift(0.55), shW = f.shift(0.3);
     const r = [r0[0] + sh[0], r0[1] + sh[1], r0[2], r0[3]];
-    const fig = (x, y) => [r[0] + x * s, r[1] + y * s], onWall = (x, y) => [r0[0] + shW[0] + x * s, r0[1] + shW[1] + y * s];
+    const fig = (x, y) => [r[0] + x * s, r[1] + y * s];
     const door = fig(...lower(DOOR[0], DOOR[1]));
+    const deg = TILT[shape], col = deg ? f.part("read-next") : null;
 
-    // ---- the far wall: dark iron and copper pipes, at her own scale
-    const side = HERO * 1.12 * s, wx = r0[0] + CHIN[0] * s - side / 2;
-    f.plate({ tex: "wall", size: [1, 1], rect: [wx, Math.min(0, r0[1] - 60 * s), side, side], focus: [0.5, 0.45], depth: 0.3, zoom: 1.05, gain: 0.92 * room, tint: [1, 0.99, 0.97], light: 0.32, clear: true,
-      fog: { amount: 0.07 + 0.05 * heat + 0.08 * st.steam, scale: 1.2, drift: 0.02, lift: 0.9, color: [0.15, 0.11, 0.08] },
+    // ---- the far wall: dark iron and copper pipes. At her own scale, and never narrower than the bay between the
+    // side walls (or the screen, where there are none): when she is small, the wall and what hangs on it are nearer.
+    const bay = col ? V.w - 2 * (col.x + col.w) : shape === "tall" ? V.w : box.w;
+    const side = Math.max(HERO * 1.12 * s, bay * 1.02), kw = side / (HERO * 1.12 * s), cxw = r0[0] + CHIN[0] * s, wx = cxw - side / 2, wy = Math.min(0, r0[1] - 60 * s);
+    const onWall = (x, y) => [cxw + (x - CHIN[0]) * s * kw + shW[0], wy + (r0[1] + y * s - wy) * kw + shW[1]];
+    st.wall = [wy, kw];
+    f.plate({ tex: "wall", size: [1, 1], rect: [wx, wy, side, side], focus: [0.5, 0.45], depth: 0.3, zoom: 1.05, gain: 0.92 * room, tint: [1, 0.99, 0.97], light: 0.32, clear: true,
+      fog: { amount: 0.07 + 0.05 * heat + 0.3 * st.steam, scale: 1.2, drift: 0.02 + 0.03 * st.steam, lift: 0.9, color: [0.16 + 0.1 * st.steam, 0.12 + 0.1 * st.steam, 0.09 + 0.1 * st.steam] },
       haze: { x: door[0], y: door[1] - 150 * s, r: 330 * s, k: 0.003 * (0.4 + heat) } }).layer = "plate";
 
     // ---- on the far wall: two pairs of gears in mesh behind her head, and the valve wheels beside her jaw
     const B = st.back; B.n = 0;
-    const mod = 5.4, R = (n) => mod * (n + 2) / 2 * s, gear = (name, x, y, a) => { const p = onWall(x, y); put(B, p[0], p[1], R(TEETH[name]), R(TEETH[name]), a, 0, AT[name], 1, 1); };
+    const mod = 5.4, R = (n) => mod * (n + 2) / 2 * s * kw, gear = (name, x, y, a) => { const p = onWall(x, y); put(B, p[0], p[1], R(TEETH[name]), R(TEETH[name]), a, 0, AT[name], 1, 1); };
     const aP1 = st.phi * 0.5, psi1 = 118 * RAD, d1 = mod * 32;
     gear("gearL", 606 + Math.cos(psi1) * d1, 177 + Math.sin(psi1) * d1, mesh(psi1, aP1, 16, 48)); gear("pinion", 606, 177, aP1);
     const aP2 = -st.phi * 0.5 + 0.3, psi2 = 62 * RAD, d2 = mod * 28;
     gear("gearM", 1424 + Math.cos(psi2) * d2, 201 + Math.sin(psi2) * d2, mesh(psi2, aP2, 16, 40)); gear("pinion", 1424, 201, aP2);
-    for (const [x, dir] of [[452, 1], [1592, -1]]) { const p = onWall(x, 962); put(B, p[0], p[1], 106 * s, 106 * s, dir * st.valve, 0, AT.valve, 1, 1); }
+    for (const [x, dir] of [[452, 1], [1592, -1]]) { const p = onWall(x, 962); put(B, p[0], p[1], 106 * s * kw, 106 * s * kw, dir * st.valve, 0, AT.valve, 1, 1); }
     f.push({ prog: "mech", layer: "plate", target: "scene", mesh: { dyn: B.a.subarray(0, B.n * 84), attrs: ATTRS, count: B.n * 6 }, blend: "premul", tex: { uTex: "parts" }, u: { uM: IDENT, uView: [V.w, V.h], uLook: [room * 0.92, f.ch.alarm, 0, 0], ...lit } });
 
     // ---- her ear housings and the pipes that run up the wall
@@ -418,7 +431,6 @@ export default {
     f.push({ prog: "body", layer: "hero", target: "scene", mesh: { grid: phone ? [40, 20] : [64, 32] }, blend: "premul", tex: bodyT, u: { ...bodyU, uCrop: [0, 0, HERO, SPLIT], uXf: [1, 0, 0, 0], uSpin: new Array(12).fill(0) } });
 
     // ---- the side walls
-    const deg = TILT[shape], col = deg ? f.part("read-next") : null;
     if (deg && col) this.wings(f, st, col, deg, lit, room);
 
     // ---- her chest: the furnace, the boiler columns, their wheels turning
@@ -445,10 +457,12 @@ export default {
     f.push({ prog: "skull", layer: "hero", target: "scene", mesh: { grid }, blend: "premul", depth: 2, tex: skullT, u: { ...skullU, uJaw: [JAW.y, JAW.depth, JAW.open * f.ch.jaw, 1] } });
   },
 
-  /* The two side walls: the wall's picture cut where the page's column ends, its far pipe set against the cut, and
-     on it the pointers of its gauges. The right wall is the left one mirrored, and carries the little engine. */
+  /* The two side walls: the wall's picture cut after the instruments that fit the page's column, its far pipe set
+     against the cut, and on it the pointers of its gauges. The right wall is the left one mirrored, and carries the
+     little engine. Between a wall and her the far wall shows, as on the plate. */
   wings(f, st, col, deg, lit, room) {
-    const V = f.view, wide = V.shape === "wide", ws = col.w / (wide ? 990 : 600), rowC = wide ? 647 : 454.5, cut = wide ? WG_PIPE : 737;
+    // the row of instruments fits the column: all five on a broad column, the first three on a narrower one, never bigger than 0.44 of the picture
+    const V = f.view, five = col.w >= 420, ws = Math.min(col.w / (five ? 966 : 600), 0.44), rowC = five ? 647 : 454.5, cut = five ? WG_PIPE : 737;
     const x0 = col.x + col.w / 2 - rowC * ws;                       // page x of the picture's left edge, on the left wall
     const from = Math.max(0, (-6 - x0) / ws), xCut = x0 + cut * ws, pipeW = (WING[0] - WG_PIPE) * ws, wingW = xCut + pipeW;
     const farK = wingW * Math.sin(deg * RAD) / 1500, need = -(V.h / 2) * farK - 4;      // how far above the view the wall must start so its far corner still reaches the top
@@ -517,10 +531,10 @@ export default {
   setup(core) {
     const sp = (x = 0) => ({ x, v: 0 }), scene = core.scene;
     const st = scene.st = { phi: 0, speed: 1, valve: 0, fore: 0, foreT: 0, flick: 1, steam: 0, room: sp(1), wheels: [0, 0, 0], wheelL: [0, 0], wheelR: [0, 0], needles: Array.from({ length: 8 }, () => sp(0.3)),
-      back: batch(8), chest: batch(4), wingL: batch(8), wingR: batch(16), keys: batch(52) };
+      wall: [0, 1], back: batch(8), chest: batch(4), wingL: batch(8), wingR: batch(16), keys: batch(52) };
     scene.grade = { ...GRADE, lift: GRADE.lift.slice(), gain: GRADE.gain.slice() };
     scene.ambient = scene.ambient.slice(); scene.sky = scene.sky.slice();
-    const R = () => { const b = core.box("ember"); return b ? heroRect(b, core.view.shape) : null; };
+    const R = () => { const b = core.box("ember"); return b ? heroRect(b, core.view.shape, core.view) : null; };
     const at = (r, x, y) => { const s = r[2] / HERO; return [r[0] + x * s, r[1] + y * s]; };
     // sparks thrown out through the grate; more when she works or speaks
     core.emitter({ kind: 0, max: 80, layer: "mid", depth: 0.75, streak: 0.016, fadeIn: 0.02, fadeOut: 0.5, warm: 40,
@@ -528,15 +542,15 @@ export default {
       spawn(f) { const r = R(), p = at(r, ...lower(DOOR[0] + (f.random() - 0.5) * 300, DOOR[1] + (f.random() - 0.4) * 160)), a = -Math.PI / 2 + (f.random() - 0.5) * 1.7, v = r[2] * (0.16 + 0.34 * f.random());
         return { x: p[0], y: p[1], vx: Math.cos(a) * v, vy: Math.sin(a) * v, gy: r[2] * 0.2, drag: 0.9, life: 0.6 + f.random() * 1.0, size: (1.0 + f.random() * 1.5) * f.k + 0.6, color: [1, 0.5 + 0.3 * f.random(), 0.15], a: 0.9 }; } });
     // steam from the joints at her shoulders: a wisp at rest, rolling when she thinks, a burst when something fails
-    core.emitter({ kind: 1, max: 40, layer: "mid", depth: 0.85, fadeIn: 0.2, fadeOut: 0.35, warm: 80,
-      rate: (f) => (R() ? 1.1 + 8 * f.ch.work + 15 * f.ch.alarm : 0),
+    core.emitter({ kind: 1, max: 70, layer: "mid", depth: 0.85, fadeIn: 0.2, fadeOut: 0.35, warm: 80,
+      rate: (f) => (R() ? 1.1 + 22 * f.ch.work + 15 * f.ch.alarm : 0),
       spawn(f) { const r = R(), side = f.random() < 0.5 ? -1 : 1, p = at(r, ...lower(CHIN[0] + side * (455 + 60 * f.random()), 1200 + 50 * f.random()));
-        return { x: p[0], y: p[1], vx: side * (8 + 22 * f.random()), vy: -(18 + 30 * f.random()), drag: 0.25, life: 3.0 + 2.6 * f.random(), size: r[2] * (0.04 + 0.035 * f.random()), grow: r[2] * 0.045, spin: (f.random() - 0.5) * 0.5, turn: f.random() * 6, color: [0.62, 0.54, 0.46], a: 0.10 + 0.08 * f.random(), seed: f.random() }; } });
+        return { x: p[0], y: p[1], vx: side * (8 + 22 * f.random()), vy: -(18 + 30 * f.random()), drag: 0.25, life: 3.0 + 2.6 * f.random(), size: r[2] * (0.04 + 0.035 * f.random()), grow: r[2] * (0.045 + 0.03 * f.ch.work), spin: (f.random() - 0.5) * 0.5, turn: f.random() * 6, color: [0.66, 0.60, 0.53], a: 0.10 + 0.08 * f.random() + 0.10 * f.ch.work, seed: f.random() }; } });
     // a jet from each valve beside her jaw while she works
-    core.emitter({ kind: 1, max: 26, layer: "mid", depth: 0.6, fadeIn: 0.1, fadeOut: 0.3, warm: 0,
-      rate: (f) => (R() ? 9 * Math.max(0, f.ch.work - 0.2) + 10 * f.ch.alarm : 0),
-      spawn(f) { const r = R(), side = f.random() < 0.5 ? -1 : 1, p = at(r, CHIN[0] + side * 570, 900);
-        return { x: p[0], y: p[1], vx: side * (30 + 40 * f.random()), vy: -(50 + 60 * f.random()), drag: 0.9, life: 1.2 + 1.2 * f.random(), size: r[2] * 0.022, grow: r[2] * 0.07, spin: (f.random() - 0.5), turn: f.random() * 6, color: [0.7, 0.62, 0.54], a: 0.14 + 0.08 * f.random(), seed: f.random() }; } });
+    core.emitter({ kind: 1, max: 60, layer: "mid", depth: 0.6, fadeIn: 0.1, fadeOut: 0.3, warm: 0,
+      rate: (f) => (R() ? 30 * Math.max(0, f.ch.work - 0.2) + 10 * f.ch.alarm : 0),
+      spawn(f) { const r = R(), side = f.random() < 0.5 ? -1 : 1, q = at(r, CHIN[0], 900), [wy, kw] = st.wall, p = [q[0] + side * 570 * (r[2] / HERO) * kw, wy + (q[1] - wy) * kw];
+        return { x: p[0], y: p[1], vx: side * (30 + 40 * f.random()), vy: -(50 + 60 * f.random()), drag: 0.9, life: 1.2 + 1.2 * f.random(), size: r[2] * 0.022, grow: r[2] * 0.085, spin: (f.random() - 0.5), turn: f.random() * 6, color: [0.76, 0.70, 0.63], a: 0.2 + 0.1 * f.random(), seed: f.random() }; } });
     // embers that float up past her face, and dust in the light near the glass
     core.emitter({ kind: 0, max: 40, layer: "front", depth: 1.25, streak: 0.004, fadeIn: 0.15, fadeOut: 0.55, warm: 120,
       rate: () => (R() ? 2.6 : 0),
