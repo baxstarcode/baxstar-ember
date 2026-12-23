@@ -27,6 +27,8 @@ html[data-e2="valves"] { --e-body:"Inter",system-ui,sans-serif; --e-disp:"Oswald
 /* the sign under her: a box of red glass */
 .e2-stage[data-place="valves"] .e2-ember-say { font:600 13px/1.2 var(--e-disp); letter-spacing:.2em; color:#ffeedd; text-shadow:0 1px 2px rgba(0,0,0,.7); padding:8px 20px; bottom:10px; }
 .e2-stage[data-place="valves"]:not([data-live]) .e2-ember-say { background:#2a0906; box-shadow:0 2px 6px rgba(0,0,0,.6),inset 0 0 0 1px #0c0a08,inset 0 0 0 3px #3b3631; }
+/* the meters are lit cards with dark print: they must not be read while the picture is still fading in, so here it does not fade */
+.e2-stage[data-place="valves"] .e2-canvas { transition:none; }
 /* the meters: the needle swings in the upper part of the window, the words are printed on the card below it */
 .e2-stage[data-place="valves"] .e2-read { --e-ink:#170f08; --e-soft:#3b2d18; --e-head:#651c0c; color:var(--e-ink); --vu:calc((var(--read-h,92px) - var(--rf) * 2) * .2); padding-top:calc(var(--rf) + var(--vu) + 3px); }
 .e2-stage[data-place="valves"] .e2-read-top { font-weight:600; letter-spacing:.14em; } .e2-stage[data-place="valves"][data-shape="wide"] .e2-read-top { font-size:clamp(12px,.78cqw,15px); } .e2-stage[data-place="valves"] .e2-read.r-now strong { color:var(--e-ink); }

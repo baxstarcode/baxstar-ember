@@ -435,6 +435,7 @@ void main(){
       float u = clamp(t/fw, 0.0, 1.0);
       N = normalize(vec3(g*(1.0 - 2.0*u)*1.1, 1.0));
       m = brass(vP, 1.0 - abs(2.0*u - 1.0), smoothstep(0.6, 1.0, u)); ao = 1.0 - 0.5*smoothstep(0.55, 1.0, u);
+      m.alb = mix(vec3(dot(m.alb, vec3(0.3, 0.5, 0.2))), m.alb, 0.70)*0.80; m.rough = min(1.0, m.rough + 0.10);      // old brass that many thumbs have dulled, not a gold line
     } else {
       float sh = 1.0 - smoothstep(0.0, 5.5, it);                           // the rounded shoulder of the cap
       N = normalize(vec3(g*sh*(0.95 - 1.5*press), 1.0));
@@ -509,8 +510,8 @@ void main(){
     m = bakelite(vP, uFillC.rgb); m.rough = 0.3;
     float mark = 1.0 - smoothstep(0.9, 1.7, abs(c.y));
     m.alb = mix(m.alb, vec3(1.0, 0.95, 0.80), mark*step(abs(c.x), hs.x - 3.0));
-    float cheek = smoothstep(hs.x - 5.5, hs.x - 4.5, abs(c.x));          // brass cheeks at both ends
-    Mat bz = brass(vP, 0.4, 0.0); m.alb = mix(m.alb, bz.alb, cheek); m.metal = cheek; m.rough = mix(m.rough, 0.4, cheek);
+    float cheek = smoothstep(hs.x - 5.5, hs.x - 4.5, abs(c.x));          // worn nickel cheeks at both ends
+    vec3 nk = vec3(0.50, 0.47, 0.42)*(0.78 + 0.4*vnoise(vP*0.35 + uSeed*9.0)); m.alb = mix(m.alb, nk, cheek); m.metal = cheek; m.rough = mix(m.rough, 0.46, cheek);
     col = lit(m, N, 1.0 - 0.25*ob); shaded = false;
     col += vec3(1.0, 0.55, 0.16)*mark*(0.10*uState.y + 0.55*uState.z)*step(abs(c.x), hs.x - 6.0);
   } else if (st < 10.5) {
@@ -574,8 +575,8 @@ export default {
     "window-s": { radius: 7, frame: 12, bevel: 2.6, rivet: { pitch: 0, r: 2.2 }, fill: face(2, SMOKE), shadow: { y: 6, blur: 18, a: 0.75 } },
     drawer: { radius: 8, frame: 16, bevel: 3.5, rivet: { pitch: 150, r: 3 }, fill: face(6, [0.085, 0.076, 0.068]), shadow: { y: 14, blur: 40, a: 0.85 } },
     "drawer-s": { radius: 7, frame: 10, bevel: 2.6, fill: face(6, [0.085, 0.076, 0.068]), shadow: { y: 10, blur: 30, a: 0.85 } },
-    key: { radius: 6, frame: 3.2, bevel: 2, fill: face(3, [0.21, 0.15, 0.11]), shadow: { y: 3, blur: 8, a: 0.7 }, press: true, lamp: { x: 15, r: 4.2, rh: 0.11, color: [1, 0.55, 0.16] } },
-    chip: { radius: 3.5, frame: 0, bevel: 1.6, fill: face(4, [0.13, 0.12, 0.11]), shadow: { y: 2, blur: 5, a: 0.6 }, press: true },
+    key: { radius: 6, frame: 3.2, bevel: 2, fill: face(3, [0.21, 0.15, 0.11]), press: true, lamp: { x: 15, r: 4.2, rh: 0.11, color: [1, 0.55, 0.16] } },
+    chip: { radius: 3.5, frame: 0, bevel: 1.6, fill: face(4, [0.13, 0.12, 0.11]), press: true },
     go: { radius: 7, frame: 3.6, bevel: 2, fill: face(5, [0.30, 0.030, 0.018]), shadow: { y: 3, blur: 9, a: 0.65 }, press: true },
     plate: { radius: 4, frame: 3, bevel: 1.6, fill: face(10, [0, 0, 0]), shadow: { y: 3, blur: 10, a: 0.7 } },
     strut: { radius: 1.5, frame: 0, bevel: 2, rivet: { pitch: 58, r: 2.6 }, fill: face(11, [0, 0, 0]), shadow: { x: 3, y: 0, blur: 10, a: 0.55 } },
