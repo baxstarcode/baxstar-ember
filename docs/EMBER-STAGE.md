@@ -52,6 +52,11 @@ Its tests are in `.devtest/ember2-logic.test.mjs`.
 Only one text box is open in the resting view. "Clear your head" lives in the to-do drawer, so the box under Ember
 never changes its meaning.
 
+Figures stand on counter wheels (`E2Odo`: one cell a character, and a wheel rolls when its figure changes): the
+time, the number of people waiting, and the figure a key can carry at its far end where the key is long enough
+(how many things are still ahead today, people waiting, open to-dos, goals, the temperature outside). A key with
+nothing to tell shows nothing: no zeros. Its lamp glows when it has something, and is full when its drawer is open.
+
 ### Shapes
 
 The page lays itself out by the shape of the window, not by one fixed picture:
@@ -246,6 +251,7 @@ assets/ember/stage/
   shaders.mjs   every shared program as text
   places/<id>/  scene.mjs, its pictures, still.webp, still-hero.webp, thumb.jpg
 scripts/stage/  bake_<id>.py (originals to web pictures), frame.mjs + render.py (a frame without a browser),
+                stills.py (still.webp and still-hero.webp, drawn by the same code as the page),
                 check-shaders.mjs (compile every program)
 ```
 
@@ -330,8 +336,9 @@ voice channel follow their syllables), `heard`, `delta` (text arriving), `sent`.
 A skin: `{ metal: "brass"|"iron"|"copper"|"wood"|"steel", rough, wear, patina, tint, radius, frame, bevel, bead,
 rivet: { pitch, r, inset, kind }, gusset: { len, bolt }, fill: { kind: "none"|"glass"|"frost"|"paper"|"wood"|
 "plate"|"enamel"|"dial", color, opacity, sheen, scale, extra, clock }, shadow: { x, y, blur, a }, lamp: { x, y, r,
-color }, press }`. `radius: 999` makes a round piece. `fill.scale` above 40 on a plate is the distance between
-seams.
+rh, color }, press }`. `radius: 999` makes a round piece. `fill.scale` above 40 on a plate is the distance between
+seams. A lamp is `r` px, or `rh` of the piece's height where that is more, so it grows with a taller key. The page
+sets how bright it is (`data-stage-lamp`, 0 to 1).
 
 ### Rules the engine keeps
 
@@ -376,8 +383,11 @@ seams.
    the drawer stands at `wide` and `square` (set `--dw`, and `left`/`right`/`top`/`bottom` of `.e2-drawer`), and
    the `hinge` for the place in `E2_PLACES`. A light surface in a dark place (the logbook) resets the ink tokens on
    that element.
-6. **Stills**: `still.webp` is the far plate drawn alone (an empty layout); `still-hero.webp` is her picture,
-   small; `thumb.jpg` is 480 by 300: the browser check saves one as `thumb-<id>.jpg` beside its pictures.
+6. **Stills**: `python3 scripts/stage/stills.py <id>` writes both from the live scene standing still: `still.webp`
+   is the place with nobody in the room, `still-hero.webp` is Ember alone, lit as she is at rest, on a clear
+   background (it needs moderngl; see the top of `render.py`). A picture for a check or a still is never taken in
+   the middle of a blink (`core.blinking()`). `thumb.jpg` is 480 by 300: the browser check saves one as
+   `thumb-<id>.jpg` beside its pictures.
 7. **Switch it on**: `built: true` in `E2_PLACES`, and the words people may say for it in `E2_PLACE_NAMES`
    (`src/ember2/15-intent.jsx`).
 8. **Prove it**: push. The browser check runs every built place at eight window sizes with real clicks, measures

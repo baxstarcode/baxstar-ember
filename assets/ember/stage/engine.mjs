@@ -294,7 +294,9 @@ export async function mount(root, opts = {}) {
     async renderOnce({ settle = 0, step = 1 / 30 } = {}) {
       if (state.dirty) measure();
       for (let t = 0; t < settle; t += step) core.step(step);
-      frame(1 / 60); gl.finish();
+      frame(1 / 60);
+      for (let i = 0; i < 14 && core.blinking(); i++) frame(step);      // never a picture of a blink
+      gl.finish();
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     },
     /* ms: the page's own work for a frame, averaged; peak: the longest one since stats(true) */

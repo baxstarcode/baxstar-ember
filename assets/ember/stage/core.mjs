@@ -134,6 +134,7 @@ export function createCore(scene, opts = {}) {
     tilt(x, y) { cam.tx = clamp(x, -1, 1); cam.ty = clamp(y, -1, 1); cam.still = 0; },
     pointerGone() { hover = null; down = null; cam.still = 3; },
     setPhase(p) { if (MOODS[p] && p !== phase) { phase = p; if (p !== "speaking") speech = null; } },
+    blinking() { return pose.blinkT >= 0; },      // a picture taken for a check or a still waits for her eyes to open
     signal(kind, value) {
       if (kind === "phrase") { speech = speechBeats(value); speechAt = time; }
       else if (kind === "heard") { ch.hear.v += 7; }
@@ -338,7 +339,7 @@ export function createCore(scene, opts = {}) {
           uFillA: [FILL[fl.kind] ?? 0, fl.opacity ?? 0.9, fl.sheen ?? 1, fl.scale ?? 1], uFillC: [...(fl.color || [0.2, 0.15, 0.1]), fl.extra ?? 0],
           uState: [press, s.hover.x, s.lamp.x, m.alpha],
           uDial: fl.kind !== "dial" ? [0, 0, 0, 0] : fl.clock ? [((p.value ?? 0) / 720) * TAU, (((p.value ?? 0) % 60) + (s.sec % 60) / 60) / 60 * TAU, reduced ? -1 : (s.tick.x / 60) * TAU, 1] : [s.value.x, 0, 0, 0],
-          uLamp: lamp ? [lamp.x < 0 ? p.w + lamp.x : lamp.x, lamp.y == null ? p.h / 2 : lamp.y < 0 ? p.h + lamp.y : lamp.y, lamp.r ?? 4, 1] : [0, 0, 1, 0], uLampC: lamp?.color || [1, 0.45, 0.12],
+          uLamp: lamp ? [lamp.x < 0 ? p.w + lamp.x : lamp.x, lamp.y == null ? p.h / 2 : lamp.y < 0 ? p.h + lamp.y : lamp.y, Math.max(lamp.r ?? 4, (lamp.rh || 0) * p.h), 1] : [0, 0, 1, 0], uLampC: lamp?.color || [1, 0.45, 0.12],
           uLP: f.lights.p, uLC: f.lights.c, uAmb: f.lights.amb, uSky: f.lights.sky } });
     }
     return dom;

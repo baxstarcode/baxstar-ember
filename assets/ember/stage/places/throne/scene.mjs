@@ -46,7 +46,7 @@ export default {
     drawer: { ...brass, radius: 12, frame: 18, bevel: 6, bead: 4.5, rivet: { pitch: 50, r: 3, inset: 10, kind: 1 }, gusset: { len: 44, bolt: 4.2 },
       fill: { kind: "glass", color: [0.14, 0.098, 0.066], opacity: 0.972, sheen: 0.8 }, shadow: { y: 16, blur: 44, a: 0.8 } },
     key: { ...brass, radius: 7, frame: 6, bevel: 3.6, bead: 1.8, fill: { kind: "enamel", color: [0.085, 0.062, 0.046] }, shadow: { y: 3, blur: 8, a: 0.6 }, press: true,
-      lamp: { x: 16, r: 4.6, color: [1, 0.5, 0.14] } },
+      lamp: { x: 17, r: 4.6, rh: 0.115, color: [1, 0.5, 0.14] } },      // rh: the lamp grows with a taller key
     chip: { ...brass, rough: 0.42, radius: 6, frame: 4.6, bevel: 3, bead: 1.4, fill: { kind: "enamel", color: [0.10, 0.072, 0.052] }, shadow: { y: 2, blur: 6, a: 0.55 }, press: true },
     go: { metal: "copper", rough: 0.4, wear: 0.85, patina: 0.3, radius: 8, frame: 6, bevel: 3.6, bead: 1.8, fill: { kind: "enamel", color: [0.62, 0.17, 0.05] }, shadow: { y: 3, blur: 9, a: 0.6 }, press: true },
     strut: { ...brass, rough: 0.46, patina: 0.9, radius: 7, frame: 7, bevel: 7, bead: 0.01, fill: { kind: "plate", color: [0.9, 0.8, 0.7] }, shadow: { y: 6, blur: 14, a: 0.5 } },

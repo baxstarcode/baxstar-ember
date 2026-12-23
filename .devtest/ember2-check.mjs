@@ -219,6 +219,8 @@ try {
       check(`${place} ${sz.name}: Ember's face is whole on the screen, under nothing, and a tap on it reaches her`, fc.inView && !fc.covered && fc.hit, JSON.stringify(fc));
       check(`${place} ${sz.name}: the keys are on screen`, r.keys === (sz.phone ? 5 : 10) && !r.keysCut.length, `${r.keys} ${r.keysCut}`);
       check(`${place} ${sz.name}: exactly one open text box`, r.open.length === 1 && r.open[0] === "e2-box", r.open.join(", "));
+      const told = (await page.locator(".e2-key-v").evaluateAll((els) => els.filter((el) => el.offsetWidth > 0).map((el) => el.innerText.replace(/\s+/g, ""))));
+      if (place === "throne" && (await page.locator(".e2-stage").getAttribute("data-shape")) === "wide") check(`${place} ${sz.name}: keys with something behind them show a figure, and none shows a zero`, told.length >= 2 && told.every((t) => /[1-9]/.test(t)), told.join(" "));
       check(`${place} ${sz.name}: the box is wide and its text is 16px or more`, r.boxFont >= 16 && r.boxWidth >= (sz.phone ? Math.min(sz.width, 520) * 0.5 : 420), `${r.boxFont}px ${r.boxWidth}w`);
       check(`${place} ${sz.name}: nothing pokes out of the window`, !r.outside.length, r.outside.join(", "));
       check(`${place} ${sz.name}: the window, keys and readings do not sit on each other`, !r.overlap.length, r.overlap.join(", "));
@@ -243,6 +245,14 @@ try {
         check(`${place} ${sz.name}: each state of hers looks different from every other`, gaps.every(([, d]) => d > 2.2), gaps.map(([n, d]) => `${n} ${d.toFixed(1)}`).join(", "));
         note(`${place} ${sz.name} state differences (mean of 255)`, gaps.map(([n, d]) => `${n} ${d.toFixed(1)}`).join(", "));
         await force(page, null);
+        // three dimensions: the view turns with the pointer, and near things move more than far ones
+        if (!sz.phone) {
+          for (const [side, x] of [["left", 0.05], ["right", 0.95]]) { await page.mouse.move(sz.width * x, sz.height * 0.4); await paint(page, 2.6); await load(await page.screenshot({ type: "png" })); await keep(`look-${side}`); await shot(page, `${place}-${sz.name}-2-look-${side}`, 0); }
+          const turn = await differ("look-left", "look-right", area, k);
+          check(`${place} ${sz.name}: the view turns when the pointer crosses the screen`, turn > 3, turn.toFixed(1));
+          note(`${place} ${sz.name} pointer left against right, mean difference over her box (of 255)`, turn.toFixed(1));
+          await page.mouse.move(sz.width * 0.5, sz.height * 0.45); await paint(page, 2);
+        }
         // a conversation in the window
         await page.locator("#e2-box").fill("Is 8 inches enough for a side-by-side?"); await page.keyboard.press("Enter");
         await page.locator(".e2-answer table").waitFor(); await calm(page);
@@ -440,10 +450,12 @@ try {
         await shot(s.page, `${place}-${name}-6-empty`); check(`${place} ${name}: no errors with every service down`, s.errors.length === 0, s.errors.join(" | ")); await s.context.close();
         s = await open(sz, { place, board: "full" }); await live(s.page); await s.page.locator(".r-needs").filter({ hasText: "Sam" }).waitFor(); await shot(s.page, `${place}-${name}-6-full`); await s.context.close();
         s = await open(sz, { place, board: "likely", gl: false }); const none = await live(s.page); await s.page.locator(".r-needs").filter({ hasText: "Dana" }).waitFor(); await fonts(s.page);
+        await s.page.waitForTimeout(800);      // the counter wheels have rolled to a stop
         const still = await resting(s.page), fs = await face(s.page, place);
         check(`${place} ${name}: without WebGL the page is a still scene that works`, none === "none" && !still.missing.length && !still.cut.length && fs.inView && fs.hit && await s.page.locator(".e2-hero-still").evaluate((i) => i.complete && i.naturalWidth > 100), JSON.stringify({ none, cut: still.cut, missing: still.missing }));
         const lowS = (await contrast(s.page, sz, WORDS)).filter((w) => w.ratio < 4.5);
         check(`${place} ${name}: and its words are readable`, !lowS.length, lowS.slice(0, 5).map((w) => `${w.sel} "${w.text}" ${w.ratio.toFixed(2)}`).join(" | "));
+        if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await s.page.screenshot({ path: `${SHOTS}/${place}-${name}-7-still.jpg`, type: "jpeg", quality: 84, timeout: 45000 }); }
         await s.page.locator("#e2-box").fill("add check the heater"); await s.page.keyboard.press("Enter"); await s.page.getByText("Answered on this device").waitFor();
         await s.page.locator(".e2-key.k-day").click(); await s.page.locator('.e2-drawer[data-tool="day"]').waitFor();
         check(`${place} ${name}: without WebGL the drawers still open`, await s.page.locator('.e2-drawer[data-tool="day"]').evaluate((el) => getComputedStyle(el).display !== "none" && el.getBoundingClientRect().height > 200));

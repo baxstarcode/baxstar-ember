@@ -5,7 +5,12 @@
 
      node scripts/stage/frame.mjs --place throne --size 1440x900 --phase idle --t 8 --out /tmp/f.json
      options: --layout file.json  --scale 1  --tier desk|phone  --pointer 0.7,0.3  --phrase "words"
-              --drawer left|right|none  --messages 0|1                                            */
+              --drawer left|right|none  --messages 0|1
+     for stills (scripts/stage/stills.py uses these):
+              --hero 440          her whole picture alone, 440 px wide; the view becomes her picture
+              --only plate|hero   keep only those draws of the scene
+              --clear r,g,b       what is behind them
+              --grade plain|flat  plain: the place's colours without vignette and grain; flat: no grade at all */
 import fs from "node:fs";
 import path from "node:path";
 import { createCore } from "../../assets/ember/stage/core.mjs";
@@ -14,22 +19,40 @@ import { roughLayout } from "./layouts.mjs";
 
 const arg = (name, fallback) => { const i = process.argv.indexOf("--" + name); return i < 0 ? fallback : process.argv[i + 1]; };
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../..");
-const place = arg("place", "throne"), [w, h] = arg("size", "1440x900").split("x").map(Number), scale = +arg("scale", 1);
-const tier = arg("tier", Math.min(w, h) < 520 ? "phone" : "desk"), phase = arg("phase", "idle"), T = +arg("t", 8);
+const place = arg("place", "throne"), scale = +arg("scale", 1);
+let [w, h] = arg("size", "1440x900").split("x").map(Number), shape = null;
+const phase = arg("phase", "idle"), T = +arg("t", 8), only = arg("only", ""), heroW = +arg("hero", 0);
 const dir = path.join(root, "assets/ember/stage/places", place);
 const scene = { ...(await import(path.join(dir, "scene.mjs"))).default };
 if (typeof scene.shaders === "function") scene.shaders = scene.shaders(GLSL);
-const layoutFile = arg("layout", "");
-const layout = layoutFile ? JSON.parse(fs.readFileSync(layoutFile, "utf8")) : roughLayout(place, w, h, { drawer: arg("drawer", "none"), messages: +arg("messages", 0), scene });
+const grade = arg("grade", "");
+if (grade === "plain") scene.grade = { ...scene.grade, vignette: 0, grain: 0 };
+if (grade === "flat") scene.grade = { exposure: 1, contrast: 1, saturation: 1, bloom: 0, vignette: 0, grain: 0, lift: [0, 0, 0], gain: [1, 1, 1] };
+
+let layout;
+if (heroW) {
+  // Find the box that makes heroRect() fill the view exactly: heroRect is a scale and a shift of its box.
+  const rect = (b) => scene.heroRect({ x: b[0], y: b[1], w: b[2], h: b[3] }, "wide");
+  let box = [0, 0, heroW, heroW * 1.3];
+  for (let i = 0; i < 8; i++) { const k = heroW / rect(box)[2]; box = [0, 0, box[2] * k, box[3] * k]; const q = rect(box); box = [-q[0], -q[1], box[2], box[3]]; }
+  const r = rect(box);
+  if (Math.abs(r[0]) > 0.5 || Math.abs(r[1]) > 0.5 || Math.abs(r[2] - heroW) > 0.5) throw new Error(`could not fit her picture: ${r}`);
+  w = Math.round(r[2]); h = Math.round(r[3]); shape = "wide";
+  layout = { view: [w, h], boxes: { ember: box }, parts: [] };
+} else {
+  const layoutFile = arg("layout", "");
+  layout = layoutFile ? JSON.parse(fs.readFileSync(layoutFile, "utf8")) : roughLayout(place, w, h, { drawer: arg("drawer", "none"), messages: +arg("messages", 0), scene });
+}
+const tier = arg("tier", !heroW && Math.min(w, h) < 520 ? "phone" : "desk");
 
 const core = createCore(scene, { tier, seed: 11 });
-core.setView(w, h, scale);
+core.setView(w, h, scale, shape);
 core.setLayout(layout);
-const ptr = arg("pointer", "").split(",").map(Number);
+const ptr = heroW ? [0.5, 0.5] : arg("pointer", "").split(",").map(Number);      // a still looks straight ahead
 if (ptr.length === 2) core.pointer(ptr[0] * w, ptr[1] * h, false);
 // let everything settle in the resting state, then switch to the asked one and run a little longer
 core.setPhase("idle");
-for (let i = 0; i < 90; i++) core.step(1 / 30);
+for (let i = 0; i < 90; i++) { if (ptr.length === 2) core.pointer(ptr[0] * w, ptr[1] * h, false); core.step(1 / 30); }
 core.setPhase(phase);
 if (phase === "speaking") core.signal("phrase", arg("phrase", "Your next thing is the staff meeting at eight, in one hour and thirty five minutes."));
 const steps = Math.round(T * 30);
@@ -39,14 +62,20 @@ for (let i = 0; i < steps; i++) {
   if (ptr.length === 2) core.pointer(ptr[0] * w, ptr[1] * h, false);
   core.step(1 / 30);
 }
+for (let i = 0; i < 12 && core.blinking(); i++) core.step(1 / 30);      // never a picture of a blink
 const frame = core.frame();
 const textures = {};
 for (const [name, t] of Object.entries(scene.textures || {})) textures[name] = { file: path.join(dir, tier === "phone" && t.phone ? t.phone : t.src), premul: Boolean(t.premul), mips: Boolean(t.mips), repeat: Boolean(t.repeat) };
 const shaders = { ...SHADERS, ...(scene.shaders || {}) };
-const items = frame.items.map((it) => {
+let items = frame.items.map((it) => {
   const mesh = it.mesh && it.mesh.dyn ? { attrs: it.mesh.attrs, count: it.mesh.count, b64: Buffer.from(it.mesh.dyn.buffer, it.mesh.dyn.byteOffset, it.mesh.dyn.byteLength).toString("base64") } : it.mesh;
   return { ...it, mesh };
 });
+if (only) {
+  items = items.filter((it) => it.prog === only || it.target !== "scene");
+  if (!items.length || items[0].target !== "scene") throw new Error(`nothing drawn by "${only}"`);
+  items[0] = { ...items[0], clear: [...arg("clear", "0,0,0").split(",").map(Number), 0] };
+}
 const out = arg("out", "/tmp/stage-frame.json");
 fs.writeFileSync(out, JSON.stringify({ place, view: { w, h, scale }, targets: core.targets(), shaders, textures, items, layout, glass: frame.glass, dom: frame.dom, css: core.cssVars() }));
 console.log(`${place} ${w}x${h} ${phase}: ${items.length} draws -> ${out}`);

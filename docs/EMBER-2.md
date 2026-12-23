@@ -41,7 +41,7 @@ name may be declared twice.
 | `20-parts` | Buttons, faders, sheets, toast |
 | `30-stage` | The ten places and which are built, what Ember is doing, the window's shape, loading the stage engine, the picker |
 | `40-today` … `75-settings` | The blocks the drawers show, the text window (`70-ask`), kit and settings |
-| `80-shell` | The one page: Ember, readings, keys, drawers |
+| `80-shell` | The one page: Ember, readings, keys, the drawer |
 | `90-css`, `92-css-stage` | The blocks, then the page and one section per place |
 
 The main file hands the rooms one object, `e2Host`. The console, Caption Studio, Projects,

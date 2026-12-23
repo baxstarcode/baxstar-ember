@@ -17,8 +17,10 @@ const E2_DRAWERS = {
   looks: "Choose a place", settings: "Settings", past: "Past chats", reply: "Reply helper", class: "Class kit", ice: "Ice check", timer: "Focus timer", notes: "Notes",
 };
 const e2FirstName = (from) => String(from || "").replace(/<[^>]*>/g, "").replace(/["']/g, "").trim().split(/\s+/)[0] || "Someone";
-function e2WhoNeeds(people) {
+// Who is waiting, in a few words. brief: for a small plate, one name and how many more.
+function e2WhoNeeds(people, brief) {
   const named = people.filter((n) => /[a-z]/i.test(String(n.x.from || "").replace(/<[^>]*>/g, ""))).map((n) => e2FirstName(n.x.from)), rest = people.length - named.length;
+  if (brief) return named.length ? `${named[0]}${people.length > 1 ? ` +${people.length - 1}` : ""}` : `${rest} ${rest === 1 ? "caller" : "callers"}`;
   const shown = named.slice(0, 2), more = named.length - shown.length;
   return [...shown, more > 0 ? `${more} more` : "", rest ? `${rest} ${rest === 1 ? "caller" : "callers"}` : ""].filter(Boolean).join(", ");
 }
@@ -108,7 +110,15 @@ function E2Shell({ host }) {
   const [clock, ap] = e2Clock(e2FromMin(mins)).split(" ");
   const live = host.syncing ? "Syncing" : host.freshFeeds.length === 3 ? "Live" : host.freshFeeds.length ? `${host.freshFeeds.length} of 3 live` : "Tap to sync";
   const aside = needs.others.length ? `${needs.others.length} ${needs.others.length === 1 ? "other" : "others"} set aside` : "people first";
-  const key = ([id, label, short]) => <button key={id} type="button" className={`e2-key k-${id}`} data-stage-part="key" data-stage-id={`key-${id}`} data-stage-lamp={drawer === id ? 1 : id === "needs" && needs.people.length ? 0.45 : 0} aria-expanded={drawer === id} onClick={() => flip(id)}><span className="full">{label}</span><span className="short">{short}</span></button>;
+  // What a key can tell before it is opened: a figure, and what it counts. Nothing where there is nothing to tell.
+  const ahead = agenda.filter((x) => x.start && !x.done && e2ToMin(x.start) > mins).length, todo = e2TopThree(b).filter((x) => !x.done).length + e2TodayList(b).filter((x) => !x.done).length, goals = e2OpenGoals(b).length;
+  const wx = weatherStore.report && weatherAge() < WEATHER_USABLE_MS ? weatherStore.report : null, temp = wx?.hours?.[0]?.temp ?? wx?.periods?.[0]?.temp;
+  const tell = {
+    day: ahead > 0 && [ahead, "still ahead today"], needs: needs.people.length > 0 && [needs.people.length, needs.people.length === 1 ? "person waiting" : "people waiting"],
+    todo: todo > 0 && [todo, "open"], goals: goals > 0 && [goals, goals === 1 ? "goal" : "goals"], outside: Number.isFinite(temp) && [`${Math.round(temp)}°`, "outside now"],
+  };
+  const key = ([id, label, short]) => <button key={id} type="button" className={`e2-key k-${id}`} data-stage-part="key" data-stage-id={`key-${id}`} data-stage-lamp={drawer === id ? 1 : !tell[id] ? 0 : id === "needs" ? 0.5 : 0.2} aria-expanded={drawer === id} onClick={() => flip(id)}>
+    <span className="full">{label}</span><span className="short">{short}</span>{tell[id] && <><span className="e2-key-v" aria-hidden="true"><E2Odo text={tell[id][0]} /></span><span className="e2-sr">, {tell[id][0]} {tell[id][1]}</span></>}</button>;
 
   return <div ref={root} className="e2 e2-stage" data-place={place.id} data-shape={sh.shape} data-kb={sh.kb} data-phase={phase} data-voice-phase={v.phase} data-talking={talking} data-chat={host.chatMsgs.length > 0} data-tall={tall} data-drawer={drawer ? "open" : "none"} data-stage={stage}
     style={sh.kb ? { height: sh.h, top: sh.top } : undefined} onScroll={(e) => { const el = e.currentTarget; if (el.scrollLeft || el.scrollTop) { el.scrollLeft = 0; el.scrollTop = 0; } }}>
@@ -130,7 +140,7 @@ function E2Shell({ host }) {
           <span className="e2-read-top">Next{line.when && <i className="e2-when"> · {line.when}</i>}</span><strong>{line.big}</strong><small><span className="full">{line.small}</span><span className="short">{line.tiny}</span></small></button>
         <button type="button" className="e2-read r-needs" data-stage-part={sk("reading")} data-stage-id="read-needs" data-stage-value={e2Clamp(needs.people.length / 6, 0, 1)} onClick={() => flip("needs")}>
           <span className="e2-read-top">Needs you</span>
-          <strong><E2Odo text={unknown ? "–" : needs.people.length} />{unknown ? "Not checked yet" : needs.people.length ? e2WhoNeeds(needs.people) : "Nobody is waiting"}</strong>
+          <strong><E2Odo text={unknown ? "–" : needs.people.length} /><span className="full">{unknown ? "Not checked yet" : needs.people.length ? e2WhoNeeds(needs.people) : "Nobody is waiting"}</span><span className="short">{unknown ? "Not checked" : needs.people.length ? e2WhoNeeds(needs.people, true) : "No one"}</span></strong>
           <small><span className="full">{unknown ? "Sync to look" : aside}</span><span className="short">{unknown ? "Sync to look" : needs.others.length ? `${needs.others.length} set aside` : "people first"}</span></small></button>
         <button type="button" className="e2-read r-step" data-stage-part={sk("reading")} data-stage-id="read-step" onClick={() => flip("goals")}>
           <span className="e2-read-top">{small ? "Small step" : "One small step"}</span><strong>{goal ? goal.next || "Pick the next step" : "Name one goal"}</strong><small><span className="full">{goal ? goal.name : "and keep the step this small"}</span><span className="short">{goal ? goal.name : "keep it small"}</span></small></button>

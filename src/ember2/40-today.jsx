@@ -250,10 +250,10 @@ function E2Mixer() {
       {levels.map((l) => <div key={l.id} className="e2-strip" data-area={l.id} data-quiet={quiet?.id === l.id}>
         <E2Meter value={l.done} want={l.want} />
         <E2Fader value={l.want} label={`${l.name}: things a week`} valueText={(n) => `${n} a week, ${l.done} done`} onChange={(n) => e2Do.want(l.id, n)} />
-        <output>{l.done}<small>/{l.want}</small></output><span className="e2-tape">{l.name}</span>
+        <output data-none={!l.done}>{l.done ? <>{l.done}<small>/{l.want}</small></> : l.want}</output><span className="e2-tape">{l.name}</span>
       </div>)}
     </div>
-    <p className="e2-mix-say">{quiet ? <><strong>{quiet.name}</strong> is the quiet one: {quiet.done} of {quiet.want} this week.</> : "Every channel is where you set it."}{quiet && !adding && <E2Btn small onClick={() => setAdding(true)}>Add one small thing</E2Btn>}</p>
+    <p className="e2-mix-say">{quiet ? <><strong>{quiet.name}</strong> is the quiet one: {quiet.done ? `${quiet.done} of ${quiet.want}` : `none of the ${quiet.want} you want`} this week.</> : "Every channel is where you set it."}{quiet && !adding && <E2Btn small onClick={() => setAdding(true)}>Add one small thing</E2Btn>}</p>
     {adding && quiet && <E2AddLine placeholder={`One small thing for ${quiet.name}`} area={quiet.id} onAdd={() => setAdding(false)} />}
     <p className="e2-fine">Slide a fader to how many things a week you want there. Finished to-dos, plans, goal steps and focus time light the meter.</p>
   </E2Block>;
