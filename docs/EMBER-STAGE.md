@@ -176,8 +176,10 @@ builder's bet.
   behind: the numerals are mirrored and the hands are soft shadows thrown on the glass from outside. Ember is at
   its hub. The great wheel (100 teeth) turns around her head; four idlers carry its motion out between the hours
   to a train of wheels on an iron upright at each side. Bell, hammer and fly stand at the top of the right
-  upright. The three readings hang on a post at the left; at the right the time, a setting dial with the real
-  time the right way round, and under it the pendulum. More trains turn far back in the dark at both sides.
+  upright. A big wheel (64 teeth) stands in the foreground behind the desk at the left, driven by the last wheel
+  of the left train. The three readings hang on a post at the left; at the right the time, a setting dial with
+  the real time the right way round, and under it the pendulum. More trains turn far back in the dark at both
+  sides.
 - **Square.** The four readings in a row across the top, the dial and both trains under them, the window full
   width. For the drawer she steps to the left.
 - **Tall.** Her skull and the ring of numerals fill the top; the great wheel and the four idlers show around her.
