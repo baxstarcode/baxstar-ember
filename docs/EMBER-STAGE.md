@@ -369,6 +369,7 @@ export default {
   camera: { x: 30, y: 18, glass: 1 },            // how far the view travels with the pointer, in px at 900 high
   grade: { exposure, contrast, saturation, bloom, vignette, vignetteReach, grain, lift, gain },
   moods: { listening: { heat: 0.14 } },          // change what a state asks of her (see below)
+  stateLook: { listening: [0.74, 0.92, 0.18, 1, 1, 1] },   // optional: what a state does to the whole picture, or false
   skins: { window: {...}, reading: {...}, key: {...}, ... },
   shaders: (GLSL) => ({ name: { vs, fs } }),     // programs of its own, built from the engine's GLSL pieces
   lights(f) { return [{ x, y, z, reach, color, power }]; },   // up to four
@@ -412,6 +413,12 @@ in that plane itself uses the same sum (see `wallPlane` in the Engine Room's sce
 Her states are `idle`, `open`, `listening`, `thinking`, `speaking`, `error`. Each sets targets for the channels
 (`MOODS` in core.mjs). The page also sends what is happening: `phrase` (the words she is speaking: the jaw and the
 voice channel follow their syllables), `heard`, `delta` (text arriving), `sent`. Nothing measures sound.
+
+A state must be nameable from across the room, so each one also changes the whole picture a little even in a place
+that only changes Ember herself: listening hushes the room (darker, more vignette), thinking is brighter and a
+little cooler, speaking brighter and warmer, error dark and grey with a little red (`LOOKS` in core.mjs: exposure,
+saturation, added vignette, gain for red, green, blue). A place gives its own numbers for any state in
+`stateLook`, or sets `stateLook: false` when it lights its states itself, as The Engine Room does.
 
 A skin: `{ metal: "brass"|"iron"|"copper"|"wood"|"steel", rough, wear, patina, tint, radius, frame, bevel, bead,
 rivet: { pitch, r, inset, kind }, gusset: { len, bolt }, fill: { kind: "none"|"glass"|"frost"|"paper"|"wood"|

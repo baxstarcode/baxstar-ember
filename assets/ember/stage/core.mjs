@@ -79,6 +79,18 @@ const MOODS = {
   error:     { heat: -0.75, eye: 0.04, work: 0.00, lean: -0.4, alarm: 1 },
 };
 
+/* What each state does to the whole picture, so that a state can be named from across the room even in a place that only
+   changes Ember herself: exposure, saturation, more vignette, then gain for red, green and blue. A place sets its own table
+   (scene.stateLook = { listening: [...], ... }) or turns this off (stateLook: false) when it lights its states itself. */
+const LOOKS = {
+  idle:      [1.00, 1.00, 0.00, 1.00, 1.00, 1.00],
+  open:      [1.00, 1.00, 0.00, 1.00, 1.00, 1.00],
+  listening: [0.74, 0.92, 0.18, 1.00, 1.00, 1.00],      // the room hushes
+  thinking:  [1.06, 1.00, 0.00, 0.97, 1.00, 1.06],      // brighter and a little cooler
+  speaking:  [1.08, 1.04, 0.00, 1.04, 1.00, 0.94],      // brighter and warmer
+  error:     [0.68, 0.56, 0.20, 1.06, 0.93, 0.93],      // dark, grey, a little red
+};
+
 const METAL = { brass: 0, iron: 1, copper: 2, wood: 3, steel: 4 };
 const FILL = { none: 0, glass: 1, frost: 2, paper: 3, wood: 4, plate: 5, enamel: 6, dial: 7 };
 
@@ -87,6 +99,7 @@ export function createCore(scene, opts = {}) {
   const cam = { x: sp(), y: sp(), tx: 0, ty: 0, still: 0 };
   const ch = { heat: sp(0.3), eye: sp(0.3), work: sp(), lean: sp(), alarm: sp(), voice: sp(), hear: sp(), kick: sp(), breath: 0, jaw: sp(), mouth: sp() };
   const pose = { yaw: sp(), pitch: sp(), roll: sp(), gx: sp(), gy: sp(), blink: 0, nextBlink: 2.5, blinkT: -1 };
+  const look = LOOKS.idle.map((v) => sp(v));
   const boxes = new Map(), parts = new Map();
   let order = [], phase = "idle", time = 0, speech = null, speechAt = 0, hover = null, down = null, reduced = Boolean(opts.reduced), first = true;
   const random = rng(opts.seed || 7), wall = opts.now || (() => Date.now());
@@ -210,6 +223,9 @@ export function createCore(scene, opts = {}) {
           }
         }
       }
+      // the whole picture's answer to her state
+      const lk = scene.stateLook === false ? LOOKS.idle : (scene.stateLook && scene.stateLook[phase]) || LOOKS[phase] || LOOKS.idle;
+      look.forEach((v, i) => { if (first || reduced) { v.x = lk[i]; v.v = 0; } else spring(v, lk[i], dt, 1.1, 1); });
       first = false;
       if (scene.update) scene.update(core, dt);
       for (const em of emitters) stepEmitter(em, dt);
@@ -233,8 +249,8 @@ export function createCore(scene, opts = {}) {
       drawParticles(f, "front");
       const g = scene.grade || {};
       items.push({ prog: "post", target: "screen", mesh: "quad", blend: "none", tex: { uTex: "@scene", uB1: "@s2", uB2: "@s3", uB3: "@s4" },
-        u: { uGrade: [g.exposure ?? 1, g.contrast ?? 1.04, g.saturation ?? 1.02, (g.bloom ?? 0.7) * quality.bloom], uLift: g.lift || [0, 0, 0], uGain: g.gain || [1, 1, 1],
-          uFilm: [(g.vignette ?? 0.5) * (tier === "phone" ? 0.6 : 1), g.vignetteReach ?? 0.42, g.grain ?? 0.035, reduced ? 0.37 : time], uView: [view.w, view.h] } });
+        u: { uGrade: [(g.exposure ?? 1) * look[0].x, g.contrast ?? 1.04, (g.saturation ?? 1.02) * look[1].x, (g.bloom ?? 0.7) * quality.bloom], uLift: g.lift || [0, 0, 0], uGain: (g.gain || [1, 1, 1]).map((v, i) => v * look[3 + i].x),
+          uFilm: [((g.vignette ?? 0.5) + look[2].x) * (tier === "phone" ? 0.6 : 1), g.vignetteReach ?? 0.42, g.grain ?? 0.035, reduced ? 0.37 : time], uView: [view.w, view.h] } });
       return { items, glass: f.glass, dom };
     },
   };
