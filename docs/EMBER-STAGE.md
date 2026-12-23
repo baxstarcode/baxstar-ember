@@ -301,38 +301,80 @@ builder's bet.
   `93-place-clock.jsx` ends it behind the setting dial so nothing stands in front of the pendulum's bob.
   For a picture with a fixed time: `EMBER_CLOCK=10:09:30` in the environment of `frame.mjs`.
 
-### 7. The Map Room `maps`
-- **The place.** A chart room: plan chests, a globe, a brass orrery under a skylight.
-- **Wide.** The orrery stands left of center. The right is a chart table seen from above at an angle: readings
-  are brass paperweights on it, and the week is a course drawn across it.
-- **Square.** Orrery above, the chart full width below.
-- **Tall.** Orrery on top, three paperweights in a row, the chart, keys.
-- **Ember.** Left of center: the orrery's sun, a lit skull at the center of rings and arms.
-  **Text window.** Right and low: the chart itself, pale paper with dark ink.
-- **What moves.** Idle: planets ride their arms at different rates, the rings tip with the pointer, a compass
-  needle settles. Listening: everything slows almost to a stop and the sun brightens. Thinking: the arms sweep.
-  Speaking: the sun pulses with the syllables. Error: the sun goes dark and the arms coast to rest.
-- **Light.** Lamp gold on parchment, deep blue outside. This is the second place with a light text surface.
-- **Type.** Chart hand and a serif with real italics.
-- **Rests on.** Owner likes maps and geography. *Guess*: an orrery.
-- **Made of.** Room plate, orrery hero with depth, arm and planet sprites turned by the scene, paper furniture.
+### 7. The Map Room (built) `maps`
+- **The place.** A chart room at night that is also a war room: dark panelling, an arched window full of stars,
+  two oil lamps, plan chests, racks of rolled charts, a sextant, a telescope, a terrestrial globe on its stand, a
+  glazed cabinet with a machine in it, and a chart table across the foot. No map in it carries a word.
+- **Wide.** Ember is in the middle in front of the window, with the orrery round her: a ring of 180 teeth as tall
+  as the room, a sunburst behind her head, six planets on arms. The readings hang as enamel plates in the top
+  corners (next and needs you on the left, the small step and the time on the right) with the fire dial and the
+  chronometer under their outer ends. The chart is in the middle of the foot. The keys are the drawers of two
+  plan chests, five each side of it. The cabinet and its machine show on the left, the globe on the right.
+- **Square.** The four plates in one row across the top, the chart the full width, the ten drawers in a row under
+  it. With the drawer open she moves aside.
+- **Tall.** Window and orrery on top: here the ring is a halo that just fits the width, with a pinion and wheel in
+  each lower corner. Then three plates, the chart, the keys.
+- **Ember.** Center: the sun of the orrery, a skull of polished brass engraved with star lines, lamps for eyes.
+  **Text window.** The chart itself: pale paper, dark ink, a faint graticule, coast and compass rose drawn by
+  the scene. This is the second place with a light text surface.
+- **What moves.** At rest: the planets go round at their true rates against each other (Earth once in 90 seconds,
+  Mercury in 22, Saturn hardly at all) and the Moon goes round the Earth; the ring of 180 creeps, a steel pinion
+  of 12 in mesh with it spins, and a spoked wheel of 20 turns on the pinion; the sunburst turns very slowly. In
+  the cabinet the tide-predicting machine works: a wheel of 36 drives crank wheels of 16 and 20, each crank works
+  a pulley up and down, one wire runs over them all to a pen, and the paper drum under the pen turns, so the
+  curve on it is the sum of the two motions as it happened. The globe turns inside its painted rings and stand.
+  Lamps breathe, stars twinkle, dust drifts. Listening: the lamps go down and the room with them, the night in
+  the window comes up, the machinery all but stops, her eyes and the sunburst are the light. Thinking: the
+  orrery's lamp throws a net of hour circles and stars across the walls that turns about her, the room dims
+  under it, and everything runs four times as fast. Speaking: the room warms and brightens with each word, her
+  jaw works. Error: the lamps go out, the room turns the grey blue of the window, the machinery coasts to rest.
+- **Light.** Lamp gold on wood and brass, deep blue in the window and the enamel. The drawn machinery is lit by
+  the light the room was painted in (warm, upper left) and mirrors the room's own picture, blurred.
+- **Type.** IM Fell English SC for labels and figures, Spectral for reading.
+- **Rests on.** Owner likes maps and geography. *Guess*: an orrery; that a tide machine is his kind of thing.
+- **Made of.** Room plate, skull hero with fire edit and depth edit, a world map with no words for the globe, a
+  small mask of where the globe's ball shows between its rings and stand. `scripts/stage/bake_maps.py`. Three
+  programs of its own in the scene file: `room` (the plate, the stars in its window, the turning globe, the
+  thrown sky), `mech` (gears, the toothed ring, rods, balls, Saturn's ring, the paper drum and its trace, the
+  sunburst, all from distance fields, each batch one draw; parts behind the cabinet's glass are clipped to its
+  two doors) and `chart` (what is drawn on the paper of the text window, in `front()`).
 
-### 8. The Deep `deep`
-- **The place.** The bridge of a small submarine on the lake bottom. One great porthole.
-- **Wide.** The porthole takes the center: green water, weeds, fish going by, the surface ice far above. The helm
-  stands under it among depth gauges. The plotting glass runs along the bottom.
-- **Square.** Porthole above, helm and plotting glass below.
-- **Tall.** Porthole on top with the helm rising into it, gauges as readings, plotting glass, keys.
-- **Ember.** Center, under the porthole: the helm unit, a skull between two depth gauges.
-  **Text window.** Bottom: the plotting glass, dark with pale green writing.
-- **What moves.** Idle: light shafts wander, fish cross, bubbles rise. Listening: the lamps go down, the water
-  outside brightens, a hydrophone needle follows what arrives. Thinking: the sonar sweeps (it pings once when a
-  person needs him). Speaking: the lamps pulse and bubbles burst with the syllables. Error: red battle lamps, the
-  sweep stops.
-- **Light.** Green from the water, small amber instrument lamps. **Type.** Stencil numerals.
-- **Rests on.** Owner likes fishing. *Guess*: a submarine.
-- **Made of.** Bridge plate with the porthole cut out, an underwater plate behind it, helm hero, fish sprites,
-  a caustics shader like the Ice House's water.
+### 8. The Deep (built) `deep`
+- **The place.** The bridge of a brass and iron submarine on the bottom of a northern lake, under the ice. One
+  great porthole. The fish of the north go by outside: walleye, pike, muskie, both bass, perch in a school.
+- **Wide.** The porthole takes the center and Ember stands in front of its lower half, so the water over her head
+  is clear. The readings hang as two rails along the top, one each side of the porthole (next and needs you on the
+  left, the small step and the time on the right); the depth gauge and the chronometer are bolted to the bulkheads
+  under the outer ends of the rails. The plotting glass is in the middle of the foot with the ten keys in one row
+  under it. Beside its top corners sit two round instruments: the sonar on the left, the reduction gear on the
+  right. The drawer is a hatch on the right, under the rail.
+- **Square.** One rail across the top, the porthole under it, the plotting glass two thirds of the width so the
+  sonar and the gear keep their corners. With the hatch open she leans aside.
+- **Tall.** The porthole on top with the helm rising into it, readings, plotting glass, keys. The sonar and the
+  reduction gear are small here, let into the rim at the top corners of her part of the screen.
+- **Ember.** Center: the helm, a diving-helmet skull of riveted brass with lamp eyes, a depth gauge and a pressure
+  gauge on her shoulders and a ballast wheel under each. **Text window.** Bottom: the plotting glass, dark with
+  pale green writing.
+- **What moves.** At rest: fish swim (a wave runs down each body), weeds lean, shafts of daylight wander, bubbles
+  rise from the vents; the sonar's beam goes round and shows a blip for every fish that is really outside; the
+  reduction gear turns behind its glass (8 teeth driving 18 driving 8, and a wheel of 9); a ring of 180 teeth
+  creeps round the flange of the porthole, driven by a pinion of 12; the painted handwheels on the bulkheads and
+  the two on her shoulders are worked a little, held, and worked back; the gauge hands breathe; the chronometer
+  ticks. Listening: the room goes dark, daylight floods the glass, the machinery all but stops, her lamps go to
+  full. Thinking: the boat's lamp sweeps the water, the sonar's ring goes out through it, everything runs faster.
+  Speaking: the bulkhead warms with each word, bubbles burst from the vents, her jaw works. Error: red battle
+  lamps, the water goes dark, the sweep stops, fish bolt.
+- **Light.** Green from the water, amber from her lamps. The machinery the place draws is lit by the light the
+  bulkhead was painted in (soft, warm, upper left) so it sits with the picture; the room's lamps only add to it.
+- **Type.** Stencil (Allerta Stencil) for labels and figures, Barlow for reading.
+- **Rests on.** Owner is a master angler. *Guess*: a submarine; that he wants to watch fish more than gauges.
+- **Made of.** Bulkhead plate (its glass is cut out in the shader as a circle, measured by the bake), a lake plate
+  behind it, helm hero with fire edit and depth edit, a sheet of six fish with transparent background.
+  `scripts/stage/bake_deep.py` (and after `stills.py deep`, `bake_deep.py --still` draws the marks and hands of her
+  two gauges onto the still picture of her, which the page draws itself when live). Four programs of its own in
+  the scene file: `water`, `fish` (the swimming wave and the haze of distance), `wall` (the hole, handwheels that
+  turn inside their painted rims, gauge hands) and `mech`, which draws gears, rings, rods, hands and the sonar
+  from distance fields, all parts in one draw.
 
 ### 9. The Cipher Desk `cipher`
 - **The place.** A wooden desk under one lamp, and on it a typing machine with rotors and a lamp board.
@@ -478,6 +520,9 @@ What `build(f)` gets:
   heat, eyes and mouth channels rise.
 - `f.sprite({ tex, rect, uv, turn, tint, alpha, add, depth })` a flat piece; `f.custom(prog, { rect, u, tex, blend })`
   a rectangle drawn with one of the place's own programs.
+- `f.part(id)` a piece of the page's furniture by its `data-stage-id`: `{ x, y, w, h, show }` as measured, or null. A scene
+  uses it to draw machinery that belongs to a piece (a sweep inside a round glass, pipes to a frame). Add `f.glass`
+  to stay with it, and fade with `show`.
 - `f.box(name)` a measured box (it glides with a spring when the page moves it, which is how she steps aside),
   `f.view` (`w`, `h`, `shape`), `f.t`, `f.tier` (`desk` or `phone`), `f.shift(depth)`, `f.cam`, `f.pose`.
 - `f.part(id)` one piece of the page as measured, with where its motion is now (`x`, `y`, `w`, `h`, `skin`, `tilt`,
