@@ -4,6 +4,7 @@
 
      node scripts/stage/clip.mjs --place engine --size 1440x900 --layout layout.json --out /tmp/clip
           [--fps 24] [--script idle:3,thinking:2.5,speaking:2.5] [--phrase "words she says"] [--scale 1] [--tier desk|phone]
+          [--layouts thinking=asked.json,speaking=answer.json]      the page as it stands in a later state (the window grown for a conversation)
      python3 scripts/stage/render.py --seq /tmp/clip /tmp/clip
      ffmpeg -y -framerate 24 -i /tmp/clip/f-%04d.png -c:v libx264 -pix_fmt yuv420p -crf 18 out.mp4
 
@@ -27,6 +28,7 @@ if (typeof scene.shaders === "function") scene.shaders = scene.shaders(GLSL);
 const layoutFile = arg("layout", "");
 const layout = layoutFile ? JSON.parse(fs.readFileSync(layoutFile, "utf8")) : roughLayout(place, w, h, { scene });
 const tier = arg("tier", Math.min(w, h) < 520 ? "phone" : "desk");
+const later = Object.fromEntries(arg("layouts", "").split(",").filter(Boolean).map((s) => { const [phase, file] = s.split("="); return [phase, JSON.parse(fs.readFileSync(file, "utf8"))]; }));
 const core = createCore(scene, { tier, seed: 11 });
 core.setView(w, h, scale); core.setLayout(layout); core.pointerGone();
 for (let i = 0; i < 4 * 30; i++) core.step(1 / 30);          // the room has been running for a while before the picture starts
@@ -34,8 +36,9 @@ const textures = {};
 for (const [name, t] of Object.entries(scene.textures || {})) textures[name] = { file: path.join(dir, tier === "phone" && t.phone ? t.phone : t.src), premul: Boolean(t.premul), mips: Boolean(t.mips), repeat: Boolean(t.repeat) };
 const shaders = { ...SHADERS, ...(scene.shaders || {}) };
 fs.mkdirSync(out, { recursive: true });
-let n = 0;
+let n = 0, now = layout;
 for (const { phase, sec } of script) {
+  if (later[phase]) { now = later[phase]; core.setLayout(now); }      // the page has changed: its boxes glide there as they do in the browser
   core.setPhase(phase);
   let said = -1e9; const length = speechBeats(phrase).end;
   for (let i = 0; i < Math.round(sec * fps); i++) {
@@ -47,7 +50,7 @@ for (const { phase, sec } of script) {
     const frame = core.frame();
     const items = frame.items.map((it) => (it.mesh && it.mesh.dyn ? { ...it, mesh: { attrs: it.mesh.attrs, count: it.mesh.count, b64: Buffer.from(it.mesh.dyn.buffer, it.mesh.dyn.byteOffset, it.mesh.dyn.byteLength).toString("base64") } } : it));
     n++;
-    fs.writeFileSync(path.join(out, `f-${String(n).padStart(4, "0")}.json`), JSON.stringify({ place, view: { w, h, scale }, targets: core.targets(), shaders: n === 1 ? shaders : undefined, textures, items, layout: n === 1 ? layout : { labels: layout.labels || [] }, glass: frame.glass, phase, mats: Object.fromEntries(core.partIds().filter((id) => core.part(id).tilt).map((id) => [id, core.partMatrix(id)])), parts: core.partIds().map((id) => { const q = core.part(id); return { id, x: q.x, y: q.y, w: q.w, h: q.h }; }) }));
+    fs.writeFileSync(path.join(out, `f-${String(n).padStart(4, "0")}.json`), JSON.stringify({ place, view: { w, h, scale }, targets: core.targets(), shaders: n === 1 ? shaders : undefined, textures, items, layout: n === 1 ? layout : { labels: now.labels || [] }, glass: frame.glass, phase, mats: Object.fromEntries(core.partIds().filter((id) => core.part(id).tilt).map((id) => [id, core.partMatrix(id)])), parts: core.partIds().map((id) => { const q = core.part(id); return { id, x: q.x, y: q.y, w: q.w, h: q.h }; }) }));
   }
 }
 console.log(`${place} ${w}x${h}: ${n} frames at ${fps} a second -> ${out}`);
