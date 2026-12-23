@@ -17,7 +17,7 @@ html[data-e2="clock"] { --e-body:"Source Serif 4",Georgia,"Times New Roman",seri
   --s-wheel:linear-gradient(180deg,#030201,#1c1610 44%,#2e251a 50%,#15100b 56%,#030201); --s-wheel-edge:#5d4e39; }
 .e2-stage[data-place="clock"] :is(.e2-read-top,.e2-ember-say,.e2-drawer-head h2,.e2-send,.e2-win .e2-try .e2-hello) { font-weight:400; }
 .e2-stage[data-place="clock"] .e2-ember-say { font-size:13px; letter-spacing:.16em; color:var(--s-odo); text-shadow:0 0 10px rgba(255,196,120,.4); }
-.e2-stage[data-place="clock"] .e2-odo span { text-shadow:0 0 12px rgba(255,200,120,.38); }
+.e2-stage[data-place="clock"] .e2-odo { font-variant-numeric:lining-nums tabular-nums; font-feature-settings:"lnum" 1,"tnum" 1; } .e2-stage[data-place="clock"] .e2-odo span { text-shadow:0 0 12px rgba(255,200,120,.38); }
 .e2-stage[data-place="clock"] .e2-read.r-now strong { color:var(--e-ink); }
 .e2-stage[data-place="clock"] .d-fire { display:none; }
 .e2-stage[data-place="clock"] .e2-key { font-family:var(--e-body); }

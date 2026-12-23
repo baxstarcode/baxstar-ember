@@ -95,41 +95,79 @@ DS = dial.shape[0]
 DC = (1023.0, 1025.0)                                 # centre of the dial on the plate (measured: least variance around each ring)
 RINGS = {"hub": 104, "a": 456, "b": 721, "c": 842, "glass": 930, "iron": 968}      # px from the centre, on the 2048 plate
 
-# hour numerals and the minute track, drawn as they are read from outside, then turned over: we stand behind the glass
+# The plate has a glazing bar at every hour, from the hub to the rim. Between rings a and b the numerals stand,
+# so the bars are taken out of that band: each bar's wedge is filled with the glass five degrees to either side.
+yy, xx = np.mgrid[0:DS, 0:DS].astype(np.float32)
+rr = np.hypot(xx - DC[0], yy - DC[1])
+th = np.degrees(np.arctan2(xx - DC[0], -(yy - DC[1])))            # 0 at twelve, clockwise
+off = np.abs((th + 15.0) % 30.0 - 15.0)                           # degrees to the nearest bar
+wedge = np.clip((3.0 - off) / 0.9, 0, 1) * np.clip((rr - (RINGS["a"] + 13)) / 8, 0, 1) * np.clip(((RINGS["b"] - 13) - rr) / 8, 0, 1)
+pil = to_img(dial)
+turned = [np.asarray(pil.rotate(d, resample=Image.BICUBIC, center=DC), dtype=np.float32) / 255.0 for d in (6.0, -6.0)]
+side = np.where((((th + 15.0) % 30.0) - 15.0 > 0)[..., None], turned[0], turned[1])      # each half of the wedge from its own side
+fill = 0.72 * side + 0.28 * 0.5 * (turned[0] + turned[1])
+dial = dial * (1 - wedge[..., None]) + fill * wedge[..., None]
+
+# Hour numerals and the minute track, drawn as they are read from outside, then turned over: we stand behind the
+# glass. Tower numerals are cast iron: every stroke points at the centre and grows wider toward the rim, and one
+# slab joins the strokes of a numeral at its head and its foot. Four is IIII, as on every tower dial.
 NS = 4096
 k = NS / DS
 ring = Image.new("L", (NS, NS), 0)
 dr = ImageDraw.Draw(ring)
-font = None
-for path in ("/usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf"):
-    if os.path.exists(path):
-        font = ImageFont.truetype(path, 300)
-        break
 ROMAN = ["XII", "I", "II", "III", "IIII", "V", "VI", "VII", "VIII", "IX", "X", "XI"]
-r_in, r_out = (RINGS["b"] - 6) * k, (RINGS["c"] + 8) * k            # from one iron ring to the next: the numerals are cast with them
+r_in, r_out = (RINGS["a"] + 58) * k, (RINGS["b"] - 30) * k          # the numerals stand in the wide band of glass
+r_mid = (r_in + r_out) / 2
+GH = r_out - r_in
+THICK, THIN, SLAB, GAP = 0.165, 0.07, 0.075, 0.085                  # in parts of a numeral's height
+WIDE = {"I": THICK, "V": 0.50, "X": 0.52}
+
+
+def polar(hour_deg, x, y):
+    """A point of a numeral: x across (parts of its height, 0 in the middle), y from foot (0, nearest the centre) to head (1)."""
+    r = r_in + y * GH
+    a = np.radians(hour_deg) + x * GH / r_mid
+    return (DC[0] * k + r * np.sin(a), DC[1] * k - r * np.cos(a))
+
+
+def quad(hour_deg, x0, y0, x1, y1, w, steps=10):
+    """A stroke from (x0, y0) to (x1, y1), w wide across, as a polygon that follows the curve of the ring."""
+    left, right = [], []
+    for i in range(steps + 1):
+        t = i / steps
+        x, y = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
+        left.append(polar(hour_deg, x - w / 2, y))
+        right.append(polar(hour_deg, x + w / 2, y))
+    dr.polygon(left + right[::-1], fill=255)
+
+
 for i, word in enumerate(ROMAN):
-    box = font.getbbox(word)
-    tw, th = box[2] - box[0], box[3] - box[1]
-    glyph = Image.new("L", (tw + 40, th + 40), 0)
-    ImageDraw.Draw(glyph).text((20 - box[0], 20 - box[1]), word, font=font, fill=255)
-    want_h = r_out - r_in
-    sc = want_h / th
-    gw = max(8, round(glyph.width * sc * (0.70 if len(word) > 3 else 0.80 if len(word) > 2 else 0.92)))        # tower numerals are tall and narrow
-    glyph = glyph.resize((gw, round(glyph.height * sc)), Image.LANCZOS).filter(ImageFilter.MaxFilter(21))      # cast iron: heavy strokes
+    total = sum(WIDE[c] for c in word) + GAP * (len(word) - 1)
+    x = -total / 2
     ang = i * 30.0
-    rot = glyph.rotate(-ang, resample=Image.BICUBIC, expand=True)
-    rm = (r_in + r_out) / 2
-    cx = DC[0] * k + rm * np.sin(np.radians(ang))
-    cy = DC[1] * k - rm * np.cos(np.radians(ang))
-    ring.paste(Image.new("L", rot.size, 255), (round(cx - rot.width / 2), round(cy - rot.height / 2)), rot)
-# minute track in the last band of glass: a mark a minute, a lozenge every five
-t0, t1 = (RINGS["c"] + 22) * k, (RINGS["glass"] - 24) * k
+    for c in word:
+        w = WIDE[c]
+        if c == "I":
+            quad(ang, x + w / 2, 0, x + w / 2, 1, THICK)
+        elif c == "V":                                             # heavy stroke first, light stroke second, meeting at the foot
+            quad(ang, x + THICK / 2, 1, x + w / 2 - 0.01, 0, THICK)
+            quad(ang, x + w - THIN / 2, 1, x + w / 2 + 0.03, 0, THIN)
+        else:                                                      # X: the heavy stroke falls to the right
+            quad(ang, x + THICK / 2, 1, x + w - THICK / 2, 0, THICK)
+            quad(ang, x + w - THIN / 2, 1, x + THIN / 2, 0, THIN)
+        x += w + GAP
+    for y in (SLAB / 2, 1 - SLAB / 2):                             # the slabs at foot and head, a little past the strokes
+        pts_a = [polar(ang, -total / 2 - 0.035 + (total + 0.07) * j / 16, y - SLAB / 2) for j in range(17)]
+        pts_b = [polar(ang, -total / 2 - 0.035 + (total + 0.07) * j / 16, y + SLAB / 2) for j in range(17)]
+        dr.polygon(pts_a + pts_b[::-1], fill=255)
+# the minute track in the narrow band of glass outside the numerals: a mark a minute, a lozenge every five
+t0, t1 = (RINGS["b"] + 20) * k, (RINGS["c"] - 20) * k
 for m in range(60):
     a = np.radians(m * 6.0)
     s, c = np.sin(a), np.cos(a)
     five = m % 5 == 0
-    w = (9 if five else 3.2) * k
-    ra, rb = (t0, t1) if five else (t0 + (t1 - t0) * 0.28, t1 - (t1 - t0) * 0.2)
+    w = (11 if five else 3.6) * k
+    ra, rb = (t0, t1) if five else (t0 + (t1 - t0) * 0.22, t1 - (t1 - t0) * 0.22)
     pts = []
     if five:
         rmid = (ra + rb) / 2
