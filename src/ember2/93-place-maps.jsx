@@ -5,7 +5,7 @@
    drawers of the two plan chests beside it. The sums for her picture (--hero-k of her box's height, a fifth of her
    own height below it) repeat heroRect() in assets/ember/stage/places/maps/scene.mjs. */
 E2_CSS_PLACES.push(`
-html[data-e2="maps"] { --e-body:"Spectral",Georgia,"Times New Roman",serif; --e-disp:"IM Fell English SC",Georgia,serif; --e-num:"IM Fell English SC",Georgia,serif; --e-hw:400; --e-hs:20px;
+html[data-e2="maps"] { --e-body:"Spectral",Georgia,"Times New Roman",serif; --e-disp:"IM Fell English SC",Georgia,serif; --e-num:"Spectral",Georgia,serif; --e-hw:400; --e-hs:20px;
   --e-bg:#070504; --e-ink:#f6ecd6; --e-soft:#dccba6; --e-head:#ecca8a; --e-line:#5a4526; --e-rule:#3a2c18; --e-hot:#ffb14a; --e-hot-ink:#1d0f02; --e-hot-text:#ffc272; --e-focus:#ffd89a;
   --e-card:#141009; --e-card-solid:#141009; --e-sheet:#141009; --e-edge:1px solid #80653a; --e-lift:none; --e-r:6px; --e-br:5px; --e-ir:5px; --e-cr:5px; --e-pad:14px;
   --e-key:#2a1d11; --e-key-edge:1px solid #7c5f36; --e-in:#0a0705; --e-in-edge:1px solid #6a5230; --e-ph:#c3b08a; --e-off:#33271a; --e-ok:#e0b04a; --e-ok-ink:#201300; --e-ok-text:#efc873; --e-warn:#ffb14a; --e-bad:#ff5a3c; --e-slot:#050302;
@@ -17,6 +17,7 @@ html[data-e2="maps"] { --e-body:"Spectral",Georgia,"Times New Roman",serif; --e-
 .e2-stage[data-place="maps"] .e2-orb.e2-ember { --oh:min(calc(100cqh * var(--hero-k)),calc(100cqw * 1.45)); bottom:calc(var(--oh) * -.2); border-radius:44% 44% 30% 30% / 34% 34% 22% 22%; }
 .e2-stage[data-place="maps"] :is(.e2-console,.e2-post,.e2-bezel,.e2-dial b) { display:none; }
 .e2-stage[data-place="maps"] .e2-read-top, .e2-stage[data-place="maps"] .e2-ember-say { letter-spacing:.09em; font-weight:400; text-transform:none; font-size:14px; }
+.e2-stage[data-place="maps"] .e2-read-top { font-size:15px; }
 .e2-stage[data-place="maps"] .e2-read-top { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .e2-stage[data-place="maps"] .e2-ember-say { text-shadow:0 0 10px rgba(255,190,90,.45); }
 .e2-stage[data-place="maps"] .e2-odo span { text-shadow:0 0 12px rgba(255,190,90,.45); } .e2-stage[data-place="maps"] .e2-odo i { padding-top:5px; padding-bottom:4px; }

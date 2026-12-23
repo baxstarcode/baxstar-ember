@@ -41,8 +41,13 @@ function lay(f) {
 }
 /* The two round instruments on the bulkhead, where its picture has a big handwheel each side of the helm: the
    sonar on the left and the reduction gear on the right. They keep clear of the plotting glass. */
-function modules(L, v) {
-  if (v.shape !== "wide" && v.shape !== "square") return null;
+function modules(L, v, box) {
+  if (v.shape !== "wide" && v.shape !== "square") {
+    // a phone: two small instruments let into the bulkhead in the top corners of her part of the screen
+    if (!box) return null;
+    const Rm = Math.max(20, Math.min(30, box.w * 0.07)), e = Rm * 1.14 + 3;
+    return { Rm, left: [box.x + e, box.y + e], right: [box.x + box.w - e, box.y + e], phone: true };
+  }
   const Rm = 104 * L.s, B = L.at(796, 946), wx = v.shape === "wide" ? v.w / 2 - Math.min(980, 0.6 * v.w) / 2 : v.w * 0.18;
   const x = Math.max(Rm * 1.13 + 6, Math.min(B[0], wx - Rm * 1.13 - 4));
   return { Rm, left: [x, B[1]], right: [v.w - x, B[1]] };
@@ -549,11 +554,11 @@ export default {
     if (TOP > q0) f.push({ prog: "fish", target: "scene", mesh: { dyn: POOL.subarray(q0, TOP), attrs: [["aA", 4], ["aB", 4], ["aC", 4], ["aD", 2]], count: (TOP - q0) / 14 }, blend: "premul", tex: { uTex: "fish" },
       u: { uView: [v.w, v.h], uTime: f.t, uGlass: g, uMood: mood, uBeam: beam, uHaze: [0.055, 0.20, 0.17] } });
     // the bulkhead
-    const M0 = modules(L, v);
+    const M0 = modules(L, v, box), big = M0 && !M0.phone;
     const map = [L.map[0] + mid[0], L.map[1] + mid[1], L.map[2], L.map[3]];
-    const wheels = new Array(48).fill(0); WHEELS.forEach(([x, y, r, k], i) => { if (M0 && (i === 1 || i === 4)) return; const q = L.at(x, y); if (q[0] < -r * L.s || q[0] > v.w + r * L.s || q[1] < -r * L.s || q[1] > v.h + r * L.s) return; wheels[i * 4] = x / WALL[0]; wheels[i * 4 + 1] = y / WALL[1]; wheels[i * 4 + 2] = r / WALL[1]; wheels[i * 4 + 3] = st.turn[i] * k; });
+    const wheels = new Array(48).fill(0); WHEELS.forEach(([x, y, r, k], i) => { if (big && (i === 1 || i === 4)) return; const q = L.at(x, y); if (q[0] < -r * L.s || q[0] > v.w + r * L.s || q[1] < -r * L.s || q[1] > v.h + r * L.s) return; wheels[i * 4] = x / WALL[0]; wheels[i * 4 + 1] = y / WALL[1]; wheels[i * 4 + 2] = r / WALL[1]; wheels[i * 4 + 3] = st.turn[i] * k; });
     const needles = new Array(16).fill(0); NEEDLES.forEach(([x, y, r], i) => { needles[i * 4] = x / WALL[0]; needles[i * 4 + 1] = y / WALL[1]; needles[i * 4 + 2] = r / WALL[1]; needles[i * 4 + 3] = (st.hand[i] - 0.5) * 4.2; });
-    const hide = M0 ? [796 / WALL[0], 946 / WALL[1], 100 / WALL[1], 1, 1921 / WALL[0], 947 / WALL[1], 100 / WALL[1], 1] : [0, 0, 0, 0, 0, 0, 0, 0];
+    const hide = big ? [796 / WALL[0], 946 / WALL[1], 100 / WALL[1], 1, 1921 / WALL[0], 947 / WALL[1], 100 / WALL[1], 1] : [0, 0, 0, 0, 0, 0, 0, 0];
     const lampL = st.lamps * (0.93 + 0.07 * Math.sin(f.t * 7.3) * Math.sin(f.t * 3.1)), lampR = st.lamps * (0.93 + 0.07 * Math.sin(f.t * 6.1 + 2) * Math.sin(f.t * 2.3));
     f.custom("wall", { rect: [0, 0, v.w, v.h], tex: { uTex: "wall" }, u: { uPx: v.scale, uMap: map, uHole: [PORT[0], PORT[1], PORT[2], ASP], uWheel: wheels, uNeedle: needles, uHide: hide,
       uLamp: [72 / WALL[0], 400 / WALL[1], 0.17, lampL, 2645 / WALL[0], 400 / WALL[1], 0.17, lampR], uTone: [0.80 * mix(1, 0.42, st.hush) * (1 - 0.14 * st.beam) * (1 + 0.20 * st.warm), 0.55, f.ch.alarm, 1], uTint: [1 + 0.03 * st.warm, 1, 0.97 - 0.04 * st.warm], uCam: [f.cam.x, f.cam.y] } });

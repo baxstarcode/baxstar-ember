@@ -387,7 +387,7 @@ void main(){
   float sound = (1.0 - smoothstep(0.02, 0.07, abs(fract(n*17.0) - 0.5)))*(1.0 - land)*smoothstep(0.30, 0.50, n);
   float hill = (1.0 - smoothstep(0.03, 0.09, abs(fract(n*11.0) - 0.5)))*land;
   // the rose, bottom right: rings and sixteen points
-  vec2 rc = p - vec2(s.x - 0.16*s.y - 40.0, 0.50*s.y); float rr = length(rc)/(0.30*s.y), ra = atan(rc.y, rc.x);
+  float R = min(0.30*s.y, 118.0); vec2 rc = p - vec2(s.x - R*0.533 - 40.0, max(0.50*s.y, s.y - R*1.13 - 64.0)); float rr = length(rc)/R, ra = atan(rc.y, rc.x);      // it keeps to the lower right when the chart is opened out
   float pt = abs(fract(ra/6.2831853*8.0 + 0.5) - 0.5)*2.0, big = step(0.5, fract(ra/6.2831853*4.0 + 0.25));
   float rose = (1.0 - smoothstep(0.0, 0.035, abs(rr - 1.0))) + (1.0 - smoothstep(0.0, 0.02, abs(rr - 0.78)))*0.6 + step(rr, mix(0.72, 1.0, big)*(1.0 - pt))*0.55;
   float edge = smoothstep(0.0, 14.0, min(min(p.x, p.y), min(s.x - p.x, s.y - p.y)));

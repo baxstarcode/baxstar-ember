@@ -238,7 +238,8 @@ builder's bet.
   right. The drawer is a hatch on the right, under the rail.
 - **Square.** One rail across the top, the porthole under it, the plotting glass two thirds of the width so the
   sonar and the gear keep their corners. With the hatch open she leans aside.
-- **Tall.** The porthole on top with the helm rising into it, readings, plotting glass, keys.
+- **Tall.** The porthole on top with the helm rising into it, readings, plotting glass, keys. The sonar and the
+  reduction gear are small here, let into the rim at the top corners of her part of the screen.
 - **Ember.** Center: the helm, a diving-helmet skull of riveted brass with lamp eyes, a depth gauge and a pressure
   gauge on her shoulders and a ballast wheel under each. **Text window.** Bottom: the plotting glass, dark with
   pale green writing.
