@@ -9,7 +9,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { createCore } from "../../assets/ember/stage/core.mjs";
-import { SHADERS } from "../../assets/ember/stage/shaders.mjs";
+import { SHADERS, GLSL } from "../../assets/ember/stage/shaders.mjs";
 import { roughLayout } from "./layouts.mjs";
 
 const arg = (name, fallback) => { const i = process.argv.indexOf("--" + name); return i < 0 ? fallback : process.argv[i + 1]; };
@@ -17,7 +17,8 @@ const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../.
 const place = arg("place", "throne"), [w, h] = arg("size", "1440x900").split("x").map(Number), scale = +arg("scale", 1);
 const tier = arg("tier", Math.min(w, h) < 520 ? "phone" : "desk"), phase = arg("phase", "idle"), T = +arg("t", 8);
 const dir = path.join(root, "assets/ember/stage/places", place);
-const scene = (await import(path.join(dir, "scene.mjs"))).default;
+const scene = { ...(await import(path.join(dir, "scene.mjs"))).default };
+if (typeof scene.shaders === "function") scene.shaders = scene.shaders(GLSL);
 const layoutFile = arg("layout", "");
 const layout = layoutFile ? JSON.parse(fs.readFileSync(layoutFile, "utf8")) : roughLayout(place, w, h, { drawer: arg("drawer", "none"), messages: +arg("messages", 0), scene });
 

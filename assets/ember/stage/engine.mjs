@@ -13,7 +13,7 @@
 // The page asks for boot.mjs?v=<build>. Every other file of the stage is fetched under the same stamp,
 // so a new page never runs against an older engine left in the offline cache.
 const V = new URL(import.meta.url).search;
-const [{ SHADERS }, { createCore, clamp }] = await Promise.all([import(`./shaders.mjs${V}`), import(`./core.mjs${V}`)]);
+const [{ SHADERS, GLSL }, { createCore, clamp }] = await Promise.all([import(`./shaders.mjs${V}`), import(`./core.mjs${V}`)]);
 
 const ATTR = { aPos: 0, aUV: 0, aA: 0, aB: 1, aC: 2, aD: 3 };
 const now = () => performance.now();
@@ -27,7 +27,8 @@ export async function mount(root, opts = {}) {
   const placeUrl = new URL(`${base}places/${opts.place}/`, document.baseURI).href;
   const reducedQuery = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : null;
   const mod = await import(`${placeUrl}scene.mjs${V}`);
-  const scene = mod.default;
+  const scene = { ...mod.default };
+  if (typeof scene.shaders === "function") scene.shaders = scene.shaders(GLSL);
   const size0 = [root.clientWidth, root.clientHeight];
   const tier = opts.tier || (Math.min(size0[0], size0[1]) <= 520 ? "phone" : "desk");
   const core = createCore(scene, { tier, seed: test?.seed || 7, reduced: Boolean(reducedQuery?.matches) });
@@ -163,7 +164,7 @@ export async function mount(root, opts = {}) {
       if (!r || r[2] < 2 || r[3] < 2) continue;
       elements.set(id, el);
       parts.push({ id, skin: d.stagePart, x: r[0], y: r[1], w: r[2], h: r[3], hinge: d.stageHinge || null, open: d.stageOpen !== "0", tilt: Number(d.stageTilt) || 0, lamp: Number(d.stageLamp) || 0,
-        value: d.stageValue == null ? null : Number(d.stageValue), feed: d.stageFeed || null, parent: d.stageParent || null, press: el.matches("button, a, [role=button], summary") && !el.disabled });
+        value: d.stageValue == null ? null : Number(d.stageValue), feed: d.stageFeed || null, fixed: d.stageFixed != null, parent: d.stageParent || null, press: el.matches("button, a, [role=button], summary") && !el.disabled });
     }
     core.setLayout({ boxes, parts }); state.layout = { boxes, parts };
     for (const [k, v] of Object.entries(core.cssVars())) root.style.setProperty(k, v);

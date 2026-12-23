@@ -138,6 +138,7 @@ function E2Shell({ host }) {
       <nav className="e2-chest b" aria-label="More tools">{E2_KEYS_B.map(key)}</nav>
       {pane("l", "left")}{pane("r", "right")}{pane("w", "top")}
     </div>
+    <i className="e2-bezel" data-stage-part="bezel" data-stage-id="bezel" data-stage-fixed="" aria-hidden="true" />
     <E2ToastBar />
   </div>;
 }

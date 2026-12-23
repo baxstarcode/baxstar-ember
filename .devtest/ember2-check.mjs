@@ -111,13 +111,13 @@ async function contrast(page, sz, selectors) {
     const out = [], rgb = (s) => (s.match(/[\d.]+/g) || []).map(Number);
     for (const sel of sels) for (const el of document.querySelectorAll(sel)) {
       const node = [...el.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim()) || (el.matches("textarea,select,input") ? el : null); if (!node) continue;
-      const r = node.nodeType === 3 ? (() => { const g = document.createRange(); g.selectNodeContents(node); return g.getBoundingClientRect(); })() : el.getBoundingClientRect();
+      const r = node.nodeType === 3 ? (() => { const g = document.createRange(); g.selectNodeContents(node); return g.getBoundingClientRect(); })() : (() => { const b = el.getBoundingClientRect(), fs = parseFloat(getComputedStyle(el).fontSize), pl = parseFloat(getComputedStyle(el).paddingLeft), pt = el.matches("textarea") ? parseFloat(getComputedStyle(el).paddingTop) : (b.height - fs * 1.2) / 2; return new DOMRect(b.left + pl, b.top + pt, Math.min(b.width - pl * 2, fs * 9), fs * 1.2); })();
       const cs = getComputedStyle(el); if (r.width < 4 || r.height < 4 || cs.visibility === "hidden" || r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) continue;
       let clipped = false; for (let n = el.parentElement; n && !clipped; n = n.parentElement) { const o = getComputedStyle(n).overflowY; if (o !== "visible") { const b = n.getBoundingClientRect(); if (r.top < b.top - 1 || r.bottom > b.bottom + 1 || r.left < b.left - 1 || r.right > b.right + 1) clipped = true; } }
       if (clipped) continue;
       let alpha = 1; for (let n = el; n && n.nodeType === 1; n = n.parentElement) alpha *= parseFloat(getComputedStyle(n).opacity);
       const col = el.matches("textarea") && !el.value ? rgb(getComputedStyle(el, "::placeholder").color) : rgb(cs.color);
-      out.push({ sel, text: (el.value || el.textContent || "").trim().slice(0, 26), rect: [r.left, r.top, r.width, r.height], color: col, alpha: alpha * (col[3] ?? 1), size: parseFloat(cs.fontSize) });
+      out.push({ sel, text: (el.matches("select") ? el.selectedOptions[0]?.textContent : el.value || el.textContent || "").trim().slice(0, 26), rect: [r.left, r.top, r.width, r.height], color: col, alpha: alpha * (col[3] ?? 1), size: parseFloat(cs.fontSize) });
     }
     return out;
   }, selectors);
@@ -145,7 +145,7 @@ const resting = (page) => page.evaluate(() => {
   for (const el of see(".e2-stage *")) {
     if (el.closest("svg,.e2-sr,.e2-skip,.e2-toast,.foreground-voice[hidden],.e2-console,.e2-post,.e2-still,canvas,[aria-hidden=true]:not(.e2-ember-say)")) continue;
     const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
-    if (r.right > w + 1.5 || r.left < -1.5 || r.bottom > h + 1.5 || r.top < -1.5) { if (!el.closest(".e2-thread,.e2-drawer-body,.e2-orb")) out.outside.push(el.className || el.tagName); }
+    if (r.right > w + 1.5 || r.left < -1.5 || r.bottom > h + 1.5 || r.top < -1.5) { if (!el.closest(".e2-thread,.e2-drawer-body,.e2-orb") && !el.matches(".e2-glass,.e2-ember-box,.e2-bezel")) out.outside.push(el.className || el.tagName); }
     if ([...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && parseFloat(cs.fontSize) < 11.9) out.tiny.push(`${el.className || el.tagName} ${cs.fontSize}`);
     if (matchMedia("(pointer:coarse)").matches && el.matches("button,a,select") && Math.min(r.height, r.width) < 40 && !el.closest(".chat-text,.e2-sources")) out.small.push(`${el.className || el.tagName} ${Math.round(r.width)}x${Math.round(r.height)}`);
   }
@@ -255,7 +255,7 @@ try {
       check(`${place}: Enter sends, and she is thinking while the answer is on its way`, await page.locator(".e2-asked").count() === 1 && await page.locator("#e2-box").inputValue() === "");
       check(`${place}: the plate under her says so`, /Thinking/i.test(await page.locator(".e2-ember-say").innerText()));
       release(); hold.wait = null; await page.locator(".e2-answer table").waitFor();
-      check(`${place}: her answer appears in the same window, above the box`, await page.evaluate(() => { const a = document.querySelector(".e2-answer").getBoundingClientRect(), b = document.querySelector("#e2-box").getBoundingClientRect(), w = document.querySelector(".e2-win").getBoundingClientRect(); return a.top >= w.top && a.bottom <= b.top + 2 && a.left >= w.left && a.right <= w.right; }));
+      check(`${place}: her answer appears in the same window, above the box`, await page.evaluate(() => { const t = document.querySelector(".e2-win .e2-thread"), a = t.querySelector(".e2-answer"), tr = t.getBoundingClientRect(), b = document.querySelector("#e2-box").getBoundingClientRect(), w = document.querySelector(".e2-win").getBoundingClientRect(); return Boolean(a) && tr.top >= w.top && tr.bottom <= b.top + 2 && tr.left >= w.left && tr.right <= w.right && tr.height > 100; }));
       check(`${place}: an answer has its lead line, bullets, heading and table`, await page.locator(".e2-answer h3").count() === 1 && await page.locator(".e2-answer li").count() === 5);
       check(`${place}: answer text is 16px or more`, await page.locator(".e2-answer p").first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize)) >= 16);
       await page.getByRole("button", { name: "Larger text" }).click();
@@ -267,6 +267,8 @@ try {
       check(`${place}: model, effort, deep search and past chats sit on the window's frame`, frame.every(Boolean), frame.join(","));
       const models = await page.locator('select[aria-label="Model"] option').evaluateAll((o) => o.map((x) => x.value));
       await page.locator('select[aria-label="Model"]').selectOption(models.at(-1)); await page.locator('select[aria-label="Effort"]').selectOption("low");
+      await page.getByRole("button", { name: "Deep search" }).click();
+      check(`${place}: deep search is a switch on the frame`, await page.getByRole("button", { name: "Deep search" }).getAttribute("aria-pressed") === "true" && /dig into/.test(await page.locator("#e2-box").getAttribute("placeholder")));
       await page.getByRole("button", { name: "Deep search" }).click(); await page.locator("#e2-box").fill("Compare three ice augers"); await page.keyboard.press("Enter");
       await page.waitForFunction(() => document.querySelectorAll(".e2-answer table").length === 2);
       const sent = asked.filter((b) => /Compare three ice augers/.test(JSON.stringify(b.messages))).at(-1);

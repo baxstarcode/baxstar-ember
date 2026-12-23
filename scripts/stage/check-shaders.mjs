@@ -6,12 +6,13 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
-import { SHADERS } from "../../assets/ember/stage/shaders.mjs";
+import { SHADERS, GLSL } from "../../assets/ember/stage/shaders.mjs";
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../..");
 const all = { ...SHADERS };
 for (const place of process.argv.slice(2)) {
-  const scene = (await import(path.join(root, "assets/ember/stage/places", place, "scene.mjs"))).default;
+  const scene = { ...(await import(path.join(root, "assets/ember/stage/places", place, "scene.mjs"))).default };
+  if (typeof scene.shaders === "function") scene.shaders = scene.shaders(GLSL);
   for (const [k, v] of Object.entries(scene.shaders || {})) all[`${place}:${k}`] = v;
 }
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "stage-glsl-"));

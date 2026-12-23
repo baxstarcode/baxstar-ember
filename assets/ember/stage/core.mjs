@@ -290,6 +290,7 @@ export function createCore(scene, opts = {}) {
     }
     if (p.tilt) { const px = p.tilt > 0 ? 0 : p.w; const t = m4.chain(m4.move(px, p.h / 2), m4.rotY(p.tilt * RAD), m4.move(-px, -p.h / 2)); local = local ? m4.mul(local, t) : t; }
     const place = m4.move(p.x, p.y);
+    if (p.fixed) glass = [0, 0];          // a piece of the screen's own housing does not move with the camera
     if (!local) return { gl: m4.move(p.x + glass[0], p.y + glass[1]), css: null, alpha: 1 };
     const P = m4.chain(m4.move(cx, cy), m4.persp(D), m4.move(-cx, -cy));
     const world = m4.chain(P, place, local);

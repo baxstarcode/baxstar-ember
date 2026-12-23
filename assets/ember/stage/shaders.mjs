@@ -441,11 +441,11 @@ void main(){
     } else if (uFillA.x < 3.5) {
       float fib = fbm(fp*vec2(0.8, 0.22) + uSeed*5.0), blot = fbm(fp*0.011 + uSeed);
       vec3 pc = uFillC.rgb*(0.94 + 0.06*fib)*mix(0.9, 1.0, blot);
-      pc *= mix(0.74, 1.0, smoothstep(0.0, 70.0, it));
+      pc *= mix(0.86, 1.0, smoothstep(0.0, 60.0, it));
       if (uFillC.a > 1.0) pc *= 1.0 - 0.07*(1.0 - smoothstep(0.0, 1.1, abs(fract(fp.y/uFillC.a) - 0.5)*uFillC.a - (uFillC.a*0.5 - 1.2)));
       vec3 L = uAmb*1.6 + glow*0.55;
-      col = pc*clamp(L, vec3(0.50), vec3(1.0));
-      col *= mix(0.72, 1.0, inner);
+      col = pc*clamp(L, vec3(0.72*uFillA.z), vec3(1.0));          // paper is for reading: it never falls darker than this
+      col *= mix(0.8, 1.0, inner);
     } else if (uFillA.x > 6.5) {
       // an instrument face: ticks, a red zone, and hands that the page or her state moves
       vec2 isz = uSize - 2.0*fw, q = fp - isz*0.5; float R = min(isz.x, isz.y)*0.5, r = length(q)/R, ang = atan(q.x, -q.y), px = 1.2/R;

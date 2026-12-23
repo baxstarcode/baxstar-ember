@@ -10,7 +10,7 @@
 
 const E2_PLACES = [
   { id: "throne", built: true, name: "The Furnace Throne", line: "A brass skull the size of a building with a furnace in her chest, enthroned in a foundry hall. Center stage, the text window under her.", bar: "#0a0705", fonts: "" },
-  { id: "icehouse", built: false, name: "The Ice House", line: "A fish house at night. She is the stove, the window shows the northern lights, and you write in the logbook by lantern.", bar: "#080d12", fonts: "family=Special+Elite&family=Zilla+Slab:wght@400;500;600;700" },
+  { id: "icehouse", built: true, name: "The Ice House", line: "A fish house at night. She is the stove, the window shows the northern lights, and you write in the logbook by lantern.", bar: "#080d12", fonts: "family=Special+Elite&family=Zilla+Slab:wght@400;500;600;700" },
   { id: "valves", built: false, name: "The Valve Room", line: "A studio of glowing tubes and meters where your mix is a row of real faders." },
   { id: "train", built: false, name: "The Night Train", line: "A locomotive cab at speed, the firebox door open and the dark going by." },
   { id: "clock", built: false, name: "The Clock Tower", line: "Behind the great dial, among the wheels that turn it." },

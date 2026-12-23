@@ -50,7 +50,7 @@ function E2Window({ host, shape, tall, setTall, open }) {
     window.addEventListener("keydown", key); return () => window.removeEventListener("keydown", key);
   }, []);
   const rows = Math.min(shape === "tall" ? 4 : 6, Math.max(1, host.command.split("\n").length, Math.ceil(host.command.length / (small ? 34 : 78))));
-  return <section className="e2-win" data-stage-part={small ? "window-s" : "window"} data-stage-id="window" data-size={size} aria-label="Talk with Ember">
+  return <section className="e2-win" data-stage-part={small ? "window-s" : "window"} data-stage-id="window" data-stage-box="window" data-size={size} aria-label="Talk with Ember">
     <div className="e2-rail top">
       <button type="button" className="e2-pin" data-stage-part="chip" data-stage-id="chip-past" onClick={() => open("past")}>Past chats</button>
       {msgs.length > 0 && <button type="button" className="e2-pin" data-stage-part="chip" data-stage-id="chip-new" disabled={host.thinking} onClick={host.newChat}>New chat</button>}
