@@ -1,8 +1,8 @@
 build: wrote index.html — self-contained, no CDN
   react + react-dom  139.2KB  (inlined, was fetched from unpkg)
-  compiled app       828.7KB  (was 825.4KB of JSX compiled in-browser)
+  compiled app       836.9KB  (was 833.5KB of JSX compiled in-browser)
   tailwind css       12.7KB
-  total              982.6KB
+  total              990.7KB
 PASS throne 987x963: the stage draws
 PASS throne 987x963: no shader or draw errors
 PASS throne 987x963: the page does not scroll
@@ -10,14 +10,14 @@ PASS throne 987x963: Ember, the text box, send, the three readings and the frame
 PASS throne 987x963: the keys are on screen
 PASS throne 987x963: exactly one open text box
 PASS throne 987x963: the box is wide and its text is 16px or more
-FAIL throne 987x963: nothing pokes out of the window :: e2-glass, e2-ember-box
+PASS throne 987x963: nothing pokes out of the window
 PASS throne 987x963: the window, keys and readings do not sit on each other
 PASS throne 987x963: no words under 12px
-NOTE throne 987x963 Ember: 526x657 px, 68% of the height; draws 66, canvas 987x963, 16-bit true, tier desk
+NOTE throne 987x963 Ember: 520x651 px, 68% of the height; draws 67, canvas 987x963, 16-bit true, tier desk
 PASS throne 987x963: words are 4.5:1 or better against what is behind them
 PASS throne 987x963: no page errors
 PASS throne 987x963: each state of hers looks different from every other
-NOTE throne 987x963 state differences (mean of 255): idle/listening 15.4, idle/thinking 18.9, idle/speaking 22.9, idle/error 19.2, listening/thinking 19.1, listening/speaking 24.1, listening/error 19.0, thinking/speaking 16.1, thinking/error 16.5, speaking/error 16.7
+NOTE throne 987x963 state differences (mean of 255): idle/listening 15.5, idle/thinking 19.1, idle/speaking 23.1, idle/error 19.3, listening/thinking 19.2, listening/speaking 24.2, listening/error 19.1, thinking/speaking 16.2, thinking/error 16.6, speaking/error 16.9
 PASS throne 987x963: the answer is readable where it lands
 PASS throne 987x963: with an answer showing, Ember and the box are still on screen and nothing scrolls the page
 PASS throne 987x963: the The day key opens its drawer on the page
@@ -32,7 +32,7 @@ PASS throne 987x963: the Goals key opens its drawer on the page
 PASS throne 987x963: words in the Goals drawer are readable
 PASS throne 987x963: Escape closes Goals
 PASS throne 987x963: the Week key opens its drawer on the page
-FAIL throne 987x963: words in the Week drawer are readable :: .e2-drawer-body small "Library" 4.48
+PASS throne 987x963: words in the Week drawer are readable
 PASS throne 987x963: Escape closes Week
 PASS throne 987x963: the Your mix key opens its drawer on the page
 PASS throne 987x963: words in the Your mix drawer are readable
@@ -55,14 +55,14 @@ PASS throne 1440x900: Ember, the text box, send, the three readings and the fram
 PASS throne 1440x900: the keys are on screen
 PASS throne 1440x900: exactly one open text box
 PASS throne 1440x900: the box is wide and its text is 16px or more
-FAIL throne 1440x900: nothing pokes out of the window :: e2-glass
+PASS throne 1440x900: nothing pokes out of the window
 PASS throne 1440x900: the window, keys and readings do not sit on each other
 PASS throne 1440x900: no words under 12px
-NOTE throne 1440x900 Ember: 496x620 px, 69% of the height; draws 66, canvas 1440x900, 16-bit true, tier desk
-FAIL throne 1440x900: words are 4.5:1 or better against what is behind them :: .e2-pin.pick select "claude-opus-5-6" 4.12 | .e2-pin.pick select "high" 3.08
+NOTE throne 1440x900 Ember: 491x614 px, 68% of the height; draws 67, canvas 1440x900, 16-bit true, tier desk
+PASS throne 1440x900: words are 4.5:1 or better against what is behind them
 PASS throne 1440x900: no page errors
 PASS throne 1440x900: each state of hers looks different from every other
-NOTE throne 1440x900 state differences (mean of 255): idle/listening 11.5, idle/thinking 13.5, idle/speaking 17.5, idle/error 14.8, listening/thinking 14.4, listening/speaking 18.1, listening/error 16.1, thinking/speaking 11.3, thinking/error 13.4, speaking/error 14.1
+NOTE throne 1440x900 state differences (mean of 255): idle/listening 11.4, idle/thinking 13.5, idle/speaking 17.3, idle/error 14.5, listening/thinking 14.4, listening/speaking 17.9, listening/error 15.9, thinking/speaking 11.1, thinking/error 13.3, speaking/error 14.0
 PASS throne 1440x900: the answer is readable where it lands
 PASS throne 1440x900: with an answer showing, Ember and the box are still on screen and nothing scrolls the page
 PASS throne 1440x900: the The day key opens its drawer on the page
@@ -77,7 +77,7 @@ PASS throne 1440x900: the Goals key opens its drawer on the page
 PASS throne 1440x900: words in the Goals drawer are readable
 PASS throne 1440x900: Escape closes Goals
 PASS throne 1440x900: the Week key opens its drawer on the page
-FAIL throne 1440x900: words in the Week drawer are readable :: .e2-drawer-body p "Open" 4.30
+PASS throne 1440x900: words in the Week drawer are readable
 PASS throne 1440x900: Escape closes Week
 PASS throne 1440x900: the Your mix key opens its drawer on the page
 PASS throne 1440x900: words in the Your mix drawer are readable
@@ -100,11 +100,11 @@ PASS throne 1728x990: Ember, the text box, send, the three readings and the fram
 PASS throne 1728x990: the keys are on screen
 PASS throne 1728x990: exactly one open text box
 PASS throne 1728x990: the box is wide and its text is 16px or more
-FAIL throne 1728x990: nothing pokes out of the window :: e2-glass
+PASS throne 1728x990: nothing pokes out of the window
 PASS throne 1728x990: the window, keys and readings do not sit on each other
 PASS throne 1728x990: no words under 12px
-NOTE throne 1728x990 Ember: 548x685 px, 69% of the height; draws 66, canvas 1728x990, 16-bit true, tier desk
-FAIL throne 1728x990: words are 4.5:1 or better against what is behind them :: .e2-pin.pick select "claude-opus-5-6" 3.17 | .e2-pin.pick select "high" 2.36
+NOTE throne 1728x990 Ember: 543x679 px, 69% of the height; draws 67, canvas 1728x990, 16-bit true, tier desk
+PASS throne 1728x990: words are 4.5:1 or better against what is behind them
 PASS throne 1728x990: no page errors
 PASS throne 1920x1080: the stage draws
 PASS throne 1920x1080: no shader or draw errors
@@ -113,11 +113,11 @@ PASS throne 1920x1080: Ember, the text box, send, the three readings and the fra
 PASS throne 1920x1080: the keys are on screen
 PASS throne 1920x1080: exactly one open text box
 PASS throne 1920x1080: the box is wide and its text is 16px or more
-FAIL throne 1920x1080: nothing pokes out of the window :: e2-glass
+PASS throne 1920x1080: nothing pokes out of the window
 PASS throne 1920x1080: the window, keys and readings do not sit on each other
 PASS throne 1920x1080: no words under 12px
-NOTE throne 1920x1080 Ember: 604x756 px, 70% of the height; draws 66, canvas 1920x1080, 16-bit true, tier desk
-FAIL throne 1920x1080: words are 4.5:1 or better against what is behind them :: .e2-pin.pick select "claude-opus-5-6" 3.15 | .e2-pin.pick select "high" 2.53
+NOTE throne 1920x1080 Ember: 599x749 px, 69% of the height; draws 67, canvas 1920x1080, 16-bit true, tier desk
+FAIL throne 1920x1080: words are 4.5:1 or better against what is behind them :: .e2-pin "A" 3.17
 PASS throne 1920x1080: no page errors
 PASS throne 1280x720: the stage draws
 PASS throne 1280x720: no shader or draw errors
@@ -126,11 +126,11 @@ PASS throne 1280x720: Ember, the text box, send, the three readings and the fram
 PASS throne 1280x720: the keys are on screen
 PASS throne 1280x720: exactly one open text box
 PASS throne 1280x720: the box is wide and its text is 16px or more
-FAIL throne 1280x720: nothing pokes out of the window :: e2-glass
+PASS throne 1280x720: nothing pokes out of the window
 PASS throne 1280x720: the window, keys and readings do not sit on each other
 PASS throne 1280x720: no words under 12px
-NOTE throne 1280x720 Ember: 392x491 px, 68% of the height; draws 66, canvas 1280x720, 16-bit true, tier desk
-FAIL throne 1280x720: words are 4.5:1 or better against what is behind them :: .e2-pin "A" 2.36 | .e2-pin.pick select "claude-opus-5-6" 2.89 | .e2-pin.pick select "high" 2.07
+NOTE throne 1280x720 Ember: 387x484 px, 67% of the height; draws 67, canvas 1280x720, 16-bit true, tier desk
+PASS throne 1280x720: words are 4.5:1 or better against what is behind them
 PASS throne 1280x720: no page errors
 PASS throne 390x844: the stage draws
 PASS throne 390x844: no shader or draw errors
@@ -139,10 +139,10 @@ PASS throne 390x844: Ember, the text box, send, the three readings and the frame
 PASS throne 390x844: the keys are on screen
 PASS throne 390x844: exactly one open text box
 PASS throne 390x844: the box is wide and its text is 16px or more
-FAIL throne 390x844: nothing pokes out of the window :: e2-glass, e2-ember-box
+PASS throne 390x844: nothing pokes out of the window
 PASS throne 390x844: the window, keys and readings do not sit on each other
 PASS throne 390x844: no words under 12px
-FAIL throne 390x844: every target is at least 40px :: e2-chip 138x40, e2-chip 118x40
+PASS throne 390x844: every target is at least 40px
 NOTE throne 390x844 Ember: 271x339 px, 40% of the height; draws 46, canvas 780x1688, 16-bit true, tier phone
 PASS throne 390x844: words are 4.5:1 or better against what is behind them
 PASS throne 390x844: no page errors
@@ -151,7 +151,7 @@ NOTE throne 390x844 state differences (mean of 255): idle/listening 7.7, idle/th
 PASS throne 390x844: the answer is readable where it lands
 PASS throne 390x844: with an answer showing, Ember and the box are still on screen and nothing scrolls the page
 PASS throne 390x844: the Day key opens its drawer on the page
-FAIL throne 390x844: words in the Day drawer are readable :: .e2-drawer-body small "Google Calendar · Library" 4.40
+PASS throne 390x844: words in the Day drawer are readable
 PASS throne 390x844: Escape closes Day
 PASS throne 390x844: the Needs key opens its drawer on the page
 PASS throne 390x844: words in the Needs drawer are readable
@@ -173,7 +173,7 @@ PASS throne 430x932: Ember, the text box, send, the three readings and the frame
 PASS throne 430x932: the keys are on screen
 PASS throne 430x932: exactly one open text box
 PASS throne 430x932: the box is wide and its text is 16px or more
-FAIL throne 430x932: nothing pokes out of the window :: e2-glass, e2-ember-box
+PASS throne 430x932: nothing pokes out of the window
 PASS throne 430x932: the window, keys and readings do not sit on each other
 PASS throne 430x932: no words under 12px
 PASS throne 430x932: every target is at least 40px
@@ -187,12 +187,12 @@ PASS throne 844x390: Ember, the text box, send, the three readings and the frame
 PASS throne 844x390: the keys are on screen
 PASS throne 844x390: exactly one open text box
 PASS throne 844x390: the box is wide and its text is 16px or more
-FAIL throne 844x390: nothing pokes out of the window :: e2-glass, e2-ember-box
+PASS throne 844x390: nothing pokes out of the window
 PASS throne 844x390: the window, keys and readings do not sit on each other
 PASS throne 844x390: no words under 12px
 PASS throne 844x390: every target is at least 40px
 NOTE throne 844x390 Ember: 330x413 px, 100% of the height; draws 50, canvas 1688x780, 16-bit true, tier phone
-FAIL throne 844x390: words are 4.5:1 or better against what is behind them :: .e2-pin.pick select "claude-opus-5-6" 1.86 | .e2-pin.pick select "high" 1.87
+PASS throne 844x390: words are 4.5:1 or better against what is behind them
 PASS throne 844x390: no page errors
 PASS throne: the next thing and the time to it are read out
 PASS throne: needs you counts people, not machines
@@ -202,19 +202,49 @@ PASS throne: just typing lands in the box
 PASS throne: Shift+Enter breaks the line and the box grows
 PASS throne: Enter sends, and she is thinking while the answer is on its way
 PASS throne: the plate under her says so
-FAIL throne: her answer appears in the same window, above the box
+PASS throne: her answer appears in the same window, above the box
 PASS throne: an answer has its lead line, bullets, heading and table
 PASS throne: answer text is 16px or more
 PASS throne: the reading size changes from the frame
 PASS throne: a command is answered without the model
 PASS throne: model, effort, deep search and past chats sit on the window's frame
-FAIL throne: using it ran to the end :: page.waitForFunction: Timeout 15000ms exceeded.
+PASS throne: deep search is a switch on the frame
+PASS throne: the picked model is the one asked
+PASS throne: a past chat opens again in the window
+PASS throne: when an answer fails she shows it and the page says why
+PASS throne: people come first in Needs you
+PASS throne: a machine never gets "Draft a reply"
+PASS throne: a reply is drafted in place and nothing is sent
+PASS throne: clear your head lives in the to-do drawer and previews how it will sort
+PASS throne: sorting empties it and says what it did
+PASS throne: a to-do can be ticked and undone
+PASS throne: a small step counts toward the goal
+PASS throne: your mix has a real fader for each part of the work
+PASS throne: Reply helper opens on the page
+PASS throne: Class kit opens on the page
+PASS throne: Ice check opens on the page
+PASS throne: Notes opens on the page
+PASS throne: Focus timer opens on the page
+PASS throne: the focus timer shows on the page
+PASS throne: Caption Studio and the links are in the kit
+PASS throne: a typed plan lands on its day in the week
+PASS throne: a plan opens to edit
+PASS throne: Escape closes the sheet first, the drawer stays
+PASS throne: weather and ice are there
+PASS throne: settings open on the page
+PASS throne: the voice panel exists once, with the one player
+PASS throne: tapping Ember starts a conversation
+PASS throne: the voice controls stay inside the window
+FAIL throne: in a voice turn the stage draws at most 30 frames a second :: 31.3
+FAIL throne: in a voice turn no main-thread task runs over 50 ms :: 55 long tasks, longest 4193, 1797, 1759, 1453, 1447 ms
+NOTE throne voice-turn pacing on the software renderer: 31.3 frames a second, 0 ms of page work per frame, long tasks: 4193, 1797, 1759, 1453, 1447 ms
+FAIL throne: using it ran to the end :: page.screenshot: Timeout 15000ms exceeded. / Call log: /   - taking page screenshot /   - waiting for fonts to load... /   - fonts loaded / 
 PASS throne 1440x900: with nothing loaded the page says so and shows no zeros
 PASS throne 1440x900: nothing from a sample feed is shown
 PASS throne 1440x900: the empty page still has everything on screen
 PASS throne 1440x900: no errors with every service down
 PASS throne 1440x900: without WebGL the page is a still scene that works
-FAIL throne 1440x900: and its words are readable :: .e2-pin.pick select "claude-opus-5-6" 3.58 | .e2-pin.pick select "high" 3.58 | .e2-send "Send" 3.96 | .e2-hint "She can read your accounts" 2.14
+FAIL throne 1440x900: and its words are readable :: .e2-send "Send" 4.41 | .e2-hint "She can read your accounts" 3.58
 PASS throne 1440x900: without WebGL the drawers still open
 PASS throne 1440x900: with reduced motion the scene still draws
 PASS throne 390x844: with nothing loaded the page says so and shows no zeros
@@ -222,36 +252,314 @@ PASS throne 390x844: nothing from a sample feed is shown
 PASS throne 390x844: the empty page still has everything on screen
 PASS throne 390x844: no errors with every service down
 PASS throne 390x844: without WebGL the page is a still scene that works
-FAIL throne 390x844: and its words are readable :: .e2-pin.pick select "claude-opus-5-6" 3.58 | .e2-pin.pick select "high" 3.58 | .e2-send "Send" 3.90
+FAIL throne 390x844: and its words are readable :: .e2-send "Send" 4.41
 PASS throne 390x844: without WebGL the drawers still open
 PASS throne 390x844: with reduced motion the scene still draws
+PASS icehouse 987x963: the stage draws
+PASS icehouse 987x963: no shader or draw errors
+PASS icehouse 987x963: the page does not scroll
+PASS icehouse 987x963: Ember, the text box, send, the three readings and the frame controls are all on screen
+PASS icehouse 987x963: the keys are on screen
+PASS icehouse 987x963: exactly one open text box
+PASS icehouse 987x963: the box is wide and its text is 16px or more
+PASS icehouse 987x963: nothing pokes out of the window
+PASS icehouse 987x963: the window, keys and readings do not sit on each other
+PASS icehouse 987x963: no words under 12px
+NOTE icehouse 987x963 Ember: 476x714 px, 67% of the height; draws 59, canvas 987x963, 16-bit true, tier desk
+FAIL icehouse 987x963: words are 4.5:1 or better against what is behind them :: .e2-read-top "One small step" 4.48 | .e2-read strong "10:40AM" 3.63 | .e2-box "" 4.11 | .e2-win .e2-chip "What did I miss" 4.49
+PASS icehouse 987x963: no page errors
+PASS icehouse 987x963: each state of hers looks different from every other
+NOTE icehouse 987x963 state differences (mean of 255): idle/listening 12.5, idle/thinking 18.6, idle/speaking 24.3, idle/error 24.4, listening/thinking 16.1, listening/speaking 22.4, listening/error 23.3, thinking/speaking 17.7, thinking/error 19.3, speaking/error 11.7
+FAIL icehouse 987x963: the answer is readable where it lands :: .e2-answer td "Side-by-side" 4.47
+PASS icehouse 987x963: with an answer showing, Ember and the box are still on screen and nothing scrolls the page
+PASS icehouse 987x963: the The day key opens its drawer on the page
+FAIL icehouse 987x963: words in the The day drawer are readable :: .e2-drawer-body small "Google Calendar · Library" 2.49 | .e2-drawer-body small "Google Calendar · House 3" 3.34 | .e2-drawer-body small "Google Calendar" 3.68
+PASS icehouse 987x963: Escape closes The day
+PASS icehouse 987x963: the Needs you key opens its drawer on the page
+PASS icehouse 987x963: words in the Needs you drawer are readable
+PASS icehouse 987x963: Escape closes Needs you
+PASS icehouse 987x963: the To-do key opens its drawer on the page
+PASS icehouse 987x963: Escape closes To-do
+PASS icehouse 987x963: the Goals key opens its drawer on the page
+FAIL icehouse 987x963: words in the Goals drawer are readable :: .e2-drawer-body p "Name something you want to" 4.23
+PASS icehouse 987x963: Escape closes Goals
+PASS icehouse 987x963: the Week key opens its drawer on the page
+FAIL icehouse 987x963: words in the Week drawer are readable :: .e2-drawer-body h2 "Fri" 4.34 | .e2-drawer-body p "Type it the way you would " 4.20 | .e2-drawer-body small "Library" 2.53
+PASS icehouse 987x963: Escape closes Week
+PASS icehouse 987x963: the Your mix key opens its drawer on the page
+PASS icehouse 987x963: words in the Your mix drawer are readable
+PASS icehouse 987x963: Escape closes Your mix
+PASS icehouse 987x963: the Counts key opens its drawer on the page
+PASS icehouse 987x963: Escape closes Counts
+PASS icehouse 987x963: the Outside key opens its drawer on the page
+PASS icehouse 987x963: Escape closes Outside
+PASS icehouse 987x963: the Kit key opens its drawer on the page
+PASS icehouse 987x963: Escape closes Kit
+PASS icehouse 987x963: the More key opens its drawer on the page
+FAIL icehouse 987x963: words in the More drawer are readable :: .e2-drawer-body small "Boards and saved tasks" 3.73
+PASS icehouse 987x963: Escape closes More
+PASS icehouse 987x963: the picker shows a real picture of each place that exists, and the original Ember
+PASS icehouse 987x963: places that are not built stay out of the picker
+PASS icehouse 1440x900: the stage draws
+PASS icehouse 1440x900: no shader or draw errors
+PASS icehouse 1440x900: the page does not scroll
+FAIL icehouse 1440x900: Ember, the text box, send, the three readings and the frame controls are all on screen :: {"missing":[],"cut":["ember"],"covered":[]}
+PASS icehouse 1440x900: the keys are on screen
+PASS icehouse 1440x900: exactly one open text box
+PASS icehouse 1440x900: the box is wide and its text is 16px or more
+PASS icehouse 1440x900: nothing pokes out of the window
+PASS icehouse 1440x900: the window, keys and readings do not sit on each other
+PASS icehouse 1440x900: no words under 12px
+NOTE icehouse 1440x900 Ember: 648x972 px, 100% of the height; draws 60, canvas 1440x900, 16-bit true, tier desk
+FAIL icehouse 1440x900: words are 4.5:1 or better against what is behind them :: .e2-box "" 4.30 | .e2-win .e2-try p "Good morning. Type below, " 4.37
+PASS icehouse 1440x900: no page errors
+PASS icehouse 1440x900: each state of hers looks different from every other
+NOTE icehouse 1440x900 state differences (mean of 255): idle/listening 14.6, idle/thinking 21.1, idle/speaking 25.1, idle/error 23.1, listening/thinking 18.3, listening/speaking 23.6, listening/error 21.8, thinking/speaking 18.2, thinking/error 17.9, speaking/error 13.3
+PASS icehouse 1440x900: the answer is readable where it lands
+FAIL icehouse 1440x900: with an answer showing, Ember and the box are still on screen and nothing scrolls the page :: {"cut":["ember"],"missing":[]}
+PASS icehouse 1440x900: the The day key opens its drawer on the page
+FAIL icehouse 1440x900: words in the The day drawer are readable :: .e2-drawer-body small "Google Calendar · Library" 3.98
+PASS icehouse 1440x900: Escape closes The day
+PASS icehouse 1440x900: the Needs you key opens its drawer on the page
+PASS icehouse 1440x900: words in the Needs you drawer are readable
+PASS icehouse 1440x900: Escape closes Needs you
+PASS icehouse 1440x900: the To-do key opens its drawer on the page
+PASS icehouse 1440x900: Escape closes To-do
+PASS icehouse 1440x900: the Goals key opens its drawer on the page
+PASS icehouse 1440x900: words in the Goals drawer are readable
+PASS icehouse 1440x900: Escape closes Goals
+PASS icehouse 1440x900: the Week key opens its drawer on the page
+FAIL icehouse 1440x900: words in the Week drawer are readable :: .e2-drawer-body p "Open" 3.13 | .e2-drawer-body small "Library" 3.18
+PASS icehouse 1440x900: Escape closes Week
+PASS icehouse 1440x900: the Your mix key opens its drawer on the page
+PASS icehouse 1440x900: words in the Your mix drawer are readable
+PASS icehouse 1440x900: Escape closes Your mix
+PASS icehouse 1440x900: the Counts key opens its drawer on the page
+PASS icehouse 1440x900: Escape closes Counts
+PASS icehouse 1440x900: the Outside key opens its drawer on the page
+PASS icehouse 1440x900: Escape closes Outside
+PASS icehouse 1440x900: the Kit key opens its drawer on the page
+PASS icehouse 1440x900: Escape closes Kit
+PASS icehouse 1440x900: the More key opens its drawer on the page
+PASS icehouse 1440x900: words in the More drawer are readable
+PASS icehouse 1440x900: Escape closes More
+PASS icehouse 1440x900: the picker shows a real picture of each place that exists, and the original Ember
+PASS icehouse 1440x900: places that are not built stay out of the picker
+PASS icehouse 1728x990: the stage draws
+PASS icehouse 1728x990: no shader or draw errors
+PASS icehouse 1728x990: the page does not scroll
+FAIL icehouse 1728x990: Ember, the text box, send, the three readings and the frame controls are all on screen :: {"missing":[],"cut":["ember"],"covered":[]}
+PASS icehouse 1728x990: the keys are on screen
+PASS icehouse 1728x990: exactly one open text box
+PASS icehouse 1728x990: the box is wide and its text is 16px or more
+PASS icehouse 1728x990: nothing pokes out of the window
+PASS icehouse 1728x990: the window, keys and readings do not sit on each other
+PASS icehouse 1728x990: no words under 12px
+NOTE icehouse 1728x990 Ember: 713x1069 px, 100% of the height; draws 59, canvas 1728x990, 16-bit true, tier desk
+FAIL icehouse 1728x990: words are 4.5:1 or better against what is behind them :: .e2-box "" 4.30
+PASS icehouse 1728x990: no page errors
+PASS icehouse 1920x1080: the stage draws
+PASS icehouse 1920x1080: no shader or draw errors
+PASS icehouse 1920x1080: the page does not scroll
+PASS icehouse 1920x1080: Ember, the text box, send, the three readings and the frame controls are all on screen
+PASS icehouse 1920x1080: the keys are on screen
+PASS icehouse 1920x1080: exactly one open text box
+PASS icehouse 1920x1080: the box is wide and its text is 16px or more
+PASS icehouse 1920x1080: nothing pokes out of the window
+PASS icehouse 1920x1080: the window, keys and readings do not sit on each other
+PASS icehouse 1920x1080: no words under 12px
+NOTE icehouse 1920x1080 Ember: 778x1166 px, 100% of the height; draws 60, canvas 1920x1080, 16-bit true, tier desk
+FAIL icehouse 1920x1080: words are 4.5:1 or better against what is behind them :: .e2-box "" 4.24 | .e2-win .e2-try p "Good morning. Type below, " 4.02
+PASS icehouse 1920x1080: no page errors
+PASS icehouse 1280x720: the stage draws
+PASS icehouse 1280x720: no shader or draw errors
+PASS icehouse 1280x720: the page does not scroll
+PASS icehouse 1280x720: Ember, the text box, send, the three readings and the frame controls are all on screen
+PASS icehouse 1280x720: the keys are on screen
+PASS icehouse 1280x720: exactly one open text box
+PASS icehouse 1280x720: the box is wide and its text is 16px or more
+PASS icehouse 1280x720: nothing pokes out of the window
+PASS icehouse 1280x720: the window, keys and readings do not sit on each other
+PASS icehouse 1280x720: no words under 12px
+NOTE icehouse 1280x720 Ember: 518x778 px, 100% of the height; draws 60, canvas 1280x720, 16-bit true, tier desk
+FAIL icehouse 1280x720: words are 4.5:1 or better against what is behind them :: .e2-box "" 4.43 | .e2-win .e2-try p "Good morning. Type below, " 4.08
+PASS icehouse 1280x720: no page errors
+PASS icehouse 390x844: the stage draws
+PASS icehouse 390x844: no shader or draw errors
+PASS icehouse 390x844: the page does not scroll
+FAIL icehouse 390x844: Ember, the text box, send, the three readings and the frame controls are all on screen :: {"missing":[],"cut":["ember"],"covered":[]}
+PASS icehouse 390x844: the keys are on screen
+PASS icehouse 390x844: exactly one open text box
+PASS icehouse 390x844: the box is wide and its text is 16px or more
+PASS icehouse 390x844: nothing pokes out of the window
+PASS icehouse 390x844: the window, keys and readings do not sit on each other
+PASS icehouse 390x844: no words under 12px
+PASS icehouse 390x844: every target is at least 40px
+NOTE icehouse 390x844 Ember: 356x535 px, 52% of the height; draws 43, canvas 780x1688, 16-bit true, tier phone
+FAIL icehouse 390x844: words are 4.5:1 or better against what is behind them :: .e2-read strong "1Dana" 3.81 | .e2-box "" 3.87 | .e2-win .e2-try p "Good morning. Type below, " 2.45 | .e2-win .e2-chip "What did I miss" 4.00 | .e2-win .e2-chip "Brief tomorrow" 3.04
+PASS icehouse 390x844: no page errors
+PASS icehouse 390x844: each state of hers looks different from every other
+NOTE icehouse 390x844 state differences (mean of 255): idle/listening 10.8, idle/thinking 14.1, idle/speaking 18.1, idle/error 20.0, listening/thinking 13.6, listening/speaking 18.0, listening/error 19.6, thinking/speaking 14.8, thinking/error 17.6, speaking/error 15.0
+FAIL icehouse 390x844: the answer is readable where it lands :: .e2-answer td "Walking" 3.68 | .e2-answer td "Side-by-side" 2.90 | .e2-answer td "7 to 8 in" 3.96 | .e2-answer td "14 to 16 in" 3.42
+FAIL icehouse 390x844: with an answer showing, Ember and the box are still on screen and nothing scrolls the page :: {"cut":["ember"],"missing":[]}
+PASS icehouse 390x844: the Day key opens its drawer on the page
+FAIL icehouse 390x844: words in the Day drawer are readable :: .e2-drawer-body small "Google Calendar · Library" 3.27 | .e2-drawer-body small "Google Calendar · House 3" 3.50 | .e2-drawer-body small "Google Calendar" 2.53
+PASS icehouse 390x844: Escape closes Day
+PASS icehouse 390x844: the Needs key opens its drawer on the page
+PASS icehouse 390x844: words in the Needs drawer are readable
+PASS icehouse 390x844: Escape closes Needs
+PASS icehouse 390x844: the To-do key opens its drawer on the page
+PASS icehouse 390x844: Escape closes To-do
+PASS icehouse 390x844: the Goals key opens its drawer on the page
+FAIL icehouse 390x844: words in the Goals drawer are readable :: .e2-drawer-body h2 "What are you building?" 4.24
+PASS icehouse 390x844: Escape closes Goals
+PASS icehouse 390x844: the More key opens its drawer on the page
+FAIL icehouse 390x844: words in the More drawer are readable :: .e2-drawer-body small "Progress bars and links fo" 1.44
+PASS icehouse 390x844: Escape closes More
+PASS icehouse 390x844: the picker shows a real picture of each place that exists, and the original Ember
+PASS icehouse 390x844: places that are not built stay out of the picker
+PASS icehouse 430x932: the stage draws
+PASS icehouse 430x932: no shader or draw errors
+PASS icehouse 430x932: the page does not scroll
+FAIL icehouse 430x932: Ember, the text box, send, the three readings and the frame controls are all on screen :: {"missing":[],"cut":["ember"],"covered":[]}
+PASS icehouse 430x932: the keys are on screen
+PASS icehouse 430x932: exactly one open text box
+PASS icehouse 430x932: the box is wide and its text is 16px or more
+PASS icehouse 430x932: nothing pokes out of the window
+PASS icehouse 430x932: the window, keys and readings do not sit on each other
+PASS icehouse 430x932: no words under 12px
+PASS icehouse 430x932: every target is at least 40px
+NOTE icehouse 430x932 Ember: 394x590 px, 52% of the height; draws 43, canvas 860x1864, 16-bit true, tier phone
+FAIL icehouse 430x932: words are 4.5:1 or better against what is behind them :: .e2-read-top "Needs you" 4.42 | .e2-read strong "1Dana" 4.23 | .e2-box "" 3.87 | .e2-win .e2-try p "Good morning. Type below, " 2.24 | .e2-win .e2-chip "Brief tomorrow" 3.81
+PASS icehouse 430x932: no page errors
+PASS icehouse 844x390: the stage draws
+PASS icehouse 844x390: no shader or draw errors
+PASS icehouse 844x390: the page does not scroll
+FAIL icehouse 844x390: Ember, the text box, send, the three readings and the frame controls are all on screen :: {"missing":[],"cut":["ember"],"covered":[]}
+PASS icehouse 844x390: the keys are on screen
+PASS icehouse 844x390: exactly one open text box
+PASS icehouse 844x390: the box is wide and its text is 16px or more
+PASS icehouse 844x390: nothing pokes out of the window
+PASS icehouse 844x390: the window, keys and readings do not sit on each other
+PASS icehouse 844x390: no words under 12px
+PASS icehouse 844x390: every target is at least 40px
+NOTE icehouse 844x390 Ember: 433x650 px, 100% of the height; draws 47, canvas 1688x780, 16-bit true, tier phone
+PASS icehouse 844x390: words are 4.5:1 or better against what is behind them
+PASS icehouse 844x390: no page errors
+PASS icehouse: the next thing and the time to it are read out
+PASS icehouse: needs you counts people, not machines
+PASS icehouse: the one small step is read out
+PASS icehouse: "/" puts the cursor in the box
+PASS icehouse: just typing lands in the box
+PASS icehouse: Shift+Enter breaks the line and the box grows
+PASS icehouse: Enter sends, and she is thinking while the answer is on its way
+PASS icehouse: the plate under her says so
+PASS icehouse: her answer appears in the same window, above the box
+PASS icehouse: an answer has its lead line, bullets, heading and table
+PASS icehouse: answer text is 16px or more
+PASS icehouse: the reading size changes from the frame
+PASS icehouse: a command is answered without the model
+PASS icehouse: model, effort, deep search and past chats sit on the window's frame
+PASS icehouse: deep search is a switch on the frame
+PASS icehouse: the picked model is the one asked
+PASS icehouse: a past chat opens again in the window
+PASS icehouse: when an answer fails she shows it and the page says why
+PASS icehouse: people come first in Needs you
+PASS icehouse: a machine never gets "Draft a reply"
+PASS icehouse: a reply is drafted in place and nothing is sent
+PASS icehouse: clear your head lives in the to-do drawer and previews how it will sort
+PASS icehouse: sorting empties it and says what it did
+PASS icehouse: a to-do can be ticked and undone
+PASS icehouse: a small step counts toward the goal
+PASS icehouse: your mix has a real fader for each part of the work
+PASS icehouse: Reply helper opens on the page
+PASS icehouse: Class kit opens on the page
+PASS icehouse: Ice check opens on the page
+PASS icehouse: Notes opens on the page
+PASS icehouse: Focus timer opens on the page
+PASS icehouse: the focus timer shows on the page
+PASS icehouse: Caption Studio and the links are in the kit
+PASS icehouse: a typed plan lands on its day in the week
+PASS icehouse: a plan opens to edit
+PASS icehouse: Escape closes the sheet first, the drawer stays
+PASS icehouse: weather and ice are there
+PASS icehouse: settings open on the page
+PASS icehouse: the voice panel exists once, with the one player
+PASS icehouse: tapping Ember starts a conversation
+PASS icehouse: the voice controls stay inside the window
+FAIL icehouse: in a voice turn the stage draws at most 30 frames a second :: 31.3
+FAIL icehouse: in a voice turn no main-thread task runs over 50 ms :: 46 long tasks, longest 1605, 1104, 1043, 941, 914 ms
+NOTE icehouse voice-turn pacing on the software renderer: 31.3 frames a second, 0 ms of page work per frame, long tasks: 1605, 1104, 1043, 941, 914 ms
+PASS icehouse: the console is still whole
+PASS icehouse: and leads back to the one page
+PASS icehouse: the board survives a reload
+PASS icehouse: no page errors while using it
+PASS icehouse 1440x900: with nothing loaded the page says so and shows no zeros
+PASS icehouse 1440x900: nothing from a sample feed is shown
+FAIL icehouse 1440x900: the empty page still has everything on screen :: ["ember"]
+PASS icehouse 1440x900: no errors with every service down
+FAIL icehouse 1440x900: without WebGL the page is a still scene that works :: {"none":"none","cut":["ember"],"missing":[]}
+FAIL icehouse 1440x900: and its words are readable :: .e2-read small "and keep the step this sma" 2.73
+PASS icehouse 1440x900: without WebGL the drawers still open
+PASS icehouse 1440x900: with reduced motion the scene still draws
+PASS icehouse 390x844: with nothing loaded the page says so and shows no zeros
+PASS icehouse 390x844: nothing from a sample feed is shown
+FAIL icehouse 390x844: the empty page still has everything on screen :: ["ember"]
+PASS icehouse 390x844: no errors with every service down
+FAIL icehouse 390x844: without WebGL the page is a still scene that works :: {"none":"none","cut":["ember"],"missing":[]}
+PASS icehouse 390x844: and its words are readable
+PASS icehouse 390x844: without WebGL the drawers still open
+PASS icehouse 390x844: with reduced motion the scene still draws
 PASS a saved old look falls back to the flagship
+PASS a place can be changed by asking, and the new one draws
+PASS the place survives a reload
+PASS no errors changing places
 PASS index.html grew by 150 KB at most (it was 1,009,150 bytes)
-NOTE index.html bytes: 1006249
+NOTE index.html bytes: 1014555
 PASS throne: a computer loads at most 3.5 MB for this place
 PASS throne: a phone loads at most 1.8 MB for this place
-NOTE throne bytes: {"code":92107,"firstPaint":110978,"computer":1092824,"phone":353890}
+NOTE throne bytes: {"code":92642,"firstPaint":110978,"computer":1092824,"phone":353890}
+PASS icehouse: a computer loads at most 3.5 MB for this place
+PASS icehouse: a phone loads at most 1.8 MB for this place
+NOTE icehouse bytes: {"code":93634,"firstPaint":95848,"computer":849326,"phone":278230}
 
-194 of 215 passed.
+454 of 492 passed.
 Failed:
-- throne 987x963: nothing pokes out of the window
-- throne 987x963: words in the Week drawer are readable
-- throne 1440x900: nothing pokes out of the window
-- throne 1440x900: words are 4.5:1 or better against what is behind them
-- throne 1440x900: words in the Week drawer are readable
-- throne 1728x990: nothing pokes out of the window
-- throne 1728x990: words are 4.5:1 or better against what is behind them
-- throne 1920x1080: nothing pokes out of the window
 - throne 1920x1080: words are 4.5:1 or better against what is behind them
-- throne 1280x720: nothing pokes out of the window
-- throne 1280x720: words are 4.5:1 or better against what is behind them
-- throne 390x844: nothing pokes out of the window
-- throne 390x844: every target is at least 40px
-- throne 390x844: words in the Day drawer are readable
-- throne 430x932: nothing pokes out of the window
-- throne 844x390: nothing pokes out of the window
-- throne 844x390: words are 4.5:1 or better against what is behind them
-- throne: her answer appears in the same window, above the box
+- throne: in a voice turn the stage draws at most 30 frames a second
+- throne: in a voice turn no main-thread task runs over 50 ms
 - throne: using it ran to the end
 - throne 1440x900: and its words are readable
 - throne 390x844: and its words are readable
+- icehouse 987x963: words are 4.5:1 or better against what is behind them
+- icehouse 987x963: the answer is readable where it lands
+- icehouse 987x963: words in the The day drawer are readable
+- icehouse 987x963: words in the Goals drawer are readable
+- icehouse 987x963: words in the Week drawer are readable
+- icehouse 987x963: words in the More drawer are readable
+- icehouse 1440x900: Ember, the text box, send, the three readings and the frame controls are all on screen
+- icehouse 1440x900: words are 4.5:1 or better against what is behind them
+- icehouse 1440x900: with an answer showing, Ember and the box are still on screen and nothing scrolls the page
+- icehouse 1440x900: words in the The day drawer are readable
+- icehouse 1440x900: words in the Week drawer are readable
+- icehouse 1728x990: Ember, the text box, send, the three readings and the frame controls are all on screen
+- icehouse 1728x990: words are 4.5:1 or better against what is behind them
+- icehouse 1920x1080: words are 4.5:1 or better against what is behind them
+- icehouse 1280x720: words are 4.5:1 or better against what is behind them
+- icehouse 390x844: Ember, the text box, send, the three readings and the frame controls are all on screen
+- icehouse 390x844: words are 4.5:1 or better against what is behind them
+- icehouse 390x844: the answer is readable where it lands
+- icehouse 390x844: with an answer showing, Ember and the box are still on screen and nothing scrolls the page
+- icehouse 390x844: words in the Day drawer are readable
+- icehouse 390x844: words in the Goals drawer are readable
+- icehouse 390x844: words in the More drawer are readable
+- icehouse 430x932: Ember, the text box, send, the three readings and the frame controls are all on screen
+- icehouse 430x932: words are 4.5:1 or better against what is behind them
+- icehouse 844x390: Ember, the text box, send, the three readings and the frame controls are all on screen
+- icehouse: in a voice turn the stage draws at most 30 frames a second
+- icehouse: in a voice turn no main-thread task runs over 50 ms
+- icehouse 1440x900: the empty page still has everything on screen
+- icehouse 1440x900: without WebGL the page is a still scene that works
+- icehouse 1440x900: and its words are readable
+- icehouse 390x844: the empty page still has everything on screen
+- icehouse 390x844: without WebGL the page is a still scene that works
