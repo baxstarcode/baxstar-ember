@@ -289,6 +289,9 @@ test("needs you puts people first and never offers a reply to a machine", () => 
   assert.equal(kind("email", { from: "Weekly Deals <hello@bigstore.example>", subject: "New arrivals" }), "ad");
   assert.equal(kind("email", { from: "Jordan Lee <jordan.lee@outlook.com>", subject: "Sale of the old trailer, 20% off if you want it" }), "person", "a person with a personal mailbox is a person whatever the subject says");
   assert.equal(kind("email", { from: "Chris Hale <chris@halemarine.example>", subject: "Following up on the motor" }), "person");
+  assert.equal(kind("email", { from: "Grok", subject: "Your week in review" }), "ad", "a service that gives only its own name is not a person");
+  assert.equal(kind("email", { from: "Google Calendar", subject: "Changes to your schedule" }), "ad");
+  assert.equal(kind("email", { from: "April Meadows <april@meadows.example>", subject: "Lunch" }), "person"); assert.equal(kind("email", { from: "Apple Smith <apple.smith@gmail.com>", subject: "Hi" }), "person");
   assert.equal(kind("call", { from: "(218) 555-0142", vm: "" }), "person");
   assert.deepEqual(split(null), { people: [], others: [] });
   assert.deepEqual(split([null, {}, { type: "email" }]), { people: [], others: [] });

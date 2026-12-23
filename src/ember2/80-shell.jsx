@@ -90,6 +90,7 @@ function E2Shell({ host }) {
     const key = (e) => { if (e.key === "Escape" && !e.defaultPrevented && drawer && !e.target?.closest?.('[role="dialog"]')) { e.preventDefault(); close(); } };
     window.addEventListener("keydown", key); return () => window.removeEventListener("keydown", key);
   }, [drawer]);
+  const fitted = useRef("");
   /* The glass of the drawer and of the big window is drawn by the stage, under the page's words. So whatever
      one of them covers steps out of sight (the stage fades its frame too), and nothing shows through. */
   React.useLayoutEffect(() => {
@@ -101,6 +102,12 @@ function E2Shell({ host }) {
       n.toggleAttribute("data-under", Boolean(r) && over.some(([c, o]) => c !== n && !c.contains(n) && r[0] < o[2] - 4 && r[2] > o[0] + 4 && r[1] < o[3] - 4 && r[3] > o[1] + 4));
     }
     pane.current?.toggleAttribute("data-broad", pane.current.offsetWidth >= 680);
+    // A reading says what its plate has room for: two lines of a title or one whole line, never half of one.
+    const cut = (n, s) => { const k = getComputedStyle(s), room = parseFloat(k.webkitLineClamp) * parseFloat(k.lineHeight), odo = s.querySelector(".e2-odo"); return s.clientHeight < Math.min(s.scrollHeight, Math.max(room || Infinity, odo ? odo.offsetHeight : 0)) - 2; };
+    const reads = [...el.querySelectorAll(".e2-read")], now = [el.offsetWidth, el.offsetHeight, document.fonts?.status, ...["place", "shape", "chat", "talking", "tall", "drawer", "kb", "live"].map((k) => el.dataset[k]), ...reads.map((n) => n.textContent)].join("|");
+    if (fitted.current === now) return;
+    fitted.current = now;
+    for (const n of reads) { n.removeAttribute("data-brief"); const s = n.querySelector("strong"); if (s && n.offsetHeight && cut(n, s)) n.setAttribute("data-brief", ""); }
   });
 
   // what matters now

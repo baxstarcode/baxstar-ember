@@ -323,6 +323,8 @@ const E2_NOREPLY = /(?:^|[^a-z])(?:no|do)[-_. ]?(?:not[-_. ]?)?reply|mailer-daem
 const E2_BULK_LOCAL = /^(?:news(?:letter)?s?|marketing|promos?|promotions?|deals?|offers?|sales?|rewards?|updates?|digest|store|shop|team|hello|hi|info|e?mail|orders?|receipts?|billing|accounts?|service|members?|club|community|events?|welcome|announce(?:ments?)?)$/i;
 const E2_BULK_NAME = /\b(?:newsletter|rewards?|deals?|outfitters?|superstore|marketing|promotions?|weekly ad|daily digest)\b|\.com\b/i;
 const E2_PROMO = /\d{1,2}\s?% off|\bsave (?:up to )?\$?\d|\bcoupon|\bpromo code|free shipping|limited[- ]time|last chance|ends (?:tonight|today|soon)|clearance|black friday|cyber monday|new arrivals|back in stock|shop now|unsubscribe|\bnewsletter\b|weekly (?:ad|digest)|order confirm|has shipped|out for delivery|your (?:receipt|statement) (?:is|from)|verify your email|password reset|security alert/i;
+// Services that sign with nothing but their own name. Banks, payments and booking services are left out on purpose: what they write can need him.
+const E2_SERVICE_NAME = /^(?:the )?(?:grok|xai|chatgpt|openai|anthropic|perplexity|gemini|copilot|midjourney|elevenlabs|github|gitlab|cloudflare|vercel|zapier|canva|notion|slack|dropbox|linkedin|facebook|instagram|tiktok|youtube|pinterest|reddit|nextdoor|google(?: \w+)?|apple(?: \w+)?|amazon(?:\.com)?|microsoft(?: \w+)?|netflix|spotify|hulu|doordash|uber|lyft|walmart|costco|ebay|etsy|temu|usps|ups|fedex)(?: (?:team|support|updates?|news))?$/i;
 const E2_PERSONAL_MAIL = /@(?:gmail|googlemail|yahoo|outlook|hotmail|icloud|me|mac|aol|live|msn|proton|protonmail|pm|fastmail|comcast|charter|att|verizon)\.[a-z.]+$/i;
 function e2NeedKind(type, x) {
   const from = String(x?.from || ""), addr = (from.match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/) || [""])[0].toLowerCase();
@@ -330,7 +332,7 @@ function e2NeedKind(type, x) {
   if (type === "call") return /\bspam\b|\bscam\b|telemarket|robo ?call|potential fraud/i.test(`${from} ${x?.note || ""}`) ? "robot" : "person";
   if (E2_NOREPLY.test(local) || E2_NOREPLY.test(name)) return "robot";
   const personal = E2_PERSONAL_MAIL.test(addr);
-  if (!personal && (E2_BULK_LOCAL.test(local) || E2_BULK_NAME.test(name) || E2_PROMO.test(String(x?.subject || "")))) return "ad";
+  if (!personal && (E2_SERVICE_NAME.test(name) || E2_BULK_LOCAL.test(local) || E2_BULK_NAME.test(name) || E2_PROMO.test(String(x?.subject || "")))) return "ad";
   return "person";
 }
 /* list: [{ type: "call" | "email", x }] -> { people, others }, each row with kind and reply (may a reply be drafted). */

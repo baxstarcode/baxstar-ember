@@ -18,7 +18,7 @@ const BUILT = [...stageSrc.matchAll(/\{ id: "(\w+)", built: true/g)].map((m) => 
 const SCENES = Object.fromEntries(await Promise.all(BUILT.map(async (p) => [p, (await import(new URL(`assets/ember/stage/places/${p}/scene.mjs`, ROOT).href)).default])));
 const PLACES = BUILT.filter((p) => !process.env.EMBER_PLACES || process.env.EMBER_PLACES.split(",").includes(p));
 const onlySizes = new URL(".devtest/only-sizes.txt", ROOT), SIZE_NAMES = (process.env.EMBER_SIZES || (existsSync(onlySizes) ? readFileSync(onlySizes, "utf8").replace(/\s+/g, "") : "")).split(",").filter(Boolean);
-const SIZES = [["987x963", 987, 963], ["1440x900", 1440, 900], ["1728x990", 1728, 990], ["1920x1080", 1920, 1080], ["1280x720", 1280, 720], ["390x844", 390, 844, 1], ["430x932", 430, 932, 1], ["844x390", 844, 390, 1]]
+const SIZES = [["987x963", 987, 963], ["1440x900", 1440, 900], ["1728x990", 1728, 990], ["1920x1080", 1920, 1080], ["1280x720", 1280, 720], ["1512x796", 1512, 796], ["390x844", 390, 844, 1], ["430x932", 430, 932, 1], ["844x390", 844, 390, 1]]
   .map(([name, width, height, phone]) => ({ name, width, height, phone: Boolean(phone) })).filter((s) => !SIZE_NAMES.length || SIZE_NAMES.includes(s.name));
 const MAIN = ["1440x900", "987x963", "390x844"];          // the sizes that get every state and every drawer pictured
 const size = (name) => SIZES.find((s) => s.name === name) || SIZES[0];
@@ -48,12 +48,15 @@ const BOARDS = {
     ice: [{ id: "i", lake: "North landing", inches: 7.5, clear: true, t: T - D, u: 1 }], notes: [{ id: "n", text: "Heater two needs a new hose", t: T - D, u: 1 }],
   }),
 };
+// long names and titles, as a real calendar has them
+BOARDS.long = () => ({ ...BOARDS.likely(), goals: [{ id: "g1", name: "Three steady consulting clients by the end of summer", why: "", area: "consult", next: "Message one person who already knows your work and ask how it goes", steps: [], u: 1 }] });
 const events = [{ time: "8:00 AM", start: "2026-12-22T08:00:00-06:00", title: "Staff meeting", detail: "Library", link: "https://calendar.google.com/calendar/event?eid=a" }, { time: "1:00 PM", start: "2026-12-22T13:00:00-06:00", title: "Ice house turnover", detail: "House 3", link: "https://calendar.google.com/calendar/event?eid=b" }, { time: "3:30 PM", start: "2026-12-22T15:30:00-06:00", title: "Client call", detail: "", link: "https://calendar.google.com/calendar/event?eid=c" }];
 const FEEDS = {
   likely: { voicemails: [], events, emails: [{ from: "Northwoods Outfitters <deals@northwoods.example>", time: "7:05 AM", subject: "40% off augers this weekend only", id: "18f0a1b2c3d4e5f7" }, { from: "Dana Whitfield <dana.whitfield@mail.example>", time: "9:31 AM", subject: "Can we move Thursday to 4?", id: "18f0a1b2c3d4e5f6" }, { from: "no-reply@parcels.example", time: "6:40 AM", subject: "Your order has shipped", id: "18f0a1b2c3d4e5f8" }] },
   full: { events, voicemails: [{ from: "(218) 555-0142", line: "Pontoon", time: "9:52 AM", note: "", vm: "Hi, we have an ice house Saturday for four people. Could we get in an hour early to set up? Thanks." }, { from: "(701) 555-0177", line: "Fishing", time: "8:20 AM", note: "Missed, no voicemail left.", vm: "" }],
     emails: [{ from: "Sam Rivera <sam@riverabuilders.example>", time: "9:31 AM", subject: "Can we move the Thursday call to Friday?", id: "18f0a1b2c3d4e5f6" }, { from: "Sample Supply Co <orders@samplesupply.example>", time: "7:05 AM", subject: "Your auger blades shipped", id: "18f0a1b2c3d4e5f7" }] },
 };
+FEEDS.long = { voicemails: [], events: [{ time: "1:00 PM", start: "2026-12-22T13:00:00-06:00", title: "Truck appointment at the tire shop, bring over the spare keys and lunch", detail: "", link: "https://calendar.google.com/calendar/event?eid=b" }], emails: [{ from: "Maximiliana Featherstonehaugh <maxi@mail.example>", time: "9:31 AM", subject: "Can we move Thursday to 4?", id: "18f0a1b2c3d4e5f6" }] };
 const weather = { place: "Detroit Lakes, MN", source: "National Weather Service", fetchedAt: NOW.toISOString(), updatedAt: NOW.toISOString(), alertsChecked: true, alerts: [], periods: [{ name: "Today", day: true, temp: 14, unit: "F", wind: "NW 10 to 15 mph", pop: 10, short: "Mostly sunny", detail: "Mostly sunny, with a high near 14. Northwest wind 10 to 15 mph." }], hours: [{ at: NOW.toISOString(), temp: 9, wind: "NW 12 mph", pop: 5, short: "Sunny" }] };
 const ANSWER = "Yes, **8 inches of new, clear ice** is enough for a side-by-side by the Minnesota DNR guide.\n\n- **On foot:** 4 inches\n- **Snowmobile or small ATV:** 5 to 7 inches\n- **Side-by-side:** 7 to 8 inches\n\n## Before you drive out\n1. Drill a hole every 150 feet.\n2. Count white ice as half.\n\n| Load | Clear ice | White ice |\n| --- | --- | --- |\n| Walking | 4 in | 8 in |\n| Side-by-side | 7 to 8 in | 14 to 16 in |";
 
@@ -457,6 +460,19 @@ try {
     if (SHOTS) await part(`${place}: picker picture`, async () => {
       const { page, context } = await open({ name: "thumb", width: 1440, height: 900, phone: false, dsf: 1 / 3 }, { place, board: "likely" }); page.setDefaultTimeout(30000);
       await live(page); await page.locator(".r-needs").filter({ hasText: "Dana" }).waitFor(); await shot(page, `thumb-${place}`, 2); await context.close();
+    });
+
+    /* ---------- long titles: whole lines on the plates, at rest and with a conversation ---------- */
+    await part(`${place}: long titles`, async () => {
+      for (const name of ["1440x900", "1512x796", "1280x720", "987x963", "390x844"]) {
+        const sz = size(name), { page, context } = await open(sz, { place, board: "long" }); page.setDefaultTimeout(20000);
+        await live(page); await page.locator(".r-next").filter({ hasText: "Truck" }).waitFor(); await fonts(page); await calm(page);
+        const halves = () => page.evaluate(() => [...document.querySelectorAll(".e2-read strong, .e2-read small")].filter((s) => s.offsetHeight).flatMap((s) => { const k = getComputedStyle(s), lh = parseFloat(k.lineHeight), wheels = s.querySelector(".e2-odo")?.offsetHeight || 0, lines = s.clientHeight / lh, need = Math.min(s.scrollHeight, Math.max(lh, wheels)); return s.clientHeight < need - 2 || (!wheels && Math.abs(lines - Math.round(lines)) > 0.2) ? [`${s.closest(".e2-read").className} "${s.textContent.slice(0, 24)}" ${s.clientHeight} of ${s.scrollHeight}, line ${lh.toFixed(1)}`] : []; }));
+        let bad = await halves(); check(`${place} ${name}: long titles are cut at a whole line`, !bad.length, bad.join(" | ")); await shot(page, `${place}-${name}-8-long`);
+        await page.locator("#e2-box").fill("Is 8 inches enough for a side-by-side?"); await page.keyboard.press("Enter"); await page.locator(".e2-answer table").waitFor(); await calm(page); await calm(page);
+        bad = await halves(); check(`${place} ${name}: and with an answer showing too`, !bad.length, bad.join(" | ")); await shot(page, `${place}-${name}-8-long-answer`);
+        await context.close();
+      }
     });
 
     /* ---------- other boards, and the page without the engine ---------- */

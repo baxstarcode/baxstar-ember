@@ -73,6 +73,10 @@ html[data-e2="throne"] { --e-body:"Inter",system-ui,sans-serif; --e-disp:"Cinzel
 .e2-dial { flex:none; align-self:center; width:var(--dial); height:var(--dial); --dial:clamp(96px,15cqh,170px); display:grid; place-items:end center; padding-bottom:calc(var(--dial) * .2); pointer-events:none; }
 .e2-dial b { font:700 12px/1 var(--e-disp); letter-spacing:.2em; text-transform:uppercase; color:#3a2410; }
 @container (max-height:800px) { .e2-stage:is([data-shape="wide"],[data-shape="square"]) .e2-read small { -webkit-line-clamp:1; } }
+/* a plate too short for its two lines (the shell measures it): one whole line, closer set, on smaller wheels */
+.e2-stage[data-shape] .e2-col .e2-read[data-brief] strong { -webkit-line-clamp:1; } .e2-stage[data-shape] .e2-col .e2-read[data-brief] small { -webkit-line-clamp:1; }
+.e2-stage:is([data-shape="wide"],[data-shape="square"]):not([data-place="valves"]) .e2-col .e2-read[data-brief] { padding-top:calc(var(--rf) + 3px); padding-bottom:calc(var(--rf) + 4px); gap:1px; }
+.e2-stage:is([data-shape="wide"],[data-shape="square"]) .e2-col .e2-read[data-brief] .e2-odo { font-size:22px; vertical-align:-5px; } .e2-stage:is([data-shape="wide"],[data-shape="square"]) .e2-col .e2-read[data-brief] .e2-odo i { padding:3px 2px 2px; }
 /* the flagship on a computer: the three readings are one height, type and wheels grow with the screen, and the time's wheels are sized to fit their column with AM beside them */
 .e2-stage[data-place="throne"]:is([data-shape="wide"],[data-shape="square"]) .e2-col.l { display:grid; grid-auto-rows:1fr; }
 .e2-stage[data-place="throne"]:is([data-shape="wide"],[data-shape="square"]) .e2-read.r-now strong { white-space:nowrap; }
