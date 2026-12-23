@@ -1837,7 +1837,7 @@ Never say you can't change your look or your voice, and never add these lines fo
     { id: "deep", built: true, name: "The Deep", line: "The bridge of a brass submarine on the bottom of a northern lake. She is the helm, walleye and pike swim past the one great porthole, and you write on the plotting glass.", bar: "#030706", fonts: "family=Allerta+Stencil&family=Barlow:wght@400;500;600;700", hinge: "right" },
     { id: "cipher", built: true, name: "The Cipher Desk", line: "A brass cipher machine in a code room at night. She is its crown, the paper in it is yours to type on, and every key you press moves it.", bar: "#08090a", fonts: "family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Oswald:wght@400;500;600", hinge: "right" },
     { id: "footlights", built: true, name: "The Footlights", line: "An old theatre seen from the wings. She stands in the limelight with the house beyond; beside you the fly wall works: sheaves, a counterweight, the winch.", bar: "#070504", fonts: "family=Alfa+Slab+One&family=Zilla+Slab:wght@600;700", hinge: "top" },
-    { id: "silo", built: false, crew: true, name: "The Silo", line: "Launch control, sixty feet down, some time in the Cold War. Two tired officers on camera, green screens, red keys, and a hand that slides a floppy disk in when they go to work.", bar: "#050806", fonts: "", hinge: "right" }
+    { id: "silo", built: true, crew: true, name: "The Silo", line: "Launch control, sixty feet down, some time in the Cold War. Two tired officers on camera, green screens, red keys, and a hand that slides a floppy disk in when they go to work.", bar: "#040705", fonts: "family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&family=Overpass+Mono:wght@400;500;600;700", hinge: "right" }
   ];
   const E2_PLACE_PARTS = {};
   const E2_STAGE_BASE = `${typeof window !== "undefined" && window.EMBER_ASSET_ROOT || "assets/ember"}/stage/`;
@@ -3472,7 +3472,7 @@ html[data-e2="throne"] { --e-body:"Inter",system-ui,sans-serif; --e-disp:"Cinzel
 .e2-win .e2-chips { margin:2px 0 0; } .e2-win .e2-asked p { font-size:var(--e-read); } .e2-win .e2-caption { margin-top:auto; padding:6px 0 0; }
 .e2-voice-pick { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; align-items:end; } .e2-voice-pick .e2-btn { min-width:104px; }
 /* A short window (a 13-inch laptop with the browser's bars showing): the greeting and three suggestions share one line instead of being cut in half. */
-@container (max-height:890px) { .e2-stage:is([data-place="engine"],[data-place="footlights"]):is([data-shape="wide"],[data-shape="square"]) .e2-try { display:flex; flex-wrap:nowrap; align-items:center; gap:14px; overflow:hidden; } .e2-stage:is([data-place="engine"],[data-place="footlights"]):is([data-shape="wide"],[data-shape="square"]) .e2-try :is(.e2-below,.e2-chip:nth-child(4)) { display:none; } .e2-stage:is([data-place="engine"],[data-place="footlights"]):is([data-shape="wide"],[data-shape="square"]) .e2-try .e2-chips { flex-wrap:nowrap; margin:0; } .e2-stage:is([data-place="engine"],[data-place="footlights"]):is([data-shape="wide"],[data-shape="square"]) .e2-try .e2-hello { white-space:nowrap; margin:0; font-size:19px; } .e2-stage:is([data-place="engine"],[data-place="footlights"]):is([data-shape="wide"],[data-shape="square"]) .e2-try .e2-chip { white-space:nowrap; } }
+@container (max-height:890px) { .e2-stage:is([data-place="engine"],[data-place="footlights"],[data-place="silo"]):is([data-shape="wide"],[data-shape="square"]) .e2-try { display:flex; flex-wrap:nowrap; align-items:center; gap:14px; overflow:hidden; } .e2-stage:is([data-place="engine"],[data-place="footlights"],[data-place="silo"]):is([data-shape="wide"],[data-shape="square"]) .e2-try :is(.e2-below,.e2-chip:nth-child(4)) { display:none; } .e2-stage:is([data-place="engine"],[data-place="footlights"],[data-place="silo"]):is([data-shape="wide"],[data-shape="square"]) .e2-try .e2-chips { flex-wrap:nowrap; margin:0; } .e2-stage:is([data-place="engine"],[data-place="footlights"],[data-place="silo"]):is([data-shape="wide"],[data-shape="square"]) .e2-try .e2-hello { white-space:nowrap; margin:0; font-size:19px; } .e2-stage:is([data-place="engine"],[data-place="footlights"],[data-place="silo"]):is([data-shape="wide"],[data-shape="square"]) .e2-try .e2-chip { white-space:nowrap; } }
 @container (max-height:760px) { .e2-stage[data-place="maps"]:is([data-shape="wide"],[data-shape="square"]) .e2-try { display:flex; flex-wrap:nowrap; align-items:center; gap:14px; overflow:hidden; } .e2-stage[data-place="maps"]:is([data-shape="wide"],[data-shape="square"]) .e2-try :is(.e2-below,.e2-chip:nth-child(4)) { display:none; } .e2-stage[data-place="maps"]:is([data-shape="wide"],[data-shape="square"]) .e2-try .e2-chips { flex-wrap:nowrap; margin:0; } .e2-stage[data-place="maps"]:is([data-shape="wide"],[data-shape="square"]) .e2-try .e2-hello { white-space:nowrap; margin:0; font-size:19px; } .e2-stage[data-place="maps"]:is([data-shape="wide"],[data-shape="square"]) .e2-try .e2-chip { white-space:nowrap; } }
 @container (max-height:760px) { .e2-stage[data-place="cipher"]:is([data-shape="wide"],[data-shape="square"]) .e2-try .e2-chip:nth-child(4) { display:none; } }      /* no room for a second row of suggestions */
 .e2-voice-slot:empty { display:none; } .e2-stage .e2-voice-slot .foreground-voice { margin:0; padding:6px 10px; background:rgba(8,5,3,.6); border:1px solid var(--e-line); border-radius:8px; box-shadow:none; }
@@ -4184,6 +4184,206 @@ html[data-e2="maps"] { --e-body:"Spectral",Georgia,"Times New Roman",serif; --e-
 @container (max-height:800px) { .e2-wallside { gap:8px; } .e2-hung .e2-frame { gap:0; } }
 `);
   E2_PLACE_PARTS.maps = E2Hung;
+  E2_CSS_PLACES.push((() => {
+    const S = '.e2-stage[data-place="silo"]', W = `${S}[data-shape="wide"]`, Q = `${S}[data-shape="square"]`, T = `${S}[data-shape="tall"]`, L = `${S}[data-shape="low"]`;
+    const D = `${S}:is([data-shape="wide"],[data-shape="square"])`, P = `${S}:is([data-shape="tall"],[data-shape="low"])`, BOX = ".e2-ember-box", ON = '[data-fwd="true"]', OFF = `${S}:not([data-live])`;
+    return `
+html[data-e2="silo"] {--e-body:"Barlow",system-ui,sans-serif;--e-disp:"Barlow Condensed","Arial Narrow",sans-serif;--e-num:"Overpass Mono","Courier New",monospace;--e-bg:#040705;--e-ink:#dcf7e2;--e-soft:#a5c9b0;--e-head:#ffc266;--e-line:#2f4a3a;--e-rule:#1c2f24;--e-hot:#ff5a3c;--e-hot-ink:#1c0703;--e-hot-text:#ff9580;--e-focus:#ffd27a;--e-card:#0a130e;--e-card-solid:#0a130e;--e-sheet:#0a130e;--e-edge:1px solid #48655a;--e-r:6px;--e-br:4px;--e-ir:4px;--e-cr:4px;--e-key:#122019;--e-key-edge:1px solid #456152;--e-in:#030705;--e-in-edge:1px solid #3f5c4b;--e-ph:#9dbba8;--e-off:#17251e;--e-ok:#5fe08a;--e-ok-ink:#03150a;--e-ok-text:#8ff0ad;--e-warn:#ffb648;--e-bad:#ff5a48;--e-slot:#020403;--e-cap:linear-gradient(#cfd8cf,#7c8a80 48%,#4a564e 52%,#aab6ac);--e-cap-line:#10181b;--e-mine:transparent;--e-mine-ink:#ffc266;--e-alert:#7c1f10;--e-alert-ink:#ffe9dc;--e-toast:#dcf7e2;--e-toast-ink:#06140c;--still:url(assets/ember/stage/places/silo/still.webp);--stage-window-frame:18px;--stage-window-s-frame:10px;--stage-reading-frame:11px;--stage-reading-s-frame:6px;--stage-drawer-frame:15px;--stage-drawer-s-frame:9px;--s-plate:linear-gradient(#060d09f5,#030705f7);--s-brass:#73897a;--s-brass-hi:#a9bfae;--s-brass-lo:#222e26;--s-odo:#ffb648;--s-wheel:linear-gradient(#030504,#101b14 50%,#030504);--s-wheel-edge:#30463a;--ph:#a9ffc4}
+${S} :is(.e2-post,.e2-bezel,.e2-dial){display:none}
+${S} ${BOX}>*{--uh:min(100cqh*var(--k,.86),100cqw/2.1704)}
+${P} ${BOX}>*{--uh:calc(100cqh*var(--k,.8))}
+${S} .e2-orb.e2-ember{width:calc(var(--uh)*.852);height:calc(var(--uh)*.852);left:calc(50% - var(--uh)*.426);bottom:calc(var(--uh)*.04185);border-radius:50%}
+${S} .e2-hero-still{inset:auto;max-width:none;width:calc(var(--uh)*2.1704);height:var(--uh);left:calc(50% - var(--uh)*1.0844);top:calc(50% - var(--uh)*.50215)}
+${S} .e2-ember-say{left:calc(50% - var(--uh)*.21);width:calc(var(--uh)*.42);max-width:none;bottom:calc(var(--uh)*.2);margin:0;padding:0;background:none;box-shadow:none;text-align:center;white-space:normal;font:600 13px/1.2 var(--e-num);letter-spacing:.06em;color:var(--ph);text-shadow:0 0 8px #6effa099}
+${S}[data-phase="error"] .e2-ember-say{color:#ffc9bd}
+.silo-phrase{position:absolute;left:calc(50% - var(--uh)*.158);width:calc(var(--uh)*.316);bottom:calc(var(--uh)*.352);height:calc(var(--uh)*.235);margin:0;display:flex;flex-direction:column;justify-content:center;overflow:hidden;font:500 13px/1.3 var(--e-num);color:var(--ph);text-align:center}
+${S} .e2-still{background-size:calc(var(--rs)*1880) auto;background-position:50% calc(var(--ry) - var(--rs)*85.8)}
+${S} .e2-read-top{font-size:13px;letter-spacing:.1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+${S} .e2-read strong{font-family:var(--e-disp);letter-spacing:.02em;color:var(--ph)}
+${S} .e2-read.r-now strong{color:var(--e-ink)}
+${S} :is(.e2-thread,.e2-box,.e2-try p){font-family:var(--e-num)}
+${S} .e2-asked{align-self:flex-start;max-width:100%;text-align:left}
+${S} .e2-asked p{padding:0}
+${S} .e2-asked p::before{content:"> "}
+${S} :is(.e2-thread .e2-chip,.e2-box){background:#060d09;border:1px solid #4e6c5b;border-radius:3px}
+${S} .e2-box:focus{border-color:var(--ph);box-shadow:0 0 0 2px #6effa080}
+${S} :is(.e2-drawer-body,.e2-thread){scrollbar-color:#456152 transparent}
+${S} :is(.e2-key,.e2-hello,.e2-drawer-head h2){font-family:var(--e-disp);letter-spacing:.06em;text-transform:uppercase}
+${OFF} :is(.e2-key,.e2-pin,.silo-cam,.silo-board){background:#0d1711;box-shadow:0 0 0 2px #73897a}
+${OFF} .e2-send{background:#8a2015;box-shadow:0 0 0 2px #1c0703}
+${OFF} .e2-console{background:#62786a;box-shadow:none}
+${OFF} .silo-bay{background:url(assets/ember/stage/places/silo/drive.webp) 50% 0/cover}
+.silo-cam{position:absolute;--cf:12px;--w:var(--cam);width:var(--w);height:calc(var(--w)*.75 + var(--cf)*.5 + 26px);padding:var(--cf);border:0;background:none;color:var(--e-ink);cursor:pointer;transition:.5s cubic-bezier(.25,.85,.3,1);transition-property:width,height,opacity}
+.silo-tube{position:relative;display:block;aspect-ratio:4/3;overflow:hidden;border-radius:7%/9%;background:#050806 50%/cover}
+.silo-tube video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.silo-tube::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(#0004 0 1px,#0000 1px 3px),radial-gradient(125% 125% at 50% 45%,#0000 52%,#0009)}
+.silo-cam:not([data-fwd="false"]) .silo-tube{box-shadow:0 0 0 1.5px #a9ffc4bf,0 0 22px #6effa066}
+.silo-tag{display:flex;gap:7px;height:26px;padding:7px 3px 0;font:600 13px/1 var(--e-disp);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;overflow:hidden}
+.silo-tag b{color:var(--e-head)}
+.silo-tag time{margin-left:auto}
+.silo-board{position:absolute;display:grid;grid-template:auto 1fr/repeat(5,1fr);gap:5px 6px;padding:15px 16px;cursor:default}
+.silo-board :is(b,small){grid-column:1/3;font:600 13px/1 var(--e-disp);letter-spacing:.16em;text-transform:uppercase;color:var(--e-head);white-space:nowrap}
+.silo-board small{grid-column:3/-1;justify-self:end;letter-spacing:.05em;color:var(--e-soft)}
+.silo-board i{display:grid;place-items:center;border-radius:3px;font:700 26px/1 var(--e-num);color:#b9bdb6;background:#070b09;box-shadow:inset 0 0 0 1px #24332a}
+.silo-board i:nth-of-type(1){color:#5b93d0}
+.silo-board i:nth-of-type(2){color:#57b872}
+.silo-board i:nth-of-type(4){color:#e0685c}
+.silo-board i[data-on]{color:#191303;background:#ffd23f;box-shadow:0 0 16px #ffd23f80;animation:silo-blink 2.2s steps(1) infinite}
+@keyframes silo-blink{63%{color:#ffd23f;background:#070b09;box-shadow:none}}
+.silo-bay{position:absolute;pointer-events:none}
+.silo-bay>i{position:absolute;inset:0 -24px -24px 0}
+${D}{--hang:clamp(92px,10.4cqh,104px);--fh:calc(100cqh - var(--dock,0px) - var(--hold) - var(--hang) - 38px);--uw:min(var(--fh)*var(--k,.86),(100cqw - 28px)/2.1704);--big:max(var(--cam),min(var(--cam)*2.2,50cqw + var(--st,0px) - 28px - var(--uw)*.426,(var(--fh) - 38px)*1.333))}
+${D}[data-drawer="open"]{--win-h:var(--rest);--hold:var(--rest)}
+${D}[data-drawer="open"][data-talking="true"]{--win-h:max(var(--rest),350px);--hold:max(var(--rest),350px)}
+${D} ${BOX}{left:14px;width:calc(100% - 28px);top:calc(var(--hang) + 20px);bottom:calc(var(--dock,0px) + var(--hold) + 18px)}
+${D} .e2-console{height:calc(var(--dock,0px) + var(--rest) + 64px)}
+${D} .e2-col{top:14px;flex-direction:row;gap:10px;height:var(--hang)}
+${D} .e2-read{flex:1 1 0;min-height:0;padding:15px 20px;gap:1px}
+${D} .e2-read :is(strong,small){-webkit-line-clamp:1}
+${D} .e2-read strong{font-size:clamp(16px,1.08cqw,19px)}
+${D} .e2-col .e2-read .e2-odo{font-size:18px;vertical-align:-4px}
+${D} .e2-col .e2-read .e2-odo i{padding:3px 2px 2px}
+${D} .e2-drawer{top:calc(var(--hang) + 26px)}
+${D} .silo-cam{top:calc(var(--hang) + 22px)}
+${D} .silo-cam.l{left:14px}
+${D} .silo-cam.r{right:14px}
+${D} .silo-cam${ON}{--w:var(--big)}
+${W}{--rest:clamp(228px,27cqh,300px);--win-w:min(940px,54cqw);--side:calc(50cqw - var(--win-w)/2 - 24px);--cam:clamp(196px,13cqw,236px);--rw:calc(25cqw - clamp(65px,4.5cqw,82px) - 12px);--bh:clamp(84px,9.6cqh,100px);--key-h:calc(var(--rest)/2 - var(--bh)/2 - 8px);--rs:max(100cqw/2100,100cqh/1175);--ry:7.3cqh}
+${W}[data-tall="true"]{--win-h:calc(100% - var(--hang) - 40px)}
+${W} .e2-col.l{width:calc(var(--rw)*2 + 10px)}
+${W} .e2-col.r{width:var(--rw)}
+${W} .r-step{position:absolute;top:0;height:100%;width:var(--rw);left:calc(100cqw - var(--rw)*2 - 38px)}
+${W} .e2-chest{left:14px;right:auto;width:var(--side);height:var(--key-h);grid-template:none/repeat(5,1fr)}
+${W} .e2-chest.a{bottom:calc(var(--key-h) + 22px)}
+${W} .e2-key{align-items:flex-end;justify-content:center;padding:0 2px 10px;font-size:clamp(13px,.86cqw,15px)}
+${W} .e2-key .full{display:none}
+${W} .e2-key .short{display:inline}
+${W} .silo-board{left:14px;width:var(--side);height:var(--bh);bottom:calc(var(--key-h)*2 + 30px)}
+${W} .silo-bay{left:calc(50% + var(--win-w)/2 + 10px);right:0;top:calc(100% - var(--rest) - 14px);bottom:0}
+@container (max-width:1560px){${W} :is(.e2-hint,.silo-board small){display:none}}
+${Q}{--k:.78;--st:65px;--bw:clamp(230px,27cqw,300px);--win-w:calc(100cqw - var(--bw) - 24px);--cam:clamp(150px,18cqw,190px);--rs:max(100cqw/1700,100cqh/1650);--ry:calc(var(--hang) + 36px)}
+${Q}[data-tall="true"]{--win-h:calc(100% - var(--dock) - var(--hang) - 40px)}
+${Q} .e2-col.l{width:calc(75cqw - 26px)}
+${Q} .e2-col.r{width:calc(25cqw - 12px)}
+${Q}:has(.silo-cam.l${ON}) ${BOX}{left:144px;width:calc(100% - 158px)}
+${Q}:has(.silo-cam.r${ON}) ${BOX}{width:calc(100% - 158px)}
+${Q}[data-drawer="open"] ${BOX}{width:calc(100% - var(--dw) - 38px)}
+${Q} .e2-win{left:14px}
+${Q} .e2-chest{width:calc(var(--win-w)/2 - 3px)}
+${Q} .e2-chest.b{right:auto;left:calc(var(--win-w)/2 + 17px)}
+${Q} .e2-key{padding:0 2px 0 22px}
+${Q} .e2-drawer{bottom:calc(var(--dock) + var(--hold) + 28px)}
+${Q} .silo-bay{right:0;bottom:0;width:var(--bw);height:calc(var(--bw)*.8642)}
+${Q} .silo-board{right:14px;width:calc(var(--bw) - 16px);top:calc(100% - var(--dock) - var(--rest) - 14px);height:calc(var(--dock) + var(--rest) + 4px - var(--bw)*.8642)}
+${Q} .silo-cam{--cf:10px}
+${Q} :is(.silo-tag b,.silo-board small){display:none}
+${T}{--k:.74;--ember-h:44%;--cam:clamp(104px,30cqw,128px);--bw:clamp(118px,34cqw,140px);--rs:max(100cqw/1080,100cqh/2350);--ry:58px}
+${T}:is([data-chat="true"],[data-talking="true"]){--ember-h:32%}
+${T}[data-tall="true"]{--ember-h:20%}
+${T}[data-kb="true"][data-kb]{--ember-h:22%}
+${S}[data-kb="true"] :is(.silo-cam,.silo-bay,.silo-board),${L} :is(.silo-bay,.silo-board){display:none}
+${P} .e2-ember-say{left:calc(50% - var(--uh)*.25);width:calc(var(--uh)*.5);bottom:calc(var(--uh)*.23);font-family:var(--e-disp)}
+${P} :is(.silo-phrase,.silo-tag b,.silo-tag time,.e2-below){display:none}
+${P} .silo-cam{--cf:7px;left:8px;top:calc(var(--top,0px) + 8px)}
+${P} .silo-tag{justify-content:center}
+${P} .e2-read small{font-size:13px}
+${P} .e2-key{font-size:13.5px}
+${T} .silo-bay{right:0;top:var(--top);width:var(--bw);height:calc(var(--bw)*.8642)}
+${T} .silo-bay>i{inset:-12px -12px 0 0}
+${T} .silo-board{left:calc(var(--cam) + 14px);right:calc(var(--bw) + 6px);top:calc(var(--top) + 6px);height:34px;padding:6px;gap:3px;grid-template-rows:1fr}
+${T} .silo-board :is(b,small){display:none}
+${T} .silo-board i{font-size:14px}
+${L}{--cam:104px}
+`;
+  })());
+  const E2_SILO = `${E2_STAGE_BASE}places/silo/`;
+  function e2SiloErrand(q) {
+    if (WEATHER_Q.test(q)) return "weather";
+    if (WEB_REQUEST.test(q)) return "web";
+    return { calendar: "schedule", email: "mail", "calls and texts": "calls", files: "files", messages: "today" }[liveDataNeed(q)] || "misc";
+  }
+  function E2SiloParts({ host, shape, small, phase, drawer, tall }) {
+    var _a;
+    const crew = useE2(e2CrewStore), v = host.voice, clips = useRef({}), last = useRef(0), [, redraw] = useState(0);
+    const still = matchMedia("(prefers-reduced-motion:reduce)").matches, active = phase !== "idle" && phase !== "error", stage = () => window.__emberStage;
+    const who = phase === "listening" && v.draft && ((_a = e2CrewFor(v.draft)) == null ? void 0 : _a.id) || crew.who, lead = active && who;
+    const grow = !still && !tall && !(drawer && shape === "square");
+    const loop = (id) => lead === id ? phase === "speaking" ? "talk" : phase === "thinking" ? "work" : "look" : "work";
+    useEffect(() => {
+      if (still) return void 0;
+      let dead = false;
+      const d = document.querySelector(".e2-stage").dataset;
+      (async () => {
+        for (const n of ["cmd-work", "dep-work", "cmd-look", "dep-look", "cmd-talk", "dep-talk"]) {
+          while (!dead && !((d.live != null || d.stage === "none") && d.phase === "idle" && !d.turn)) await new Promise((r) => setTimeout(r, 500));
+          const res = dead ? null : await fetch(`${E2_SILO}${n}.mp4`).catch(() => null);
+          if (!(res == null ? void 0 : res.ok)) return;
+          const url = URL.createObjectURL(await res.blob());
+          if (dead) {
+            URL.revokeObjectURL(url);
+            return;
+          }
+          clips.current[E2_SILO + n] = url;
+          redraw((x) => x + 1);
+        }
+      })();
+      const seen = () => redraw((x) => x + 1);
+      document.addEventListener("visibilitychange", seen);
+      return () => {
+        dead = true;
+        document.removeEventListener("visibilitychange", seen);
+        Object.values(clips.current).forEach((u) => URL.revokeObjectURL(u));
+        clips.current = {};
+      };
+    }, []);
+    useEffect(() => {
+      var _a2, _b;
+      (_a2 = stage()) == null ? void 0 : _a2.signal("crew", who);
+      (_b = stage()) == null ? void 0 : _b.signal("forward", lead && grow ? 1 : 0);
+    });
+    const thinking = phase === "thinking";
+    useEffect(() => {
+      var _a2;
+      if (!thinking) return void 0;
+      const kind = e2SiloErrand(v.conversation && v.draft || ((_a2 = [...host.chatMsgs].reverse().find((m) => m.role === "user")) == null ? void 0 : _a2.content) || v.draft || "");
+      const id = setTimeout(() => {
+        var _a3;
+        if (Date.now() - last.current > 4e3) {
+          last.current = Date.now();
+          (_a3 = stage()) == null ? void 0 : _a3.signal("disk", kind);
+        }
+      }, kind === "misc" && !window.__EMBER_STAGE_TEST ? 700 : 0);
+      return () => clearTimeout(id);
+    }, [thinking]);
+    useEffect(() => {
+      var _a2;
+      if (!active || phase === "open") (_a2 = stage()) == null ? void 0 : _a2.signal("done", 1);
+    }, [phase]);
+    useEffect(() => {
+      if (still || window.__EMBER_STAGE_TEST) return void 0;
+      let raf = 0;
+      const t0 = performance.now(), step = () => {
+        var _a2;
+        (_a2 = stage()) == null ? void 0 : _a2.relayout();
+        if (performance.now() - t0 < 720) raf = requestAnimationFrame(step);
+      };
+      step();
+      return () => cancelAnimationFrame(raf);
+    }, [lead, grow, shape, Boolean(drawer)]);
+    const call = (id) => {
+      const same = lead === id;
+      e2CrewCall(id);
+      if (!active || same) v.mouth();
+    };
+    const z = host.now.toISOString(), show = still || host.room || document.hidden ? {} : clips.current;
+    const said = phase === "speaking" && !tall && (v.phrase || window.__EMBER_STAGE_TEST && window.__emberSaid), box = document.querySelector(".e2-ember-box");
+    const cam = (id, side, under) => {
+      const man = E2_CREW[id], f = `${E2_SILO}${id === "deputy" ? "dep" : "cmd"}-`, it = loop(id), on = lead === id && !under && (grow || "lit"), clip = !under && show[f + it];
+      return /* @__PURE__ */ React.createElement("button", { key: side, type: "button", className: `silo-cam ${side}`, "data-fwd": on, "data-under": under ? "" : void 0, "data-stage-part": small ? "monitor-s" : "monitor", "data-stage-id": `cam-${side}`, style: window.__EMBER_STAGE_TEST ? { transition: "none" } : void 0, "aria-label": `Talk to ${man.title.toLowerCase()}`, "aria-pressed": on !== false, onClick: () => call(id) }, /* @__PURE__ */ React.createElement("span", { className: "silo-tube", style: { backgroundImage: `url(${f}${it}.jpg),url(${f}work.jpg)` } }, clip && /* @__PURE__ */ React.createElement("video", { key: it, src: clip, autoPlay: true, muted: true, playsInline: true, loop: true, "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("span", { className: "silo-tag", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("b", null, side === "r" ? "Cam 2" : "Cam 1"), man.label, /* @__PURE__ */ React.createElement("time", null, z.slice(11, 13), z.slice(14, 16), "Z")));
+    };
+    return /* @__PURE__ */ React.createElement(React.Fragment, null, said && box && ReactDOM.createPortal(/* @__PURE__ */ React.createElement("p", { className: "silo-phrase", "aria-hidden": "true" }, said), box), small ? cam(lead || crew.who, "one") : /* @__PURE__ */ React.createElement(React.Fragment, null, cam(drawer && lead === "deputy" ? "deputy" : "commander", "l", tall && shape === "square"), cam("deputy", "r", Boolean(drawer))), /* @__PURE__ */ React.createElement("div", { className: "silo-board", "data-stage-part": small ? "board-s" : "board", "data-stage-id": "defcon", role: "img", "aria-label": "Defense condition 3" }, /* @__PURE__ */ React.createElement("b", null, "Defcon"), /* @__PURE__ */ React.createElement("small", null, "Days since last end of the world: 0"), [5, 4, 3, 2, 1].map((n) => /* @__PURE__ */ React.createElement("i", { key: n, "data-on": n === 3 ? "" : void 0 }, n))), /* @__PURE__ */ React.createElement("i", { className: "silo-bay", "data-stage-box": "bay", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("i", { "data-stage-part": small ? "bay-s" : "bay", "data-stage-id": "bay" })));
+  }
+  E2_PLACE_PARTS.silo = E2SiloParts;
   E2_CSS_PLACES.push(`
 html[data-e2="train"] { --e-body:"Barlow","Inter",system-ui,sans-serif; --e-disp:"Oswald","Barlow Condensed","Arial Narrow",sans-serif; --e-num:"Oswald","Arial Narrow",sans-serif; --e-hw:500; --e-hs:20px;
   --e-bg:#070605; --e-ink:#f5eddb; --e-soft:#d6cab2; --e-head:#eccb8c; --e-line:#4d4437; --e-rule:#342d24; --e-hot:#ff8f3f; --e-hot-ink:#1d0d02; --e-hot-text:#ffb074; --e-focus:#ffd9a0;
@@ -4897,7 +5097,7 @@ READ ONLY \u2014 never modify files. BLUF answers. Name the doc(s) you pulled fr
       { time: "2:00 PM", title: "Pontoon turnover", detail: "SLIP 3" }
     ]
   };
-  const BUILD_STAMP = "2026-12-23 20:54Z".startsWith("__") ? "dev" : "2026-12-23 20:54Z";
+  const BUILD_STAMP = "2026-12-23 22:51Z".startsWith("__") ? "dev" : "2026-12-23 22:51Z";
   const API_ENDPOINT = typeof window !== "undefined" && window.EMBER_API_PROXY || "/api/messages";
   const STATUS_ENDPOINT = /\/messages$/.test(API_ENDPOINT) ? API_ENDPOINT.replace(/\/messages$/, "/connectors/status") : "/api/connectors/status";
   const OPS_FEEDS = [
