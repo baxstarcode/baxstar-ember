@@ -2,8 +2,10 @@
 //   node .devtest/ember2-check.mjs                    checks
 //   EMBER_SHOTS=dir node .devtest/ember2-check.mjs    checks, then a picture of every screen and the measured layouts
 //   EMBER_PLACES=throne EMBER_SIZES=1440x900 ...      a part of it
-// WebGL runs on the software renderer here, so a frame rate measured by this file says how the
-// page paces itself, not how fast a real graphics card draws it.
+// WebGL runs on the software renderer here, at about one frame a second. So this file cannot say how fast a
+// real graphics card draws the stage. What it does measure in a voice turn, on the real clock: the page's own
+// work for a frame, and that no main-thread task runs long. The 30-a-second rule itself is a unit test
+// (.devtest/ember2-logic.test.mjs), because it is arithmetic.
 // All people, numbers, messages and events here are made up.
 import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright";
@@ -137,21 +139,25 @@ const lum = (rects, k) => probe.evaluate(([rects, k]) => rects.map(([x, y, w, h]
   const p = window.pic, L = [], lin = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
   for (let j = Math.max(0, Math.floor(y * k)); j < Math.min(p.height, Math.ceil((y + h) * k)); j++) for (let i = Math.max(0, Math.floor(x * k)); i < Math.min(p.width, Math.ceil((x + w) * k)); i++) { const o = (j * p.width + i) * 4; L.push(0.2126 * lin(p.data[o]) + 0.7152 * lin(p.data[o + 1]) + 0.0722 * lin(p.data[o + 2])); }
   L.sort((a, b) => a - b); const at = (q) => L[Math.min(L.length - 1, Math.floor(q * L.length))] ?? 0;
-  return { lo: at(0.05), mid: at(0.5), hi: at(0.95), n: L.length };
+  return { lo: at(0.1), mid: at(0.5), hi: at(0.9), n: L.length };      // a tenth may be a spark crossing or the rim of the piece; the rest is what the word is read against
 }), [rects, k]);
 const keep = (name) => probe.evaluate((n) => { window.old[n] = window.pic; }, name);
 const differ = (a, b, [x, y, w, h], k) => probe.evaluate(([a, b, x, y, w, h, k]) => { const A = window.old[a], B = window.old[b]; let sum = 0, n = 0; h += Math.min(0, y); w += Math.min(0, x); x = Math.max(0, x); y = Math.max(0, y); for (let j = Math.floor(y * k); j < Math.min(A.height, (y + h) * k); j += 2) for (let i = Math.floor(x * k); i < Math.min(A.width, (x + w) * k); i += 2) { const o = (j * A.width + i) * 4; sum += Math.abs(A.data[o] - B.data[o]) + Math.abs(A.data[o + 1] - B.data[o + 1]) + Math.abs(A.data[o + 2] - B.data[o + 2]); n += 3; } return sum / Math.max(1, n); }, [a, b, x, y, w, h, k]);
 /* Contrast of real words against what is really behind them: the words are hidden for one screenshot, and each
-   word's colour is compared with the brightest (or darkest) 5% of the pixels under it. */
+   word's colour is compared with the brightest (or darkest) tenth of the pixels under its letters. */
 async function contrast(page, sz, selectors) {
   const words = await page.evaluate((sels) => {
     const out = [], rgb = (s) => (s.match(/[\d.]+/g) || []).map(Number);
     for (const sel of sels) for (const el of document.querySelectorAll(sel)) {
       const node = [...el.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim()) || (el.matches("textarea,select,input") ? el : null); if (!node) continue;
-      const r = node.nodeType === 3 ? (() => { const g = document.createRange(); g.selectNodeContents(node); return g.getBoundingClientRect(); })() : (() => { const b = el.getBoundingClientRect(), fs = parseFloat(getComputedStyle(el).fontSize), pl = parseFloat(getComputedStyle(el).paddingLeft), pt = el.matches("textarea") ? parseFloat(getComputedStyle(el).paddingTop) : (b.height - fs * 1.2) / 2; return new DOMRect(b.left + pl, b.top + pt, Math.min(b.width - pl * 2, fs * 9), fs * 1.2); })();
+      let r = node.nodeType === 3 ? (() => { const g = document.createRange(); g.selectNodeContents(node); return g.getBoundingClientRect(); })() : (() => { const b = el.getBoundingClientRect(), fs = parseFloat(getComputedStyle(el).fontSize), pl = parseFloat(getComputedStyle(el).paddingLeft), pt = el.matches("textarea") ? parseFloat(getComputedStyle(el).paddingTop) : (b.height - fs * 1.2) / 2; return new DOMRect(b.left + pl, b.top + pt, Math.min(b.width - pl * 2, fs * 9), fs * 1.2); })();
       const cs = getComputedStyle(el); if (r.width < 4 || r.height < 4 || cs.visibility === "hidden" || r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) continue;
-      let clipped = false; for (let n = el.parentElement; n && !clipped; n = n.parentElement) { const o = getComputedStyle(n).overflowY; if (o !== "visible") { const b = n.getBoundingClientRect(); if (r.top < b.top - 1 || r.bottom > b.bottom + 1 || r.left < b.left - 1 || r.right > b.right + 1) clipped = true; } }
-      if (clipped) continue;
+      // what can be seen of it: a word that runs on under an ellipsis, or out of a scroller, is measured only where it shows
+      let [x0, y0, x1, y1] = [r.left, r.top, r.right, r.bottom];
+      for (let n = el; n && n !== document.documentElement; n = n.parentElement) { const o = getComputedStyle(n); if (o.overflowX !== "visible" || o.overflowY !== "visible") { const b = n.getBoundingClientRect(); x0 = Math.max(x0, b.left); y0 = Math.max(y0, b.top); x1 = Math.min(x1, b.right); y1 = Math.min(y1, b.bottom); } }
+      if (x1 - x0 < 4 || y1 - y0 < r.height * 0.7) continue;
+      // the letters themselves: a line is taller than its letters
+      const trim = (y1 - y0) * 0.12; r = new DOMRect(x0, y0 + trim, x1 - x0, y1 - y0 - trim * 2);
       let alpha = 1; for (let n = el; n && n.nodeType === 1; n = n.parentElement) alpha *= parseFloat(getComputedStyle(n).opacity);
       const col = el.matches("textarea") && !el.value ? rgb(getComputedStyle(el, "::placeholder").color) : rgb(cs.color);
       out.push({ sel, text: (el.matches("select") ? el.selectedOptions[0]?.textContent : el.value || el.textContent || "").trim().slice(0, 26), rect: [r.left, r.top, r.width, r.height], color: col, alpha: alpha * (col[3] ?? 1), size: parseFloat(cs.fontSize) });
@@ -166,7 +172,7 @@ async function contrast(page, sz, selectors) {
     return { ...w, ratio: L > u.mid ? (L + 0.05) / (u.hi + 0.05) : (u.lo + 0.05) / (L + 0.05) };
   });
 }
-const WORDS = [".e2-read-top", ".e2-when", ".e2-read strong", ".e2-read small", ".e2-read small span", ".e2-odo", ".e2-key span", ".e2-pin", ".e2-pin.pick select", ".e2-box", ".e2-send", ".e2-win .e2-try p", ".e2-win .e2-chip", ".e2-ember-say", ".e2-hint", ".e2-answer p", ".e2-answer li", ".e2-asked p", ".e2-drawer-head h2", ".e2-drawer-body h2", ".e2-drawer-body p", ".e2-drawer-body strong", ".e2-drawer-body small", ".e2-drawer-body .e2-btn"];
+const WORDS = [".e2-read-top", ".e2-when", ".e2-read strong", ".e2-read small", ".e2-read small span", ".e2-odo span", ".e2-key span", ".e2-pin", ".e2-pin.pick select", ".e2-box", ".e2-send", ".e2-win .e2-try p", ".e2-win .e2-chip", ".e2-ember-say", ".e2-hint", ".e2-answer p", ".e2-answer li", ".e2-asked p", ".e2-drawer-head h2", ".e2-drawer-body h2", ".e2-drawer-body p", ".e2-drawer-body strong", ".e2-drawer-body small", ".e2-drawer-body .e2-btn"];
 
 /* What must be on the screen, whole, at rest. */
 const resting = (page) => page.evaluate(() => {
@@ -379,7 +385,9 @@ try {
       check(`${place}: the voice panel exists once, with the one player`, await page.locator(".foreground-voice").count() === 1 && await page.locator("audio").count() === 1 && await page.locator(".e2-win .foreground-voice").count() === 1);
       await page.keyboard.press("Escape"); await calm(page);
       await page.locator(".e2-orb.e2-ember").click(); await page.waitForSelector('.e2-stage[data-talking="true"]');
+      check(`${place}: a tap on Ember does not move the page`, await page.evaluate(() => { const el = document.querySelector(".e2-stage"); return el.scrollLeft === 0 && el.scrollTop === 0 && scrollX === 0 && scrollY === 0; }));
       check(`${place}: tapping Ember starts a conversation`, await page.locator(".foreground-voice:not([hidden])").count() === 1 && await page.locator(".e2-orb.e2-ember").getAttribute("aria-label") !== "Talk to Ember");
+      check(`${place}: in a voice turn the window's own parts stay inside it`, await page.evaluate(() => { const w = document.querySelector(".e2-win").getBoundingClientRect(); return [".e2-compose", ".e2-rail.bottom", ".e2-voice-slot", ".e2-timer"].every((sel) => { const el = document.querySelector(sel); if (!el || !el.offsetHeight) return true; const r = el.getBoundingClientRect(); return r.top >= w.top - 6 && r.bottom <= w.bottom + 6; }); }));
       check(`${place}: the voice controls stay inside the window`, await page.locator(".foreground-voice").evaluate((el) => { const r = el.getBoundingClientRect(), w = document.querySelector(".e2-win").getBoundingClientRect(); return r.top >= w.top && r.bottom <= w.bottom && r.height > 20; }));
       await shot(page, `${place}-1440x900-5-voice`);
       await page.locator(".e2-orb.e2-ember").click(); await page.waitForSelector('.e2-stage[data-talking="true"]', { state: "detached" }).catch(() => {});

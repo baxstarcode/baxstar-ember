@@ -41,12 +41,12 @@ function e2Agenda(board, events, key) {
   return [...own, ...cal].sort((a, b) => (e2ToMin(a.start) ?? -1) - (e2ToMin(b.start) ?? -1));
 }
 function e2NowLine(agenda, now, top) {
-  // big: the thing. small: its time and the time to it. tiny: the same for a reading a thumb wide.
+  // big: the thing. small: its time and the time to it. tiny: the same for a reading a thumb wide. when: only the time to it.
   const m = e2MinutesNow(+now);
   const on = agenda.find((x) => x.start && x.end && !x.done && e2ToMin(x.start) <= m && e2ToMin(x.end) > m);
-  if (on) return { big: on.title, small: `until ${e2Clock(on.end)}`, tiny: `until ${e2Clock(on.end)}` };
+  if (on) return { big: on.title, small: `until ${e2Clock(on.end)}`, tiny: `until ${e2Clock(on.end)}`, when: `until ${e2Clock(on.end)}` };
   const next = agenda.find((x) => x.start && !x.done && e2ToMin(x.start) > m);
-  if (next) { const span = e2Span(e2ToMin(next.start) - m); return { big: next.title, small: `${e2Clock(next.start)}, in ${span}`, tiny: `in ${span.replace(/ h\b/, "h").replace(/ min\b/, "m")} · ${e2Clock(next.start)}` }; }
+  if (next) { const span = e2Span(e2ToMin(next.start) - m), short = span.replace(/ h\b/, "h").replace(/ min\b/, "m"); return { big: next.title, small: `${e2Clock(next.start)}, in ${span}`, tiny: `in ${short} · ${e2Clock(next.start)}`, when: `in ${short}` }; }
   if (top) return { big: top.text, small: "first on your list", tiny: "on your list" };
   return { big: "Nothing on the clock", small: "a good time for one small step", tiny: "all clear" };
 }

@@ -23,6 +23,10 @@ function e2WhoNeeds(people) {
   return [...shown, more > 0 ? `${more} more` : "", rest ? `${rest} ${rest === 1 ? "caller" : "callers"}` : ""].filter(Boolean).join(", ");
 }
 
+/* Figures on counter wheels: each character in its own cell, and a wheel rolls when its figure changes. */
+function E2Odo({ text }) {
+  return <b className="e2-odo">{String(text).split("").map((c, i) => <i key={i} data-c={/\d/.test(c) ? "d" : "p"}><span key={c}>{c}</span></i>)}</b>;
+}
 function E2More({ host, open, close, small }) {
   const go = (fn) => () => { close(); fn(); };
   const rooms = [["Console", "Calls, inbox and schedule on the brass console", () => host.setView("ops")], ["Caption Studio", "Captions, filters, snippets, HTML viewer", () => { host.setStudioTool("captions"); host.setView("studio"); }], ["Projects", "Progress bars and links for each build", () => host.setView("projects")], ["Mission Control", "Boards and saved tasks", () => host.setView("mission")], ["Knowledge Graph", "How your sites, tools and files connect", () => host.setGraphOpen(true)], ["Signal Log", "What deserves your attention, ranked", () => host.setSignalOpen(true)]];
@@ -107,7 +111,7 @@ function E2Shell({ host }) {
   const key = ([id, label, short]) => <button key={id} type="button" className={`e2-key k-${id}`} data-stage-part="key" data-stage-id={`key-${id}`} data-stage-lamp={drawer === id ? 1 : id === "needs" && needs.people.length ? 0.45 : 0} aria-expanded={drawer === id} onClick={() => flip(id)}><span className="full">{label}</span><span className="short">{short}</span></button>;
 
   return <div ref={root} className="e2 e2-stage" data-place={place.id} data-shape={sh.shape} data-kb={sh.kb} data-phase={phase} data-voice-phase={v.phase} data-talking={talking} data-chat={host.chatMsgs.length > 0} data-tall={tall} data-drawer={drawer ? "open" : "none"} data-stage={stage}
-    style={sh.kb ? { height: sh.h, top: sh.top } : undefined}>
+    style={sh.kb ? { height: sh.h, top: sh.top } : undefined} onScroll={(e) => { const el = e.currentTarget; if (el.scrollLeft || el.scrollTop) { el.scrollLeft = 0; el.scrollTop = 0; } }}>
     <a className="e2-skip" href="#e2-box">Skip to the text box</a>
     <h1 className="e2-sr">Ember</h1>
     <div className="e2-still" aria-hidden="true" />
@@ -123,10 +127,10 @@ function E2Shell({ host }) {
       {/* what matters now: the three readings stay together, and no drawer of a computer-sized page covers them */}
       <div className="e2-col l">
         <button type="button" className="e2-read r-next" data-stage-part={sk("reading")} data-stage-id="read-next" data-stage-value={until == null ? 0 : e2Clamp(1 - until / 120, 0.04, 1)} onClick={() => flip("day")}>
-          <span className="e2-read-top">Next<i className="e2-when"> · {line.tiny}</i></span><strong>{line.big}</strong><small><span className="full">{line.small}</span><span className="short">{line.tiny}</span></small></button>
+          <span className="e2-read-top">Next{line.when && <i className="e2-when"> · {line.when}</i>}</span><strong>{line.big}</strong><small><span className="full">{line.small}</span><span className="short">{line.tiny}</span></small></button>
         <button type="button" className="e2-read r-needs" data-stage-part={sk("reading")} data-stage-id="read-needs" data-stage-value={e2Clamp(needs.people.length / 6, 0, 1)} onClick={() => flip("needs")}>
           <span className="e2-read-top">Needs you</span>
-          <strong><b className="e2-odo">{unknown ? "–" : needs.people.length}</b>{unknown ? "Not checked yet" : needs.people.length ? e2WhoNeeds(needs.people) : "Nobody is waiting"}</strong>
+          <strong><E2Odo text={unknown ? "–" : needs.people.length} />{unknown ? "Not checked yet" : needs.people.length ? e2WhoNeeds(needs.people) : "Nobody is waiting"}</strong>
           <small><span className="full">{unknown ? "Sync to look" : aside}</span><span className="short">{unknown ? "Sync to look" : needs.others.length ? `${needs.others.length} set aside` : "people first"}</span></small></button>
         <button type="button" className="e2-read r-step" data-stage-part={sk("reading")} data-stage-id="read-step" onClick={() => flip("goals")}>
           <span className="e2-read-top">{small ? "Small step" : "One small step"}</span><strong>{goal ? goal.next || "Pick the next step" : "Name one goal"}</strong><small><span className="full">{goal ? goal.name : "and keep the step this small"}</span><span className="short">{goal ? goal.name : "keep it small"}</span></small></button>
@@ -134,7 +138,7 @@ function E2Shell({ host }) {
       {/* the instruments: the time, her fire and a clock. A drawer may cover these */}
       <div className="e2-col r">
         <button type="button" className="e2-read r-now" data-stage-part={sk("reading")} data-stage-id="read-now" data-state={host.syncing ? "busy" : host.freshFeeds.length ? "live" : "none"} onClick={host.syncLive} disabled={host.syncing} title="Sync calls, email and calendar">
-          <span className="e2-read-top">{now.toLocaleDateString("en-US", { timeZone: E2_TZ, weekday: "long" })}</span><strong><b className="e2-odo">{clock.includes(":") ? clock : `${clock}:00`}</b>{ap}</strong>
+          <span className="e2-read-top">{now.toLocaleDateString("en-US", { timeZone: E2_TZ, weekday: "long" })}</span><strong><E2Odo text={clock.includes(":") ? clock : `${clock}:00`} />{ap}</strong>
           <small>{now.toLocaleDateString("en-US", { timeZone: E2_TZ, month: "long", day: "numeric" })} · {live}</small></button>
         <span className="e2-dial d-fire" data-stage-part="dial" data-stage-id="dial-fire" data-stage-feed="fire" aria-hidden="true"><b>Fire</b></span>
         <span className="e2-dial d-clock" data-stage-part="clock" data-stage-id="dial-clock" data-stage-value={mins} aria-hidden="true" />

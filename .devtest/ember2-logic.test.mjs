@@ -291,3 +291,53 @@ test("needs you puts people first and never offers a reply to a machine", () => 
   assert.deepEqual(split(null), { people: [], others: [] });
   assert.deepEqual(split([null, {}, { type: "email" }]), { people: [], others: [] });
 });
+
+/* ---------- the stage: pure parts of the engine ---------- */
+const stageDir = new URL("../assets/ember/stage/", import.meta.url);
+const builtPlaces = () => [...readFileSync(new URL("30-stage.jsx", dir), "utf8").matchAll(/\{ id: "(\w+)", built: true/g)].map((m) => m[1]);
+
+test("a voice turn never draws more than 30 frames a second, whatever the screen", async () => {
+  const { dueNow } = await import(new URL("core.mjs", stageDir).href);
+  for (const hz of [50, 60, 75, 90, 120, 144, 165, 240]) for (const jitter of [0, 1.5, 4]) {
+    const clock = { due: 0 }, draws = []; let seed = hz * 7 + jitter;
+    const rnd = () => { seed = (seed * 16807 + 11) % 2147483647; return seed / 2147483647; };
+    for (let i = 0, t = 1000; t < 21000; i++, t = 1000 + i * 1000 / hz + (rnd() - 0.5) * 2 * jitter) if (dueNow(clock, t, 1000 / 30)) draws.push(t);
+    assert.ok(draws.length <= 20 * 30 + 1, `${hz} Hz, jitter ${jitter}: ${draws.length} draws in 20 s`);
+    for (let i = 0; i + 31 < draws.length; i++) assert.ok(draws[i + 31] - draws[i] >= 1000, `${hz} Hz, jitter ${jitter}: 32 draws inside one second at ${draws[i].toFixed(0)}`);
+    assert.ok(draws.length >= 20 * 30 * (hz >= 60 ? 0.78 : 0.6), `${hz} Hz: it should still draw near 30 a second, drew ${draws.length}`);
+  }
+  // and after a long pause it starts again at once instead of catching up
+  const clock = { due: 0 }; dueNow(clock, 100, 33.3); assert.ok(dueNow(clock, 9000, 33.3)); assert.ok(!dueNow(clock, 9016, 33.3));
+});
+
+test("the engine and the page agree on the shape of a window", async () => {
+  const { shapeOf } = await import(new URL("core.mjs", stageDir).href);
+  const rule = /const e2ShapeOf = \(w, h\) => (.+);/.exec(readFileSync(new URL("30-stage.jsx", dir), "utf8"))[1], page = new Function("w", "h", `return ${rule};`);
+  for (const [w, h] of [[987, 963], [1440, 900], [1728, 990], [1920, 1080], [1280, 720], [390, 844], [430, 932], [844, 390], [1024, 1366], [1100, 880], [1099, 600], [820, 1180], [700, 500], [2560, 1440]]) assert.equal(shapeOf(w, h), page(w, h), `${w}x${h}`);
+  assert.deepEqual([[987, 963], [1440, 900], [390, 844], [844, 390]].map(([w, h]) => shapeOf(w, h)), ["square", "wide", "tall", "low"]);
+});
+
+test("every built place says where her face is, and her button covers the same box as her picture", async () => {
+  const css = readFileSync(new URL("92-css-stage.jsx", dir), "utf8");
+  for (const id of builtPlaces()) {
+    const scene = (await import(new URL(`places/${id}/scene.mjs`, stageDir).href)).default;
+    assert.equal(scene.id, id); assert.equal(typeof scene.heroRect, "function", `${id} has heroRect`);
+    assert.ok(Array.isArray(scene.face) && scene.face.length === 4 && scene.face.every((v) => v >= 0 && v <= 1), `${id} has a face box`);
+    for (const [name, k] of Object.entries(scene.skins)) if (css.includes(`--stage-${name}-frame:`)) assert.equal(Number(new RegExp(`html\\[data-e2="${id}"\\][^}]*--stage-${name}-frame:(\\d+)px`).exec(css)?.[1]), k.frame, `${id}: --stage-${name}-frame repeats the skin`);
+    for (const shape of ["wide", "square", "tall", "low"]) for (const box of [{ x: 100, y: 50, w: 900, h: 600 }, { x: 0, y: 0, w: 300, h: 700 }]) {
+      const r = scene.heroRect(box, shape); assert.ok(r.length === 4 && r.every(Number.isFinite) && r[2] > 20 && r[3] > 20, `${id} ${shape}: a real box for her`);
+    }
+  }
+  // the ice house writes its three numbers twice: in heroRect() and in the stylesheet
+  const ice = (await import(new URL("places/icehouse/scene.mjs", stageDir).href)).default, box = { x: 0, y: 0, w: 1000, h: 500 };
+  const vars = (sel) => Object.fromEntries(["k", "up", "cx"].map((n) => [n, Number(new RegExp(`--hero-${n}:([\\d.]+)`).exec(css.slice(css.indexOf(sel)))[1])]));
+  for (const [shape, sel] of [["wide", 'html[data-e2="icehouse"] {'], ["low", 'html[data-e2="icehouse"] {'], ["square", '.e2-stage[data-place="icehouse"][data-shape="square"] {'], ["tall", '.e2-stage[data-place="icehouse"][data-shape="tall"] {']]) {
+    const r = ice.heroRect(box, shape), v = vars(sel);
+    assert.ok(Math.abs(r[3] / box.h - v.k) < 0.002, `${shape}: --hero-k ${v.k} is ${(r[3] / box.h).toFixed(4)} in the scene`);
+    assert.ok(Math.abs(-r[1] / r[3] - v.up) < 0.002, `${shape}: --hero-up`); assert.ok(Math.abs((r[0] + r[2] / 2) / box.w - v.cx) < 0.002, `${shape}: --hero-cx`);
+  }
+  // the flagship fits her to a narrow box too (she steps aside for the drawer)
+  const th = (await import(new URL("places/throne/scene.mjs", stageDir).href)).default, narrow = th.heroRect({ x: 200, y: 10, w: 300, h: 600 }, "square"), full = th.heroRect({ x: 0, y: 10, w: 1000, h: 600 }, "square");
+  assert.ok(narrow[0] >= 200 - 0.5 && narrow[0] + narrow[2] <= 500.5, "she stays inside a narrow box"); assert.ok(Math.abs(full[1] - 10) < 0.01, "and fills a wide one from its top");
+  assert.ok(Math.abs((narrow[1] + narrow[3] * 0.945) - 610) < 0.5 && Math.abs((full[1] + full[3] * 0.945) - 610) < 0.5, "her furnace door stands on the bottom of the box either way");
+});

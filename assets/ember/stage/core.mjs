@@ -13,6 +13,15 @@ const TAU = Math.PI * 2, RAD = Math.PI / 180;
 /* The four shapes of the page, by the same rule as the page itself (e2ShapeOf in src/ember2/30-stage.jsx). */
 export const shapeOf = (w, h) => (h < 520 && w > h ? "low" : w / h < 0.8 ? "tall" : w / h < 1.25 || w < 1100 ? "square" : "wide");
 
+/* When to draw. `clock` is { due }, `t` the time of this animation frame and `gap` the least time between two
+   draws, all in ms. True at most once every `gap` on average, and never twice within gap - 5: so a 30-a-second
+   voice turn stays at 30 on a 60, 120 or 144 Hz screen. */
+export function dueNow(clock, t, gap) {
+  if (t < clock.due - 1) return false;
+  clock.due = Math.max(clock.due + gap, t + gap - 4);
+  return true;
+}
+
 /* A value with mass: it is pulled to a target, overshoots a little if zeta < 1, and settles. */
 export function spring(s, target, dt, hz = 2, zeta = 1) {
   const w = TAU * hz, steps = Math.max(1, Math.ceil(dt / 0.008)), h = dt / steps;

@@ -13,7 +13,7 @@
 // The page asks for boot.mjs?v=<build>. Every other file of the stage is fetched under the same stamp,
 // so a new page never runs against an older engine left in the offline cache.
 const V = new URL(import.meta.url).search;
-const [{ SHADERS, GLSL }, { createCore, clamp }] = await Promise.all([import(`./shaders.mjs${V}`), import(`./core.mjs${V}`)]);
+const [{ SHADERS, GLSL }, { createCore, clamp, dueNow }] = await Promise.all([import(`./shaders.mjs${V}`), import(`./core.mjs${V}`)]);
 
 const ATTR = { aPos: 0, aUV: 0, aA: 0, aB: 1, aC: 2, aD: 3 };
 const now = () => performance.now();
@@ -230,8 +230,7 @@ export async function mount(root, opts = {}) {
     if (reduced) { if (state.need <= 0 && !state.dirty) { state.last = t; return; } state.need--; }
     const busy = !talking && (t - state.moved < 1800 || !core.settled());
     const gap = 1000 / (busy ? 60 : 30);
-    if (t < state.due - 1) return;
-    state.due = Math.max(state.due + gap, t + gap - 4);        // never closer together than the gap, on average or in a burst
+    if (!dueNow(state, t, gap)) return;
     const dt = Math.min(0.1, (t - (state.last || t)) / 1000); state.last = t;
     const t0 = now();
     try { frame(dt); } catch (e) { fail(e); return; }

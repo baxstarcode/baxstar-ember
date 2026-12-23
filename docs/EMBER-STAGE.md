@@ -22,14 +22,28 @@ Always on screen, on a phone and on a computer, with no scrolling of the page:
    Shift+Enter breaks the line, and it grows to several lines. Her answers and the whole conversation appear in the
    same window above the box. Model, effort, deep search, past chats, new chat, text size and a bigger window are
    small controls that sit on the window's frame.
-3. **What matters now**, three readings: the next thing on the calendar with the time to it, how many people need
-   him (people first, see below), and the one small step. A fourth shows the clock and whether the feeds are live.
+3. **What matters now**, three readings kept together (`.e2-col.l`): the next thing on the calendar with the time
+   to it, how many people need him (people first, see below), and the one small step. On a computer a second group
+   (`.e2-col.r`) holds the instruments: the time with whether the feeds are live, and whatever dials the place has.
 
-Everything else is one tap away and opens on the same page as a drawer: the day, needs you, to-do (top 3, also
-today, clear your head), goals and the small step, week, your mix (the faders), counts, outside (weather and ice),
-kit (reply helper, class kit, ice check, focus timer, notes, Caption Studio, links) and more (workshop rooms,
-settings, places, sync). On a computer two drawers swing out on hinges and a wide plate comes down for the week and
-the place picker. On a phone every drawer is a sheet from the bottom.
+Everything else is one tap away and opens on the same page in **the drawer** (`aside.e2-drawer`, one per page):
+the day, needs you, to-do (top 3, also today, clear your head), goals and the small step, week, your mix (the
+faders), counts, outside (weather and ice), kit (reply helper, class kit, ice check, focus timer, notes, Caption
+Studio, links) and more (workshop rooms, settings, places, sync). A second tool opened while one is open takes its
+place in the same drawer.
+
+Where the drawer goes is each place's own decision, inside three rules:
+
+- On a computer it never covers the three readings, the text window or Ember's face. It may cover the
+  instruments. If it has to stand where Ember is, Ember steps aside (the place narrows her box, see the flagship
+  in a squarer window).
+- On a phone it takes the text window's place, so Ember, the readings and the keys stay.
+- The drawer and the big window ("Bigger window") are never open together. In the big window Ember may be
+  covered; a Talk control appears on the window's frame, and the readings still stay.
+
+The glass of the drawer and of the big window is drawn by the stage, below the page's words. So anything one of
+them does cover must leave: the shell marks it `data-under` after every layout, CSS hides it, and the engine fades
+its frame. A place does not have to list what is covered.
 
 "Needs you" puts people first. `e2NeedsSplit` in `src/ember2/05-logic.jsx` is a pure function: store ads, receipts
 and anything from an address nobody reads go behind a quiet "N others", and never get a "Draft a reply" button.
@@ -44,13 +58,15 @@ The page lays itself out by the shape of the window, not by one fixed picture:
 
 | shape | when | layout in the flagship |
 |---|---|---|
-| `wide` | width at least 1100 and 1.25 times the height | Ember center, readings and a round instrument in each top corner column, key chests left and right of the text window |
-| `square` | between 0.8 and 1.25, or narrower than 1100 | the same, the text window full width, ten keys in one row under it |
-| `tall` | a phone upright | Ember on top, three readings in a row, the text window, five keys (four tools and More) |
-| `low` | a phone on its side | Ember left, readings, window and keys right |
+| `wide` | width at least 1100 and 1.25 times the height | Ember center; the three readings down the left, the time and two round instruments down the right; key chests left and right of the text window; the drawer swings out over the instruments |
+| `square` | between 0.8 and 1.25, or narrower than 1100 | the same, the text window full width, ten keys in one row under it; Ember steps aside for the drawer |
+| `tall` | a phone upright | Ember on top, the three readings in a row, the text window, five keys (four tools and More); the drawer comes up in the window's place |
+| `low` | a phone on its side | Ember left; readings, window and keys right |
 
-`data-shape`, `data-place`, `data-phase`, `data-talking`, `data-chat`, `data-tall`, `data-kb` (on-screen keyboard
-up) and `data-live` (the engine has drawn) are set on `.e2.e2-stage`. A place's CSS hangs its layout on them.
+`data-shape`, `data-place`, `data-phase`, `data-talking`, `data-chat` (a conversation is showing), `data-tall` (the
+big window), `data-drawer` (`open` or `none`), `data-kb` (on-screen keyboard up) and `data-live` (the engine has
+drawn) are set on `.e2.e2-stage`. A place's CSS hangs its layout on them. The same four shapes reach a scene as
+`f.view.shape`, so a scene and its stylesheet can follow one rule.
 
 ---
 
@@ -64,10 +80,11 @@ builder's bet.
 - **The place.** A foundry hall the size of a cathedral. A brass skull as big as a building, with a furnace in her
   chest, sits enthroned at the end of it.
 - **Wide.** Ember dead center, as tall as the screen allows above the text window; the furnace door meets the
-  window's top edge. Two readings and a round instrument (her fire on the left, a clock on the right) in each top
-  corner, mounted on brass posts. Two chests of five keys beside the window. A riveted iron console under
-  everything and a brass housing around the whole screen.
-- **Square.** The same, with the window full width and the ten keys in one row under it.
+  window's top edge. The three readings down the left; the time, her fire gauge and a clock down the right, on
+  brass posts. Two chests of five keys beside the window. A riveted iron console under everything and a brass
+  housing around the whole screen. The drawer swings out from the right edge over the instruments.
+- **Square.** The same, with the window full width and the ten keys in one row under it. For the drawer she steps
+  aside: her box narrows to the space between the readings and the drawer, and she glides there.
 - **Tall.** Ember fills the top two fifths; three readings; the window; five keys.
 - **Ember.** Center. **Text window.** Under her, wide.
 - **What moves.** Idle: the furnace breathes, embers drift up, her head follows the pointer, she blinks.
@@ -87,9 +104,12 @@ builder's bet.
 - **The place.** A fish house on the lake at night. Ember is the stove: a potbelly with a brass skull for a door.
   An ice hole glows at her feet. The window shows the northern lights, and they move.
 - **Wide.** Not symmetric: the stove fills the right third from floor to ceiling, its pipe leaving through the top
-  of the screen. The left two thirds are the window with the lights (kept clear), four readings hanging from the
-  rafters, and at the bottom the logbook with the keys in one row under it.
-- **Square.** The stove right of center, four readings down the left edge, the logbook full width, keys under it.
+  of the screen. The left two thirds are the window with the lights (kept clear), the readings hanging in a row
+  from the rafters, and at the bottom the logbook with the keys in one row under it. The drawer is a shutter that
+  swings shut over the window, between the readings and the logbook; the logbook goes back to its resting height
+  to make room.
+- **Square.** The stove right of center, the readings across the top, the logbook full width, keys under it. The
+  shutter covers the left of the window and the stove moves over a little.
 - **Tall.** The stove's body in front of the window, readings, logbook, keys.
 - **Ember.** Right. **Text window.** Bottom left: the logbook, paper lit by a lantern, dark ink. It is the one
   bright surface in a dark room.
@@ -236,7 +256,9 @@ place's own `assets` number instead, so they are fetched again only when the art
 A frame, in order: the place's `build()` (far plate, Ember, its own extras), particles behind the furniture, a
 ladder of four blurs of the scene, the furniture (a shadow and a panel for each piece), the place's `front()` and
 the near particles, then one pass for bloom, grade, vignette and grain. Colours are premultiplied everywhere.
-Positions are CSS pixels from the top left.
+Positions are CSS pixels from the top left. The fourth channel of the scene picture is a mask: only furniture
+writes it, and the last pass holds the glow of the scene back there, so a lamp behind a plate does not shine
+through the plate.
 
 ### Furniture is HTML that the engine draws around
 
@@ -248,14 +270,19 @@ HTML element, then moves all the HTML with the camera so the words stay glued to
 | `data-stage-box="ember"` | one element | the free space Ember may use; the place turns it into her picture's box. `window` is the text window (places may light it) |
 | `data-stage-part="<skin>"` | any element | draw this piece with that skin of the place. A name ending `-s` is the small-screen version and falls back to the plain name |
 | `data-stage-id` | parts | a name that stays the same between renders, so the piece keeps its motion |
-| `data-stage-hinge="left\|right\|bottom\|top"` and `data-stage-open="0\|1"` | drawers | swings or slides shut and open with weight; the HTML follows with the same matrix |
+| `data-stage-hinge="left\|right\|bottom\|top\|fade"` and `data-stage-open="0\|1"` | the drawer | swings (left, right), slides (bottom, top) or comes up and in (fade) with weight; the HTML follows with the same matrix. The shell uses the place's `hinge` from `E2_PLACES` on a computer and `fade` on a phone |
+| `data-under` (set by the shell, not by a place) | readings, dials, the plate under Ember, the window, keys | a drawer or the big window covers this piece: CSS hides it and the engine fades its frame |
+| `data-broad` (set by the shell) | the drawer | it is at least 680px wide: its tools lay out side by side |
 | `data-stage-lamp="0..1"` | keys | how bright the jewel lamp of the skin is |
 | `data-stage-value`, `data-stage-feed="fire"` | dials | the needle (0 to 1), or let her fire drive it; for a clock, minutes since midnight |
 | `data-stage-fixed` | housing | does not move with the camera |
 | `data-stage-tilt="deg"` | any | stands at an angle |
 
-Two rules: never position a stage part, or anything it sits in, with a CSS transform (the engine reads offsets);
-and keep the frame widths in the place's CSS tokens (`--stage-<skin>-frame`) equal to the skins in its scene file.
+Three rules: never position a stage part, or anything it sits in, with a CSS transform (the engine reads
+offsets); keep the frame widths in the place's CSS tokens (`--stage-<skin>-frame`) equal to the skins in its scene
+file; and keep the place's drawer inside the three rules of section 1 at every shape. The browser check holds a
+place to the last one: with every drawer open it looks for words showing through, for her face (the scene's
+`face` box) on the screen and uncovered, and for the three readings.
 
 ### A scene file
 
@@ -264,6 +291,8 @@ and keep the frame widths in the place's CSS tokens (`--stage-<skin>-frame`) equ
 ```js
 export default {
   id, name, assets: 1,
+  heroRect(box, shape) { return [x, y, w, h]; }, // where her whole picture sits for the free space the page gives her
+  face: [x, y, w, h],                            // her face inside that picture, as fractions: what must stay in view
   textures: { hall: { src, phone, size: [w, h], mips, premul, repeat }, ... },
   ambient: [r, g, b], sky: [r, g, b],            // room light, and what metal mirrors
   camera: { x: 30, y: 18, glass: 1 },            // how far the view travels with the pointer, in px at 900 high
@@ -289,8 +318,8 @@ What `build(f)` gets:
   heat, eyes and mouth channels rise.
 - `f.sprite({ tex, rect, uv, turn, tint, alpha, add, depth })` a flat piece; `f.custom(prog, { rect, u, tex, blend })`
   a rectangle drawn with one of the place's own programs.
-- `f.box(name)` a measured box (it glides with a spring when the page moves it), `f.view`, `f.t`, `f.tier`
-  (`desk` or `phone`), `f.shift(depth)`, `f.cam`, `f.pose`.
+- `f.box(name)` a measured box (it glides with a spring when the page moves it, which is how she steps aside),
+  `f.view` (`w`, `h`, `shape`), `f.t`, `f.tier` (`desk` or `phone`), `f.shift(depth)`, `f.cam`, `f.pose`.
 - `f.ch` her channels, each 0 to 1 and each with mass: `heat`, `eye`, `work`, `lean`, `alarm`, `voice`, `hear`,
   `kick`, `breath`, `jaw`, `mouth`.
 
@@ -313,7 +342,10 @@ seams.
   second hand.
 - Drawing stops while the tab is hidden.
 - While `data-talking` is true it draws at most 30 frames a second, and it never starts loading or compiling in
-  the middle of a voice turn. Otherwise 60 while something moves under the hand and 30 at rest.
+  the middle of a voice turn. Otherwise 60 while something moves under the hand and 30 at rest. `stage.stats()`
+  gives `ms` (the page's own work for a frame, averaged) and `peak`; the browser check reads them in a voice turn
+  on the real clock. (Its other pages run on a fake clock, which also fakes animation frames, so nothing about
+  speed may be measured there.)
 - A machine that cannot keep up gets fewer pixels and fewer particles, never a slower voice.
 - Budgets, checked by `.devtest/ember2-check.mjs`: at most 3.5 MB for a place on a computer and 1.8 MB on a phone,
   code and first paint included.
@@ -330,18 +362,22 @@ seams.
 2. **Bake**: copy `scripts/stage/bake_icehouse.py` to `bake_<id>.py`. It writes two sizes of everything into
    `assets/ember/stage/places/<id>/`. Measure where her eyes, mouth and fire are on her picture (fractions of
    width and height) for `regions`.
-3. **Scene**: copy `places/icehouse/scene.mjs`. Write `heroRect(box)` (how her picture sits in the free space for
-   each shape), the skins, the lights and `build()`.
+3. **Scene**: copy `places/icehouse/scene.mjs`. Write `heroRect(box, shape)` (how her picture sits in the free
+   space for each shape), `face`, the skins, the lights and `build()`.
 4. **See it without a browser**: `node scripts/stage/frame.mjs --place <id> --size 1440x900 --phase speaking --out
    /tmp/f.json` then `python3 scripts/stage/render.py /tmp/f.json out.png`. `--layout file.json` takes a layout the
    browser check measured (`layout-<place>-<size>.json` beside its pictures), so the furniture is exactly where
    the page puts it. `node scripts/stage/check-shaders.mjs <id>` compiles every program. (render.py needs
    moderngl and a Mesa EGL; check-shaders needs glslangValidator.)
 5. **Tokens and layout**: add a block to `src/ember2/92-css-stage.jsx`: the `--e-*` colours and fonts, the still's
-   address, `--hero-aspect`, `--hero-fit` and the `--stage-*-frame` widths, then whatever the shapes need. A light
-   surface in a dark place (the logbook) resets the ink tokens on that element.
+   address, `--hero-aspect`, the `--stage-*-frame` widths, then whatever the shapes need. Her button
+   (`.e2-orb.e2-ember`) must cover the same box as `heroRect()`: the flagship does it with `--hero-fit`, the ice
+   house with `--hero-k`, `--hero-up` and `--hero-cx`; both use container units of `.e2-ember-box`. Decide where
+   the drawer stands at `wide` and `square` (set `--dw`, and `left`/`right`/`top`/`bottom` of `.e2-drawer`), and
+   the `hinge` for the place in `E2_PLACES`. A light surface in a dark place (the logbook) resets the ink tokens on
+   that element.
 6. **Stills**: `still.webp` is the far plate drawn alone (an empty layout); `still-hero.webp` is her picture,
-   small; `thumb.jpg` is 480 by 300 from a real picture of the page.
+   small; `thumb.jpg` is 480 by 300: the browser check saves one as `thumb-<id>.jpg` beside its pictures.
 7. **Switch it on**: `built: true` in `E2_PLACES`, and the words people may say for it in `E2_PLACE_NAMES`
    (`src/ember2/15-intent.jsx`).
 8. **Prove it**: push. The browser check runs every built place at eight window sizes with real clicks, measures
