@@ -9,8 +9,8 @@
    Numbers that repeat the scene (assets/ember/stage/places/engine/scene.mjs):
    --u    one px of her picture on the page, the sum in heroRect(): she is 1655 px from crown to the console,
           --across px must fit across, and --pad stays free above her crown. In a short box she keeps her size and
-          her chest goes down behind the window: as far as her collar (1305 px below her crown), and never to make
-          her skull (1240 px) more than half the page high. --sh is the page's height, handed down to her box.
+          her chest goes down behind the window: as far as under her collar (1375 px below her crown), and only
+          until her skull (1240 px) has --share of the page's height. --sh is the page's height, handed down to her box.
    --wing-top where a side wall's column starts: under the wall's row of gauges. The scene draws that row to fit
           the column (the column's width over 600, at most 0.44 of the picture's size; its pipe ends 575 px down
           the picture), and starts the wall a little above the screen so its far corner still reaches the top.
@@ -28,10 +28,10 @@ html[data-e2="engine"] { --e-body:"Inter",system-ui,sans-serif; --e-disp:"Cinzel
 
 /* her button: the skull and the furnace under it, by the same sum as heroRect(). Her still picture is the whole of her figure, so it reaches past the button */
 @property --sh { syntax:"<length>"; inherits:true; initial-value:0px; }
-.e2-stage[data-place="engine"] .e2-ember-box { --sh:100cqh; --pad:18px; --across:1010; }
-.e2-stage[data-place="engine"][data-shape="tall"] .e2-ember-box { --pad:8px; --across:1700; }
+.e2-stage[data-place="engine"] .e2-ember-box { --sh:100cqh; --pad:18px; --across:1010; --share:.5; }
+.e2-stage[data-place="engine"][data-shape="tall"] .e2-ember-box { --pad:8px; --across:1700; --share:.3; }
 .e2-stage[data-place="engine"][data-shape="low"] .e2-ember-box { --pad:6px; }
-.e2-stage[data-place="engine"] .e2-orb.e2-ember { --u:min(max(calc((100cqh - var(--pad)) / 1655),min(calc((100cqh - var(--pad)) / 1305),calc(var(--sh) / 2480))),calc(100cqw / var(--across)));
+.e2-stage[data-place="engine"] .e2-orb.e2-ember { --u:min(max(calc((100cqh - var(--pad)) / 1655),min(calc((100cqh - var(--pad)) / 1375),calc(var(--sh) * var(--share) / 1240))),calc(100cqw / var(--across)));
   width:calc(var(--u) * 1090); height:calc(var(--u) * 1690); left:calc(50% - var(--u) * 542); top:max(calc(100cqh - var(--u) * 1690),calc(var(--pad) - var(--u) * 35)); bottom:auto; border-radius:44% 44% 14% 14% / 34% 34% 9% 9%; }
 .e2-stage[data-place="engine"] .e2-hero-still { inset:auto; left:calc(var(--u) * -480); top:calc(var(--u) * -60); width:calc(var(--u) * 2048); height:calc(var(--u) * 1750); }
 .e2-stage[data-place="engine"] .e2-post { display:none; }
@@ -41,7 +41,7 @@ html[data-e2="engine"] { --e-body:"Inter",system-ui,sans-serif; --e-disp:"Cinzel
 .e2-stage[data-place="engine"]:is([data-shape="wide"],[data-shape="square"]) { --floor:calc(var(--m) + var(--dock,0px) + var(--rest) + 6px); }
 .e2-stage[data-place="engine"][data-shape="wide"] { --m:18px; --rest:clamp(206px,26cqh,300px); --chat:clamp(310px,46cqh,500px); --win-w:min(1000px,60cqw); --col:calc((100cqw - var(--win-w)) / 2 - var(--m) * 2);
   --wing-top:min(calc(min(var(--col) * .958,253px) - 4cqh + 6px),21cqh); }
-.e2-stage[data-place="engine"][data-shape="square"] { --m:16px; --rest:clamp(214px,25cqh,290px); --col:clamp(178px,21cqw,230px); --wing-top:min(calc(min(var(--col) * .958,253px) - 2.4cqh + 6px),18cqh); }
+.e2-stage[data-place="engine"][data-shape="square"] { --m:16px; --rest:clamp(214px,25cqh,290px); --chat:clamp(300px,38cqh,420px); --col:clamp(178px,21cqw,230px); --wing-top:min(calc(min(var(--col) * .958,253px) - 2.4cqh + 6px),18cqh); }
 .e2-stage[data-place="engine"]:is([data-shape="wide"],[data-shape="square"]) .e2-console { height:calc(var(--floor) + 40px); }
 .e2-stage[data-place="engine"]:is([data-shape="wide"],[data-shape="square"]) .e2-col { top:var(--wing-top); bottom:calc(var(--floor) + 12px); display:grid; }
 .e2-stage[data-place="engine"]:is([data-shape="wide"],[data-shape="square"]) .e2-col.l { grid-auto-rows:1fr; }
@@ -59,7 +59,10 @@ html[data-e2="engine"] { --e-body:"Inter",system-ui,sans-serif; --e-disp:"Cinzel
 .e2-stage[data-place="engine"][data-shape="wide"] .e2-key { padding:0 46px 0 38px; font-size:clamp(15px,1cqw,18px); } .e2-stage[data-place="engine"][data-shape="wide"] .e2-key-v { display:block; }
 .e2-stage[data-place="engine"][data-shape="square"] .e2-key { padding:0 5px 0 31px; }
 @container (max-width:1560px) { .e2-stage[data-place="engine"][data-shape="wide"] .e2-hint { display:none; } }
-/* squarer: the big window leaves the readings alone, and she steps aside for the drawer */
+/* squarer: the window is as wide as the page, so the columns end above it however tall it is; the big window leaves the readings alone, and she steps aside for the drawer */
+.e2-stage[data-place="engine"][data-shape="square"] .e2-col { bottom:calc(var(--m) + var(--dock) + var(--hold) + 18px); }
+.e2-stage[data-place="engine"][data-shape="square"]:is([data-chat="true"],[data-talking="true"],[data-tall="true"]) .e2-read { padding-top:calc(var(--rf) + 3px); padding-bottom:calc(var(--rf) + 4px); gap:1px; }
+.e2-stage[data-place="engine"][data-shape="square"]:is([data-chat="true"],[data-talking="true"],[data-tall="true"]) .e2-read strong { -webkit-line-clamp:1; }
 .e2-stage[data-place="engine"][data-shape="square"][data-tall="true"] .e2-win { left:calc(var(--m) + var(--col) + 10px); width:calc(100% - var(--m) * 2 - var(--col) - 10px); }
 .e2-stage[data-place="engine"][data-shape="square"][data-drawer="open"] .e2-ember-box { left:calc(var(--m) + var(--col) + 12px); width:calc(100% - var(--m) * 2 - var(--col) - var(--dw) - 24px); }
 

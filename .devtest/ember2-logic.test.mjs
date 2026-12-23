@@ -345,14 +345,14 @@ test("every built place says where her face is, and her button covers the same b
   // the flagship: the stylesheet's --u is heroRect()'s own sum, for every shape; in a narrow box her skull stays inside it; she stands on the box's bottom edge,
   // and in a short box her crown stays at the top while her chest goes down behind the window
   const en = (await import(new URL("places/engine/scene.mjs", stageDir).href)).default, FIG = 2048;
-  const uRule = /--u:min\(max\(calc\(\(100cqh - var\(--pad\)\) \/ (\d+)\),min\(calc\(\(100cqh - var\(--pad\)\) \/ (\d+)\),calc\(var\(--sh\) \/ (\d+)\)\)\),calc\(100cqw \/ var\(--across\)\)\)/.exec(css);
-  assert.ok(uRule, "her button's size is written as the scene's sum"); const [, tallness, sunk, half] = uRule.map(Number);
+  const uRule = /--u:min\(max\(calc\(\(100cqh - var\(--pad\)\) \/ (\d+)\),min\(calc\(\(100cqh - var\(--pad\)\) \/ (\d+)\),calc\(var\(--sh\) \* var\(--share\) \/ (\d+)\)\)\),calc\(100cqw \/ var\(--across\)\)\)/.exec(css);
+  assert.ok(uRule, "her button's size is written as the scene's sum"); const [, tallness, sunk, skull] = uRule.map(Number);
   const orbTop = /top:max\(calc\(100cqh - var\(--u\) \* (\d+)\),calc\(var\(--pad\) - var\(--u\) \* (\d+)\)\)/.exec(css); assert.ok(orbTop, "her button's top is written as the scene's sum");
   for (const [shape, sel] of [["wide", '.e2-stage[data-place="engine"] .e2-ember-box {'], ["square", '.e2-stage[data-place="engine"] .e2-ember-box {'], ["tall", '.e2-stage[data-place="engine"][data-shape="tall"] .e2-ember-box {'], ["low", '.e2-stage[data-place="engine"][data-shape="low"] .e2-ember-box {']]) {
     const base = css.slice(css.indexOf('.e2-stage[data-place="engine"] .e2-ember-box {')), own = css.slice(css.indexOf(sel)), rule = own.slice(0, own.indexOf("}"));
-    const pad = Number((/--pad:(\d+)px/.exec(rule) || /--pad:(\d+)px/.exec(base))[1]), across = Number((/--across:(\d+)/.exec(rule) || /--across:(\d+)/.exec(base))[1]);
+    const pad = Number((/--pad:(\d+)px/.exec(rule) || /--pad:(\d+)px/.exec(base))[1]), across = Number((/--across:(\d+)/.exec(rule) || /--across:(\d+)/.exec(base))[1]), share = Number((/--share:([\d.]+)/.exec(rule) || /--share:([\d.]+)/.exec(base))[1]);
     for (const view of [{ w: 1440, h: 900 }, { w: 390, h: 844 }, { w: 844, h: 390 }]) for (const b of [{ x: 40, y: 8, w: 920, h: 640 }, { x: 250, y: 8, w: 330, h: 640 }, { x: 288, y: 8, w: 864, h: 455 }, { x: 0, y: 0, w: 390, h: 346 }, { x: 0, y: 0, w: 390, h: 143 }, { x: 0, y: 0, w: 295, h: 390 }]) {
-      const r = en.heroRect(b, shape, view), u = Math.min(Math.max((b.h - pad) / tallness, Math.min((b.h - pad) / sunk, view.h / half)), b.w / across), top = Math.max(b.h - u * Number(orbTop[1]), pad - u * Number(orbTop[2]));
+      const r = en.heroRect(b, shape, view), u = Math.min(Math.max((b.h - pad) / tallness, Math.min((b.h - pad) / sunk, view.h * share / skull)), b.w / across), top = Math.max(b.h - u * Number(orbTop[1]), pad - u * Number(orbTop[2]));
       assert.ok(Math.abs(r[2] / FIG - u) < 1e-6, `${shape}: --u is ${u.toFixed(5)}, the scene draws her at ${(r[2] / FIG).toFixed(5)}`);
       assert.ok(Math.abs(r[1] + 60 * u - (b.y + top)) < 0.01, `${shape}: her button starts where the scene draws the top of her skull's picture`);
       assert.ok(r[1] + r[3] >= b.y + b.h - 0.01, `${shape}: she stands on the bottom of the box, or goes down behind what is under it`);

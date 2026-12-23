@@ -43,17 +43,18 @@ const TEETH = { gearL: 48, gearM: 40, pinion: 16 };       // each has a tooth po
 const TILT = { wide: 20, square: 15 };                    // how far the side walls stand turned, in degrees
 const RAD = Math.PI / 180, TAU = Math.PI * 2;
 
-const FIT = { wide: [18, 1010], square: [18, 1010], tall: [8, 1700], low: [6, 1010] };       // room above her crown in px; what must fit across, in px of her picture
-const SINK = 1400;      // her collar, in px of her picture: in a short box her chest goes down behind the text window as far as this
+const FIT = { wide: [18, 1010, 0.5], square: [18, 1010, 0.5], tall: [8, 1700, 0.3], low: [6, 1010, 0.5] };       // room above her crown in px; what must fit across, in px of her picture; the share of the page's height her skull keeps in a short box
+const SINK = 1470;      // under her collar, in px of her picture: in a short box her chest goes down behind the text window as far as this (the top of the furnace door still shows, and her label stands under her chin)
 export function heroRect(box, shape = "wide", view) {
   // The page gives the free space above the text window. She stands on its bottom edge (the furnace door sits on
   // the console) and her crown comes to the top of it; in a narrow box (she has stepped aside for a drawer, or a
   // phone) she is as wide as the box lets her be. In a short box (a conversation has opened the window, or a
   // phone) she keeps her size instead of shrinking to fit: her crown stays at the top and her chest goes down
-  // behind the window, never past her collar, and never to make her skull more than half the page high.
+  // behind the window, never past her collar, and only until her skull has its share of the page's height (half
+  // on a computer, three tenths on a phone upright, where she stands whole at rest).
   // The stylesheet repeats this sum for her button (--u).
-  const [pad, across] = FIT[shape] || FIT.wide, room = box.h - pad;
-  const keep = view ? Math.min(room / (SINK - CROWN), view.h / (2 * (CHIN[1] - CROWN))) : 0;
+  const [pad, across, share] = FIT[shape] || FIT.wide, room = box.h - pad;
+  const keep = view ? Math.min(room / (SINK - CROWN), view.h * share / (CHIN[1] - CROWN)) : 0;
   const s = Math.max(0.02, Math.min(Math.max(room / (HV - CROWN), keep), box.w / across));
   return [box.x + box.w / 2 - CHIN[0] * s, Math.max(box.y + box.h - HV * s, box.y + pad - CROWN * s), HERO * s, HV * s];
 }
