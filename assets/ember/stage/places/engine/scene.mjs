@@ -355,6 +355,8 @@ export default {
     reading: { ...brass, radius: 9, frame: 14, bevel: 5, bead: 3.6, rivet: { pitch: 42, r: 2.6, inset: 7.4, kind: 1 }, gusset: { len: 30, bolt: 3.2 }, fill: glass(0.86, 1.4), shadow: { y: 8, blur: 22, a: 0.7 } },
     drawer: { ...brass, radius: 11, frame: 18, bevel: 6, bead: 4.5, rivet: { pitch: 50, r: 3, inset: 10, kind: 1 }, gusset: { len: 44, bolt: 4.2 }, fill: { kind: "glass", color: [0.13, 0.095, 0.066], opacity: 0.972, sheen: 0.8 }, shadow: { y: 16, blur: 44, a: 0.8 } },
     key: { ...brass, radius: 6, frame: 6, bevel: 3.4, bead: 1.6, fill: { kind: "plate", color: [0.30, 0.29, 0.28], extra: 1 }, press: true },
+    // the readings in a short computer window: a thinner frame, so three lines of words still fit (the stylesheet's --rf follows)
+    "reading-m": { ...brass, radius: 8, frame: 10, bevel: 4.2, bead: 2.8, rivet: { pitch: 38, r: 2.2, inset: 5.4, kind: 1 }, gusset: { len: 24, bolt: 2.6 }, fill: glass(0.86, 1.4), shadow: { y: 7, blur: 18, a: 0.7 } },
     // a key that stands in the console (a computer's wide window): a dark module that carries a tube and a lever
     module: { ...brass, rough: 0.6, radius: 7, frame: 5, bevel: 3, bead: 1.4, fill: { kind: "plate", color: [0.21, 0.20, 0.19], extra: 1 }, press: true },
     chip: { ...brass, rough: 0.46, radius: 6, frame: 4.4, bevel: 3, bead: 1.3, fill: { kind: "enamel", color: [0.09, 0.066, 0.048] }, press: true },
@@ -382,7 +384,7 @@ export default {
 
   /* The side walls stand at an angle, and so does everything the page hangs on them. */
   arrange(parts, boxes, view) {
-    for (const p of parts) if (p.skin === "key" && p.h > p.w * 1.6) p.skin = "module";
+    for (const p of parts) { if (p.skin === "key" && p.h > p.w * 1.6) p.skin = "module"; if (p.skin === "reading" && view.h <= 800) p.skin = "reading-m"; }
     const deg = TILT[view.shape]; if (!deg) return;
     for (const p of parts) {
       if (!/^(read-|dial-)/.test(p.id)) continue;

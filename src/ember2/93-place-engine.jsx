@@ -33,7 +33,7 @@ html[data-e2="engine"] { --e-body:"Inter",system-ui,sans-serif; --e-disp:"Cinzel
 .e2-stage[data-place="engine"][data-shape="low"] .e2-ember-box { --pad:6px; }
 .e2-stage[data-place="engine"] .e2-orb.e2-ember { --u:min(max(calc((100cqh - var(--pad)) / 1655),min(calc((100cqh - var(--pad)) / 1375),calc(var(--sh) * var(--share) / 1240))),calc(100cqw / var(--across)));
   width:calc(var(--u) * 1090); height:calc(var(--u) * 1690); left:calc(50% - var(--u) * 542); top:max(calc(100cqh - var(--u) * 1690),calc(var(--pad) - var(--u) * 35)); bottom:auto; border-radius:44% 44% 14% 14% / 34% 34% 9% 9%; }
-.e2-stage[data-place="engine"] .e2-hero-still { inset:auto; left:calc(var(--u) * -480); top:calc(var(--u) * -60); width:calc(var(--u) * 2048); height:calc(var(--u) * 1750); }
+.e2-stage[data-place="engine"] .e2-hero-still { inset:auto; left:calc(var(--u) * -480); top:calc(var(--u) * -60); width:calc(var(--u) * 2048); height:calc(var(--u) * 1750); max-width:none; }
 .e2-stage[data-place="engine"] .e2-post { display:none; }
 .e2-stage[data-place="engine"] .e2-ember-say { bottom:2px; }
 
@@ -55,6 +55,9 @@ html[data-e2="engine"] { --e-body:"Inter",system-ui,sans-serif; --e-disp:"Cinzel
 .e2-stage[data-place="engine"][data-shape="wide"] .e2-read small { font-size:clamp(14px,.95cqw,17px); } .e2-stage[data-place="engine"][data-shape="wide"] .e2-read.r-now strong { font-size:clamp(15px,1cqw,19px); }
 .e2-stage[data-place="engine"][data-shape="wide"] .e2-odo { font-size:clamp(30px,2cqw,38px); } .e2-stage[data-place="engine"][data-shape="wide"] .e2-read.r-now .e2-odo { font-size:max(18px,min(calc((var(--col) - 110px) / 3.6),clamp(30px,2cqw,38px))); }
 .e2-stage[data-place="engine"][data-shape="square"] .e2-read.r-now .e2-odo { font-size:max(18px,min(calc((var(--col) - 96px) / 3.5),30px)); }
+/* a short computer window (the scene draws the readings' frames thinner there too, skin reading-m): three lines must still fit */
+@container (max-height:800px) { .e2-stage[data-place="engine"]:is([data-shape="wide"],[data-shape="square"]) .e2-col { --rf:var(--stage-reading-m-frame,10px); }
+  .e2-stage[data-place="engine"]:is([data-shape="wide"],[data-shape="square"]) .e2-col .e2-read .e2-odo { font-size:22px; vertical-align:-5px; } .e2-stage[data-place="engine"]:is([data-shape="wide"],[data-shape="square"]) .e2-col .e2-read .e2-odo i { padding:3px 2px 2px; } }
 /* The keys. In a computer's wide window they stand in the console, five each side of the text window: each a module with a glass
    tube on top and a lever under it, both drawn by the scene. --th is the tube's height by the scene's own sum (0.39 of the module's
    height, at most 1.75 of its width); its foot stands 0.27 of the way down the module, so its tip reaches over the console's edge.
@@ -63,6 +66,7 @@ html[data-e2="engine"] { --e-body:"Inter",system-ui,sans-serif; --e-disp:"Cinzel
 .e2-stage[data-place="engine"][data-shape="wide"] .e2-chest { grid-template-rows:none; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; }
 .e2-stage[data-place="engine"][data-shape="wide"] .e2-key { position:relative; flex-direction:column; justify-content:flex-end; padding:0 0 9px; font-size:clamp(12px,.88cqw,15px); letter-spacing:0; overflow:visible; }
 .e2-stage[data-place="engine"][data-shape="wide"] .e2-key .full { display:none; } .e2-stage[data-place="engine"][data-shape="wide"] .e2-key .short { display:inline; }
+@container (max-width:1380px) { .e2-stage[data-place="engine"][data-shape="wide"] .e2-key { letter-spacing:-.02em; } }
 .e2-stage[data-place="engine"][data-shape="wide"] .e2-key-v { display:flex; align-items:center; justify-content:center; position:absolute; left:0; right:0; top:calc(var(--rest) * .27 - var(--th) * .835); height:calc(var(--th) * .5); margin:0; padding:0; }
 .e2-stage[data-place="engine"][data-shape="wide"] .e2-key .e2-odo { font-size:calc(var(--th) * .4); gap:0; }
 .e2-stage[data-place="engine"][data-shape="wide"] .e2-key .e2-odo:has(i:nth-child(2)) { font-size:calc(var(--th) * .27); }
@@ -79,6 +83,8 @@ html[data-e2="engine"] { --e-body:"Inter",system-ui,sans-serif; --e-disp:"Cinzel
 .e2-stage[data-place="engine"][data-shape="square"] .e2-col { bottom:calc(var(--m) + var(--dock) + var(--hold) + 18px); }
 .e2-stage[data-place="engine"][data-shape="square"]:is([data-chat="true"],[data-talking="true"],[data-tall="true"]) .e2-read { padding-top:calc(var(--rf) + 3px); padding-bottom:calc(var(--rf) + 4px); gap:1px; }
 .e2-stage[data-place="engine"][data-shape="square"]:is([data-chat="true"],[data-talking="true"],[data-tall="true"]) .e2-read strong { -webkit-line-clamp:1; }
+.e2-stage[data-place="engine"][data-shape="square"]:is([data-chat="true"],[data-talking="true"]):not([data-tall="true"]) .e2-col.l .e2-odo { font-size:22px; vertical-align:-5px; } .e2-stage[data-place="engine"][data-shape="square"]:is([data-chat="true"],[data-talking="true"]):not([data-tall="true"]) .e2-col.l .e2-odo i { padding:3px 2px 2px; }
+.e2-stage[data-place="engine"][data-shape="square"][data-tall="true"] .e2-col { bottom:calc(var(--floor) + 16px); }
 .e2-stage[data-place="engine"][data-shape="square"][data-tall="true"] .e2-win { left:calc(var(--m) + var(--col) + 10px); width:calc(100% - var(--m) * 2 - var(--col) - 10px); }
 .e2-stage[data-place="engine"][data-shape="square"][data-drawer="open"] .e2-ember-box { left:calc(var(--m) + var(--col) + 12px); width:calc(100% - var(--m) * 2 - var(--col) - var(--dw) - 24px); }
 
@@ -86,5 +92,5 @@ html[data-e2="engine"] { --e-body:"Inter",system-ui,sans-serif; --e-disp:"Cinzel
 .e2-stage[data-place="engine"][data-shape="tall"] { --ember-h:41%; }
 .e2-stage[data-place="engine"][data-shape="tall"]:is([data-chat="true"],[data-talking="true"]) { --ember-h:31%; } .e2-stage[data-place="engine"][data-shape="tall"][data-tall="true"] { --ember-h:17%; }
 .e2-stage[data-place="engine"][data-shape="tall"][data-kb="true"] { --ember-h:22%; }
-.e2-stage[data-place="engine"]:is([data-shape="tall"],[data-shape="low"]) .e2-key { padding-left:23px; }
+.e2-stage[data-place="engine"]:is([data-shape="tall"],[data-shape="low"]) .e2-key { padding-left:23px; } .e2-stage[data-place="engine"][data-shape="low"] .e2-key { padding-left:31px; }
 `);
