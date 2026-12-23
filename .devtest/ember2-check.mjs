@@ -9,6 +9,7 @@
 // (.devtest/ember2-logic.test.mjs), because it is arithmetic.
 // All people, numbers, messages and events here are made up.
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { gzipSync } from "node:zlib";
 import { chromium } from "playwright";
 import { createChatTestServer } from "./chat-test-server.mjs";
 
@@ -598,7 +599,7 @@ try {
     // The first budget (150 KB over the page of Dec 22) was for the ten looks alone and they used 121 KB of it. Since
     // then the page also holds the wall, the rooms and the new voices, so the ceiling is on the whole page: what a
     // phone downloads (compressed) and what it has to read. The Dec 22 page was 293 KB and 1009 KB.
-    const sent = gzipSync(readFileSync(new URL("../index.html", import.meta.url)), { level: 9 }).length;
+    const sent = gzipSync(readFileSync(new URL("index.html", ROOT)), { level: 9 }).length;
     check("the page is 340 KB at most to download, and 1190 KB to read", sent <= 340000 && page <= 1190000, `${sent} and ${page}`);
     note("index.html bytes", page);
     for (const place of BUILT) {
