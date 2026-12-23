@@ -247,23 +247,30 @@ uniform vec4 uGusset;    // corner plate length, bolt radius, on, rise
 uniform vec4 uFrameA;    // metal (0 brass, 1 iron, 2 copper, 3 wood, 4 black steel), roughness, wear, patina
 uniform vec3 uFrameC;
 uniform vec4 uFillA;     // kind (0 none, 1 smoked glass, 2 frost, 3 paper, 4 wood, 5 metal plate, 6 enamel), opacity, sheen, scale
-uniform vec4 uFillC;     // rgb, extra (ruled line height for paper, plank height for wood)
+uniform vec4 uFillC;     // rgb, extra (ruled line height for paper, plank height for wood, how clean a plate's face is)
 uniform vec4 uState;     // pressed, hover, lamp level, alpha
 uniform vec4 uDial;      // fill 7 only. A gauge: needle 0..1, -, -, 0. A clock: hour, minute, second hand in radians (second < 0 hides it), 1
 uniform vec4 uLamp;      // x, y, radius, on
 uniform vec3 uLampC;
 uniform sampler2D uScene;
+uniform sampler2D uMat;  // a picture of the place's own metal, repeating (optional)
+uniform vec4 uMatA;      // on, size of one repeat in px, gain, how much of the metal's colour it replaces
 float sdBox(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
-struct Mat { vec3 alb; float rough; float metal; };
+struct Mat { vec3 alb; float rough; float metal; float aged; };
 Mat metalOf(float id, vec2 p, float cav, float edge, vec4 A, vec3 tint){
   float n1 = fbm(p*0.021 + uSeed*7.0), n2 = fbm(p*0.13 + 31.0 + uSeed*3.0), n3 = vnoise(p*1.9 + uSeed);
-  vec3 alb; float rough; float metal = 1.0;
+  vec3 alb; float rough; float metal = 1.0, aged = 0.0;
   if (id < 0.5) {
-    alb = mix(vec3(0.40, 0.25, 0.085), vec3(0.93, 0.74, 0.36), 0.15 + 0.85*(n1*0.65 + n2*0.35));
-    vec3 pat = mix(vec3(0.17, 0.10, 0.045), vec3(0.16, 0.30, 0.24), smoothstep(0.56, 0.78, n2));
-    alb = mix(alb, pat, clamp(A.w*(cav*0.95 + smoothstep(0.50, 0.74, n1)*0.55), 0.0, 0.9));
-    alb = mix(alb, vec3(1.0, 0.88, 0.58), edge*A.z);
-    rough = mix(0.24, 0.62, n2) - edge*0.12;
+    // Aged brass, as on the first test plate: a muted yellow-brown that wanders a little toward olive and toward
+    // copper, grime in the corners, verdigris in patches, bare metal only on worn edges. Its shine is broad, not a mirror's.
+    float n4 = fbm(p*0.0065 + 11.0 + uSeed*5.0);
+    alb = mix(vec3(0.30, 0.25, 0.165), vec3(0.68, 0.60, 0.43), 0.12 + 0.88*(n1*0.6 + n2*0.4));
+    alb = mix(alb, alb*vec3(0.90, 1.03, 0.92), smoothstep(0.42, 0.70, n4));
+    alb = mix(alb, alb*vec3(1.10, 0.90, 0.78), smoothstep(0.58, 0.30, n4)*0.7);
+    vec3 pat = mix(vec3(0.115, 0.085, 0.055), vec3(0.20, 0.26, 0.20), smoothstep(0.56, 0.78, n2));
+    alb = mix(alb, pat, clamp(A.w*(cav*0.95 + smoothstep(0.50, 0.74, n1)*0.5), 0.0, 0.9));
+    alb = mix(alb, vec3(0.88, 0.80, 0.62), edge*A.z*0.62);
+    rough = mix(0.40, 0.78, n2) - edge*0.15; metal = 0.62; aged = 1.0;
   } else if (id < 1.5) {
     alb = mix(vec3(0.085, 0.08, 0.075), vec3(0.20, 0.185, 0.17), n1*0.6 + n2*0.4);
     alb = mix(alb, vec3(0.30, 0.13, 0.05), clamp(A.w*(cav*0.8 + smoothstep(0.6, 0.8, n2)*0.5), 0.0, 0.8));
@@ -285,28 +292,39 @@ Mat metalOf(float id, vec2 p, float cav, float edge, vec4 A, vec3 tint){
     rough = mix(0.3, 0.55, n2);
   }
   alb *= 0.92 + 0.16*n3;
-  return Mat(alb*tint, clamp(rough*A.y*2.0, 0.08, 1.0), metal);
+  if (uMatA.x > 0.5) {
+    // the place's own metal: its stains and its colour, with the dirt in the corners and the worn edges still worked out here
+    vec3 t = texture(uMat, p/uMatA.y + uSeed*vec2(3.7, 6.1)).rgb*uMatA.z;
+    t *= 1.0 - 0.55*cav*A.w; t = mix(t, t*1.35 + 0.04, edge*A.z*0.6);
+    alb = mix(alb, t, uMatA.w);
+  }
+  return Mat(alb*tint, clamp(rough*A.y*2.0, 0.08, 1.0), metal, aged);
 }
 vec3 shade(Mat m, vec3 N, float ao){
   vec3 V = normalize(vec3(-uCam*0.25, 1.0));
   vec3 F0 = mix(vec3(0.04), m.alb, m.metal), dif = m.alb*(1.0 - 0.62*m.metal);
   float up = -N.y;
+  // Old brass shows its own colour: a lamp tints it less than it tints the air, and the room's soft light does more of
+  // the work than any one lamp. Without this a brass frame near a fire is an orange outline.
+  float keep = 1.0 - 0.6*m.aged;
   // the room's own soft light from in front and above, so a piece far from the fire still reads as what it is made of
-  vec3 col = dif * (uAmb*(1.2 + 1.6*up) + uSky*(0.20 + 0.16*up)*(0.55 + 0.45*N.z)) * ao;
+  vec3 soft = uAmb*(1.2 + 1.6*up) + uSky*((0.20 + 0.16*up)*(0.55 + 0.45*N.z) + m.aged*(0.14 + 0.46*max(up, 0.0)));
+  vec3 col = dif * mix(vec3(lum(soft)), soft, keep) * (1.0 + 1.2*m.aged) * ao;
   float sh = mix(150.0, 7.0, m.rough);
   for (int i = 0; i < 4; i++) {
     vec3 Lv = vec3(uLP[i].xy - vW, uLP[i].z); float d = length(Lv); vec3 L = Lv/d;
     float att = 1.0/(1.0 + (d*d)/(uLP[i].w*uLP[i].w));
     float nl = max(dot(N, L), 0.0); vec3 H = normalize(L + V);
     float sp = pow(max(dot(N, H), 0.0), sh) * (sh + 8.0)/52.0;
-    col += uLC[i].rgb * att * (dif*nl*0.9 + F0*(sp*nl*1.9 + nl*0.30)) * ao;
+    vec3 lc = mix(vec3(lum(uLC[i].rgb)), uLC[i].rgb, keep);
+    col += lc * att * (dif*nl*0.9 + F0*(sp*nl*1.9 + nl*0.30)) * ao;
   }
   // what the metal mirrors: a soft light overhead, the fire below, and the room itself
   vec3 R = reflect(-V, N); float ru = -R.y;
   vec3 room = uSky*(0.30 + 1.25*smoothstep(-0.25, 0.85, ru)) + uLC[0].rgb*0.22*smoothstep(0.05, 0.95, -ru);
   vec2 suv = gl_FragCoord.xy/(uView*uPx) + R.xy*vec2(0.11, -0.11)*(0.35 + m.rough);
   room += texture(uScene, clamp(suv, 0.002, 0.998)).rgb * 1.1;
-  col += room * F0 * (1.05 - 0.6*m.rough) * ao * m.metal;
+  col += mix(vec3(lum(room)), room, keep) * F0 * (1.05 - 0.6*m.rough) * ao * m.metal;
   return col;
 }
 // the cross-section of a frame, from its outer edge (t = 0) to the glass (t = fw); 1 is the top of the rails
@@ -360,6 +378,8 @@ void main(){
     edge = clamp(-curv*1.4, 0.0, 1.0) + (1.0 - smoothstep(0.0, bw*0.3, t))*0.5;
     cav = clamp(curv*1.2, 0.0, 1.0) + (1.0 - smoothstep(0.35, 0.75, h0))*0.55*step(bw, t);
     cav = clamp(cav, 0.0, 1.0);
+    // a plate (fill 5) may ask for a clean face: dirt only where it meets its rim (extra, 0 to 1)
+    if (uFillA.x > 4.5 && uFillA.x < 5.5) cav *= 1.0 - 0.88*clamp(uFillC.a, 0.0, 1.0)*smoothstep(0.0, 9.0, t - fw);
     vec3 N = normalize(vec3(g*dh*(1.0 - 1.7*press), 1.0));
     float ao = 1.0 - 0.6*cav;
     // which side of the frame is this
@@ -402,7 +422,7 @@ void main(){
     if (uFillA.x > 4.5 && t >= fw) {
       // a plate inside the rim: enamel (6) takes the fill colour and a gloss, plate (5) stays metal
       float inner = smoothstep(0.0, 7.0, t - fw);
-      if (uFillA.x > 5.5) { m.alb = uFillC.rgb*(0.9 + 0.2*fbm(vP*0.05 + uSeed)); m.metal = 0.0; m.rough = 0.22; }
+      if (uFillA.x > 5.5) { m.alb = uFillC.rgb*(0.9 + 0.2*fbm(vP*0.05 + uSeed)); m.metal = 0.0; m.rough = 0.22; m.aged = 0.0; }
       else { m.alb *= uFillC.rgb; }
       ao *= mix(0.6, 1.0, inner);
       N = normalize(vec3(N.xy*0.4, 1.0));
@@ -603,4 +623,4 @@ export const SHADERS = {
   down: { vs: FULL_VS, fs: DOWN_FS },
   post: { vs: FULL_VS, fs: POST_FS },
 };
-export const GLSL = { HEAD, NOISE, LIGHTS, PLATE_VS, FULL_VS, SPRITE_VS };
+export const GLSL = { HEAD, NOISE, LIGHTS, PLATE_VS, FULL_VS, SPRITE_VS, HERO_VS, PANEL_VS };
