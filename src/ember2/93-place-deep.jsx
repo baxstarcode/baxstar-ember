@@ -76,10 +76,6 @@ html[data-e2="deep"] { --e-body:"Barlow",system-ui,sans-serif; --e-disp:"Allerta
 .e2-stage[data-place="deep"][data-shape="tall"] { --hero-k:1; } .e2-stage[data-place="deep"][data-shape="low"] { --hero-k:.95; }
 /* the still scene on a phone: the porthole where the engine would draw it */
 .e2-stage[data-place="deep"][data-shape="tall"] .e2-still { background-size:auto 60.4%; background-position:50% -8.2%; } .e2-stage[data-place="deep"][data-shape="low"] .e2-still { background-size:auto 139%; background-position:-34cqw 0; }
-/* what runs on below the edge of the writing fades out there, so a line is never cut in half by the box under it */
-.e2-stage[data-place="deep"] .e2-win .e2-thread { padding-bottom:14px; -webkit-mask-image:linear-gradient(#000 calc(100% - 14px),transparent); mask-image:linear-gradient(#000 calc(100% - 14px),transparent); }
 /* a phone held upright: the first plate is the widest, since its last line carries a time and how long until it ("in 1h 35m · 12:15 PM") */
 .e2-stage[data-place="deep"][data-shape="tall"] .e2-read.r-next { flex:1.32 1 0; } .e2-stage[data-place="deep"][data-shape="tall"] .e2-read:not(.r-next) { flex:1 1 0; }
-/* a drawer's own writing fades at its foot too */
-.e2-stage[data-place="deep"] .e2-drawer-body { -webkit-mask-image:linear-gradient(#000 calc(100% - 16px),transparent); mask-image:linear-gradient(#000 calc(100% - 16px),transparent); }
 `);

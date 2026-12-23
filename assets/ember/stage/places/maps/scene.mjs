@@ -51,7 +51,7 @@ uniform vec4 uMap;        // the room picture on the screen: x, y, w, h (px)
 uniform vec4 uGlobe;      // the ball: centre.xy (uv of the picture), radius (heights of the picture), how far it has turned
 uniform vec4 uBox;        // the piece of the picture the globe's mask covers (uv)
 uniform vec4 uLampP;      // the two flames (uv)
-uniform vec4 uTone;       // room gain, response to the lights, cold (something is wrong), stars thrown on the walls
+uniform vec4 uTone;       // room gain, response to the lights, cold (something is wrong), the sky thrown on the walls (thinking)
 uniform vec4 uNight;      // the night in the window, -, left lamp, right lamp
 uniform vec3 uTint;
 void main(){
@@ -117,7 +117,7 @@ const MECH_FS = `
 in vec2 vW; in vec2 vL; in vec4 vB; in vec4 vC; in vec2 vD; out vec4 o;
 uniform sampler2D uWall; uniform vec2 uView; uniform float uPx; uniform float uTime; uniform vec2 uCam;
 uniform vec4 uMap;       // the bulkhead picture on the screen: what the metal mirrors
-uniform vec4 uTone;      // room gain, alarm, scope glow, -
+uniform vec4 uTone;      // room gain, cold (something is wrong), the sun's glow on the rays, thinking (a light runs round the rays)
 uniform vec4 uClip[2];   // the two glass doors of the cabinet, in px: left, top, right, bottom
 const float TAU = 6.2831853;
 vec2 turn(vec2 p, float a){ float c = cos(a), s = sin(a); return vec2(p.x*c + p.y*s, -p.x*s + p.y*c); }
