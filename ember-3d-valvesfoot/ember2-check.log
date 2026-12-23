@@ -1,8 +1,8 @@
 build: wrote index.html — self-contained, no CDN
   react + react-dom  139.2KB  (inlined, was fetched from unpkg)
-  compiled app       867.4KB  (was 864.9KB of JSX compiled in-browser)
+  compiled app       867.9KB  (was 865.4KB of JSX compiled in-browser)
   tailwind css       12.7KB
-  total              1021.3KB
+  total              1021.7KB
 PASS valves 987x963: the stage draws
 PASS valves 987x963: no shader or draw errors
 PASS valves 987x963: the page does not scroll
@@ -98,9 +98,9 @@ NOTE valves 1440x900 Ember: her picture 558x744 px, her face 279x286 px (32% of 
 PASS valves 1440x900: words are 4.5:1 or better against what is behind them
 PASS valves 1440x900: no page errors
 PASS valves 1440x900: each state of hers looks different from every other
-NOTE valves 1440x900 state differences (mean of 255): idle/listening 20.4, idle/thinking 12.9, idle/speaking 16.9, idle/error 19.7, listening/thinking 21.3, listening/speaking 26.6, listening/error 16.8, thinking/speaking 12.6, thinking/error 18.4, speaking/error 24.7
+NOTE valves 1440x900 state differences (mean of 255): idle/listening 20.2, idle/thinking 11.8, idle/speaking 17.2, idle/error 20.1, listening/thinking 21.8, listening/speaking 26.8, listening/error 17.0, thinking/speaking 15.5, thinking/error 21.5, speaking/error 25.7
 PASS valves 1440x900: the view turns when the pointer crosses the screen
-NOTE valves 1440x900 pointer left against right, mean difference over her box (of 255): 16.3
+NOTE valves 1440x900 pointer left against right, mean difference over her box (of 255): 16.4
 PASS valves 1440x900: the answer is readable where it lands
 PASS valves 1440x900: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
 PASS valves 1440x900: nothing of the page shows through the big window
@@ -175,7 +175,7 @@ PASS valves 1728x990: nothing pokes out of the window
 PASS valves 1728x990: the window, keys and readings do not sit on each other
 PASS valves 1728x990: no words under 12px
 NOTE valves 1728x990 Ember: her picture 615x820 px, her face 307x316 px (32% of the height); draws 83, canvas 1728x990, 16-bit true, tier desk
-PASS valves 1728x990: words are 4.5:1 or better against what is behind them
+FAIL valves 1728x990: words are 4.5:1 or better against what is behind them :: .e2-read-top "Next · in 2h 20m" 4.19 | .e2-read-top "Needs you" 4.27 | .e2-read-top "One small step" 4.15 | .e2-read-top "Tuesday" 3.62 | .e2-read small "December 22 · Live" 3.99
 PASS valves 1728x990: no page errors
 PASS valves 1920x1080: the stage draws
 PASS valves 1920x1080: no shader or draw errors
@@ -189,7 +189,7 @@ PASS valves 1920x1080: nothing pokes out of the window
 PASS valves 1920x1080: the window, keys and readings do not sit on each other
 PASS valves 1920x1080: no words under 12px
 NOTE valves 1920x1080 Ember: her picture 689x918 px, her face 344x354 px (33% of the height); draws 83, canvas 1920x1080, 16-bit true, tier desk
-PASS valves 1920x1080: words are 4.5:1 or better against what is behind them
+FAIL valves 1920x1080: words are 4.5:1 or better against what is behind them :: .e2-read-top "Next · in 2h 20m" 3.90 | .e2-read-top "Needs you" 3.99 | .e2-read-top "One small step" 3.87 | .e2-read-top "Tuesday" 3.39 | .e2-read small "December 22 · Live" 3.65
 PASS valves 1920x1080: no page errors
 PASS valves 1280x720: the stage draws
 PASS valves 1280x720: no shader or draw errors
@@ -217,11 +217,11 @@ PASS valves 390x844: nothing pokes out of the window
 PASS valves 390x844: the window, keys and readings do not sit on each other
 PASS valves 390x844: no words under 12px
 PASS valves 390x844: every target is at least 40px
-NOTE valves 390x844 Ember: her picture 327x437 px, her face 164x168 px (20% of the height); draws 42, canvas 780x1688, 16-bit true, tier phone
+NOTE valves 390x844 Ember: her picture 306x408 px, her face 153x157 px (19% of the height); draws 42, canvas 780x1688, 16-bit true, tier phone
 PASS valves 390x844: words are 4.5:1 or better against what is behind them
 PASS valves 390x844: no page errors
 PASS valves 390x844: each state of hers looks different from every other
-NOTE valves 390x844 state differences (mean of 255): idle/listening 22.6, idle/thinking 13.3, idle/speaking 18.7, idle/error 24.8, listening/thinking 22.2, listening/speaking 31.1, listening/error 16.8, thinking/speaking 15.2, thinking/error 22.4, speaking/error 32.2
+NOTE valves 390x844 state differences (mean of 255): idle/listening 22.2, idle/thinking 11.1, idle/speaking 18.0, idle/error 25.0, listening/thinking 21.8, listening/speaking 30.8, listening/error 15.8, thinking/speaking 17.0, thinking/error 24.0, speaking/error 32.5
 PASS valves 390x844: the answer is readable where it lands
 PASS valves 390x844: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
 PASS valves 390x844: nothing of the page shows through the big window
@@ -264,7 +264,7 @@ PASS valves 430x932: nothing pokes out of the window
 PASS valves 430x932: the window, keys and readings do not sit on each other
 PASS valves 430x932: no words under 12px
 PASS valves 430x932: every target is at least 40px
-NOTE valves 430x932 Ember: her picture 361x481 px, her face 181x185 px (20% of the height); draws 42, canvas 860x1864, 16-bit true, tier phone
+NOTE valves 430x932 Ember: her picture 337x450 px, her face 169x173 px (19% of the height); draws 42, canvas 860x1864, 16-bit true, tier phone
 PASS valves 430x932: words are 4.5:1 or better against what is behind them
 PASS valves 430x932: no page errors
 PASS valves 844x390: the stage draws
@@ -332,7 +332,7 @@ PASS valves: no page errors while using it
 PASS valves: in a voice turn the stage draws at most 30 frames a second
 PASS valves: in a voice turn the page's own work for one frame stays under 50 ms
 PASS valves: in a voice turn no main-thread task runs over 50 ms
-NOTE valves pacing on the software renderer: at rest 1.0 frames a second, 3.48 ms of page work a frame (peak 2.9), long tasks none; in a voice turn 0.7 frames a second, 2.98 ms a frame (peak 3.2), long tasks none
+NOTE valves pacing on the software renderer: at rest 0.3 frames a second, 3.35 ms of page work a frame (peak 1.5), long tasks none; in a voice turn 0.2 frames a second, 4.51 ms a frame (peak 6.5), long tasks none
 PASS valves 1440x900: with nothing loaded the page says so and shows no zeros
 PASS valves 1440x900: nothing from a sample feed is shown
 PASS valves 1440x900: the empty page still has everything on screen
@@ -356,7 +356,7 @@ PASS a place can be changed by asking, and the new one draws
 PASS the place survives a reload
 PASS no errors changing places
 PASS index.html grew by 150 KB at most (it was 1,009,150 bytes)
-NOTE index.html bytes: 1045861
+NOTE index.html bytes: 1046311
 PASS throne: a computer loads at most 3.5 MB for this place
 PASS throne: a phone loads at most 1.8 MB for this place
 NOTE throne bytes: {"code":95980,"firstPaint":72960,"computer":1088410,"phone":350664}
@@ -365,6 +365,9 @@ PASS icehouse: a phone loads at most 1.8 MB for this place
 NOTE icehouse bytes: {"code":96850,"firstPaint":95848,"computer":849326,"phone":278230}
 PASS valves: a computer loads at most 3.5 MB for this place
 PASS valves: a phone loads at most 1.8 MB for this place
-NOTE valves bytes: {"code":133386,"firstPaint":132440,"computer":1278332,"phone":377226}
+NOTE valves bytes: {"code":133694,"firstPaint":132440,"computer":1278332,"phone":377226}
 
-345 of 345 passed.
+343 of 345 passed.
+Failed:
+- valves 1728x990: words are 4.5:1 or better against what is behind them
+- valves 1920x1080: words are 4.5:1 or better against what is behind them
