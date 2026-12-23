@@ -1,0 +1,399 @@
+build: wrote index.html — self-contained, no CDN
+  react + react-dom  139.2KB  (inlined, was fetched from unpkg)
+  compiled app       948.1KB  (was 951.1KB of JSX compiled in-browser)
+  tailwind css       12.7KB
+  total              1102.0KB
+PASS maps 987x963: the stage draws
+NOTE maps 987x963 speed here: the stage was ready 1590 ms after the page was asked for, a frame took 40 and 44 ms, 3 s into the run
+PASS maps 987x963: no shader or draw errors
+PASS maps 987x963: the page does not scroll
+PASS maps 987x963: the text box, send, the three readings and the frame controls are all on screen
+PASS maps 987x963: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS maps 987x963: the keys are on screen
+PASS maps 987x963: exactly one open text box
+PASS maps 987x963: the box is wide and its text is 16px or more
+PASS maps 987x963: nothing pokes out of the window
+PASS maps 987x963: the window, keys and readings do not sit on each other
+PASS maps 987x963: no words under 12px
+NOTE maps 987x963 Ember: her picture 443x554 px, her face 266x388 px (40% of the height); draws 45, canvas 987x963, 16-bit true, tier desk
+PASS maps 987x963: words are 4.5:1 or better against what is behind them
+PASS maps 987x963: no page errors
+PASS maps 987x963: each state of hers looks different from every other
+NOTE maps 987x963 state differences (mean of 255): idle/listening 29.6, idle/thinking 21.8, idle/speaking 27.8, idle/error 29.4, listening/thinking 23.5, listening/speaking 44.8, listening/error 17.8, thinking/speaking 32.1, thinking/error 23.8, speaking/error 40.5
+PASS maps 987x963: the view turns when the pointer crosses the screen
+NOTE maps 987x963 pointer left against right, mean difference over her box (of 255): 26.7
+PASS maps 987x963: the answer is readable where it lands
+PASS maps 987x963: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
+PASS maps 987x963: nothing of the page shows through the big window
+PASS maps 987x963: with the big window open the three readings and a way to talk are still there
+PASS maps 987x963: the The day key opens its drawer on the page
+PASS maps 987x963: nothing of the page shows through the The day drawer
+PASS maps 987x963: with The day open, Ember's face and the three readings are still in view
+PASS maps 987x963: with The day open, the text box is still there to type in
+PASS maps 987x963: words in the The day drawer are readable
+PASS maps 987x963: Escape closes The day
+PASS maps 987x963: the Needs you key opens its drawer on the page
+PASS maps 987x963: nothing of the page shows through the Needs you drawer
+PASS maps 987x963: with Needs you open, Ember's face and the three readings are still in view
+PASS maps 987x963: with Needs you open, the text box is still there to type in
+PASS maps 987x963: words in the Needs you drawer are readable
+PASS maps 987x963: Escape closes Needs you
+PASS maps 987x963: the To-do key opens its drawer on the page
+PASS maps 987x963: nothing of the page shows through the To-do drawer
+PASS maps 987x963: with To-do open, Ember's face and the three readings are still in view
+PASS maps 987x963: with To-do open, the text box is still there to type in
+PASS maps 987x963: Escape closes To-do
+PASS maps 987x963: the Goals key opens its drawer on the page
+PASS maps 987x963: nothing of the page shows through the Goals drawer
+PASS maps 987x963: with Goals open, Ember's face and the three readings are still in view
+PASS maps 987x963: with Goals open, the text box is still there to type in
+PASS maps 987x963: words in the Goals drawer are readable
+PASS maps 987x963: Escape closes Goals
+PASS maps 987x963: the Week key opens its drawer on the page
+PASS maps 987x963: nothing of the page shows through the Week drawer
+PASS maps 987x963: with Week open, Ember's face and the three readings are still in view
+PASS maps 987x963: with Week open, the text box is still there to type in
+PASS maps 987x963: words in the Week drawer are readable
+PASS maps 987x963: Escape closes Week
+PASS maps 987x963: the Your mix key opens its drawer on the page
+PASS maps 987x963: nothing of the page shows through the Your mix drawer
+PASS maps 987x963: with Your mix open, Ember's face and the three readings are still in view
+PASS maps 987x963: with Your mix open, the text box is still there to type in
+PASS maps 987x963: words in the Your mix drawer are readable
+PASS maps 987x963: Escape closes Your mix
+PASS maps 987x963: the Counts key opens its drawer on the page
+PASS maps 987x963: nothing of the page shows through the Counts drawer
+PASS maps 987x963: with Counts open, Ember's face and the three readings are still in view
+PASS maps 987x963: with Counts open, the text box is still there to type in
+PASS maps 987x963: Escape closes Counts
+PASS maps 987x963: the Outside key opens its drawer on the page
+PASS maps 987x963: nothing of the page shows through the Outside drawer
+PASS maps 987x963: with Outside open, Ember's face and the three readings are still in view
+PASS maps 987x963: with Outside open, the text box is still there to type in
+PASS maps 987x963: Escape closes Outside
+PASS maps 987x963: the Kit key opens its drawer on the page
+PASS maps 987x963: nothing of the page shows through the Kit drawer
+PASS maps 987x963: with Kit open, Ember's face and the three readings are still in view
+PASS maps 987x963: with Kit open, the text box is still there to type in
+PASS maps 987x963: Escape closes Kit
+PASS maps 987x963: the More key opens its drawer on the page
+PASS maps 987x963: nothing of the page shows through the More drawer
+PASS maps 987x963: with More open, Ember's face and the three readings are still in view
+PASS maps 987x963: with More open, the text box is still there to type in
+PASS maps 987x963: words in the More drawer are readable
+PASS maps 987x963: Escape closes More
+PASS maps 987x963: the picker shows a real picture of each place that exists, and the original Ember
+PASS maps 987x963: places that are not built stay out of the picker
+PASS maps 1440x900: the stage draws
+NOTE maps 1440x900 speed here: the stage was ready 1259 ms after the page was asked for, a frame took 16 and 47 ms, 71 s into the run
+PASS maps 1440x900: no shader or draw errors
+PASS maps 1440x900: the page does not scroll
+PASS maps 1440x900: the text box, send, the three readings and the frame controls are all on screen
+PASS maps 1440x900: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS maps 1440x900: the keys are on screen
+PASS maps 1440x900: exactly one open text box
+PASS maps 1440x900: the box is wide and its text is 16px or more
+PASS maps 1440x900: nothing pokes out of the window
+PASS maps 1440x900: the window, keys and readings do not sit on each other
+PASS maps 1440x900: no words under 12px
+NOTE maps 1440x900 Ember: her picture 454x568 px, her face 273x398 px (44% of the height); draws 45, canvas 1440x900, 16-bit true, tier desk
+PASS maps 1440x900: words are 4.5:1 or better against what is behind them
+PASS maps 1440x900: no page errors
+PASS maps 1440x900: each state of hers looks different from every other
+NOTE maps 1440x900 state differences (mean of 255): idle/listening 28.1, idle/thinking 21.6, idle/speaking 27.2, idle/error 28.0, listening/thinking 23.1, listening/speaking 42.5, listening/error 18.2, thinking/speaking 31.1, thinking/error 23.5, speaking/error 38.4
+PASS maps 1440x900: the view turns when the pointer crosses the screen
+NOTE maps 1440x900 pointer left against right, mean difference over her box (of 255): 25.6
+PASS maps 1440x900: the answer is readable where it lands
+PASS maps 1440x900: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
+PASS maps 1440x900: nothing of the page shows through the big window
+PASS maps 1440x900: with the big window open the three readings and a way to talk are still there
+PASS maps 1440x900: the The day key opens its drawer on the page
+PASS maps 1440x900: nothing of the page shows through the The day drawer
+PASS maps 1440x900: with The day open, Ember's face and the three readings are still in view
+PASS maps 1440x900: with The day open, the text box is still there to type in
+PASS maps 1440x900: words in the The day drawer are readable
+PASS maps 1440x900: Escape closes The day
+PASS maps 1440x900: the Needs you key opens its drawer on the page
+PASS maps 1440x900: nothing of the page shows through the Needs you drawer
+PASS maps 1440x900: with Needs you open, Ember's face and the three readings are still in view
+PASS maps 1440x900: with Needs you open, the text box is still there to type in
+PASS maps 1440x900: words in the Needs you drawer are readable
+PASS maps 1440x900: Escape closes Needs you
+PASS maps 1440x900: the To-do key opens its drawer on the page
+PASS maps 1440x900: nothing of the page shows through the To-do drawer
+PASS maps 1440x900: with To-do open, Ember's face and the three readings are still in view
+PASS maps 1440x900: with To-do open, the text box is still there to type in
+PASS maps 1440x900: Escape closes To-do
+PASS maps 1440x900: the Goals key opens its drawer on the page
+PASS maps 1440x900: nothing of the page shows through the Goals drawer
+PASS maps 1440x900: with Goals open, Ember's face and the three readings are still in view
+PASS maps 1440x900: with Goals open, the text box is still there to type in
+PASS maps 1440x900: words in the Goals drawer are readable
+PASS maps 1440x900: Escape closes Goals
+PASS maps 1440x900: the Week key opens its drawer on the page
+PASS maps 1440x900: nothing of the page shows through the Week drawer
+PASS maps 1440x900: with Week open, Ember's face and the three readings are still in view
+PASS maps 1440x900: with Week open, the text box is still there to type in
+PASS maps 1440x900: words in the Week drawer are readable
+PASS maps 1440x900: Escape closes Week
+PASS maps 1440x900: the Your mix key opens its drawer on the page
+PASS maps 1440x900: nothing of the page shows through the Your mix drawer
+PASS maps 1440x900: with Your mix open, Ember's face and the three readings are still in view
+PASS maps 1440x900: with Your mix open, the text box is still there to type in
+PASS maps 1440x900: words in the Your mix drawer are readable
+PASS maps 1440x900: Escape closes Your mix
+PASS maps 1440x900: the Counts key opens its drawer on the page
+PASS maps 1440x900: nothing of the page shows through the Counts drawer
+PASS maps 1440x900: with Counts open, Ember's face and the three readings are still in view
+PASS maps 1440x900: with Counts open, the text box is still there to type in
+PASS maps 1440x900: Escape closes Counts
+PASS maps 1440x900: the Outside key opens its drawer on the page
+PASS maps 1440x900: nothing of the page shows through the Outside drawer
+PASS maps 1440x900: with Outside open, Ember's face and the three readings are still in view
+PASS maps 1440x900: with Outside open, the text box is still there to type in
+PASS maps 1440x900: Escape closes Outside
+PASS maps 1440x900: the Kit key opens its drawer on the page
+PASS maps 1440x900: nothing of the page shows through the Kit drawer
+PASS maps 1440x900: with Kit open, Ember's face and the three readings are still in view
+PASS maps 1440x900: with Kit open, the text box is still there to type in
+PASS maps 1440x900: Escape closes Kit
+PASS maps 1440x900: the More key opens its drawer on the page
+PASS maps 1440x900: nothing of the page shows through the More drawer
+PASS maps 1440x900: with More open, Ember's face and the three readings are still in view
+PASS maps 1440x900: with More open, the text box is still there to type in
+PASS maps 1440x900: words in the More drawer are readable
+PASS maps 1440x900: Escape closes More
+PASS maps 1440x900: the picker shows a real picture of each place that exists, and the original Ember
+PASS maps 1440x900: places that are not built stay out of the picker
+PASS maps 1728x990: the stage draws
+NOTE maps 1728x990 speed here: the stage was ready 1571 ms after the page was asked for, a frame took 37 and 45 ms, 143 s into the run
+PASS maps 1728x990: no shader or draw errors
+PASS maps 1728x990: the page does not scroll
+PASS maps 1728x990: the text box, send, the three readings and the frame controls are all on screen
+PASS maps 1728x990: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS maps 1728x990: the keys are on screen
+PASS maps 1728x990: exactly one open text box
+PASS maps 1728x990: the box is wide and its text is 16px or more
+PASS maps 1728x990: nothing pokes out of the window
+PASS maps 1728x990: the window, keys and readings do not sit on each other
+PASS maps 1728x990: no words under 12px
+NOTE maps 1728x990 Ember: her picture 502x628 px, her face 301x439 px (44% of the height); draws 45, canvas 1728x990, 16-bit true, tier desk
+PASS maps 1728x990: words are 4.5:1 or better against what is behind them
+PASS maps 1728x990: no page errors
+PASS maps 1920x1080: the stage draws
+NOTE maps 1920x1080 speed here: the stage was ready 1497 ms after the page was asked for, a frame took 22 and 49 ms, 157 s into the run
+PASS maps 1920x1080: no shader or draw errors
+PASS maps 1920x1080: the page does not scroll
+PASS maps 1920x1080: the text box, send, the three readings and the frame controls are all on screen
+PASS maps 1920x1080: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS maps 1920x1080: the keys are on screen
+PASS maps 1920x1080: exactly one open text box
+PASS maps 1920x1080: the box is wide and its text is 16px or more
+PASS maps 1920x1080: nothing pokes out of the window
+PASS maps 1920x1080: the window, keys and readings do not sit on each other
+PASS maps 1920x1080: no words under 12px
+NOTE maps 1920x1080 Ember: her picture 550x687 px, her face 330x481 px (45% of the height); draws 45, canvas 1920x1080, 16-bit true, tier desk
+PASS maps 1920x1080: words are 4.5:1 or better against what is behind them
+PASS maps 1920x1080: no page errors
+PASS maps 1280x720: the stage draws
+NOTE maps 1280x720 speed here: the stage was ready 675 ms after the page was asked for, a frame took 42 and 45 ms, 172 s into the run
+PASS maps 1280x720: no shader or draw errors
+PASS maps 1280x720: the page does not scroll
+PASS maps 1280x720: the text box, send, the three readings and the frame controls are all on screen
+PASS maps 1280x720: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS maps 1280x720: the keys are on screen
+PASS maps 1280x720: exactly one open text box
+PASS maps 1280x720: the box is wide and its text is 16px or more
+PASS maps 1280x720: nothing pokes out of the window
+PASS maps 1280x720: the window, keys and readings do not sit on each other
+PASS maps 1280x720: no words under 12px
+NOTE maps 1280x720 Ember: her picture 348x435 px, her face 209x305 px (42% of the height); draws 45, canvas 1280x720, 16-bit true, tier desk
+PASS maps 1280x720: words are 4.5:1 or better against what is behind them
+PASS maps 1280x720: no page errors
+PASS maps 390x844: the stage draws
+NOTE maps 390x844 speed here: the stage was ready 628 ms after the page was asked for, a frame took 39 and 44 ms, 181 s into the run
+PASS maps 390x844: no shader or draw errors
+PASS maps 390x844: the page does not scroll
+PASS maps 390x844: the text box, send, the three readings and the frame controls are all on screen
+PASS maps 390x844: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS maps 390x844: the keys are on screen
+PASS maps 390x844: exactly one open text box
+PASS maps 390x844: the box is wide and its text is 16px or more
+PASS maps 390x844: nothing pokes out of the window
+PASS maps 390x844: the window, keys and readings do not sit on each other
+PASS maps 390x844: no words under 12px
+PASS maps 390x844: every target is at least 40px
+NOTE maps 390x844 Ember: her picture 321x401 px, her face 193x281 px (33% of the height); draws 31, canvas 780x1688, 16-bit true, tier phone
+PASS maps 390x844: words are 4.5:1 or better against what is behind them
+PASS maps 390x844: no page errors
+PASS maps 390x844: each state of hers looks different from every other
+NOTE maps 390x844 state differences (mean of 255): idle/listening 26.0, idle/thinking 22.2, idle/speaking 29.9, idle/error 30.0, listening/thinking 24.2, listening/speaking 39.8, listening/error 19.8, thinking/speaking 31.1, thinking/error 28.0, speaking/error 41.0
+PASS maps 390x844: the answer is readable where it lands
+PASS maps 390x844: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
+PASS maps 390x844: nothing of the page shows through the big window
+PASS maps 390x844: with the big window open the three readings and a way to talk are still there
+PASS maps 390x844: the Day key opens its drawer on the page
+PASS maps 390x844: nothing of the page shows through the Day drawer
+PASS maps 390x844: with Day open, Ember's face and the three readings are still in view
+PASS maps 390x844: words in the Day drawer are readable
+PASS maps 390x844: Escape closes Day
+PASS maps 390x844: the Needs key opens its drawer on the page
+PASS maps 390x844: nothing of the page shows through the Needs drawer
+PASS maps 390x844: with Needs open, Ember's face and the three readings are still in view
+PASS maps 390x844: words in the Needs drawer are readable
+PASS maps 390x844: Escape closes Needs
+PASS maps 390x844: the To-do key opens its drawer on the page
+PASS maps 390x844: nothing of the page shows through the To-do drawer
+PASS maps 390x844: with To-do open, Ember's face and the three readings are still in view
+PASS maps 390x844: Escape closes To-do
+PASS maps 390x844: the Goals key opens its drawer on the page
+PASS maps 390x844: nothing of the page shows through the Goals drawer
+PASS maps 390x844: with Goals open, Ember's face and the three readings are still in view
+PASS maps 390x844: words in the Goals drawer are readable
+PASS maps 390x844: Escape closes Goals
+PASS maps 390x844: the More key opens its drawer on the page
+PASS maps 390x844: nothing of the page shows through the More drawer
+PASS maps 390x844: with More open, Ember's face and the three readings are still in view
+PASS maps 390x844: words in the More drawer are readable
+PASS maps 390x844: Escape closes More
+PASS maps 390x844: the picker shows a real picture of each place that exists, and the original Ember
+PASS maps 390x844: places that are not built stay out of the picker
+PASS maps 430x932: the stage draws
+NOTE maps 430x932 speed here: the stage was ready 560 ms after the page was asked for, a frame took 37 and 45 ms, 239 s into the run
+PASS maps 430x932: no shader or draw errors
+PASS maps 430x932: the page does not scroll
+PASS maps 430x932: the text box, send, the three readings and the frame controls are all on screen
+PASS maps 430x932: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS maps 430x932: the keys are on screen
+PASS maps 430x932: exactly one open text box
+PASS maps 430x932: the box is wide and its text is 16px or more
+PASS maps 430x932: nothing pokes out of the window
+PASS maps 430x932: the window, keys and readings do not sit on each other
+PASS maps 430x932: no words under 12px
+PASS maps 430x932: every target is at least 40px
+NOTE maps 430x932 Ember: her picture 354x443 px, her face 212x310 px (33% of the height); draws 31, canvas 860x1864, 16-bit true, tier phone
+PASS maps 430x932: words are 4.5:1 or better against what is behind them
+PASS maps 430x932: no page errors
+PASS maps 844x390: the stage draws
+NOTE maps 844x390 speed here: the stage was ready 423 ms after the page was asked for, a frame took 40 and 48 ms, 253 s into the run
+PASS maps 844x390: no shader or draw errors
+PASS maps 844x390: the page does not scroll
+PASS maps 844x390: the text box, send, the three readings and the frame controls are all on screen
+PASS maps 844x390: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS maps 844x390: the keys are on screen
+PASS maps 844x390: exactly one open text box
+PASS maps 844x390: the box is wide and its text is 16px or more
+PASS maps 844x390: nothing pokes out of the window
+PASS maps 844x390: the window, keys and readings do not sit on each other
+PASS maps 844x390: no words under 12px
+PASS maps 844x390: every target is at least 40px
+NOTE maps 844x390 Ember: her picture 342x428 px, her face 205x299 px (77% of the height); draws 33, canvas 1688x780, 16-bit true, tier phone
+PASS maps 844x390: words are 4.5:1 or better against what is behind them
+PASS maps 844x390: no page errors
+PASS maps: the next thing and the time to it are read out
+PASS maps: needs you counts people, not machines
+PASS maps: the one small step is read out
+PASS maps: "/" puts the cursor in the box
+PASS maps: just typing lands in the box
+PASS maps: Shift+Enter breaks the line and the box grows
+PASS maps: Enter sends, and she is thinking while the answer is on its way
+PASS maps: the plate under her says so
+PASS maps: her answer appears in the same window, above the box
+PASS maps: an answer has its lead line, bullets, heading and table
+PASS maps: answer text is 16px or more
+PASS maps: the reading size changes from the frame
+PASS maps: a command is answered without the model
+PASS maps: model, effort, deep search and past chats sit on the window's frame
+PASS maps: deep search is a switch on the frame
+PASS maps: the picked model is the one asked
+PASS maps: a past chat opens again in the window
+PASS maps: when an answer fails she shows it and the page says why
+PASS maps: people come first in Needs you
+PASS maps: a machine never gets "Draft a reply"
+PASS maps: a reply is drafted in place and nothing is sent
+PASS maps: clear your head lives in the to-do drawer and previews how it will sort
+PASS maps: sorting empties it and says what it did
+PASS maps: a to-do can be ticked and undone
+PASS maps: a small step counts toward the goal
+PASS maps: your mix has a real fader for each part of the work
+PASS maps: Reply helper opens on the page
+PASS maps: Class kit opens on the page
+PASS maps: Ice check opens on the page
+PASS maps: Notes opens on the page
+PASS maps: Focus timer opens on the page
+PASS maps: the focus timer shows on the page
+PASS maps: Caption Studio and the links are in the kit
+PASS maps: a typed plan lands on its day in the week
+PASS maps: a plan opens to edit
+PASS maps: Escape closes the sheet first, the drawer stays
+PASS maps: weather and ice are there
+PASS maps: settings open on the page
+PASS maps: the voice panel exists once, with the one player
+PASS maps: a tap on Ember does not move the page
+PASS maps: tapping Ember starts a conversation
+PASS maps: in a voice turn the window's own parts stay inside it
+PASS maps: the voice controls stay inside the window
+PASS maps: the console is still whole
+PASS maps: and leads back to the one page
+PASS maps: the board survives a reload
+PASS maps: no page errors while using it
+PASS maps: in a voice turn the stage draws at most 30 frames a second
+PASS maps: in a voice turn the page's own work for one frame stays under 50 ms
+PASS maps: in a voice turn no main-thread task runs over 50 ms
+NOTE maps pacing on the software renderer: at rest 1.7 frames a second, 2.12 ms of page work a frame (peak 1.5), long tasks none; in a voice turn 0.2 frames a second, 1.88 ms a frame (peak 1.3), long tasks none
+PASS maps 1440x900: with nothing loaded the page says so and shows no zeros
+PASS maps 1440x900: nothing from a sample feed is shown
+PASS maps 1440x900: the empty page still has everything on screen
+PASS maps 1440x900: no errors with every service down
+PASS maps 1440x900: without WebGL the page is a still scene that works
+PASS maps 1440x900: and its words are readable
+PASS maps 1440x900: without WebGL the drawers still open
+PASS maps 1440x900: and nothing shows through them
+PASS maps 1440x900: with reduced motion the scene still draws
+PASS maps 390x844: with nothing loaded the page says so and shows no zeros
+PASS maps 390x844: nothing from a sample feed is shown
+PASS maps 390x844: the empty page still has everything on screen
+PASS maps 390x844: no errors with every service down
+PASS maps 390x844: without WebGL the page is a still scene that works
+PASS maps 390x844: and its words are readable
+PASS maps 390x844: without WebGL the drawers still open
+PASS maps 390x844: and nothing shows through them
+PASS maps 390x844: with reduced motion the scene still draws
+PASS a saved old look falls back to the flagship
+PASS a place can be changed by asking, and the new one draws
+PASS the place survives a reload
+PASS no errors changing places
+PASS index.html grew by 150 KB at most (it was 1,009,150 bytes)
+NOTE index.html bytes: 1128492
+PASS engine: a computer loads at most 3.5 MB for this place
+PASS engine: a phone loads at most 1.8 MB for this place
+NOTE engine bytes: {"code":142948,"firstPaint":134004,"computer":928382,"phone":333380}
+PASS throne: a computer loads at most 3.5 MB for this place
+PASS throne: a phone loads at most 1.8 MB for this place
+NOTE throne bytes: {"code":115330,"firstPaint":104060,"computer":1161568,"phone":378010}
+PASS icehouse: a computer loads at most 3.5 MB for this place
+PASS icehouse: a phone loads at most 1.8 MB for this place
+NOTE icehouse bytes: {"code":122591,"firstPaint":142846,"computer":990884,"phone":337546}
+PASS valves: a computer loads at most 3.5 MB for this place
+PASS valves: a phone loads at most 1.8 MB for this place
+NOTE valves bytes: {"code":139250,"firstPaint":132440,"computer":1278332,"phone":377226}
+PASS train: a computer loads at most 3.5 MB for this place
+PASS train: a phone loads at most 1.8 MB for this place
+NOTE train bytes: {"code":154506,"firstPaint":162802,"computer":977906,"phone":420268}
+PASS clock: a computer loads at most 3.5 MB for this place
+PASS clock: a phone loads at most 1.8 MB for this place
+NOTE clock bytes: {"code":138984,"firstPaint":141776,"computer":829506,"phone":359944}
+PASS maps: a computer loads at most 3.5 MB for this place
+PASS maps: a phone loads at most 1.8 MB for this place
+NOTE maps bytes: {"code":139862,"firstPaint":117146,"computer":678760,"phone":226378}
+PASS deep: a computer loads at most 3.5 MB for this place
+PASS deep: a phone loads at most 1.8 MB for this place
+NOTE deep bytes: {"code":146651,"firstPaint":178726,"computer":1441996,"phone":491848}
+PASS cipher: a computer loads at most 3.5 MB for this place
+PASS cipher: a phone loads at most 1.8 MB for this place
+NOTE cipher bytes: {"code":132366,"firstPaint":209178,"computer":872810,"phone":309232}
+PASS footlights: a computer loads at most 3.5 MB for this place
+PASS footlights: a phone loads at most 1.8 MB for this place
+NOTE footlights bytes: {"code":138202,"firstPaint":141382,"computer":1142190,"phone":359590}
+
+359 of 359 passed.
