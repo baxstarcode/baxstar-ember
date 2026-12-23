@@ -70,7 +70,9 @@ html[data-e2="engine"] { --e-body:"Inter",system-ui,sans-serif; --e-disp:"Cinzel
 .e2-stage[data-place="engine"][data-shape="wide"] .e2-key .e2-odo i { min-width:0; padding:0; overflow:visible; border-radius:0; background:none; box-shadow:none; }
 .e2-stage[data-place="engine"][data-shape="wide"] .e2-key .e2-odo span { text-shadow:0 0 calc(var(--th) * .13) rgba(255,140,40,.95),0 0 3px rgba(255,190,110,.9); }
 .e2-stage[data-place="engine"][data-shape="wide"] .e2-key-v u { font-size:max(12px,calc(var(--th) * .16)); margin-left:1px; vertical-align:0; align-self:flex-start; }
-.e2-stage[data-place="engine"][data-shape="wide"]:not([data-live]) .e2-key-v { top:10px; }
+/* before the engine draws (and without it) each standing key shows its lamp as a small picture, dark behind a figure */
+.e2-stage[data-place="engine"][data-shape="wide"]:not([data-live]) .e2-key::before { content:""; position:absolute; left:calc(50% - var(--th) * .281); top:calc(var(--rest) * .27 - var(--th)); width:calc(var(--th) * .562); height:var(--th); background:url(assets/ember/stage/places/engine/tube.webp) center / 100% 100% no-repeat; pointer-events:none; }
+.e2-stage[data-place="engine"][data-shape="wide"]:not([data-live]) .e2-key:has(.e2-key-v)::before { filter:brightness(.34); }
 .e2-stage[data-place="engine"][data-shape="square"] .e2-key { padding:0 5px 0 31px; }
 @container (max-width:1560px) { .e2-stage[data-place="engine"][data-shape="wide"] .e2-hint { display:none; } }
 /* squarer: the window is as wide as the page, so the columns end above it however tall it is; the big window leaves the readings alone, and she steps aside for the drawer */

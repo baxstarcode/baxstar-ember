@@ -1,6 +1,7 @@
 """Bake the textures of the flagship, The Engine Room, from the generated originals.
 
   python3 scripts/stage/bake_engine.py <folder with the originals> [--debug <folder>]
+  python3 scripts/stage/bake_engine.py --lamp        only tube.webp again, from the baked parts.webp
 
 Every original is an edit of the owner's first test plate (ElevenLabs generation OkrvFUyI1hYru17HCbeU), made in
 flow BDucC0B2Aj1STMqoEWH5 with gemini-nano-banana-3:
@@ -14,6 +15,8 @@ flow BDucC0B2Aj1STMqoEWH5 with gemini-nano-banana-3:
 She is baked as two pictures so that her head can turn on a body that is bolted to the wall:
   skull.webp  the skull alone (a crop of the hero)
   body.webp   everything else: ear housings, pipes, chest, furnace, boiler columns, with the neck carried on behind the jaw
+tube.webp is one key's lamp for the page before the engine draws (and without it): the lit tube of the parts sheet with
+its glass turned amber by the same sum as the scene's shader.
 Positions the scene needs are printed at the end; they are also written to scripts/stage/bake_engine.json for reference
 (the scene repeats them: a scene file imports nothing).
 """
@@ -39,6 +42,23 @@ def out(name, a, q, sizes, **kw):
     for tier, size, sfx in (("desk", sizes[0], ""), ("phone", sizes[1], "-phone")):
         rows[tier].append((f"{name}{sfx}.webp", save_webp(resize(a, size), f"{OUT}/{name}{sfx}.webp", q, **kw)))
 
+
+def lamp(tube):
+    """A key's lamp as a small picture: what is bright in the tube glows amber, the rest is dark glass, the brass foot stays (MECH_FS in the scene)."""
+    rgb, a = tube[..., :3], tube[..., 3]
+    lum = (rgb * np.array([0.3, 0.55, 0.15], dtype=np.float32)).sum(-1)
+    y = (np.arange(tube.shape[0], dtype=np.float32) / (tube.shape[0] - 1) * 2 - 1)[:, None]
+    bulb = 1 - np.clip((y - 0.46) / 0.08, 0, 1)
+    bulb = (bulb * bulb * (3 - 2 * bulb))[..., None]
+    k = (np.clip(lum, 0, 1) ** 5.5)[..., None]
+    glass = np.clip(np.array([0.07, 0.048, 0.03]) * (1 - k) + np.array([1.7, 0.98, 0.40]) * k, 0, 1) ** (1 / 2.2)      # the scene's light is linear, a picture's is not
+    return np.dstack([rgb * 0.82 * (1 - bulb) + glass * bulb, a]).astype(np.float32)
+
+
+if "--lamp" in sys.argv:
+    parts = load_rgba(f"{OUT}/parts.webp")
+    print("tube.webp", save_webp(resize(lamp(parts[8:186, 904:1004]), (64, 114)), f"{OUT}/tube.webp", 84))
+    sys.exit(0)
 
 # ------------------------------------------------------------------ her: skull, body
 hero = load_rgba(f"{SRC}/e-hero.png")
@@ -205,6 +225,7 @@ sheet[..., :3] = bleed(sheet[..., :3], sheet[..., 3], rounds=3)
 for tier, size, sfx in (("desk", S, ""), ("phone", 512, "-phone")):
     rows[tier].append((f"parts{sfx}.webp", save_webp(resize(sheet, (size, size)), f"{OUT}/parts{sfx}.webp", 88)))
 
+rows["desk"].append(("tube.webp", save_webp(resize(lamp(sheet[8:186, 904:1004]), (64, 114)), f"{OUT}/tube.webp", 84)))
 for tier in rows:
     print(tier)
     report(rows[tier])
