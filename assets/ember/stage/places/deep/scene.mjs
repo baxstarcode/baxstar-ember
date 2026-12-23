@@ -325,7 +325,7 @@ void main(){
     float rimIn = a - 3.4*m, rim = smoothstep(rimIn - bev*0.2, rimIn + bev*0.8, r)*(1.0 - smoothstep(a - 1.55*m, a - 1.55*m + bev, r));
     float boss = 1.0 - smoothstep(hub*1.45 - bev, hub*1.45, r), nut = 1.0 - smoothstep(-bev*0.9, 0.0, hexd(q, hub*0.80));
     h += (rim*0.30 + boss*0.8 + nut*1.0)*bev*1.5;
-    vec3 N = normalize(vec3(-dFdx(h)*uPx, -dFdy(h)*uPx, 1.0)*vec3(1.3, 1.3, 1.0) + vec3(vL/a*0.30, 0.0));
+    vec3 N = normalize(vec3(-dFdx(h)*uPx, dFdy(h)*uPx, 1.0)*vec3(1.3, 1.3, 1.0) + vec3(vL/a*0.30, 0.0));
     float tooth = abs(fract(th*b/TAU + 0.5) - 0.5)*2.0;
     float cav = clamp(1.0 - smoothstep(0.0, bev*2.0, -d) + 0.55*(1.0 - smoothstep(0.0, bev*1.4, abs(r - hub*1.45))) + 0.5*smoothstep(0.45, 0.95, tooth)*smoothstep(a - 1.9*m, a - 1.2*m, r), 0.0, 1.0);
     float edge = smoothstep(bev*0.5, bev*0.95, -d)*(1.0 - smoothstep(bev*0.95, bev*1.8, -d))*0.8 + 0.6*nut*(1.0 - smoothstep(-bev*2.2, -bev*0.7, hexd(q, hub*0.80)));
@@ -344,7 +344,7 @@ void main(){
     float r = length(vL), th = atan(vL.y, vL.x) - vB.w, m = 2.0*a/b, bev = max(1.1*px, m*0.34);
     float h = smoothstep(0.0, bev, a + 0.95*m - r + min(0.0, -d - 0.0))*0.0 + smoothstep(0.0, bev, -d)*bev;
     float band = 1.0 - smoothstep(a - 1.9*m, a - 1.9*m + bev, r); h += band*bev*0.8;
-    vec3 N = normalize(vec3(-dFdx(h)*uPx, -dFdy(h)*uPx, 1.0)*vec3(1.3, 1.3, 1.0) + vec3(vL/a*0.22, 0.0));
+    vec3 N = normalize(vec3(-dFdx(h)*uPx, dFdy(h)*uPx, 1.0)*vec3(1.3, 1.3, 1.0) + vec3(vL/a*0.22, 0.0));
     float tooth = abs(fract(th*b/TAU + 0.5) - 0.5)*2.0;
     float under = 1.0 - smoothstep(0.0, m*2.2, r - vC.x);                         // the flange's own shadow on it
     float cav = clamp(1.0 - smoothstep(0.0, bev*2.0, a + 0.95*m - r)*step(tooth, 0.5) + 0.5*smoothstep(0.45, 0.95, tooth)*smoothstep(a - 1.9*m, a - 1.2*m, r) + under*0.8, 0.0, 1.0);
@@ -364,7 +364,7 @@ void main(){
       float rr = length(q), R0 = vC.y*0.36; rv = sqrt(max(0.0, 1.0 - rr*rr/(R0*R0)));
       h += rv*R0*0.9; cav = max(cav, (1.0 - smoothstep(R0, R0*1.7, rr))*(1.0 - step(rr, R0)));
     }
-    vec3 N = normalize(vec3(-dFdx(h)*uPx, -dFdy(h)*uPx, 1.0));
+    vec3 N = normalize(vec3(-dFdx(h)*uPx, dFdy(h)*uPx, 1.0));
     Mat mt = metalOf(vC.z, vL + seed*40.0, clamp(cav, 0.0, 1.0), clamp(smoothstep(bev*0.5, bev, -d)*(1.0 - smoothstep(bev, bev*2.0, -d)) + rv*0.6, 0.0, 1.0), seed);
     col = shade(mt, N, 1.0 - 0.4*cav);
   } else if (k < 2.5) {                                  // ring: a bezel with bolts, and marks cut into it
@@ -373,7 +373,7 @@ void main(){
     if (vB.w > 0.5) { float st = TAU/vB.w, ba = (fract(th/st + 0.5) - 0.5)*st; vec2 q = vec2(r*cos(ba) - mid, r*sin(ba)); float rr = length(q), R0 = vC.x;
       bolt = 1.0 - smoothstep(-0.6, 0.6, hexd(q, R0)); h = mix(h, w*0.42 + R0*0.5, bolt); cav = max(cav, (1.0 - smoothstep(R0, R0*1.6, rr))*(1.0 - bolt)); }
     if (vC.y > 0.5) { float st = TAU/vC.y, ta = abs(fract(th/st + 0.5) - 0.5)*st*r; float mark = (1.0 - smoothstep(0.5, 1.3, ta))*smoothstep(b + w*0.12, b + w*0.2, r)*(1.0 - smoothstep(b + w*0.42, b + w*0.5, r)); h -= mark*1.2; cav = max(cav, mark*0.9); }
-    vec3 N = normalize(vec3(-dFdx(h)*uPx, -dFdy(h)*uPx, 1.0)*vec3(1.2, 1.2, 1.0));
+    vec3 N = normalize(vec3(-dFdx(h)*uPx, dFdy(h)*uPx, 1.0)*vec3(1.2, 1.2, 1.0));
     Mat mt = metalOf(vC.z, vL*1.3 + seed*40.0, clamp(cav, 0.0, 1.0), clamp(bolt*0.55 + smoothstep(w*0.34, w*0.5, min(a - r, r - b))*0.18, 0.0, 1.0), seed);
     col = shade(mt, N, 1.0 - 0.45*cav);
   } else if (k < 3.5) {                                  // the sonar's glass
@@ -408,7 +408,7 @@ void main(){
     float bev = b*0.8, h = sqrt(max(0.0, 1.0 - pow(vL.y/b, 2.0)))*b*0.8;
     float e1 = length(vL - vec2(a, 0.0)), e2 = length(vL + vec2(a, 0.0)), ee = min(e1, e2);
     h = max(h*step(abs(vL.x), a), sqrt(max(0.0, 1.0 - pow(ee/vC.x, 2.0)))*vC.x*0.55 + (1.0 - smoothstep(vC.x*0.34, vC.x*0.42, ee))*vC.x*0.3);
-    vec3 N = normalize(vec3(-dFdx(h)*uPx, -dFdy(h)*uPx, 1.0));
+    vec3 N = normalize(vec3(-dFdx(h)*uPx, dFdy(h)*uPx, 1.0));
     float cav = clamp(1.0 - smoothstep(0.0, bev*0.5, -d) + 0.5*(1.0 - smoothstep(0.0, vC.x*0.2, abs(ee - vC.x*0.42))), 0.0, 1.0);
     Mat mt = metalOf(vC.z, vL + seed*40.0, cav, 0.2, seed);
     col = shade(mt, N, 1.0 - 0.4*cav);
