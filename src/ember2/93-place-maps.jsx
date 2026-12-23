@@ -35,6 +35,8 @@ html[data-e2="maps"] { --e-body:"Spectral",Georgia,"Times New Roman",serif; --e-
 .e2-stage[data-place="maps"] .e2-send { font-weight:400; letter-spacing:.1em; font-size:17px; }
 .e2-stage[data-place="maps"] select option { background:#1a130b; color:#f6ecd6; }
 .e2-stage[data-place="maps"]:not([data-live]) .e2-win { background:#e6d8b6; }
+/* When the engine starts, its picture comes in over most of a second. The flat paper stays under the words until it is all there, so dark ink is never read against the dark of the changeover. */
+.e2-stage[data-place="maps"][data-live] .e2-win:not([data-under]) { transition:opacity .26s .12s,background-color .3s linear .75s; }
 .e2-stage[data-place="maps"]:not([data-live]) .e2-ember-say { background:#0c0f1c; }
 
 /* a computer: rails along the top on each side of the ring, the chart in the middle of the foot, a plan chest each side of it */

@@ -92,12 +92,12 @@ void main(){
   if (uTone.w > 0.004) {
     vec2 dv = (vW - uLP[0].xy)*vec2(1.0, 1.16); float rr = length(dv), th = atan(dv.y, dv.x) + uTime*0.034, unit = uMap.w*0.105;
     float mer = abs(fract(th/6.2831853*24.0 + 0.5) - 0.5)*6.2831853/24.0*rr, par = abs(fract(rr/unit - uTime*0.014 + 0.5) - 0.5)*unit;
-    float net = max((1.0 - smoothstep(0.45, 1.5, mer))*smoothstep(unit*1.1, unit*1.9, rr), (1.0 - smoothstep(0.45, 1.5, par))*step(unit*1.4, rr));
+    float net = max((1.0 - smoothstep(0.55, 1.8, mer))*smoothstep(unit*1.1, unit*1.9, rr), (1.0 - smoothstep(0.55, 1.8, par))*step(unit*1.4, rr));
     vec2 cp = vec2(th/6.2831853*48.0, rr/unit*2.0 - uTime*0.028), ci = floor(cp), cf = fract(cp) - 0.5;
     float big = hash12(ci + 7.0); vec2 sv = (cf - (hash22(ci) - 0.5)*0.66)*vec2(6.2831853/48.0*rr, unit*0.5);
     float star = (1.0 - smoothstep(0.0, 0.9 + 2.4*big*big, length(sv)))*step(0.42, hash12(ci + 3.0))*(0.7 + 0.3*sin(uTime*(1.5 + 3.0*big) + big*40.0));
     float glint = (1.0 - smoothstep(0.0, 0.55, min(abs(sv.x), abs(sv.y))))*(1.0 - smoothstep(0.0, 7.0*big, length(sv)))*step(0.78, big)*step(0.42, hash12(ci + 3.0));
-    c += vec3(1.0, 0.84, 0.54)*(net*0.42 + star*2.0 + glint*1.1)*uTone.w*(1.0 - night)*(0.15 + 1.1*lum(c));
+    c += vec3(1.0, 0.84, 0.54)*(net*0.60 + star*2.6 + glint*1.4)*uTone.w*(1.0 - night)*min(0.16 + 1.1*lum(c), 0.62);
   }
   c = mix(c, vec3(lum(c))*vec3(0.62, 0.78, 1.15), uTone.z*0.7);
   o = vec4(c, 1.0);
@@ -463,7 +463,7 @@ export default {
     const room = f.custom("room", { rect: [0, 0, v.w, v.h], blend: "none", tex: { uTex: "room", uWorld: "world", uMask: "globe" },
       u: { uPx: v.scale, uMap: map, uGlobe: [GLOBE[0] / ROOM[0], GLOBE[1] / ROOM[1], GLOBE[2] / ROOM[1], st.globe], uBox: [1680 / ROOM[0], 540 / ROOM[1], 520 / ROOM[0], 480 / ROOM[1]],
         uLampP: [LAMPS[0][0] / ROOM[0], LAMPS[0][1] / ROOM[1], LAMPS[1][0] / ROOM[0], LAMPS[1][1] / ROOM[1]],
-        uTone: [0.92 * mix(1, 0.30, st.hush) * (1 - 0.34 * st.stars) * (1 + 0.20 * st.warm), 0.5, cold, st.stars], uNight: [st.sky, 0, lampL, lampR], uTint: [1 + 0.03 * st.warm, 1, 1 - 0.05 * st.warm] } });
+        uTone: [0.92 * mix(1, 0.30, st.hush) * (1 - 0.44 * st.stars) * (1 + 0.20 * st.warm), 0.5, cold, st.stars], uNight: [st.sky, 0, lampL, lampR], uTint: [1 + 0.03 * st.warm, 1, 1 - 0.05 * st.warm] } });
     room.clear = [0, 0, 0, 0];
     const tone = [mix(1, 0.42, st.hush) * (1 + 0.25 * st.warm), cold, st.sun, 0];
     const clip = [...A(DOORS[0][0], DOORS[0][1]), ...A(DOORS[0][2], DOORS[0][3]), ...A(DOORS[1][0], DOORS[1][1]), ...A(DOORS[1][2], DOORS[1][3])];
