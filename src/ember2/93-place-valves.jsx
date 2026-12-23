@@ -28,11 +28,11 @@ html[data-e2="valves"] { --e-body:"Inter",system-ui,sans-serif; --e-disp:"Oswald
 .e2-stage[data-place="valves"] .e2-ember-say { font:600 13px/1.2 var(--e-disp); letter-spacing:.2em; color:#ffeedd; text-shadow:0 1px 2px rgba(0,0,0,.7); padding:8px 20px; bottom:10px; }
 .e2-stage[data-place="valves"]:not([data-live]) .e2-ember-say { background:#2a0906; box-shadow:0 2px 6px rgba(0,0,0,.6),inset 0 0 0 1px #0c0a08,inset 0 0 0 3px #3b3631; }
 /* the meters: the needle swings in the upper part of the window, the words are printed on the card below it */
-.e2-stage[data-place="valves"] .e2-read { --e-ink:#1b130b; --e-soft:#45361f; --e-head:#7a2410; color:var(--e-ink); --vu:calc((var(--read-h,92px) - var(--rf) * 2) * .25); padding-top:calc(var(--rf) + var(--vu) + 3px); }
+.e2-stage[data-place="valves"] .e2-read { --e-ink:#170f08; --e-soft:#3b2d18; --e-head:#651c0c; color:var(--e-ink); --vu:calc((var(--read-h,92px) - var(--rf) * 2) * .2); padding-top:calc(var(--rf) + var(--vu) + 3px); }
 .e2-stage[data-place="valves"] .e2-read-top { font-weight:600; letter-spacing:.14em; } .e2-stage[data-place="valves"] .e2-read.r-now strong { color:var(--e-ink); }
-.e2-stage[data-place="valves"] .e2-odo span { text-shadow:none; }
+.e2-stage[data-place="valves"] .e2-odo span { text-shadow:none; } .e2-stage[data-place="valves"] .e2-odo i[data-c="p"] span { color:#170f08; }
 .e2-stage[data-place="valves"]:is([data-shape="wide"],[data-shape="square"]) .e2-col { top:var(--m); flex-direction:row; gap:10px; height:var(--hang); }
-.e2-stage[data-place="valves"]:is([data-shape="wide"],[data-shape="square"]) .e2-read { flex:1; min-height:0; --vu:calc((var(--hang) - var(--rf) * 2) * .36); padding:calc(var(--rf) + var(--vu) + 4px) calc(var(--rf) + 10px) calc(var(--rf) + 4px); gap:0; align-content:space-evenly; }
+.e2-stage[data-place="valves"]:is([data-shape="wide"],[data-shape="square"]) .e2-read { flex:1; min-height:0; --vu:calc((var(--hang) - var(--rf) * 2) * .36); padding:calc(var(--rf) + var(--vu) + 4px) calc(var(--rf) + 10px) calc(var(--rf) + 6px); gap:0; align-content:space-evenly; }
 .e2-stage[data-place="valves"]:is([data-shape="wide"],[data-shape="square"]) .e2-read strong { font-size:clamp(17px,1.2cqw,21px); line-height:1.2; -webkit-line-clamp:1; } .e2-stage[data-place="valves"]:is([data-shape="wide"],[data-shape="square"]) .e2-read small { font-size:clamp(14px,.95cqw,16px); line-height:1.25; -webkit-line-clamp:1; }
 .e2-stage[data-place="valves"]:is([data-shape="wide"],[data-shape="square"]) .e2-read.r-now strong { font-size:16px; white-space:nowrap; } .e2-stage[data-place="valves"]:is([data-shape="wide"],[data-shape="square"]) .e2-odo { font-size:22px; vertical-align:-5px; margin-right:7px; } .e2-stage[data-place="valves"]:is([data-shape="wide"],[data-shape="square"]) .e2-odo i { padding:3px 3px 2px; }
 @container (max-height:800px) { .e2-stage[data-place="valves"]:is([data-shape="wide"],[data-shape="square"]) .e2-read strong { font-size:17px; } .e2-stage[data-place="valves"]:is([data-shape="wide"],[data-shape="square"]) .e2-odo { font-size:19px; vertical-align:-4px; } }
@@ -61,32 +61,31 @@ html[data-e2="valves"] { --e-body:"Inter",system-ui,sans-serif; --e-disp:"Oswald
 .e2-stage[data-place="valves"][data-shape="wide"] .e2-toast { left:calc(var(--lw) + var(--rw) / 2); bottom:calc(var(--m) + var(--key-h) + var(--win-h) + 24px); }
 .e2-stage[data-place="valves"][data-shape="wide"] .e2-hint { display:none; }
 /* squarer: the meters run across the top; she stands on the left of the middle, the transport and the desk beside her */
-.e2-stage[data-place="valves"][data-shape="square"] { --lw:40cqw; --hang:clamp(132px,15cqh,156px); --fb:clamp(160px,20cqh,210px); --zt:calc(var(--m) + var(--hang) + 10px); --zb:calc(var(--m) + var(--dock) + var(--hold) + 12px); --dk:clamp(280px,31cqw,330px); --hero-kw:1.3; --hero-cx:.5; }
+.e2-stage[data-place="valves"][data-shape="square"] { --lw:40cqw; --hang:clamp(132px,15cqh,156px); --fb:clamp(160px,20cqh,210px); --zt:calc(var(--m) + var(--hang) + 10px); --zb:calc(var(--m) + var(--dock) + var(--hold) + 12px); --chat:clamp(300px,40cqh,440px); --hero-kw:1.3; --hero-cx:.5; }
+.e2-stage[data-place="valves"][data-shape="square"]:is([data-chat="true"],[data-talking="true"]) { --fb:clamp(150px,17cqh,180px); }
 .e2-stage[data-place="valves"][data-shape="square"][data-tall="true"] { --win-h:calc(100% - var(--m) * 2 - var(--dock) - var(--hang) - 10px); }
 .e2-stage[data-place="valves"][data-shape="square"] .e2-col.l { width:calc((100% - var(--m) * 2) * .75 - 3px); } .e2-stage[data-place="valves"][data-shape="square"] .e2-col.r { width:calc((100% - var(--m) * 2) * .25 - 7px); }
 .e2-stage[data-place="valves"][data-shape="square"] .e2-ember-box { left:0; width:var(--lw); top:calc(var(--zt) - 4px); bottom:calc(var(--zb) - 6px); }
 .e2-stage[data-place="valves"][data-shape="square"] .e2-drawer { left:calc(var(--lw) + 4px); right:var(--m); width:auto; top:var(--zt); bottom:var(--zb); }
 .e2-stage[data-place="valves"][data-shape="square"] .e2-post { display:none; }
 /* phones: her head fills the top (upright) or the left (on its side) */
-.e2-stage[data-place="valves"][data-shape="tall"] { --hero-k:1.36; --hero-kw:3; --hero-cx:.5; } .e2-stage[data-place="valves"][data-shape="low"] { --hero-k:1.2; --hero-kw:1.5; --hero-cx:.5; --read-h:66px; }
+.e2-stage[data-place="valves"][data-shape="tall"] { --hero-k:1.36; --hero-kw:3; --hero-cx:.5; --read-h:108px; } .e2-stage[data-place="valves"][data-shape="low"] { --hero-k:1.2; --hero-kw:1.5; --hero-cx:.5; --read-h:66px; }
 .e2-stage[data-place="valves"]:is([data-shape="tall"],[data-shape="low"]) .e2-key { font-size:15px; letter-spacing:.03em; }
 
 /* the tape transport's place, and the mixing desk */
 .vr-band { position:absolute; display:none; pointer-events:none; }
-.vr-desk { position:absolute; z-index:2; display:none; grid-template-columns:repeat(6,minmax(0,1fr)); padding:9px; }
+.vr-desk { position:absolute; z-index:2; display:none; grid-template-columns:repeat(6,minmax(0,1fr)); padding:9px; --tw:clamp(44px,3.3cqw,64px); }
+.e2-stage[data-shape="square"] .vr-desk { --tw:44px; }
 .e2-stage[data-shape="wide"] .vr-band { display:block; left:var(--lw); width:var(--rw); top:calc(var(--m) + var(--hang) + 10px); bottom:calc(var(--m) + var(--key-h) + 10px + var(--win-h) + 10px); }
 .e2-stage[data-shape="wide"] .vr-desk { display:grid; left:var(--m); width:calc(var(--lw) - var(--m) - 24px); bottom:var(--m); height:var(--fb); }
 .e2-stage[data-shape="square"] .vr-band { display:block; left:calc(var(--lw) + 4px); right:var(--m); top:var(--zt); bottom:calc(var(--zb) + var(--fb) + 8px); }
 .e2-stage[data-shape="square"] .vr-desk { display:grid; left:calc(var(--lw) + 4px); right:var(--m); bottom:var(--zb); height:var(--fb); }
-.e2-stage[data-shape="square"]:is([data-chat="true"],[data-talking="true"]) .vr-band { right:calc(var(--m) + var(--dk) + 8px); bottom:var(--zb); }
-.e2-stage[data-shape="square"]:is([data-chat="true"],[data-talking="true"]) .vr-desk { left:auto; width:var(--dk); top:var(--zt); height:auto; }
 .vr-strip { display:grid; grid-template-rows:30px minmax(0,1fr) 37px; justify-items:center; min-width:0; }
-.vr-want { font:600 21px/30px var(--e-num); font-variant-numeric:tabular-nums; color:#ffc988; text-shadow:0 0 10px rgba(255,140,50,.4); } .vr-strip[data-quiet="true"] .vr-want { color:#ff9a70; }
-.vr-track { position:relative; width:44px; cursor:pointer; touch-action:none; border-radius:4px; outline-offset:3px; } .vr-track:focus-visible { outline:2px solid var(--e-focus); }
-.vr-cap { position:absolute; left:-1px; width:46px; height:26px; bottom:calc(var(--at) * (100% - 26px)); cursor:grab; touch-action:none; } .vr-cap:active { cursor:grabbing; } .vr-cap::before { content:""; position:absolute; inset:-8px -10px; }
-.vr-name { align-self:end; max-width:100%; height:24px; margin-bottom:5px; overflow:hidden; white-space:nowrap; font:400 15px/25px "Permanent Marker","Segoe Print","Bradley Hand",cursive; color:#1d1a16; }
-@container (max-width:1150px) { .e2-stage[data-shape="wide"] .vr-name { font-size:13px; } }
-.e2-stage[data-shape="square"]:is([data-chat="true"],[data-talking="true"]) .vr-name { font-size:12.5px; }
+.vr-want { font:600 clamp(21px,1.6cqw,28px)/30px var(--e-num); font-variant-numeric:tabular-nums; color:#ffc988; text-shadow:0 0 10px rgba(255,140,50,.4); } .vr-strip[data-quiet="true"] .vr-want { color:#ff9a70; }
+.vr-track { position:relative; width:var(--tw); cursor:pointer; touch-action:none; border-radius:4px; outline-offset:3px; } .vr-track:focus-visible { outline:2px solid var(--e-focus); }
+.vr-cap { position:absolute; left:-3px; width:calc(var(--tw) + 6px); height:calc(var(--tw) * .636); bottom:calc(var(--at) * (100% - var(--tw) * .636)); cursor:grab; touch-action:none; } .vr-cap:active { cursor:grabbing; } .vr-cap::before { content:""; position:absolute; inset:-8px -10px; }
+.vr-name { align-self:end; max-width:100%; height:24px; margin-bottom:5px; overflow:hidden; white-space:nowrap; font:400 16px/25px "Permanent Marker","Segoe Print","Bradley Hand",cursive; color:#1d1a16; }
+@container (max-width:1300px) { .e2-stage[data-shape="wide"] .vr-name { font-size:14px; } }
 
 /* still: the same furniture, painted plainly, until the engine draws it (and where it cannot) */
 .e2-stage[data-place="valves"]:not([data-live]) .e2-read { background:linear-gradient(180deg,#f1e3bd,#e3d0a0); border-radius:7px; box-shadow:inset 0 0 0 2px #0c0a08,inset 0 0 0 calc(var(--rf) - 3px) #34302b,inset 0 0 0 calc(var(--rf) - 1px) #8a8172,inset 0 0 0 var(--rf) #12100e,0 10px 28px rgba(0,0,0,.6); }
@@ -103,9 +102,9 @@ html[data-e2="valves"] { --e-body:"Inter",system-ui,sans-serif; --e-disp:"Oswald
 /* One fader of the desk. The stage draws the slot and the cap where these two elements are; the page moves the cap.
    Dragging is continuous and the cap settles into the nearest whole number when it is let go. */
 function E2VrFader({ l, quiet }) {
-  const track = useRef(null), raf = useRef(0), grab = useRef(0), [drag, setDrag] = useState(null), max = 7, cap = 26;
+  const track = useRef(null), raf = useRef(0), grab = useRef(0), [drag, setDrag] = useState(null), max = 7;
   const shown = drag ?? l.want;
-  const at = (y) => { const r = track.current.getBoundingClientRect(); return e2Clamp(1 - (y - r.top - cap / 2) / Math.max(1, r.height - cap), 0, 1) * max; };
+  const at = (y) => { const r = track.current.getBoundingClientRect(), cap = track.current.firstElementChild.offsetHeight; return e2Clamp(1 - (y - r.top - cap / 2) / Math.max(1, r.height - cap), 0, 1) * max; };
   const set = (n) => { n = e2Clamp(Math.round(n), 0, max); if (n !== l.want) e2Do.want(l.id, n); };
   React.useLayoutEffect(() => { window.__emberStage?.relayout(); }, [shown]);      // the stage follows the cap
   useEffect(() => () => cancelAnimationFrame(raf.current), []);

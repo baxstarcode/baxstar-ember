@@ -45,6 +45,7 @@ const WHEELS = [
 ];
 const GAUGE = [2605, 634.5, 118];        // the blank pressure gauge: centre and the radius of its face
 const LAMP_REC = [1470, 212, 44], LAMP_PLAY = [1592, 212, 44];      // two jewel lamps this place adds, between the reels
+const COUNTER = [400, 372, 108];         // and a tape counter, above the flywheel: centre and the height of its window
 // which part of the transport is shown: all of it in a broad space, the two reels in a squarer one, one reel in a narrow one
 const FULL = [0.012, 0.0, 0.988, 1.0], CORE = [0.228, 0.03, 0.772, 0.97], LEFT = [0.20, 0.03, 0.62, 0.97];
 /* The belt from the flywheel to the pulley: where a point s px along it is, and which way it runs there. */
@@ -76,6 +77,7 @@ function deckView(f) {
   const band = f.box("band"); if (!band || band.w < 120 || band.h < 90) return null;
   const rect = [band.x + f.glass[0], band.y + f.glass[1], band.w, band.h], a = band.w / band.h;
   const uv = cover(rect, DECK, a > 1.75 ? FULL : a > 1.0 ? CORE : LEFT, [0.5, 0.5]);
+  uv[3] = Math.min(uv[3], 0.105);        // a low space cuts the picture's foot, never the tops of the reels
   return { rect, uv, at: (p) => [rect[0] + (p[0] / DECK[0] - uv[2]) / uv[0] * rect[2], rect[1] + (p[1] / DECK[1] - uv[3]) / uv[1] * rect[3]], scale: rect[2] / (uv[0] * DECK[0]) };
 }
 
@@ -127,7 +129,23 @@ uniform vec4 uRoom;        // light on the machine, warmth from her side, the ga
 uniform vec4 uGauge;       // centre, radius of the face (px), -
 uniform vec4 uLampA;       // the red lamp: centre, radius, how lit
 uniform vec4 uLampB;       // the amber lamp
+uniform vec4 uCountP;      // the tape counter: centre, height of its window (px of the picture), -
+uniform vec4 uCountW;      // what each of its four wheels shows, units first: the figure, and how far it has rolled on to the next
 vec3 lightOff(vec3 c, vec3 soft){ return (c + 0.02)/(soft + 0.02); }
+float sdSeg(vec2 p, vec2 a, vec2 b){ vec2 pa = p - a, ba = b - a; return length(pa - ba*clamp(dot(pa, ba)/dot(ba, ba), 0.0, 1.0)); }
+// a figure painted on a counter wheel, from seven strokes. p: x from -1 to 1, y from -1.5 (top) to 1.5
+float figure(vec2 p, float n){
+  const int MASK[10] = int[10](0x7E, 0x30, 0x6D, 0x79, 0x33, 0x5B, 0x5F, 0x70, 0x7F, 0x7B);
+  int m = MASK[int(mod(n + 0.5, 10.0))]; float d = 9.0;
+  if ((m & 0x40) != 0) d = min(d, sdSeg(p, vec2(-0.56, -1.5), vec2(0.56, -1.5)));
+  if ((m & 0x20) != 0) d = min(d, sdSeg(p, vec2(0.70, -1.36), vec2(0.70, -0.14)));
+  if ((m & 0x10) != 0) d = min(d, sdSeg(p, vec2(0.70, 0.14), vec2(0.70, 1.36)));
+  if ((m & 0x08) != 0) d = min(d, sdSeg(p, vec2(-0.56, 1.5), vec2(0.56, 1.5)));
+  if ((m & 0x04) != 0) d = min(d, sdSeg(p, vec2(-0.70, 0.14), vec2(-0.70, 1.36)));
+  if ((m & 0x02) != 0) d = min(d, sdSeg(p, vec2(-0.70, -1.36), vec2(-0.70, -0.14)));
+  if ((m & 0x01) != 0) d = min(d, sdSeg(p, vec2(-0.56, 0.0), vec2(0.56, 0.0)));
+  return d;
+}
 vec3 lampOn(vec3 c, vec2 px, vec4 L, vec3 tint, float room){
   vec2 q = px - L.xy; float l = length(q), r = L.z, lv = L.w;
   c *= 1.0 - 0.5*smoothstep(r*2.3, r*1.2, length(q - vec2(r*0.20, r*0.26)));        // the collar's shadow on the plate
@@ -160,6 +178,11 @@ void main(){
       float lod = log2(max(w.z/7.0, 2.0)*float(textureSize(uTex, 0).x)/uTexSize.x);       // a blur about a seventh of the wheel wide
       vec3 turned = lightOff(texture(uTex, quv).rgb, textureLod(uTex, quv, lod).rgb)*(textureLod(uTex, uv, lod).rgb + 0.02) - 0.02;
       c = mix(c, max(turned, 0.0), 1.0 - smoothstep(w.z*0.955, w.z, r));
+      if (i > 2) {                                                         // a drilled hole in the pulley and the rollers, a dab of paint on the rubber wheel
+        vec2 l = (q - w.xy)/w.z; float hole = 1.0 - smoothstep(0.085, 0.13, length(l - vec2(0.62, 0.0)));
+        c = i == 6 ? mix(c, vec3(0.62, 0.59, 0.50)*(0.35 + lum(c)*4.0), (1.0 - smoothstep(0.07, 0.11, length(l - vec2(0.78, 0.0))))*0.9) : mix(c, c*0.16, hole*0.92);
+        if (i == 3) c = mix(c, c*0.3, (1.0 - smoothstep(0.02, 0.045, abs(l.y)))*step(0.22, -l.x)*step(-l.x, 0.80)*0.7);      // and a scribed line on the pulley
+      }
     }
   }
   // the belt's splice goes round with it
@@ -187,6 +210,28 @@ void main(){
     }
     c = mix(c, vec3(0.42, 0.33, 0.17)*(0.8 - 0.4*gq.y/0.11), 1.0 - smoothstep(0.085, 0.11, gr));
     c = mix(c, vec3(0.05), 1.0 - smoothstep(0.02, 0.035, gr));
+  }
+  // the tape counter: four wheels behind a small window in a brass frame
+  vec2 cq = px - uCountP.xy; float ch_ = uCountP.z, cw = ch_*0.60, bz = ch_*0.20;
+  float over = max(abs(cq.x) - cw*2.0, abs(cq.y) - ch_*0.5);
+  if (over < bz*1.9) {
+    c *= 1.0 - 0.45*smoothstep(bz*1.9, bz*0.9, max(abs(cq.x - bz*0.3) - cw*2.0, abs(cq.y - bz*0.45) - ch_*0.5))*step(bz, over);     // the frame's shadow on the plate
+    if (over < bz && over > 0.0) {
+      float t = over/bz; vec2 dirn = abs(cq.x) - cw*2.0 > abs(cq.y) - ch_*0.5 ? vec2(sign(cq.x), 0.0) : vec2(0.0, sign(cq.y));
+      vec3 n = normalize(vec3(dirn*(t*2.0 - 1.0)*1.1, 0.8));
+      float hi = max(dot(n, normalize(vec3(-0.5, -0.62, 0.6))), 0.0);
+      c = mix(vec3(0.15, 0.11, 0.06), vec3(0.74, 0.60, 0.35), pow(hi, 2.2))*(0.85 + 0.3*vnoise(px*0.05));
+    } else if (over <= 0.0) {
+      float wx = (cq.x + cw*2.0)/cw, wi = clamp(floor(wx), 0.0, 3.0), lx = (fract(wx) - 0.5)*2.0, ly = cq.y/(ch_*0.5);
+      float v = uCountW[int(3.0 - wi)], f = fract(v), d0 = floor(v);
+      vec2 g0 = vec2(lx*1.55, (ly + 2.0*f)*2.0), g1 = vec2(lx*1.55, (ly + 2.0*f - 2.0)*2.0);
+      float ink = 1.0 - smoothstep(0.17, 0.27, min(figure(g0, d0), figure(g1, d0 + 1.0)));
+      float round_ = 0.30 + 0.70*cos(ly*1.32);                             // the wheel curves away above and below
+      vec3 wheel = mix(vec3(0.045, 0.042, 0.040), vec3(0.88, 0.84, 0.72), ink)*round_;
+      wheel *= 1.0 - 0.75*smoothstep(0.86, 1.0, abs(lx));                  // the gaps between the wheels
+      wheel *= 0.55 + 0.45*smoothstep(-1.0, -0.55, ly);                    // the frame shades the top
+      c = wheel;
+    }
   }
   vec3 lit = c*uRoom.x + c*vec3(1.0, 0.55, 0.22)*uRoom.y*(1.0 - bq.x*0.7);
   lit = mix(lit, vec3(lum(lit))*vec3(0.8, 0.9, 1.1), uRoom.w*0.35);
@@ -228,19 +273,19 @@ uniform vec3 uLampC;
 uniform sampler2D uScene;
 float sdBox(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
 struct Mat { vec3 alb; float rough; float metal; };
-float uTex_ = 0.8;                                                        // how deep the wrinkles of the paint are on this piece
+float uTex_ = 0.42;                                                       // how deep the wrinkles of the paint are on this piece
 float wr(vec2 q){ return vnoise(q)*0.65 + vnoise(q*2.13 + 7.0)*0.35; }
 // black wrinkle paint on steel, worn through to the metal at the edges and rusty where damp sat
 Mat wrinkle(vec2 p, float edge, float cav, inout vec3 N){
-  vec2 q = p*0.15 + uSeed*17.0;
-  float a = wr(q), b = wr(q + vec2(0.6, 0.0)), c = wr(q + vec2(0.0, 0.6)), big = fbm(p*0.03 + uSeed*5.0);
+  vec2 q = p*0.46 + uSeed*17.0;
+  float a = wr(q), b = wr(q + vec2(0.7, 0.0)), c = wr(q + vec2(0.0, 0.7)), big = fbm(p*0.02 + uSeed*5.0);
   N = normalize(N + vec3(a - b, a - c, 0.0)*uTex_);
-  vec3 alb = mix(vec3(0.30, 0.285, 0.27), vec3(0.43, 0.405, 0.375), a*0.5 + big*0.5);
-  float rust = smoothstep(0.66, 0.95, big*0.75 + cav*0.6 + edge*0.4)*smoothstep(0.30, 0.70, vnoise(p*0.21 + 40.0 + uSeed));
-  alb = mix(alb, vec3(0.40, 0.24, 0.14), rust*0.7);
-  alb = mix(alb, vec3(0.70, 0.63, 0.50), edge*smoothstep(0.30, 0.72, vnoise(p*0.16 + uSeed*3.0))*0.8);
-  alb = mix(alb, vec3(0.20, 0.17, 0.14), cav*0.6);                        // grime in the corners
-  return Mat(alb, 0.50 + 0.25*a - edge*0.2, 0.0);
+  vec3 alb = mix(vec3(0.235, 0.228, 0.22), vec3(0.30, 0.29, 0.275), a*0.45 + big*0.55);
+  float rust = smoothstep(0.55, 1.0, big*0.5 + cav*0.75 + edge*0.6)*smoothstep(0.30, 0.70, vnoise(p*0.21 + 40.0 + uSeed));
+  alb = mix(alb, vec3(0.36, 0.22, 0.13), rust*0.6);
+  alb = mix(alb, vec3(0.66, 0.60, 0.49), edge*smoothstep(0.30, 0.72, vnoise(p*0.16 + uSeed*3.0))*0.8);     // paint worn through on the edges
+  alb = mix(alb, vec3(0.17, 0.15, 0.125), cav*0.6);                       // grime in the corners
+  return Mat(alb, 0.46 + 0.2*a - edge*0.2, 0.0);
 }
 // brass that has been handled for fifty years: brown, dull, bright only where fingers and cloths reach
 Mat brass(vec2 p, float edge, float cav){
@@ -325,7 +370,7 @@ void main(){
   if (st < 2.5) {
     // ---- 1 a meter, 2 the conversation unit: a steel housing around a window
     if (it < 0.0) {
-      if (st < 1.5) uTex_ = 0.3;
+      if (st < 1.5) uTex_ = 0.12;
       float ib = smoothstep(fw - bw*1.3, fw, t);                           // the step down to the glass
       N = normalize(vec3(g*(ob*0.95 - ib*1.25), 1.0));
       float cav = ib*0.8 + (1.0 - smoothstep(0.0, 9.0, min(hs.x - abs(c.x), hs.y - abs(c.y)) - 2.0))*0.25;
@@ -340,10 +385,10 @@ void main(){
       float hot = 0.90 + 0.13*exp(-pow((fp.x/isz.x - 0.5)*1.9, 2.0));      // the bulbs sit behind the middle
       float vig = 1.0 - 0.15*pow(length((fp/isz - 0.5)*vec2(1.0, 0.85))*1.42, 2.4);
       float flick = 1.0 - alarm*0.35*step(0.55, vnoise(vec2(uTime*13.0, uSeed*9.0)));
-      vec3 warm = mix(vec3(1.0, 0.78, 0.50), vec3(1.0, 0.94, 0.80), clamp(bl*1.1 - 0.1, 0.0, 1.0));   // a dim bulb is a redder bulb
+      vec3 warm = mix(vec3(1.0, 0.80, 0.54), vec3(1.0, 0.965, 0.87), clamp(bl*1.1 - 0.1, 0.0, 1.0));   // a dim bulb is a redder bulb
       vec3 face = paper*warm*bl*hot*vig*flick;
       if (fp.y < zh + 1.0) {
-        float P = isz.x*1.15, ra = P; vec2 piv = vec2(isz.x*0.5, zh*0.60 + P);
+        float P = max(isz.x*1.15, pow(isz.x*0.43, 2.0)/(0.7*zh)), ra = P; vec2 piv = vec2(isz.x*0.5, zh*0.60 + P);      // a low window gets a flatter scale
         vec2 q = fp - piv; float r = length(q), ang = atan(q.x, -q.y), amax = asin(clamp(isz.x*0.43/ra, 0.0, 1.0));
         float u = (ang + amax)/(2.0*amax), on = step(-0.006, u)*step(u, 1.006);
         float nmaj = isz.x > 130.0 ? 10.0 : 5.0, nmin = isz.x > 130.0 ? 20.0 : 10.0;
@@ -363,10 +408,11 @@ void main(){
         face = mix(face, vec3(0.022, 0.018, 0.016), (1.0 - smoothstep(0.55, 1.30, dn))*step(0.0, al)*step(al, ra + lenA + 3.0));
         face *= 1.0 - 0.30*smoothstep(zh - 6.0, zh, fp.y);                 // the label card stands in front of the scale
       }
-      if (fp.y >= zh) { face *= vec3(1.0, 0.988, 0.955); face *= 1.0 + 0.10*(1.0 - smoothstep(0.0, 1.6, fp.y - zh)); }
-      face *= 0.62 + 0.38*smoothstep(0.0, 7.0, it);                        // the housing shades the edge of the face
+      if (fp.y >= zh) { face *= vec3(0.985, 0.975, 0.945); face *= 1.0 + 0.12*(1.0 - smoothstep(0.0, 1.6, fp.y - zh)); } else face *= 1.045;
+      face *= (0.56 + 0.44*smoothstep(0.0, 8.0, fp.y))*(0.80 + 0.20*smoothstep(0.0, 3.0, min(min(fp.x, isz.x - fp.x), isz.y - fp.y)));     // the housing shades the face, mostly from above
       float glare = smoothstep(0.86, 1.0, sin((vW.x*0.8 + vW.y*0.55)*0.0042 + uCam.x*1.6 + uSeed*4.0));
-      face += uSky*glare*0.030 + texture(uScene, clamp(suv + vec2(0.03, -0.02), 0.002, 0.998)).rgb*0.03;
+      face += uSky*glare*0.030*step(fp.y, zh) + texture(uScene, clamp(suv + vec2(0.03, -0.02), 0.002, 0.998)).rgb*0.025;
+      face += vec3(1.0, 0.97, 0.9)*0.05*smoothstep(0.55, 0.0, length(fp/isz - vec2(0.16, 0.10))/0.5)*step(fp.y, zh);       // the lamp in the glass
       col = face;
     } else {
       shaded = false;
@@ -418,8 +464,9 @@ void main(){
   } else if (st < 7.5) {
     // ---- 7 the mixing desk: one steel panel, a strip of console tape along the bottom for the names
     float tapeH = uFillA.w, ty0 = uSize.y - fw - tapeH - 5.0;
-    N = normalize(vec3(g*ob*0.95, 1.0));
-    m = wrinkle(vP, edge, 0.0, N);
+    N = normalize(vec3(g*ob*0.95, 1.0)); uTex_ = 0.16;
+    m = wrinkle(vP, edge, 0.0, N); m.alb *= 0.92 + 0.10*vnoise(vec2(vP.x*0.04, vP.y*1.3) + uSeed);      // a satin panel, brushed across
+    m.rough = 0.36;
     float cols = 6.0, sw = (uSize.x - 2.0*fw)/cols, sx = (fract((vP.x - fw)/sw) - 0.5)*sw;      // a scribed line between channels
     float line = (1.0 - smoothstep(0.4, 1.3, abs(abs(sx) - sw*0.5)))*step(fw + 6.0, vP.y)*step(vP.y, ty0 - 6.0)*step(fw, vP.x)*step(vP.x, uSize.x - fw);
     m.alb = mix(m.alb, vec3(0.05), line*0.85); ao *= 1.0 - 0.3*line;
@@ -437,17 +484,17 @@ void main(){
   } else if (st < 8.5) {
     // ---- 8 a fader's slot: the groove, the marks beside it and a ladder of lamps for what got done
     shaded = false; alpha = 0.0;
-    float capH = uFillA.w, y0 = uSize.y - capH*0.5, travel = uSize.y - capH, cx = c.x;
+    float k8 = uSize.x/44.0, capH = uSize.x*uFillA.w, y0 = uSize.y - capH*0.5, travel = uSize.y - capH, cx = c.x/k8;      // drawn for a slot 44 px wide, and scaled to this one
     vec3 day = uAmb*3.0 + uSky*0.25;
-    float inY = step(capH*0.5 - 5.0, vP.y)*step(vP.y, uSize.y - capH*0.5 + 5.0);
+    float inY = step(capH*0.5 - 5.0*k8, vP.y)*step(vP.y, uSize.y - capH*0.5 + 5.0*k8);
     lay(col, alpha, vec3(0.34, 0.31, 0.26)*(cx < 0.0 ? 0.45 : 1.1)*day, (1.0 - smoothstep(3.3, 4.3, abs(cx)))*inY);      // a nickel liner: its far wall catches the light
     lay(col, alpha, vec3(0.002), (1.0 - smoothstep(1.9, 2.7, abs(cx)))*inY);
     float steps = 7.0, k = clamp(floor((y0 - vP.y)/travel*steps + 0.5), 0.0, steps), ty = y0 - k/steps*travel;
     float longT = (k < 0.5 || k > steps - 0.5) ? 1.0 : 0.0;
-    lay(col, alpha, vec3(0.74, 0.69, 0.57)*day, (1.0 - smoothstep(0.40, 1.10, abs(vP.y - ty)))*step(8.0, cx)*step(cx, mix(13.0, 17.0, longT)));
+    lay(col, alpha, vec3(1.0, 0.94, 0.80)*day, (1.0 - smoothstep(0.45, 1.15, abs(vP.y - ty)/k8))*step(8.0, cx)*step(cx, mix(13.5, 18.0, longT)));
     if (k > 0.5) {
       float on = step(k - 0.5, uDial.x*steps), over = step(steps - 0.5, k)*step(0.99, uDial.x);
-      vec2 q = vec2(cx + 12.5, vP.y - ty); float l = length(q), r = 2.8;
+      vec2 q = vec2(cx + 12.5, (vP.y - ty)/k8); float l = length(q), r = 2.8;
       vec3 tint = over > 0.5 ? vec3(1.0, 0.16, 0.06) : vec3(1.0, 0.60, 0.19);
       lay(col, alpha, tint, exp(-l*l/(r*r*5.0))*on*0.5);
       lay(col, alpha, vec3(0.11, 0.09, 0.06)*day*2.0, 1.0 - smoothstep(r + 0.9, r + 1.7, l));
@@ -486,7 +533,7 @@ void main(){
   o = vec4(col*cov*alpha, cov*alpha)*uState.w;
 }`;
 
-const CREAM = [1.0, 0.96, 0.84], SMOKE = [0.050, 0.042, 0.035], TAPE = [0.86, 0.82, 0.71];
+const CREAM = [1.0, 0.925, 0.73], SMOKE = [0.050, 0.042, 0.035], TAPE = [0.86, 0.82, 0.71];
 const face = (extra, color, more = {}) => ({ kind: "plate", color, extra, ...more });
 
 export default {
@@ -512,15 +559,15 @@ export default {
   ambient: [0.12, 0.10, 0.085],
   sky: [0.50, 0.44, 0.36],
   camera: { x: 30, y: 16, glass: 1 },
-  grade: { exposure: 1.0, contrast: 1.05, saturation: 1.0, bloom: 0.8, vignette: 0.42, vignetteReach: 0.46, grain: 0.04, lift: [0.008, 0.006, 0.004], gain: [1.01, 0.995, 0.97] },
+  grade: { exposure: 1.0, contrast: 1.05, saturation: 1.0, bloom: 0.8, vignette: 0.24, vignetteReach: 0.52, grain: 0.04, lift: [0.008, 0.006, 0.004], gain: [1.01, 0.995, 0.97] },
   moods: { listening: { heat: 0.10 }, speaking: { heat: 0.62 } },
 
   /* fill.extra says which piece: 1 meter, 2 conversation unit, 3 key, 4 tag, 5 red key, 6 bay door, 7 desk, 8 fader slot,
      9 fader cap, 10 the sign under her, 11 rack rail. fill.scale is a size that piece needs: the needle's share of a
-     meter's window, the height of the desk's tape, the height of a fader cap. */
+     meter's window, the height of the desk's tape, the height of a fader cap as a share of its slot's width. */
   skins: {
     reading: { radius: 7, frame: 13, bevel: 3, rivet: { pitch: 0, r: 2.2 }, fill: { kind: "dial", color: CREAM, extra: 1, scale: 0.36 }, shadow: { y: 8, blur: 20, a: 0.75 }, press: true },
-    "reading-s": { radius: 5, frame: 7, bevel: 2.2, fill: { kind: "dial", color: CREAM, extra: 1, scale: 0.25 }, shadow: { y: 5, blur: 14, a: 0.75 }, press: true },
+    "reading-s": { radius: 5, frame: 7, bevel: 2.2, fill: { kind: "dial", color: CREAM, extra: 1, scale: 0.2 }, shadow: { y: 5, blur: 14, a: 0.75 }, press: true },
     window: { radius: 9, frame: 22, bevel: 3.5, rivet: { pitch: 190, r: 3.1 }, fill: face(2, SMOKE), shadow: { y: 10, blur: 26, a: 0.75 } },
     "window-s": { radius: 7, frame: 12, bevel: 2.6, rivet: { pitch: 0, r: 2.2 }, fill: face(2, SMOKE), shadow: { y: 6, blur: 18, a: 0.75 } },
     drawer: { radius: 8, frame: 16, bevel: 3.5, rivet: { pitch: 150, r: 3 }, fill: face(6, [0.085, 0.076, 0.068]), shadow: { y: 14, blur: 40, a: 0.85 } },
@@ -531,13 +578,13 @@ export default {
     plate: { radius: 4, frame: 3, bevel: 1.6, fill: face(10, [0, 0, 0]), shadow: { y: 3, blur: 10, a: 0.7 } },
     strut: { radius: 1.5, frame: 0, bevel: 2, rivet: { pitch: 58, r: 2.6 }, fill: face(11, [0, 0, 0]), shadow: { x: 3, y: 0, blur: 10, a: 0.55 } },
     desk: { radius: 7, frame: 9, bevel: 3.2, rivet: { pitch: 0, r: 3 }, fill: face(7, TAPE, { scale: 24 }), shadow: { y: 8, blur: 22, a: 0.75 } },
-    slot: { radius: 2, frame: 0, bevel: 1, fill: { kind: "dial", color: [0, 0, 0], extra: 8, scale: 26 } },
+    slot: { radius: 2, frame: 0, bevel: 1, fill: { kind: "dial", color: [0, 0, 0], extra: 8, scale: 0.636 } },
     cap: { radius: 4, frame: 0, bevel: 3, fill: face(9, [0.19, 0.17, 0.15]), shadow: { y: 5, blur: 9, a: 0.75 } },
   },
 
   setup(core) {
     // what turns and what glows: angles, speeds and levels, all with weight
-    this.st = { reelL: 0, reelR: 0, fly: 0, pulley: 0, roll: 0, pinch: 0, belt: 300, vTape: 1, vFly: 0.11, gauge: 0.3, gv: 0, prog: 0.05, pv: 0, ...ROOM.idle, still: false };
+    this.st = { reelL: 0, reelR: 0, fly: 0, pulley: 0, roll: 0, pinch: 0, belt: 300, count: 1273.4, vTape: 1, vFly: 0.11, gauge: 0.3, gv: 0, prog: 0.05, pv: 0, ...ROOM.idle, still: false };
     core.emitter({ kind: 2, max: 36, layer: "front", depth: 1.6, fadeIn: 0.25, fadeOut: 0.6, warm: 200,
       rate: () => 2.0,
       spawn(f) { return { x: f.random() * f.view.w, y: f.random() * f.view.h * 0.85, vx: (f.random() - 0.5) * 7, vy: -2 - 4 * f.random(), life: 9 + 8 * f.random(), size: (1.0 + 2.6 * f.random() * f.random()) * f.k + 0.4, color: [1, 0.8, 0.55], a: 0.05 + 0.08 * f.random() }; } });
@@ -550,14 +597,14 @@ export default {
     s.vTape += (want.tape - s.vTape) * Math.min(1, dt / (p === "error" ? 1.6 : 0.9));
     s.vFly += (want.fly - s.vFly) * Math.min(1, dt / (p === "error" ? 3.2 : 1.8));
     const tape = s.vTape * 100 * dt, small = Math.min(tape, 260 * dt);         // tape past the heads, in px of the picture
-    s.reelL += tape / PACK_L; s.reelR += tape / PACK_R; s.roll -= small / 36; s.pinch += small / 56;
+    s.reelL += tape / PACK_L; s.reelR += tape / PACK_R; s.roll -= small / 36; s.pinch += small / 56; s.count = (s.count + tape / 420) % 10000;
     const turn = s.vFly * TAU * dt; s.fly += turn; s.pulley += turn * (BELT.R1 / BELT.R2); s.belt += turn * BELT.R1;
     // the pressure gauge on the transport follows how hard she works
-    const press = clamp(0.30 + 0.34 * ch.work.x + 0.2 * Math.max(0, ch.heat.x) + 0.12 * ch.voice.x - 0.3 * ch.alarm.x, 0, 1);
+    const press = clamp(0.30 + 0.34 * ch.work.x + 0.2 * Math.max(0, ch.heat.x) + 0.12 * ch.voice.x - 0.3 * ch.alarm.x + 0.012 * Math.sin(t * 2.9) * (1 - ch.alarm.x), 0, 1);
     s.gv += ((press - s.gauge) * 30 - s.gv * 5.5) * dt; s.gauge += s.gv * dt;
     // the programme needles: they follow her voice and what she hears, with the weight a meter's needle has
     const level = p === "error" ? -0.05 : want.prog + (p === "speaking" ? 0.66 * ch.voice.x : 0) + (p === "listening" ? 0.5 * clamp(ch.hear.x, 0, 1) : 0)
-      + (p === "thinking" ? 0.07 * Math.sin(t * 2.3) + 0.05 * Math.sin(t * 5.1 + 1) : 0) + 0.018 * Math.sin(t * 0.7) + 0.010 * Math.sin(t * 1.9 + 1);
+      + (p === "thinking" ? 0.07 * Math.sin(t * 2.3) + 0.05 * Math.sin(t * 5.1 + 1) : 0) + 0.026 * Math.sin(t * 0.7) + 0.016 * Math.sin(t * 1.9 + 1) + 0.010 * Math.sin(t * 4.3);
     if (s.still) { s.prog = want.prog; s.pv = 0; } else { const w0 = TAU * 2.2; s.pv += ((level - s.prog) * w0 * w0 - 2 * 0.62 * w0 * s.pv) * dt; s.prog += s.pv * dt; }
   },
 
@@ -592,9 +639,11 @@ export default {
       const pad = 18, wheels = new Array(32).fill(0), m1 = beltAt(s.belt), m2 = beltAt(s.belt + BELT.len * 0.37);
       WHEELS.forEach((w, i) => { wheels[i * 4] = w.c[0]; wheels[i * 4 + 1] = w.c[1]; wheels[i * 4 + 2] = f.reduced ? 0 : w.r; wheels[i * 4 + 3] = s[w.drive]; });
       const red = Math.max(s.rec, f.ch.alarm * (Math.sin(f.t * 10) > 0 ? 1 : 0.1));
+      const n = f.reduced ? Math.floor(s.count) : s.count, roll = n % 1, fig = [0, 1, 2, 3].map((j) => Math.floor(n / 10 ** j) % 10), wheelsC = [fig[0] + roll, 0, 0, 0];
+      for (let j = 1, carry = fig[0] === 9; j < 4; j++) { wheelsC[j] = fig[j] + (carry ? roll : 0); carry = carry && fig[j] === 9; }
       f.custom("vdeck", { rect: [deck.rect[0] - pad, deck.rect[1] - pad, deck.rect[2] + 2 * pad, deck.rect[3] + 2 * pad], tex: { uTex: "deck" },
         u: { uBand: deck.rect, uUV: deck.uv, uTexSize: DECK, uWheel: wheels, uMark: [...m1, ...m2], uGauge: [GAUGE[0], GAUGE[1], GAUGE[2], 1],
-          uRoom: [s.deck, 0.10 + 0.25 * heat, s.gauge, f.ch.alarm], uLampA: [...LAMP_REC, red], uLampB: [...LAMP_PLAY, s.play * (0.8 + 0.2 * f.ch.voice)] } });
+          uRoom: [s.deck, 0.10 + 0.25 * heat, s.gauge, f.ch.alarm], uCountP: [...COUNTER, 0], uCountW: wheelsC, uLampA: [...LAMP_REC, red], uLampB: [...LAMP_PLAY, s.play * (0.8 + 0.2 * f.ch.voice) + (s.wave / 0.9) * 0.8 * (Math.sin(f.t * TAU * 1.5) > 0 ? 1 : 0)] } });
     }
     if (!box) return;
     const fil = at(r, FIL), jaw = f.ch.jaw * 2.6;
