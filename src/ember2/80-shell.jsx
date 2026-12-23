@@ -1,57 +1,136 @@
 /* ============================================================
-   EMBER 2.0 — SHELL
-   Frame around the four rooms: header, voice dock, bottom bar, sheets.
+   EMBER — THE ONE PAGE
+   Ember, the text window, three readings and a dock of keys, all in
+   view at once in every place. Every tool swings out as a drawer and
+   nothing leaves the page. The stage engine draws the place, the frames
+   and the glass behind these elements; the words stay HTML.
+   Elements the engine draws around carry data-stage-part / data-stage-box
+   (see docs/EMBER-STAGE.md).
    ============================================================ */
 
-const E2_ROOMS = [["today", "Today"], ["week", "Week"], ["goals", "Goals"], ["ask", "Ask"]];
-function E2Bench({ host, onClose, onLook, onSet }) {
-  const go = (fn) => () => { onClose(); fn(); };
+// [id, label on the key, short label for a small key]
+const E2_KEYS_A = [["day", "The day", "Day"], ["needs", "Needs you", "Needs"], ["todo", "To-do", "To-do"], ["goals", "Goals", "Goals"], ["week", "Week", "Week"]];
+const E2_KEYS_B = [["mix", "Your mix", "Mix"], ["counts", "Counts", "Counts"], ["outside", "Outside", "Outside"], ["kit", "Kit", "Kit"], ["more", "More", "More"]];
+// id: [title, slot]. Slots: l and r swing out from the sides, w is the wide plate that comes down over the machine.
+const E2_DRAWERS = {
+  day: ["The day", "l"], needs: ["Needs you", "l"], todo: ["To-do", "l"], goals: ["Goals", "l"], week: ["Week", "w"],
+  mix: ["Your mix", "r"], counts: ["Count it", "r"], outside: ["Outside", "r"], kit: ["Kit", "r"], more: ["More", "r"],
+  looks: ["Choose a place", "w"], settings: ["Settings", "r"], past: ["Past chats", "r"],
+  reply: ["Reply helper", "r"], class: ["Class kit", "r"], ice: ["Ice check", "r"], timer: ["Focus timer", "r"], notes: ["Notes", "r"],
+};
+const e2FirstName = (from) => String(from || "").replace(/<[^>]*>/g, "").replace(/["']/g, "").trim().split(/\s+/)[0] || "Someone";
+
+function E2More({ host, open, close, small }) {
+  const go = (fn) => () => { close(); fn(); };
   const rooms = [["Console", "Calls, inbox and schedule on the brass console", () => host.setView("ops")], ["Caption Studio", "Captions, filters, snippets, HTML viewer", () => { host.setStudioTool("captions"); host.setView("studio"); }], ["Projects", "Progress bars and links for each build", () => host.setView("projects")], ["Mission Control", "Boards and saved tasks", () => host.setView("mission")], ["Knowledge Graph", "How your sites, tools and files connect", () => host.setGraphOpen(true)], ["Signal Log", "What deserves your attention, ranked", () => host.setSignalOpen(true)]];
-  return <E2Sheet title="Workshop" onClose={onClose}>
+  return <div className="e2-more">
+    {small && <div className="e2-kit">{[...E2_KEYS_A.slice(4), ...E2_KEYS_B.slice(0, 4)].map(([id, label]) => <button key={id} type="button" className="e2-tile" onClick={() => open(id)}><span>{label}</span></button>)}</div>}
+    <div className="e2-acts"><E2Btn icon="look" onClick={() => open("looks")}>Change the place</E2Btn><E2Btn icon="gear" onClick={() => open("settings")}>Settings</E2Btn><E2Btn icon="sync" disabled={host.syncing} onClick={host.syncLive}>{host.syncing ? "Syncing" : "Sync now"}</E2Btn></div>
+    <h3>Workshop</h3>
     <ul className="e2-rooms">{rooms.map(([name, line, run]) => <li key={name}><button type="button" onClick={go(run)}><b>{name}</b><small>{line}</small></button></li>)}</ul>
-    <div className="e2-acts"><E2Btn icon="look" onClick={onLook}>Change the look</E2Btn><E2Btn icon="gear" onClick={onSet}>Settings</E2Btn></div>
-    <p className="e2-fine">Everything from Ember 1.0 is here. Ember 2.0, build {BUILD_STAMP}.</p>
-  </E2Sheet>;
+    <p className="e2-fine">Everything from Ember 1.0 is here. Build {BUILD_STAMP}.</p>
+  </div>;
 }
+function E2DrawerBody({ id, host, feeds, now, agenda, open, close, small }) {
+  const tool = (t) => { if (t === "studio") { host.setStudioTool("captions"); host.setView("studio"); } else open(t); };
+  if (id === "day") return <><E2Plan host={host} feeds={feeds} agenda={agenda} now={now} /><E2Line /></>;
+  if (id === "needs") return <E2Needs host={host} feeds={feeds} />;
+  if (id === "todo") return <><E2Top host={host} /><E2Rest host={host} /><E2Dump /></>;
+  if (id === "goals") return <><E2StepBlock host={host} /><E2Goals host={host} /></>;
+  if (id === "week") return <E2Week host={host} now={now} feeds={feeds} />;
+  if (id === "mix") return <E2Mixer />;
+  if (id === "counts") return <E2Counts />;
+  if (id === "outside") return <E2Outside now={now} onIce={() => open("ice")} />;
+  if (id === "kit") return <E2KitBlock onTool={tool} />;
+  if (id === "more") return <E2More host={host} open={open} close={close} small={small} />;
+  if (id === "looks") return <E2PlacePicker />;
+  return <E2Inline.Provider value={true}>{id === "settings" ? <E2Settings host={host} onClose={close} /> : id === "past" ? <E2Past host={host} onClose={close} /> : <E2Tool id={id} host={host} onClose={close} />}</E2Inline.Provider>;
+}
+
 function E2Shell({ host }) {
-  const s = useE2(e2Settings), skin = useE2Skin(s, host.now), feeds = useE2Feeds(host), [sheet, setSheet] = useState(null), [low, setLow] = useState(false), now = host.now, v = host.voice;
+  const s = useE2(e2Settings), b = useE2(e2Board), cleared = useE2(e2Cleared), place = useE2Place(s), feeds = useE2Feeds(host), sh = useE2Shape(), now = host.now, v = host.voice;
+  const [drawer, setDrawer] = useState(null), [slots, setSlots] = useState({ l: null, r: null, w: null }), [tall, setTall] = useState(false);
+  const root = useRef(null), canvas = useRef(null), glass = useRef(null), panes = useRef({}), back = useRef(null);
   e2Live.host = host;
   useE2Sync();
-  useEffect(() => { const f = () => setLow(scrollY > 260); f(); window.addEventListener("scroll", f, { passive: true }); return () => window.removeEventListener("scroll", f); }, [host.view]);
-  const close = () => setSheet(null), problem = host.syncProblems.length || Object.values(host.connStatus || {}).includes("offline");
-  const talking = v.open || v.conversation;
-  return <div className="e2" data-skin={skin.id} data-light={Boolean(skin.light)} data-room={host.view} data-talking={talking} data-phase={e2Phase(v)} data-low={low}>
-    <a className="e2-skip" href="#e2-main">Skip to the page</a>
-    <div className="e2-backdrop" aria-hidden="true"><i /><i /><i /></div>
-    <header className="e2-top">
-      <button type="button" className="e2-mark" onClick={() => host.setView("today")} aria-label="Ember, go to Today"><span>Ember</span></button>
-      <nav className="e2-tabs" aria-label="Rooms">{E2_ROOMS.map(([id, label]) => <button key={id} type="button" aria-current={host.view === id ? "page" : undefined} onClick={() => host.setView(id)}>{label}</button>)}</nav>
-      <div className="e2-tools">
-        <button type="button" className="e2-live" data-state={host.syncing ? "busy" : problem ? "issue" : host.freshFeeds.length ? "live" : "none"} onClick={host.syncLive} disabled={host.syncing} title={host.syncProblems.map((p) => p.text).join(". ") || "Sync calls, email and calendar"}><i />{host.syncing ? "Syncing" : host.freshFeeds.length === 3 ? "Live" : host.freshFeeds.length ? `${host.freshFeeds.length} of 3 live` : "Sync"}</button>
-        <E2Btn quiet icon="look" size={22} label="Change the look" onClick={() => setSheet("look")} />
-        <E2Btn quiet icon="gear" size={22} label="Settings" onClick={() => setSheet("settings")} />
-        <E2Btn quiet icon="bench" size={22} label="Workshop: every other room" onClick={() => setSheet("bench")} />
+  // The browser check has no microphone, so it may hold her in a state to take its pictures. Nothing else sets this.
+  const [held, setHeld] = useState(null);
+  useEffect(() => { if (!window.__EMBER_STAGE_TEST) return undefined; window.__emberPhase = setHeld; return () => { delete window.__emberPhase; }; }, []);
+  const phase = held || e2PhaseNow(host), stage = useE2Stage({ root, canvas, glass }, place, phase, host);
+  const small = sh.shape === "tall" || sh.shape === "low", talking = v.open || v.conversation;
+  const sk = (name) => (small ? `${name}-s` : name);     // small screens ask the place for its thinner furniture
+
+  const open = (id) => { if (!E2_DRAWERS[id]) return; const slot = E2_DRAWERS[id][1]; if (!drawer) back.current = document.activeElement; setSlots((x) => ({ ...x, [slot]: id })); setDrawer(id); };
+  const close = () => { setDrawer(null); const el = back.current; back.current = null; if (el?.isConnected) el.focus?.({ preventScroll: true }); };
+  const flip = (id) => (drawer === id ? close() : open(id));
+  const slot = drawer ? E2_DRAWERS[drawer][1] : null;
+  // The old rooms are drawers now: "open week" still works by voice or by typing.
+  useEffect(() => {
+    if (host.view === "week" || host.view === "goals") { open(host.view); host.setView("today"); }
+    else if (host.view === "ask") { setDrawer(null); host.setView("today"); document.getElementById("e2-box")?.focus({ preventScroll: true }); }
+  }, [host.view]);
+  // A drawer that has swung shut lets go of its content a moment later.
+  useEffect(() => {
+    if (drawer) { panes.current[slot]?.focus({ preventScroll: true }); return undefined; }
+    const id = setTimeout(() => setSlots({ l: null, r: null, w: null }), 700); return () => clearTimeout(id);
+  }, [drawer]);
+  useEffect(() => {
+    const key = (e) => { if (e.key === "Escape" && !e.defaultPrevented && drawer && !e.target?.closest?.('[role="dialog"]')) { e.preventDefault(); close(); } };
+    window.addEventListener("keydown", key); return () => window.removeEventListener("keydown", key);
+  }, [drawer]);
+
+  // what matters now
+  const today = e2DayKey(+now), agenda = e2Agenda(b, feeds.events.list, today), mins = e2MinutesNow(+now);
+  const line = e2NowLine(agenda, now, e2TopThree(b).find((x) => !x.done));
+  const next = agenda.find((x) => x.start && !x.done && e2ToMin(x.start) > mins), until = next ? e2ToMin(next.start) - mins : null;
+  const needs = e2NeedsSplit(e2NeedsList(feeds, cleared)), unknown = !feeds.calls.list.length && !feeds.emails.list.length && [feeds.calls, feeds.emails].every((f) => f.state === "none" || f.state === "off");
+  const goal = e2PickGoal(b);
+  const [clock, ap] = e2Clock(e2FromMin(mins)).split(" ");
+  const live = host.syncing ? "Syncing" : host.freshFeeds.length === 3 ? "Live" : host.freshFeeds.length ? `${host.freshFeeds.length} of 3 live` : "Tap to sync";
+  const key = ([id, label, short]) => <button key={id} type="button" className={`e2-key k-${id}`} data-stage-part="key" data-stage-id={`key-${id}`} data-stage-lamp={drawer === id ? 1 : id === "needs" && needs.people.length ? 0.45 : 0} aria-expanded={drawer === id} onClick={() => flip(id)}><span className="full">{label}</span><span className="short">{short}</span></button>;
+  const pane = (name, hinge) => {
+    const id = slots[name], on = drawer != null && slot === name;
+    return <aside key={name} ref={(el) => { panes.current[name] = el; }} className={`e2-drawer ${name}`} data-stage-part={sk("drawer")} data-stage-id={`drawer-${name}`} data-stage-hinge={small ? "bottom" : hinge} data-stage-open={on ? "1" : "0"} data-tool={id || "none"} aria-label={id ? E2_DRAWERS[id][0] : undefined} aria-hidden={!on} inert={on ? undefined : ""} tabIndex={-1}>
+      {id && <><header className="e2-drawer-head"><h2>{E2_DRAWERS[id][0]}</h2><E2Btn quiet icon="x" label={`Close ${E2_DRAWERS[id][0]}`} onClick={close} /></header>
+        <div className="e2-drawer-body"><E2Guard key={id} what="This tool"><E2DrawerBody id={id} host={host} feeds={feeds} now={now} agenda={agenda} open={open} close={close} small={small} /></E2Guard></div></>}
+    </aside>;
+  };
+
+  return <div ref={root} className="e2 e2-stage" data-place={place.id} data-shape={sh.shape} data-kb={sh.kb} data-phase={phase} data-voice-phase={v.phase} data-talking={talking} data-chat={host.chatMsgs.length > 0} data-tall={tall} data-drawer={slot || "none"} data-stage={stage}
+    style={sh.kb ? { height: sh.h, top: sh.top } : undefined}>
+    <a className="e2-skip" href="#e2-box">Skip to the text box</a>
+    <h1 className="e2-sr">Ember</h1>
+    <div className="e2-still" aria-hidden="true" />
+    <canvas key={place.id} ref={canvas} className="e2-canvas" aria-hidden="true" />
+    <div ref={glass} className="e2-glass">
+      <i className="e2-console" data-stage-part="console" data-stage-id="console" aria-hidden="true" />
+      <i className="e2-post l" data-stage-part="strut" data-stage-id="post-l" aria-hidden="true" /><i className="e2-post r" data-stage-part="strut" data-stage-id="post-r" aria-hidden="true" />
+      <div className="e2-ember-box" data-stage-box="ember">
+        <button type="button" className="e2-orb e2-ember" data-phase={phase} data-voice-phase={v.phase} aria-label={E2_ORB_SAY[phase]} aria-pressed={v.conversation} onClick={v.mouth}>
+          <img className="e2-hero-still" src={`${E2_STAGE_BASE}places/${place.id}/still-hero.webp`} alt="" aria-hidden="true" /></button>
+        <span className="e2-ember-say" data-stage-part="plate" data-stage-id="say" aria-hidden="true">{E2_STATE_SAY[phase]}</span>
       </div>
-    </header>
-    <E2TimerBar host={host} />
-    <main id="e2-main" className="e2-main" tabIndex={-1}><E2Guard key={host.view} what="This room">
-      {host.view === "today" && <><h1 className="e2-sr">Today</h1><E2Today host={host} skin={skin} now={now} feeds={feeds} onTool={(id) => { if (id === "studio") { host.setStudioTool("captions"); host.setView("studio"); } else setSheet(id); }} /></>}
-      {host.view === "week" && <><h1 className="e2-sr">Week</h1><E2Week host={host} now={now} feeds={feeds} /></>}
-      {host.view === "goals" && <><h1 className="e2-sr">Goals</h1><E2Goals host={host} /></>}
-      {host.view === "ask" && <><h1 className="e2-sr">Ask</h1><E2Ask host={host} /></>}
-    </E2Guard></main>
-    <div className="e2-dock">
-      <div className="e2-voice" data-on={talking}>{(host.view !== "today" || low) && <E2Captions host={host} />}<div ref={host.voiceSlot} /></div>
-      <nav className="e2-bar" aria-label="Rooms and voice">
-        {E2_ROOMS.slice(0, 2).map(([id, label]) => <button key={id} type="button" aria-current={host.view === id ? "page" : undefined} onClick={() => host.setView(id)}><E2Icon n={id} size={22} /><span>{label}</span></button>)}
-        <E2Orb host={host} skin={skin.id} small />
-        {E2_ROOMS.slice(2).map(([id, label]) => <button key={id} type="button" aria-current={host.view === id ? "page" : undefined} onClick={() => host.setView(id)}><E2Icon n={id} size={22} /><span>{label}</span></button>)}
-      </nav>
+      <div className="e2-col l">
+        <button type="button" className="e2-read r-next" data-stage-part={sk("reading")} data-stage-id="read-next" data-stage-value={until == null ? 0 : e2Clamp(1 - until / 120, 0.04, 1)} onClick={() => flip("day")}>
+          <span className="e2-read-top">Next</span><strong>{line.big}</strong><small>{line.small}</small></button>
+        <button type="button" className="e2-read r-needs" data-stage-part={sk("reading")} data-stage-id="read-needs" data-stage-value={e2Clamp(needs.people.length / 6, 0, 1)} onClick={() => flip("needs")}>
+          <span className="e2-read-top">Needs you</span>
+          <strong><b className="e2-odo">{unknown ? "–" : needs.people.length}</b>{unknown ? "Not checked yet" : needs.people.length ? needs.people.slice(0, 2).map((n) => e2FirstName(n.x.from)).join(", ") + (needs.people.length > 2 ? ` +${needs.people.length - 2}` : "") : "Nobody is waiting"}</strong>
+          <small>{unknown ? "Sync to look" : needs.others.length ? `${needs.others.length} ${needs.others.length === 1 ? "other" : "others"} set aside` : "people first"}</small></button>
+      </div>
+      <div className="e2-col r">
+        <button type="button" className="e2-read r-step" data-stage-part={sk("reading")} data-stage-id="read-step" onClick={() => flip("goals")}>
+          <span className="e2-read-top">One small step</span><strong>{goal ? goal.next || "Pick the next step" : "Name one goal"}</strong><small>{goal ? goal.name : "and keep the step this small"}</small></button>
+        <button type="button" className="e2-read r-now" data-stage-part={sk("reading")} data-stage-id="read-now" data-state={host.syncing ? "busy" : host.freshFeeds.length ? "live" : "none"} onClick={host.syncLive} disabled={host.syncing} title="Sync calls, email and calendar">
+          <span className="e2-read-top">{now.toLocaleDateString("en-US", { timeZone: E2_TZ, weekday: "long" })}</span><strong><b className="e2-odo">{clock.includes(":") ? clock : `${clock}:00`}</b>{ap}</strong>
+          <small>{now.toLocaleDateString("en-US", { timeZone: E2_TZ, month: "long", day: "numeric" })} · {live}</small></button>
+      </div>
+      <E2TimerBar host={host} />
+      <E2Window host={host} shape={sh.shape} tall={tall} setTall={setTall} open={open} />
+      <nav className="e2-dock a" aria-label="Today's tools">{E2_KEYS_A.map(key)}</nav>
+      <nav className="e2-dock b" aria-label="More tools">{E2_KEYS_B.map(key)}</nav>
+      {pane("l", "left")}{pane("r", "right")}{pane("w", "top")}
     </div>
     <E2ToastBar />
-    {sheet === "look" && <E2Sheet title="Choose a look" onClose={close} wide><E2SkinPicker /></E2Sheet>}
-    {sheet === "settings" && <E2Settings host={host} onClose={close} />}
-    {sheet === "bench" && <E2Bench host={host} onClose={close} onLook={() => setSheet("look")} onSet={() => setSheet("settings")} />}
-    <E2Guard key={sheet || "none"} what="This tool"><E2Tool id={sheet} host={host} onClose={close} /></E2Guard>
   </div>;
 }

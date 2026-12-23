@@ -24,38 +24,68 @@ function E2Past({ host, onClose }) {
     {!list.length && <p className="e2-empty">{host.archive.length ? "No chat matches that." : "Finished chats land here. The newest 20 are kept on this device."}</p>}
   </E2Sheet>;
 }
-const E2_TRY = ["What’s on my calendar tomorrow?", "Which emails need an answer from me?", "What should I work on next?", "Write a bell ringer on the Bill of Rights", "Compare three 10 inch electric ice augers"];
-function E2Ask({ host }) {
-  const s = useE2(e2Settings), [past, setPast] = useState(false), [deep, setDeep] = useState(false), box = useRef(null), end = useRef(null), pinned = useRef(true);
-  const size = e2Clamp(s.textSize ?? 1, 0, 3), msgs = host.chatMsgs, tail = msgs.at(-1);
-  useEffect(() => {
-    const seen = () => { pinned.current = document.documentElement.scrollHeight - scrollY - innerHeight < 160; };
-    window.addEventListener("scroll", seen, { passive: true }); return () => window.removeEventListener("scroll", seen);
-  }, []);
-  // A new question goes to the top of the reading area; the reply then grows under it.
-  useEffect(() => { if (msgs.length) end.current?.scrollIntoView({ block: "end" }); }, [msgs.length]);
-  useEffect(() => { if (pinned.current && host.thinking) end.current?.scrollIntoView({ block: "end" }); }, [tail?.content]);
+const E2_TRY = ["What’s on my calendar tomorrow?", "Which emails need an answer from me?", "What should I work on next?"];
+const E2_ASKS = [["miss", "What did I miss"], ["triage", "Triage inbox"], ["brief", "Brief tomorrow"]];
+const E2_EFFORT_SAY = { low: "Low, quickest", medium: "Medium", high: "High", xtra: "Extra high, slowest" };
+
+/* ---------- the text window ----------
+   The one open box on the page. Her answers and the conversation sit above it in the same glass;
+   model, effort, deep search and past chats are small controls on its frame. */
+function E2Window({ host, shape, tall, setTall, open }) {
+  const s = useE2(e2Settings), [deep, setDeep] = useState(false), box = useRef(null), thread = useRef(null), pinned = useRef(true);
+  const size = e2Clamp(s.textSize ?? 1, 0, 3), msgs = host.chatMsgs, tail = msgs.at(-1), v = host.voice, small = shape === "tall" || shape === "low";
+  const m = e2MinutesNow(+host.now), hello = m < 300 ? "Still up." : m < 720 ? "Good morning." : m < 1020 ? "Good afternoon." : "Good evening.";
+  // The newest words stay in view unless he has scrolled up to read.
+  const seen = () => { const t = thread.current; if (t) pinned.current = t.scrollHeight - t.scrollTop - t.clientHeight < 90; };
+  useEffect(() => { const t = thread.current; if (t && pinned.current) t.scrollTop = t.scrollHeight; }, [msgs.length, tail?.content, v.phraseKey, v.draft, v.open, tall, shape]);
   const send = () => { const q = host.command.trim(); if (!q || host.thinking || !host.chatReady) return; pinned.current = true; host.sendCommand(undefined, deep ? { deep: true } : undefined); setDeep(false); };
-  return <div className="e2-askroom" data-size={size}>
-    <div className="e2-ask-bar"><h2 className="e2-sr">Ask Ember</h2><E2Btn small quiet icon="more" onClick={() => setPast(true)}>Past chats</E2Btn>{msgs.length > 0 && <E2Btn small quiet icon="plus" disabled={host.thinking} onClick={host.newChat}>New chat</E2Btn>}
-      <span className="e2-size" role="group" aria-label="Reading size"><E2Btn small quiet label="Smaller text" disabled={size <= 0} onClick={() => e2Settings.set((x) => ({ ...x, textSize: size - 1 }))}>A</E2Btn><E2Btn small quiet label="Larger text" className="bigger" disabled={size >= 3} onClick={() => e2Settings.set((x) => ({ ...x, textSize: size + 1 }))}>A</E2Btn></span></div>
-    <div className="e2-thread" role="region" aria-label="Conversation" aria-busy={host.thinking}>
-      {!msgs.length && <div className="e2-try"><p>Ask out loud or type. Ember can read your calendar, email, calls and Drive, and search the web.</p>{E2_TRY.map((q) => <button key={q} type="button" className="e2-chip" disabled={!host.chatReady} onClick={() => host.sendCommand(q)}>{q}</button>)}</div>}
-      {msgs.map((m, i) => <E2Message key={m.id} m={m} host={host} last={i === msgs.length - 1} />)}
+  // "/" or simply typing puts the cursor in the box.
+  useEffect(() => {
+    const key = (e) => {
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing || !box.current) return;
+      if (e.target?.closest?.('input, textarea, select, [contenteditable], [role="dialog"]')) return;
+      if (e.key === "/") { e.preventDefault(); box.current.focus(); }
+      else if (e.key.length === 1 && e.key !== " ") box.current.focus();
+    };
+    window.addEventListener("keydown", key); return () => window.removeEventListener("keydown", key);
+  }, []);
+  const rows = Math.min(shape === "tall" ? 4 : 6, Math.max(1, host.command.split("\n").length, Math.ceil(host.command.length / (small ? 34 : 78))));
+  return <section className="e2-win" data-stage-part={small ? "window-s" : "window"} data-stage-id="window" data-size={size} aria-label="Talk with Ember">
+    <div className="e2-rail top">
+      <button type="button" className="e2-pin" data-stage-part="chip" data-stage-id="chip-past" onClick={() => open("past")}>Past chats</button>
+      {msgs.length > 0 && <button type="button" className="e2-pin" data-stage-part="chip" data-stage-id="chip-new" disabled={host.thinking} onClick={host.newChat}>New chat</button>}
+      <span className="e2-rail-gap" />
+      <span className="e2-size" role="group" aria-label="Reading size">
+        <button type="button" className="e2-pin sq" data-stage-part="chip" data-stage-id="chip-small" aria-label="Smaller text" disabled={size <= 0} onClick={() => e2Settings.set((x) => ({ ...x, textSize: size - 1 }))}>A</button>
+        <button type="button" className="e2-pin sq big" data-stage-part="chip" data-stage-id="chip-big" aria-label="Larger text" disabled={size >= 3} onClick={() => e2Settings.set((x) => ({ ...x, textSize: size + 1 }))}>A</button>
+      </span>
+      <button type="button" className="e2-pin" data-stage-part="chip" data-stage-id="chip-tall" aria-pressed={tall} onClick={() => setTall(!tall)}>{tall ? "Smaller window" : "Bigger window"}</button>
+    </div>
+    <div className="e2-thread" ref={thread} onScroll={seen} role="region" aria-label="Conversation" aria-busy={host.thinking} tabIndex={0}>
+      {!msgs.length && <div className="e2-try"><p className="e2-hello">{hello}</p><p>Type below, or tap her and talk. She reads your calendar, email, calls and Drive, and searches the web.</p>
+        <div className="e2-chips">{E2_ASKS.map(([id, label]) => <button key={id} type="button" className="e2-chip" disabled={host.thinking || !host.chatReady} onClick={() => host.runPrompt(id)}>{label}</button>)}
+          {!small && E2_TRY.slice(0, 2).map((q) => <button key={q} type="button" className="e2-chip" disabled={!host.chatReady} onClick={() => host.sendCommand(q)}>{q}</button>)}</div></div>}
+      {msgs.map((x, i) => <E2Message key={x.id} m={x} host={host} last={i === msgs.length - 1} />)}
       {host.chatConnectors && <p className="e2-fine" role="status">{host.chatConnectors}</p>}
       {host.chatError && <p className="e2-alert" role="alert">{host.chatError}</p>}
       {host.chatFeedback && <p className="e2-fine" role="status">{host.chatFeedback}</p>}
-      <span ref={end} className="e2-end" />
+      <E2Captions host={host} />
     </div>
     <span className="e2-sr" role="status">{host.thinking ? "Ember is replying." : tail?.status === "complete" && tail.role === "assistant" ? "Reply complete." : ""}</span>
-    <form className="e2-composer" onSubmit={(e) => { e.preventDefault(); send(); }}>
-      <textarea ref={box} className="e2-in" rows={Math.min(6, Math.max(1, host.command.split("\n").length, Math.ceil(host.command.length / 60)))} value={host.command} aria-label="Ask Ember" placeholder={deep ? "What should Ember dig into?" : "Ask Ember anything"} enterKeyHint="send"
+    <div className="e2-voice-slot" ref={host.voiceSlot} />
+    <form className="e2-compose" onSubmit={(e) => { e.preventDefault(); send(); }}>
+      <textarea id="e2-box" ref={box} className="e2-box" rows={rows} value={host.command} aria-label="Ask Ember" placeholder={deep ? "What should Ember dig into?" : small ? "Ask Ember anything" : "Ask Ember anything. Enter sends."} enterKeyHint="send"
         onFocus={() => { if (host.voice.conversation) host.voice.stop("Switched to typed chat."); }} onChange={(e) => host.setCommand(e.target.value)}
         onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && e.nativeEvent.keyCode !== 229) { e.preventDefault(); if (!e.repeat) send(); } if (e.key === "Escape" && host.thinking) { e.preventDefault(); host.stopChat(); } }} />
-      <button type="button" className="e2-chip e2-deep" aria-pressed={deep} onClick={() => { setDeep(!deep); box.current?.focus(); }}><E2Icon n="search" size={16} />Deep search</button>
-      {host.thinking ? <E2Btn go icon="stop" onClick={host.stopChat}>Stop</E2Btn> : <E2Btn go type="submit" disabled={!host.chatReady || !host.command.trim()} onClick={(e) => { e.preventDefault(); send(); }}>Ask</E2Btn>}
+      {host.thinking ? <button type="button" className="e2-send" data-stage-part="go" data-stage-id="send" onClick={host.stopChat}>Stop</button>
+        : <button type="submit" className="e2-send" data-stage-part="go" data-stage-id="send" disabled={!host.chatReady || !host.command.trim()} onClick={(e) => { e.preventDefault(); send(); }}>Send</button>}
     </form>
-    <p className="e2-fine e2-under">{deep ? "Deep search reads up to 5 pages and takes longer. It uses your picked model at High." : "Ember can read your accounts but never sends or changes anything in them."}</p>
-    {past && <E2Past host={host} onClose={() => setPast(false)} />}
-  </div>;
+    <div className="e2-rail bottom">
+      <label className="e2-pin pick" data-stage-part="chip" data-stage-id="chip-model"><span>Model</span><select value={host.chatModel} disabled={host.thinking} aria-label="Model" onChange={(e) => host.setChatModel(e.target.value)}>{host.models.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
+      <label className="e2-pin pick" data-stage-part="chip" data-stage-id="chip-effort"><span>Effort</span><select value={host.chatEffort} disabled={host.thinking} aria-label="Effort" onChange={(e) => host.setChatEffort(e.target.value)}>{Object.entries(EFFORT).map(([k, x]) => <option key={k} value={k}>{E2_EFFORT_SAY[k] || x.label}</option>)}</select></label>
+      <button type="button" className="e2-pin" data-stage-part="chip" data-stage-id="chip-deep" aria-pressed={deep} title="Reads up to 5 pages and takes longer" onClick={() => { setDeep(!deep); box.current?.focus(); }}>Deep search</button>
+      <span className="e2-rail-gap" />
+      <span className="e2-hint">{deep ? "Deep search reads up to 5 pages and takes longer." : "She can read your accounts. She never sends or changes anything in them."}</span>
+    </div>
+  </section>;
 }

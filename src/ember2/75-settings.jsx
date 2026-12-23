@@ -36,9 +36,8 @@ function E2Settings({ host, onClose }) {
     <section><h3>Typed answers</h3><div className="e2-row2">
       <E2Pick label="Model" value={host.chatModel} disabled={host.thinking} onChange={host.setChatModel}>{host.models.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</E2Pick>
       <E2Pick label="Effort" value={host.chatEffort} disabled={host.thinking} onChange={host.setChatEffort}>{Object.entries(EFFORT).map(([k, e]) => <option key={k} value={k}>{{ low: "Low, quickest", medium: "Medium", high: "High", xtra: "Extra high, slowest" }[k] || e.label}</option>)}</E2Pick></div></section>
-    <section><h3>Today</h3>
-      <E2Pick label="Ember opens on" value={s.start || "today"} onChange={(start) => set({ start })}><option value="today">Today</option><option value="ops">The console</option></E2Pick>
-      <div className="e2-checks" role="group" aria-label="Show on Today">{E2_BLOCKS.map(([k, label]) => <label key={k} className="e2-switch"><input type="checkbox" checked={!s.hide?.includes(k)} onChange={(e) => set({ hide: e.target.checked ? (s.hide || []).filter((x) => x !== k) : [...(s.hide || []), k] })} /><span>{label}</span></label>)}</div></section>
+    <section><h3>Opening</h3>
+      <E2Pick label="Ember opens on" value={s.start || "today"} onChange={(start) => set({ start })}><option value="today">Today</option><option value="ops">The console</option></E2Pick></section>
     <section><h3>Parts of your work</h3><p className="e2-fine">These are the channels on your mix. Rename them to fit.</p><div className="e2-checks">{b.areas.map((a) => <label key={a.id} className="e2-field"><span className="e2-sr">Name</span><input className="e2-in" defaultValue={a.name} aria-label={`Name for ${a.name}`} onBlur={(e) => { const name = e2Clip(e.target.value, 24); if (name && name !== a.name) e2Change((x) => e2Put(x, "areas", { id: a.id, name })); }} /></label>)}</div></section>
     <section><h3>Where your board is kept</h3><E2SyncPanel /></section>
     <section><h3>Going back</h3><p className="e2-fine">The original Ember is one tap away and unchanged.</p><a className="e2-btn" href="/classic/">Open Ember 1.0</a></section>

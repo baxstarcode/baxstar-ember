@@ -291,7 +291,7 @@ export function createCore(scene, opts = {}) {
       }
       mats.set(id, m);
       if (m.css || p.hinge) dom.push({ id, css: m.css ? m4.css(m.css) : "none", alpha: m.alpha });
-      const k = skins[p.skin]; if (!k || m.alpha <= 0.004) continue;
+      const k = skins[p.skin] || skins[String(p.skin).replace(/-s$/, "")]; if (!k || m.alpha <= 0.004) continue;
       const press = k.press ? s.press.x : 0, sh = k.shadow;
       const shape = [Math.min(k.radius ?? 8, p.w / 2, p.h / 2), Math.min(k.frame ?? 0, p.w / 2, p.h / 2), k.bevel ?? 5, k.bead ?? 4];
       const common = { uM: m.gl, uSize: [p.w, p.h], uView: [view.w, view.h], uShape: shape };

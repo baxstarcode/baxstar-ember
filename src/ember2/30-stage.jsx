@@ -1,0 +1,131 @@
+/* ============================================================
+   EMBER — PLACES AND THE STAGE
+   One page, ten places. A place is a scene the stage engine draws
+   (assets/ember/stage/places/<id>/) plus a block of tokens and layout
+   in 92-css-stage.jsx. Only places marked built show in the picker.
+   The five Dec 22 looks are gone from here; a saved old look id falls
+   back to the flagship. Ember 1.0 itself is kept whole at /classic/.
+   How to add a place: docs/EMBER-STAGE.md.
+   ============================================================ */
+
+const E2_PLACES = [
+  { id: "throne", built: true, name: "The Furnace Throne", line: "A brass skull the size of a building with a furnace in her chest, enthroned in a foundry hall. Center stage, the text window under her.", bar: "#0a0705", fonts: "" },
+  { id: "icehouse", built: false, name: "The Ice House", line: "A fish house at night. She is the stove, the window shows the northern lights, and you write in the logbook by lantern.", bar: "#080d12", fonts: "family=Special+Elite&family=Zilla+Slab:wght@400;500;600;700" },
+  { id: "valves", built: false, name: "The Valve Room", line: "A studio of glowing tubes and meters where your mix is a row of real faders." },
+  { id: "train", built: false, name: "The Night Train", line: "A locomotive cab at speed, the firebox door open and the dark going by." },
+  { id: "clock", built: false, name: "The Clock Tower", line: "Behind the great dial, among the wheels that turn it." },
+  { id: "maps", built: false, name: "The Map Room", line: "Charts, a turning orrery and the day drawn as a course to steer." },
+  { id: "deep", built: false, name: "The Deep", line: "A ship's bridge under water, with the lake pressing on one great porthole." },
+  { id: "cipher", built: false, name: "The Cipher Desk", line: "A typing machine that strikes her answers onto paper, letter by letter." },
+  { id: "footlights", built: false, name: "The Footlights", line: "A stage seen from the wings, with her in the spotlight and the house dark." },
+  { id: "airship", built: false, name: "The Airship Helm", line: "The one bright place: a brass helm above the clouds at sunrise." },
+];
+const E2_STAGE_BASE = `${(typeof window !== "undefined" && window.EMBER_ASSET_ROOT) || "assets/ember"}/stage/`;
+// His pick if that place exists, otherwise the flagship. Old look ids (foundry, chart, board, noon, night) land here too.
+const e2Place = (id) => E2_PLACES.find((p) => p.id === id && p.built) || E2_PLACES[0];
+function e2SetPlace(id) { e2Settings.set((s) => ({ ...s, skin: e2Place(id).id, autoSkin: false })); }
+function useE2Place(settings) {
+  const place = e2Place((typeof window !== "undefined" && window.__EMBER_PLACE) || settings.skin);
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.e2 = place.id;
+    let meta = document.querySelector('meta[name="theme-color"]'); const was = meta?.content;
+    if (!meta) { meta = document.createElement("meta"); meta.name = "theme-color"; document.head.appendChild(meta); }
+    meta.content = place.bar;
+    if (place.fonts && !document.querySelector(`link[data-e2-font="${place.id}"]`)) {
+      const link = document.createElement("link");
+      Object.assign(link, { rel: "stylesheet", href: `https://fonts.googleapis.com/css2?${place.fonts}&display=swap` });
+      link.dataset.e2Font = place.id; document.head.appendChild(link);
+    }
+    return () => { delete root.dataset.e2; if (was) meta.content = was; };
+  }, [place.id]);
+  return place;
+}
+
+/* ---------- what she is doing ----------
+   Nothing here measures sound. The stage is told the state and, while she speaks, the words of the phrase. */
+const e2Phase = (v) => v.phase === "playing" ? "speaking" : ["starting", "listening"].includes(v.phase) ? "listening" : v.busy ? "thinking" : v.conversation ? "open" : "idle";
+const E2_ORB_SAY = { speaking: "Interrupt Ember", listening: "Stop listening", thinking: "Stop Ember", open: "Stop the conversation", idle: "Talk to Ember", error: "Talk to Ember" };
+const E2_STATE_SAY = { speaking: "Speaking. Tap to cut in", listening: "Listening", thinking: "Thinking", open: "Your turn", idle: "Tap her to talk", error: "That did not work. Tap to try again" };
+function e2PhaseNow(host) {
+  const v = host.voice, p = e2Phase(v);
+  if (p !== "idle") return p;
+  if (host.thinking) return "thinking";
+  return host.chatError || /could not|couldn.t|failed|blocked|denied|not allowed|no microphone/i.test(v.open ? v.note || "" : "") ? "error" : "idle";
+}
+
+/* ---------- the window's shape ---------- */
+const e2ShapeOf = (w, h) => h < 520 && w > h ? "low" : w / h < 0.8 ? "tall" : w / h < 1.25 || w < 1100 ? "square" : "wide";
+const e2ShapeMem = { w: 0, full: 0 };
+function useE2Shape() {
+  const read = () => {
+    const vv = window.visualViewport, w = Math.round(vv ? vv.width : innerWidth), h = Math.round(vv ? vv.height : innerHeight), m = e2ShapeMem;
+    if (m.w !== w) { m.w = w; m.full = h; } else m.full = Math.max(m.full, h);
+    const kb = h < m.full - 140;       // the on-screen keyboard is up
+    return { shape: e2ShapeOf(w, kb ? m.full : h), kb, h, top: vv ? Math.round(vv.offsetTop) : 0 };
+  };
+  const [s, set] = useState(read);
+  useEffect(() => {
+    const f = () => set((was) => { const now = read(); return was.shape === now.shape && was.kb === now.kb && was.h === now.h && was.top === now.top ? was : now; });
+    window.addEventListener("resize", f); window.visualViewport?.addEventListener("resize", f); window.visualViewport?.addEventListener("scroll", f);
+    return () => { window.removeEventListener("resize", f); window.visualViewport?.removeEventListener("resize", f); window.visualViewport?.removeEventListener("scroll", f); };
+  }, []);
+  return s;
+}
+
+/* ---------- the stage engine: loaded after the page is usable, only for the chosen place ---------- */
+let e2StageLoad = null;
+function e2StageApi() {
+  if (window.EmberStage) return Promise.resolve(window.EmberStage);
+  if (!e2StageLoad) e2StageLoad = new Promise((done) => {
+    const s = document.createElement("script"), end = () => done(window.EmberStage || null);
+    s.type = "module"; s.src = `${E2_STAGE_BASE}boot.mjs?v=${encodeURIComponent(BUILD_STAMP)}`;
+    window.addEventListener("ember-stage", end, { once: true }); s.onerror = end; setTimeout(end, 20000);
+    document.head.appendChild(s);
+  });
+  return e2StageLoad;
+}
+/* state: "still" (the first picture, before the engine draws), "live", or "none" (no WebGL: the still stays). */
+function useE2Stage(refs, place, phase, host) {
+  const [state, setState] = useState("still"), stage = useRef(null), want = useRef(phase); want.current = phase;
+  useEffect(() => {
+    let dead = false, mine = null;
+    const go = async () => {
+      const api = await e2StageApi();
+      if (dead) return;
+      if (!api || !api.supported()) { setState("none"); return; }
+      try {
+        mine = await api.mount(refs.root.current, { canvas: refs.canvas.current, glass: refs.glass.current, place: place.id, base: E2_STAGE_BASE, test: window.__EMBER_STAGE_TEST || null,
+          onLive: () => { if (!dead) setState("live"); }, onError: () => { if (!dead) setState("none"); } });
+      } catch (e) { if (!dead) setState("none"); if (window.__EMBER_STAGE_TEST) window.__emberStageError = String(e && e.message || e); return; }
+      if (dead) { mine.destroy(); return; }
+      stage.current = mine; window.__emberStage = mine; mine.setPhase(want.current);
+    };
+    const idle = window.requestIdleCallback ? requestIdleCallback(go, { timeout: 900 }) : setTimeout(go, 80);
+    return () => { dead = true; if (window.requestIdleCallback) cancelIdleCallback(idle); else clearTimeout(idle); if (mine) mine.destroy(); stage.current = null; if (window.__emberStage === mine) window.__emberStage = null; setState("still"); };
+  }, [place.id]);
+  useEffect(() => { stage.current?.setPhase(phase); }, [phase, state]);
+  React.useLayoutEffect(() => { stage.current?.relayout(); });
+  // what is happening, never a sound level: the phrase she is on, words heard, text arriving, a message sent
+  const v = host.voice, tail = host.chatMsgs[host.chatMsgs.length - 1];
+  useEffect(() => { if (v.phrase) stage.current?.signal("phrase", v.phrase); }, [v.phraseKey, v.phrase]);
+  useEffect(() => { if (v.draft) stage.current?.signal("heard", 1); }, [v.draft]);
+  useEffect(() => { if (tail?.role === "assistant" && tail.status === "streaming") stage.current?.signal("delta", 1); }, [tail?.content?.length]);
+  useEffect(() => { if (tail?.role === "user") stage.current?.signal("sent", 1); }, [host.chatMsgs.length]);
+  return state;
+}
+
+/* ---------- picker: real pictures of the places that exist ---------- */
+function E2PlacePicker() {
+  const s = useE2(e2Settings), on = e2Place(s.skin);
+  return <div className="e2-skins">
+    <div className="e2-skin-grid" role="radiogroup" aria-label="Place">
+      {E2_PLACES.filter((p) => p.built).map((p) => <button key={p.id} type="button" role="radio" aria-checked={on.id === p.id} className="e2-skin" data-pick={p.id} onClick={() => e2SetPlace(p.id)}>
+        <img className="e2-mini" src={`${E2_STAGE_BASE}places/${p.id}/thumb.jpg`} alt="" width="480" height="300" loading="lazy" /><b>{p.name}</b><small>{p.line}</small></button>)}
+      <a className="e2-skin" href="/classic/" data-pick="classic">
+        <svg viewBox="0 0 160 100" className="e2-mini" aria-hidden="true"><rect width="160" height="100" fill="#070604" /><rect x="4" y="4" width="152" height="12" rx="2" fill="#17100b" stroke="#63431f" /><rect x="4" y="20" width="38" height="56" rx="2" fill="#0d0c0a" stroke="#5f4428" /><rect x="118" y="20" width="38" height="56" rx="2" fill="#0d0c0a" stroke="#5f4428" /><circle cx="80" cy="40" r="17" fill="#ff4d32" opacity=".85" /><circle cx="80" cy="40" r="17" fill="none" stroke="#b08d57" strokeWidth="5" /><rect x="48" y="64" width="64" height="12" rx="2" fill="#120c0c" stroke="#63431f" />{[0, 1, 2, 3, 4, 5].map((i) => <rect key={i} x={6 + i * 25} y="82" width="22" height="14" rx="2" fill="#2a1b0e" stroke="#7c5b32" />)}</svg>
+        <b>Original Ember 1.0</b><small>The app exactly as it was before. It opens in this window and keeps your chats. Come back through your Ember bookmark or icon.</small></a>
+    </div>
+    <p className="e2-fine">{E2_PLACES.filter((p) => p.built).length} of {E2_PLACES.length} places are built. The workshop rooms (console, Caption Studio, Projects, Mission Control) keep their own brass.</p>
+  </div>;
+}

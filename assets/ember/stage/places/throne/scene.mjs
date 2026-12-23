@@ -19,6 +19,7 @@ const iron = { metal: "iron", rough: 0.55, wear: 0.55, patina: 0.6 };
 
 export default {
   id: "throne",
+  assets: 1,          // raise when a picture of this place changes, so browsers fetch it again
   name: "The Furnace Throne",
   textures: {
     hall: { src: "hall.webp", phone: "hall-phone.webp", size: [2720, 1530], mips: true },
@@ -44,6 +45,12 @@ export default {
       lamp: { x: 15, r: 4.2, color: [1, 0.5, 0.14] } },
     chip: { ...brass, radius: 6, frame: 3.5, bevel: 2.4, bead: 1.1, fill: { kind: "enamel", color: [0.085, 0.06, 0.045] }, shadow: { y: 2, blur: 6, a: 0.5 }, press: true },
     go: { metal: "copper", rough: 0.42, wear: 0.8, patina: 0.35, radius: 8, frame: 5, bevel: 3.4, bead: 1.6, fill: { kind: "enamel", color: [0.55, 0.16, 0.05] }, shadow: { y: 3, blur: 9, a: 0.6 }, press: true },
+    // thinner furniture for a phone
+    "window-s": { ...brass, radius: 9, frame: 13, bevel: 4.5, bead: 3, rivet: { pitch: 40, r: 2.2, inset: 7, kind: 1 }, fill: { kind: "glass", color: [0.16, 0.115, 0.08], opacity: 0.9, sheen: 1 }, shadow: { y: 8, blur: 22, a: 0.75 } },
+    "reading-s": { ...brass, radius: 7, frame: 8, bevel: 3.4, bead: 2, fill: { kind: "glass", color: [0.15, 0.105, 0.07], opacity: 0.88, sheen: 1 }, shadow: { y: 5, blur: 14, a: 0.7 } },
+    "drawer-s": { ...brass, radius: 9, frame: 11, bevel: 4, bead: 2.6, rivet: { pitch: 40, r: 2.1, inset: 6, kind: 1 }, fill: { kind: "glass", color: [0.15, 0.105, 0.07], opacity: 0.96, sheen: 0.8 }, shadow: { y: 10, blur: 30, a: 0.8 } },
+    // the engraved plate under her that says what she is doing
+    plate: { ...brass, rough: 0.42, wear: 0.9, patina: 0.3, radius: 4, frame: 3, bevel: 2, bead: 0.01, rivet: { pitch: 400, r: 1.6, inset: 7, kind: 2 }, fill: { kind: "plate", color: [1.25, 1.02, 0.6] }, shadow: { y: 3, blur: 8, a: 0.6 } },
     strut: { ...iron, radius: 7, frame: 7, bevel: 7, bead: 0.01, fill: { kind: "plate", color: [1, 1, 1] }, shadow: { y: 6, blur: 14, a: 0.5 } },
   },
 

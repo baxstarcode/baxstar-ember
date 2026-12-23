@@ -112,7 +112,8 @@ test("instant commands do what they say", () => {
   assert.equal(say("stop the timer"), "Timer stopped.");
   assert.match(say("set a timer for 20 minutes"), /20 minutes, starting now/);
   assert.match(say("when's sunset"), /Sunset is \d/);
-  assert.match(say("switch to night drive"), /Night Drive it is/); assert.deepEqual(e.skins, ["night"]);
+  assert.match(say("switch to the ice house"), /The Ice House it is/); assert.deepEqual(e.skins, ["icehouse"]);
+  assert.match(say("go to the valve room"), /not built yet/); assert.deepEqual(e.skins, ["icehouse"], "a place that is not built is never switched to");
   assert.match(say("brain dump: buy propane, call the bank tomorrow at 10, fix bay 2"), /Sorted 3/);
   assert.match(say("which area needs attention"), /of \d this week/);
   assert.match(say("What should I work on next?"), /First on your list/);
@@ -249,15 +250,44 @@ test("Google Calendar link and phone numbers", () => {
   assert.equal(e2Phone("(218) 555-0142"), "+12185550142"); assert.equal(e2Phone("911"), null);
 });
 
-test("every look keeps its words readable", () => {
-  const css = readFileSync(new URL("92-css-skins.jsx", dir), "utf8");
+test("every place keeps its words readable", () => {
+  const css = readFileSync(new URL("92-css-stage.jsx", dir), "utf8");
   const lum = (h) => { const n = h.length === 4 ? [...h.slice(1)].map((c) => c + c) : h.slice(1).match(/../g); const [r, g, b] = n.map((x) => parseInt(x, 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
   const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
   const first = (v) => /#[0-9a-f]{3,6}/i.exec(v || "")?.[0];
-  for (const skin of ["foundry", "chart", "board", "noon", "night"]) {
+  const built = [...readFileSync(new URL("30-stage.jsx", dir), "utf8").matchAll(/\{ id: "(\w+)", built: true/g)].map((m) => m[1]);
+  assert.ok(built.includes("throne"), "the flagship is built");
+  for (const skin of built) {
+    assert.ok(css.includes(`html[data-e2="${skin}"] {`), `${skin} has its tokens`);
     const block = css.slice(css.indexOf(`html[data-e2="${skin}"] {`)).split("}")[0];
     const t = (name) => first(new RegExp(`--e-${name}:([^;]+);`).exec(block)?.[1]);
-    const card = t("card"), pairs = [["ink", card, 7], ["soft", card, 4.5], ["hot-text", card, 4.5], ["ink", t("bg"), 7], ["soft", t("bg"), 4.5], ["hot-ink", t("hot"), 4.5], ["ink", t("key"), 4.5], ["soft", t("in"), 4.5], ["ink", t("mine"), skin === "noon" ? 0 : 4.5], ["alert-ink", t("alert"), 4.5], ["ok-text", card, 4.5]];
+    const card = t("card"), pairs = [["ink", card, 7], ["soft", card, 4.5], ["hot-text", card, 4.5], ["ink", t("bg"), 7], ["soft", t("bg"), 4.5], ["hot-ink", t("hot"), 4.5], ["ink", t("key"), 4.5], ["soft", t("in"), 4.5], ["ink", t("mine"), 4.5], ["alert-ink", t("alert"), 4.5], ["ok-text", card, 4.5]];
     for (const [fg, bg, least] of pairs) if (t(fg) && bg) assert.ok(ratio(t(fg), bg) >= least, `${skin} ${fg} on ${bg}: ${ratio(t(fg), bg).toFixed(2)}`);
   }
+});
+
+test("needs you puts people first and never offers a reply to a machine", () => {
+  const { e2NeedsSplit: split, e2NeedKind: kind } = load();
+  const mail = (from, subject) => ({ type: "email", x: { from, subject, time: "9:10 AM", id: from } }), call = (from, vm, note) => ({ type: "call", x: { from, vm, note, time: "8:02 AM" } });
+  const list = [
+    mail("Northwoods Outfitters <deals@northwoods.example>", "40% off augers this weekend only"),
+    mail("no-reply@parcels.example", "Your order has shipped"),
+    mail("Dana Whitfield <dana.whitfield@gmail.com>", "Can we move Thursday to 4?"),
+    call("Pat Olson", "Hi, checking on Saturday. Call me back."),
+    mail("Lakeside Hardware <noreply@lakeside.example>", "Receipt for your purchase"),
+    mail("Sam Rivera <sam@riverabuilders.example>", "Quote for the dock repair"),
+    call("Spam Likely", "", ""),
+  ];
+  const { people, others } = split(list);
+  assert.deepEqual(people.map((n) => n.x.from.split(" <")[0]), ["Dana Whitfield", "Pat Olson", "Sam Rivera"]);
+  assert.equal(others.length, 4);
+  assert.ok(people.every((n) => n.reply === true) && others.every((n) => n.reply === false), "only people get a reply offered");
+  assert.equal(kind("email", { from: "Billing <do-not-reply@utility.example>", subject: "Statement ready" }), "robot");
+  assert.equal(kind("email", { from: "DoNotReply@school.example", subject: "Schedule change" }), "robot");
+  assert.equal(kind("email", { from: "Weekly Deals <hello@bigstore.example>", subject: "New arrivals" }), "ad");
+  assert.equal(kind("email", { from: "Jordan Lee <jordan.lee@outlook.com>", subject: "Sale of the old trailer, 20% off if you want it" }), "person", "a person with a personal mailbox is a person whatever the subject says");
+  assert.equal(kind("email", { from: "Chris Hale <chris@halemarine.example>", subject: "Following up on the motor" }), "person");
+  assert.equal(kind("call", { from: "(218) 555-0142", vm: "" }), "person");
+  assert.deepEqual(split(null), { people: [], others: [] });
+  assert.deepEqual(split([null, {}, { type: "email" }]), { people: [], others: [] });
 });
