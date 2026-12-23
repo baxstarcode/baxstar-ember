@@ -1,0 +1,405 @@
+build: wrote index.html — self-contained, no CDN
+  react + react-dom  139.2KB  (inlined, was fetched from unpkg)
+  compiled app       948.1KB  (was 951.1KB of JSX compiled in-browser)
+  tailwind css       12.7KB
+  total              1102.0KB
+PASS engine 987x963: the stage draws
+NOTE engine 987x963 speed here: the stage was ready 2759 ms after the page was asked for, a frame took 25 and 40 ms, 4 s into the run
+PASS engine 987x963: no shader or draw errors
+PASS engine 987x963: the page does not scroll
+PASS engine 987x963: the text box, send, the three readings and the frame controls are all on screen
+PASS engine 987x963: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS engine 987x963: the keys are on screen
+PASS engine 987x963: exactly one open text box
+PASS engine 987x963: the box is wide and its text is 16px or more
+PASS engine 987x963: nothing pokes out of the window
+PASS engine 987x963: the window, keys and readings do not sit on each other
+PASS engine 987x963: no words under 12px
+NOTE engine 987x963 Ember: her picture 795x680 px, her face 295x461 px (48% of the height); draws 60, canvas 987x963, 16-bit true, tier desk
+PASS engine 987x963: words are 4.5:1 or better against what is behind them
+PASS engine 987x963: no page errors
+PASS engine 987x963: each state of hers looks different from every other
+NOTE engine 987x963 state differences (mean of 255): idle/listening 36.2, idle/thinking 36.7, idle/speaking 33.3, idle/error 43.4, listening/thinking 58.0, listening/speaking 42.9, listening/error 23.4, thinking/speaking 32.5, thinking/error 51.1, speaking/error 37.7
+PASS engine 987x963: the view turns when the pointer crosses the screen
+NOTE engine 987x963 pointer left against right, mean difference over her box (of 255): 29.0
+PASS engine 987x963: the answer is readable where it lands
+PASS engine 987x963: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
+PASS engine 987x963: nothing of the page shows through the big window
+PASS engine 987x963: with the big window open the three readings and a way to talk are still there
+PASS engine 987x963: the The day key opens its drawer on the page
+PASS engine 987x963: nothing of the page shows through the The day drawer
+PASS engine 987x963: with The day open, Ember's face and the three readings are still in view
+PASS engine 987x963: with The day open, the text box is still there to type in
+PASS engine 987x963: words in the The day drawer are readable
+PASS engine 987x963: Escape closes The day
+PASS engine 987x963: the Needs you key opens its drawer on the page
+PASS engine 987x963: nothing of the page shows through the Needs you drawer
+PASS engine 987x963: with Needs you open, Ember's face and the three readings are still in view
+PASS engine 987x963: with Needs you open, the text box is still there to type in
+PASS engine 987x963: words in the Needs you drawer are readable
+PASS engine 987x963: Escape closes Needs you
+PASS engine 987x963: the To-do key opens its drawer on the page
+PASS engine 987x963: nothing of the page shows through the To-do drawer
+PASS engine 987x963: with To-do open, Ember's face and the three readings are still in view
+PASS engine 987x963: with To-do open, the text box is still there to type in
+PASS engine 987x963: Escape closes To-do
+PASS engine 987x963: the Goals key opens its drawer on the page
+PASS engine 987x963: nothing of the page shows through the Goals drawer
+PASS engine 987x963: with Goals open, Ember's face and the three readings are still in view
+PASS engine 987x963: with Goals open, the text box is still there to type in
+PASS engine 987x963: words in the Goals drawer are readable
+PASS engine 987x963: Escape closes Goals
+PASS engine 987x963: the Week key opens its drawer on the page
+PASS engine 987x963: nothing of the page shows through the Week drawer
+PASS engine 987x963: with Week open, Ember's face and the three readings are still in view
+PASS engine 987x963: with Week open, the text box is still there to type in
+PASS engine 987x963: words in the Week drawer are readable
+PASS engine 987x963: Escape closes Week
+PASS engine 987x963: the Your mix key opens its drawer on the page
+PASS engine 987x963: nothing of the page shows through the Your mix drawer
+PASS engine 987x963: with Your mix open, Ember's face and the three readings are still in view
+PASS engine 987x963: with Your mix open, the text box is still there to type in
+PASS engine 987x963: words in the Your mix drawer are readable
+PASS engine 987x963: Escape closes Your mix
+PASS engine 987x963: the Counts key opens its drawer on the page
+PASS engine 987x963: nothing of the page shows through the Counts drawer
+PASS engine 987x963: with Counts open, Ember's face and the three readings are still in view
+PASS engine 987x963: with Counts open, the text box is still there to type in
+PASS engine 987x963: Escape closes Counts
+PASS engine 987x963: the Outside key opens its drawer on the page
+PASS engine 987x963: nothing of the page shows through the Outside drawer
+PASS engine 987x963: with Outside open, Ember's face and the three readings are still in view
+PASS engine 987x963: with Outside open, the text box is still there to type in
+PASS engine 987x963: Escape closes Outside
+PASS engine 987x963: the Kit key opens its drawer on the page
+PASS engine 987x963: nothing of the page shows through the Kit drawer
+PASS engine 987x963: with Kit open, Ember's face and the three readings are still in view
+PASS engine 987x963: with Kit open, the text box is still there to type in
+PASS engine 987x963: Escape closes Kit
+PASS engine 987x963: the More key opens its drawer on the page
+PASS engine 987x963: nothing of the page shows through the More drawer
+PASS engine 987x963: with More open, Ember's face and the three readings are still in view
+PASS engine 987x963: with More open, the text box is still there to type in
+PASS engine 987x963: words in the More drawer are readable
+PASS engine 987x963: Escape closes More
+PASS engine 987x963: the picker shows a real picture of each place that exists, and the original Ember
+PASS engine 987x963: places that are not built stay out of the picker
+PASS engine 1440x900: the stage draws
+NOTE engine 1440x900 speed here: the stage was ready 2215 ms after the page was asked for, a frame took 41 and 53 ms, 107 s into the run
+PASS engine 1440x900: no shader or draw errors
+PASS engine 1440x900: the page does not scroll
+PASS engine 1440x900: the text box, send, the three readings and the frame controls are all on screen
+PASS engine 1440x900: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS engine 1440x900: the keys are on screen
+PASS engine 1440x900: exactly one open text box
+PASS engine 1440x900: keys with something behind them show a figure, and none shows a zero
+PASS engine 1440x900: the box is wide and its text is 16px or more
+PASS engine 1440x900: nothing pokes out of the window
+PASS engine 1440x900: the window, keys and readings do not sit on each other
+PASS engine 1440x900: no words under 12px
+NOTE engine 1440x900 Ember: her picture 765x653 px, her face 284x444 px (49% of the height); draws 60, canvas 1440x900, 16-bit true, tier desk
+PASS engine 1440x900: words are 4.5:1 or better against what is behind them
+PASS engine 1440x900: no page errors
+PASS engine 1440x900: each state of hers looks different from every other
+NOTE engine 1440x900 state differences (mean of 255): idle/listening 35.3, idle/thinking 37.1, idle/speaking 28.7, idle/error 39.4, listening/thinking 62.5, listening/speaking 40.8, listening/error 21.8, thinking/speaking 32.6, thinking/error 51.7, speaking/error 35.1
+PASS engine 1440x900: the view turns when the pointer crosses the screen
+NOTE engine 1440x900 pointer left against right, mean difference over her box (of 255): 31.1
+PASS engine 1440x900: the answer is readable where it lands
+PASS engine 1440x900: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
+PASS engine 1440x900: nothing of the page shows through the big window
+PASS engine 1440x900: with the big window open the three readings and a way to talk are still there
+PASS engine 1440x900: the The day key opens its drawer on the page
+PASS engine 1440x900: nothing of the page shows through the The day drawer
+PASS engine 1440x900: with The day open, Ember's face and the three readings are still in view
+PASS engine 1440x900: with The day open, the text box is still there to type in
+PASS engine 1440x900: words in the The day drawer are readable
+PASS engine 1440x900: Escape closes The day
+PASS engine 1440x900: the Needs you key opens its drawer on the page
+PASS engine 1440x900: nothing of the page shows through the Needs you drawer
+PASS engine 1440x900: with Needs you open, Ember's face and the three readings are still in view
+PASS engine 1440x900: with Needs you open, the text box is still there to type in
+PASS engine 1440x900: words in the Needs you drawer are readable
+PASS engine 1440x900: Escape closes Needs you
+PASS engine 1440x900: the To-do key opens its drawer on the page
+PASS engine 1440x900: nothing of the page shows through the To-do drawer
+PASS engine 1440x900: with To-do open, Ember's face and the three readings are still in view
+PASS engine 1440x900: with To-do open, the text box is still there to type in
+PASS engine 1440x900: Escape closes To-do
+PASS engine 1440x900: the Goals key opens its drawer on the page
+PASS engine 1440x900: nothing of the page shows through the Goals drawer
+PASS engine 1440x900: with Goals open, Ember's face and the three readings are still in view
+PASS engine 1440x900: with Goals open, the text box is still there to type in
+PASS engine 1440x900: words in the Goals drawer are readable
+PASS engine 1440x900: Escape closes Goals
+PASS engine 1440x900: the Week key opens its drawer on the page
+PASS engine 1440x900: nothing of the page shows through the Week drawer
+PASS engine 1440x900: with Week open, Ember's face and the three readings are still in view
+PASS engine 1440x900: with Week open, the text box is still there to type in
+PASS engine 1440x900: words in the Week drawer are readable
+PASS engine 1440x900: Escape closes Week
+PASS engine 1440x900: the Your mix key opens its drawer on the page
+PASS engine 1440x900: nothing of the page shows through the Your mix drawer
+PASS engine 1440x900: with Your mix open, Ember's face and the three readings are still in view
+PASS engine 1440x900: with Your mix open, the text box is still there to type in
+PASS engine 1440x900: words in the Your mix drawer are readable
+PASS engine 1440x900: Escape closes Your mix
+PASS engine 1440x900: the Counts key opens its drawer on the page
+PASS engine 1440x900: nothing of the page shows through the Counts drawer
+PASS engine 1440x900: with Counts open, Ember's face and the three readings are still in view
+PASS engine 1440x900: with Counts open, the text box is still there to type in
+PASS engine 1440x900: Escape closes Counts
+PASS engine 1440x900: the Outside key opens its drawer on the page
+PASS engine 1440x900: nothing of the page shows through the Outside drawer
+PASS engine 1440x900: with Outside open, Ember's face and the three readings are still in view
+PASS engine 1440x900: with Outside open, the text box is still there to type in
+PASS engine 1440x900: Escape closes Outside
+PASS engine 1440x900: the Kit key opens its drawer on the page
+PASS engine 1440x900: nothing of the page shows through the Kit drawer
+PASS engine 1440x900: with Kit open, Ember's face and the three readings are still in view
+PASS engine 1440x900: with Kit open, the text box is still there to type in
+PASS engine 1440x900: Escape closes Kit
+PASS engine 1440x900: the More key opens its drawer on the page
+PASS engine 1440x900: nothing of the page shows through the More drawer
+PASS engine 1440x900: with More open, Ember's face and the three readings are still in view
+PASS engine 1440x900: with More open, the text box is still there to type in
+PASS engine 1440x900: words in the More drawer are readable
+PASS engine 1440x900: Escape closes More
+PASS engine 1440x900: the picker shows a real picture of each place that exists, and the original Ember
+PASS engine 1440x900: places that are not built stay out of the picker
+PASS engine 1728x990: the stage draws
+NOTE engine 1728x990 speed here: the stage was ready 2548 ms after the page was asked for, a frame took 40 and 45 ms, 240 s into the run
+PASS engine 1728x990: no shader or draw errors
+PASS engine 1728x990: the page does not scroll
+PASS engine 1728x990: the text box, send, the three readings and the frame controls are all on screen
+PASS engine 1728x990: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS engine 1728x990: the keys are on screen
+PASS engine 1728x990: exactly one open text box
+PASS engine 1728x990: keys with something behind them show a figure, and none shows a zero
+PASS engine 1728x990: the box is wide and its text is 16px or more
+PASS engine 1728x990: nothing pokes out of the window
+PASS engine 1728x990: the window, keys and readings do not sit on each other
+PASS engine 1728x990: no words under 12px
+NOTE engine 1728x990 Ember: her picture 848x724 px, her face 315x492 px (50% of the height); draws 60, canvas 1728x990, 16-bit true, tier desk
+FAIL engine 1728x990: words are 4.5:1 or better against what is behind them :: .e2-odo span "2" 1.36 | .e2-odo span "1" 1.39 | .e2-odo span "9" 1.39 | .e2-key span "2" 1.36 | .e2-key span "1" 1.39
+PASS engine 1728x990: no page errors
+PASS engine 1920x1080: the stage draws
+NOTE engine 1920x1080 speed here: the stage was ready 2959 ms after the page was asked for, a frame took 47 and 31 ms, 263 s into the run
+PASS engine 1920x1080: no shader or draw errors
+PASS engine 1920x1080: the page does not scroll
+PASS engine 1920x1080: the text box, send, the three readings and the frame controls are all on screen
+PASS engine 1920x1080: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS engine 1920x1080: the keys are on screen
+PASS engine 1920x1080: exactly one open text box
+PASS engine 1920x1080: keys with something behind them show a figure, and none shows a zero
+PASS engine 1920x1080: the box is wide and its text is 16px or more
+PASS engine 1920x1080: nothing pokes out of the window
+PASS engine 1920x1080: the window, keys and readings do not sit on each other
+PASS engine 1920x1080: no words under 12px
+NOTE engine 1920x1080 Ember: her picture 929x794 px, her face 345x539 px (50% of the height); draws 60, canvas 1920x1080, 16-bit true, tier desk
+FAIL engine at 1920x1080 ran to the end :: page.screenshot: Timeout 15000ms exceeded. / Call log: /   - taking page screenshot /   - waiting for fonts to load... /   - fonts loaded / 
+PASS engine 1280x720: the stage draws
+NOTE engine 1280x720 speed here: the stage was ready 4044 ms after the page was asked for, a frame took 20 and 16 ms, 283 s into the run
+PASS engine 1280x720: no shader or draw errors
+PASS engine 1280x720: the page does not scroll
+PASS engine 1280x720: the text box, send, the three readings and the frame controls are all on screen
+PASS engine 1280x720: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS engine 1280x720: the keys are on screen
+PASS engine 1280x720: exactly one open text box
+PASS engine 1280x720: keys with something behind them show a figure, and none shows a zero
+PASS engine 1280x720: the box is wide and its text is 16px or more
+PASS engine 1280x720: nothing pokes out of the window
+PASS engine 1280x720: the window, keys and readings do not sit on each other
+PASS engine 1280x720: no words under 12px
+NOTE engine 1280x720 Ember: her picture 595x508 px, her face 221x345 px (48% of the height); draws 60, canvas 1280x720, 16-bit true, tier desk
+PASS engine 1280x720: words are 4.5:1 or better against what is behind them
+PASS engine 1280x720: no page errors
+PASS engine 390x844: the stage draws
+NOTE engine 390x844 speed here: the stage was ready 592 ms after the page was asked for, a frame took 43 and 34 ms, 296 s into the run
+PASS engine 390x844: no shader or draw errors
+PASS engine 390x844: the page does not scroll
+PASS engine 390x844: the text box, send, the three readings and the frame controls are all on screen
+PASS engine 390x844: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS engine 390x844: the keys are on screen
+PASS engine 390x844: exactly one open text box
+PASS engine 390x844: the box is wide and its text is 16px or more
+PASS engine 390x844: nothing pokes out of the window
+PASS engine 390x844: the window, keys and readings do not sit on each other
+PASS engine 390x844: no words under 12px
+PASS engine 390x844: every target is at least 40px
+NOTE engine 390x844 Ember: her picture 418x357 px, her face 155x243 px (29% of the height); draws 40, canvas 780x1688, 16-bit true, tier phone
+PASS engine 390x844: words are 4.5:1 or better against what is behind them
+PASS engine 390x844: no page errors
+PASS engine 390x844: each state of hers looks different from every other
+NOTE engine 390x844 state differences (mean of 255): idle/listening 34.9, idle/thinking 35.7, idle/speaking 27.8, idle/error 39.1, listening/thinking 61.3, listening/speaking 41.2, listening/error 23.3, thinking/speaking 31.3, thinking/error 49.4, speaking/error 35.1
+PASS engine 390x844: the answer is readable where it lands
+PASS engine 390x844: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
+PASS engine 390x844: nothing of the page shows through the big window
+PASS engine 390x844: with the big window open the three readings and a way to talk are still there
+PASS engine 390x844: the Day key opens its drawer on the page
+PASS engine 390x844: nothing of the page shows through the Day drawer
+PASS engine 390x844: with Day open, Ember's face and the three readings are still in view
+PASS engine 390x844: words in the Day drawer are readable
+PASS engine 390x844: Escape closes Day
+PASS engine 390x844: the Needs key opens its drawer on the page
+PASS engine 390x844: nothing of the page shows through the Needs drawer
+PASS engine 390x844: with Needs open, Ember's face and the three readings are still in view
+PASS engine 390x844: words in the Needs drawer are readable
+PASS engine 390x844: Escape closes Needs
+PASS engine 390x844: the To-do key opens its drawer on the page
+PASS engine 390x844: nothing of the page shows through the To-do drawer
+PASS engine 390x844: with To-do open, Ember's face and the three readings are still in view
+PASS engine 390x844: Escape closes To-do
+PASS engine 390x844: the Goals key opens its drawer on the page
+PASS engine 390x844: nothing of the page shows through the Goals drawer
+PASS engine 390x844: with Goals open, Ember's face and the three readings are still in view
+PASS engine 390x844: words in the Goals drawer are readable
+PASS engine 390x844: Escape closes Goals
+PASS engine 390x844: the More key opens its drawer on the page
+PASS engine 390x844: nothing of the page shows through the More drawer
+PASS engine 390x844: with More open, Ember's face and the three readings are still in view
+PASS engine 390x844: words in the More drawer are readable
+PASS engine 390x844: Escape closes More
+PASS engine 390x844: the picker shows a real picture of each place that exists, and the original Ember
+PASS engine 390x844: places that are not built stay out of the picker
+PASS engine 430x932: the stage draws
+NOTE engine 430x932 speed here: the stage was ready 888 ms after the page was asked for, a frame took 43 and 49 ms, 361 s into the run
+PASS engine 430x932: no shader or draw errors
+PASS engine 430x932: the page does not scroll
+PASS engine 430x932: the text box, send, the three readings and the frame controls are all on screen
+PASS engine 430x932: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS engine 430x932: the keys are on screen
+PASS engine 430x932: exactly one open text box
+PASS engine 430x932: the box is wide and its text is 16px or more
+PASS engine 430x932: nothing pokes out of the window
+PASS engine 430x932: the window, keys and readings do not sit on each other
+PASS engine 430x932: no words under 12px
+PASS engine 430x932: every target is at least 40px
+NOTE engine 430x932 Ember: her picture 463x395 px, her face 172x268 px (29% of the height); draws 40, canvas 860x1864, 16-bit true, tier phone
+PASS engine 430x932: words are 4.5:1 or better against what is behind them
+PASS engine 430x932: no page errors
+PASS engine 844x390: the stage draws
+NOTE engine 844x390 speed here: the stage was ready 617 ms after the page was asked for, a frame took 45 and 32 ms, 374 s into the run
+PASS engine 844x390: no shader or draw errors
+PASS engine 844x390: the page does not scroll
+PASS engine 844x390: the text box, send, the three readings and the frame controls are all on screen
+PASS engine 844x390: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS engine 844x390: the keys are on screen
+PASS engine 844x390: exactly one open text box
+PASS engine 844x390: the box is wide and its text is 16px or more
+PASS engine 844x390: nothing pokes out of the window
+PASS engine 844x390: the window, keys and readings do not sit on each other
+PASS engine 844x390: no words under 12px
+PASS engine 844x390: every target is at least 40px
+NOTE engine 844x390 Ember: her picture 475x406 px, her face 176x276 px (71% of the height); draws 42, canvas 1688x780, 16-bit true, tier phone
+PASS engine 844x390: words are 4.5:1 or better against what is behind them
+PASS engine 844x390: no page errors
+PASS engine: the next thing and the time to it are read out
+PASS engine: needs you counts people, not machines
+PASS engine: the one small step is read out
+PASS engine: "/" puts the cursor in the box
+PASS engine: just typing lands in the box
+PASS engine: Shift+Enter breaks the line and the box grows
+PASS engine: Enter sends, and she is thinking while the answer is on its way
+PASS engine: the plate under her says so
+PASS engine: her answer appears in the same window, above the box
+PASS engine: an answer has its lead line, bullets, heading and table
+PASS engine: answer text is 16px or more
+PASS engine: the reading size changes from the frame
+PASS engine: a command is answered without the model
+PASS engine: model, effort, deep search and past chats sit on the window's frame
+PASS engine: deep search is a switch on the frame
+PASS engine: the picked model is the one asked
+PASS engine: a past chat opens again in the window
+PASS engine: when an answer fails she shows it and the page says why
+PASS engine: people come first in Needs you
+PASS engine: a machine never gets "Draft a reply"
+PASS engine: a reply is drafted in place and nothing is sent
+PASS engine: clear your head lives in the to-do drawer and previews how it will sort
+PASS engine: sorting empties it and says what it did
+PASS engine: a to-do can be ticked and undone
+PASS engine: a small step counts toward the goal
+PASS engine: your mix has a real fader for each part of the work
+PASS engine: Reply helper opens on the page
+PASS engine: Class kit opens on the page
+PASS engine: Ice check opens on the page
+PASS engine: Notes opens on the page
+PASS engine: Focus timer opens on the page
+PASS engine: the focus timer shows on the page
+PASS engine: Caption Studio and the links are in the kit
+PASS engine: a typed plan lands on its day in the week
+PASS engine: a plan opens to edit
+PASS engine: Escape closes the sheet first, the drawer stays
+PASS engine: weather and ice are there
+PASS engine: settings open on the page
+PASS engine: the voice panel exists once, with the one player
+PASS engine: a tap on Ember does not move the page
+PASS engine: tapping Ember starts a conversation
+PASS engine: in a voice turn the window's own parts stay inside it
+PASS engine: the voice controls stay inside the window
+PASS engine: the console is still whole
+PASS engine: and leads back to the one page
+PASS engine: the board survives a reload
+PASS engine: no page errors while using it
+PASS engine: in a voice turn the stage draws at most 30 frames a second
+PASS engine: in a voice turn the page's own work for one frame stays under 50 ms
+PASS engine: in a voice turn no main-thread task runs over 50 ms
+NOTE engine pacing on the software renderer: at rest 0.3 frames a second, 3.48 ms of page work a frame (peak 2.4), long tasks none; in a voice turn 0.7 frames a second, 4.05 ms a frame (peak 7.5), long tasks none
+PASS engine 1440x900: with nothing loaded the page says so and shows no zeros
+PASS engine 1440x900: nothing from a sample feed is shown
+PASS engine 1440x900: the empty page still has everything on screen
+PASS engine 1440x900: no errors with every service down
+PASS engine 1440x900: without WebGL the page is a still scene that works
+PASS engine 1440x900: and its words are readable
+PASS engine 1440x900: without WebGL the drawers still open
+PASS engine 1440x900: and nothing shows through them
+PASS engine 1440x900: with reduced motion the scene still draws
+PASS engine 390x844: with nothing loaded the page says so and shows no zeros
+PASS engine 390x844: nothing from a sample feed is shown
+PASS engine 390x844: the empty page still has everything on screen
+PASS engine 390x844: no errors with every service down
+PASS engine 390x844: without WebGL the page is a still scene that works
+PASS engine 390x844: and its words are readable
+PASS engine 390x844: without WebGL the drawers still open
+PASS engine 390x844: and nothing shows through them
+PASS engine 390x844: with reduced motion the scene still draws
+PASS a saved old look falls back to the flagship
+PASS a place can be changed by asking, and the new one draws
+PASS the place survives a reload
+PASS no errors changing places
+PASS index.html grew by 150 KB at most (it was 1,009,150 bytes)
+NOTE index.html bytes: 1128492
+PASS engine: a computer loads at most 3.5 MB for this place
+PASS engine: a phone loads at most 1.8 MB for this place
+NOTE engine bytes: {"code":142948,"firstPaint":134004,"computer":928382,"phone":333380}
+PASS throne: a computer loads at most 3.5 MB for this place
+PASS throne: a phone loads at most 1.8 MB for this place
+NOTE throne bytes: {"code":115330,"firstPaint":104060,"computer":1161568,"phone":378010}
+PASS icehouse: a computer loads at most 3.5 MB for this place
+PASS icehouse: a phone loads at most 1.8 MB for this place
+NOTE icehouse bytes: {"code":122591,"firstPaint":142846,"computer":990884,"phone":337546}
+PASS valves: a computer loads at most 3.5 MB for this place
+PASS valves: a phone loads at most 1.8 MB for this place
+NOTE valves bytes: {"code":139250,"firstPaint":132440,"computer":1278332,"phone":377226}
+PASS train: a computer loads at most 3.5 MB for this place
+PASS train: a phone loads at most 1.8 MB for this place
+NOTE train bytes: {"code":154506,"firstPaint":162802,"computer":977906,"phone":420268}
+PASS clock: a computer loads at most 3.5 MB for this place
+PASS clock: a phone loads at most 1.8 MB for this place
+NOTE clock bytes: {"code":138984,"firstPaint":141776,"computer":829506,"phone":359944}
+PASS maps: a computer loads at most 3.5 MB for this place
+PASS maps: a phone loads at most 1.8 MB for this place
+NOTE maps bytes: {"code":139862,"firstPaint":117146,"computer":678760,"phone":226378}
+PASS deep: a computer loads at most 3.5 MB for this place
+PASS deep: a phone loads at most 1.8 MB for this place
+NOTE deep bytes: {"code":146651,"firstPaint":178726,"computer":1441996,"phone":491848}
+PASS cipher: a computer loads at most 3.5 MB for this place
+PASS cipher: a phone loads at most 1.8 MB for this place
+NOTE cipher bytes: {"code":132366,"firstPaint":209178,"computer":872810,"phone":309232}
+PASS footlights: a computer loads at most 3.5 MB for this place
+PASS footlights: a phone loads at most 1.8 MB for this place
+NOTE footlights bytes: {"code":138202,"firstPaint":141382,"computer":1142190,"phone":359590}
+
+360 of 362 passed.
+Failed:
+- engine 1728x990: words are 4.5:1 or better against what is behind them
+- engine at 1920x1080 ran to the end
