@@ -687,6 +687,7 @@ if ("serviceWorker" in navigator) {
   const E2_BULK_LOCAL = /^(?:news(?:letter)?s?|marketing|promos?|promotions?|deals?|offers?|sales?|rewards?|updates?|digest|store|shop|team|hello|hi|info|e?mail|orders?|receipts?|billing|accounts?|service|members?|club|community|events?|welcome|announce(?:ments?)?)$/i;
   const E2_BULK_NAME = /\b(?:newsletter|rewards?|deals?|outfitters?|superstore|marketing|promotions?|weekly ad|daily digest)\b|\.com\b/i;
   const E2_PROMO = /\d{1,2}\s?% off|\bsave (?:up to )?\$?\d|\bcoupon|\bpromo code|free shipping|limited[- ]time|last chance|ends (?:tonight|today|soon)|clearance|black friday|cyber monday|new arrivals|back in stock|shop now|unsubscribe|\bnewsletter\b|weekly (?:ad|digest)|order confirm|has shipped|out for delivery|your (?:receipt|statement) (?:is|from)|verify your email|password reset|security alert/i;
+  const E2_SERVICE_NAME = /^(?:the )?(?:grok|xai|chatgpt|openai|anthropic|perplexity|gemini|copilot|midjourney|elevenlabs|github|gitlab|cloudflare|vercel|zapier|canva|notion|slack|dropbox|linkedin|facebook|instagram|tiktok|youtube|pinterest|reddit|nextdoor|google(?: \w+)?|apple(?: \w+)?|amazon(?:\.com)?|microsoft(?: \w+)?|netflix|spotify|hulu|doordash|uber|lyft|walmart|costco|ebay|etsy|temu|usps|ups|fedex)(?: (?:team|support|updates?|news))?$/i;
   const E2_PERSONAL_MAIL = /@(?:gmail|googlemail|yahoo|outlook|hotmail|icloud|me|mac|aol|live|msn|proton|protonmail|pm|fastmail|comcast|charter|att|verizon)\.[a-z.]+$/i;
   function e2NeedKind(type, x) {
     const from = String((x == null ? void 0 : x.from) || ""), addr = (from.match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/) || [""])[0].toLowerCase();
@@ -694,7 +695,7 @@ if ("serviceWorker" in navigator) {
     if (type === "call") return /\bspam\b|\bscam\b|telemarket|robo ?call|potential fraud/i.test(`${from} ${(x == null ? void 0 : x.note) || ""}`) ? "robot" : "person";
     if (E2_NOREPLY.test(local) || E2_NOREPLY.test(name)) return "robot";
     const personal = E2_PERSONAL_MAIL.test(addr);
-    if (!personal && (E2_BULK_LOCAL.test(local) || E2_BULK_NAME.test(name) || E2_PROMO.test(String((x == null ? void 0 : x.subject) || "")))) return "ad";
+    if (!personal && (E2_SERVICE_NAME.test(name) || E2_BULK_LOCAL.test(local) || E2_BULK_NAME.test(name) || E2_PROMO.test(String((x == null ? void 0 : x.subject) || "")))) return "ad";
     return "person";
   }
   function e2NeedsSplit(list) {
@@ -2757,8 +2758,9 @@ On contested political questions, give the strongest fair case for more than one
       window.addEventListener("keydown", key2);
       return () => window.removeEventListener("keydown", key2);
     }, [drawer]);
+    const fitted = useRef("");
     React.useLayoutEffect(() => {
-      var _a2;
+      var _a2, _b2;
       const el = root.current;
       if (!el) return;
       const at = (n) => {
@@ -2776,6 +2778,18 @@ On contested political questions, give the strongest fair case for more than one
         n.toggleAttribute("data-under", Boolean(r) && over.some(([c, o]) => c !== n && !c.contains(n) && r[0] < o[2] - 4 && r[2] > o[0] + 4 && r[1] < o[3] - 4 && r[3] > o[1] + 4));
       }
       (_a2 = pane.current) == null ? void 0 : _a2.toggleAttribute("data-broad", pane.current.offsetWidth >= 680);
+      const cut = (n, s2) => {
+        const k = getComputedStyle(s2), room = parseFloat(k.webkitLineClamp) * parseFloat(k.lineHeight), odo = s2.querySelector(".e2-odo");
+        return s2.clientHeight < Math.min(s2.scrollHeight, Math.max(room || Infinity, odo ? odo.offsetHeight : 0)) - 2;
+      };
+      const reads = [...el.querySelectorAll(".e2-read")], now2 = [el.offsetWidth, el.offsetHeight, (_b2 = document.fonts) == null ? void 0 : _b2.status, ...["place", "shape", "chat", "talking", "tall", "drawer", "kb", "live"].map((k) => el.dataset[k]), ...reads.map((n) => n.textContent)].join("|");
+      if (fitted.current === now2) return;
+      fitted.current = now2;
+      for (const n of reads) {
+        n.removeAttribute("data-brief");
+        const s2 = n.querySelector("strong");
+        if (s2 && n.offsetHeight && cut(n, s2)) n.setAttribute("data-brief", "");
+      }
     });
     const today = e2DayKey(+now), agenda = e2Agenda(b, feeds.events.list, today), mins = e2MinutesNow(+now);
     const line = e2NowLine(agenda, now, e2TopThree(b).find((x) => !x.done));
@@ -3056,6 +3070,10 @@ html[data-e2="throne"] { --e-body:"Inter",system-ui,sans-serif; --e-disp:"Cinzel
 .e2-dial { flex:none; align-self:center; width:var(--dial); height:var(--dial); --dial:clamp(96px,15cqh,170px); display:grid; place-items:end center; padding-bottom:calc(var(--dial) * .2); pointer-events:none; }
 .e2-dial b { font:700 12px/1 var(--e-disp); letter-spacing:.2em; text-transform:uppercase; color:#3a2410; }
 @container (max-height:800px) { .e2-stage:is([data-shape="wide"],[data-shape="square"]) .e2-read small { -webkit-line-clamp:1; } }
+/* a plate too short for its two lines (the shell measures it): one whole line, closer set, on smaller wheels */
+.e2-stage[data-shape] .e2-col .e2-read[data-brief] strong { -webkit-line-clamp:1; } .e2-stage[data-shape] .e2-col .e2-read[data-brief] small { -webkit-line-clamp:1; }
+.e2-stage:is([data-shape="wide"],[data-shape="square"]):not([data-place="valves"]) .e2-col .e2-read[data-brief] { padding-top:calc(var(--rf) + 3px); padding-bottom:calc(var(--rf) + 4px); gap:1px; }
+.e2-stage:is([data-shape="wide"],[data-shape="square"]) .e2-col .e2-read[data-brief] .e2-odo { font-size:22px; vertical-align:-5px; } .e2-stage:is([data-shape="wide"],[data-shape="square"]) .e2-col .e2-read[data-brief] .e2-odo i { padding:3px 2px 2px; }
 /* the flagship on a computer: the three readings are one height, type and wheels grow with the screen, and the time's wheels are sized to fit their column with AM beside them */
 .e2-stage[data-place="throne"]:is([data-shape="wide"],[data-shape="square"]) .e2-col.l { display:grid; grid-auto-rows:1fr; }
 .e2-stage[data-place="throne"]:is([data-shape="wide"],[data-shape="square"]) .e2-read.r-now strong { white-space:nowrap; }
@@ -4474,7 +4492,7 @@ READ ONLY \u2014 never modify files. BLUF answers. Name the doc(s) you pulled fr
       { time: "2:00 PM", title: "Pontoon turnover", detail: "SLIP 3" }
     ]
   };
-  const BUILD_STAMP = "2026-12-23 17:24Z".startsWith("__") ? "dev" : "2026-12-23 17:24Z";
+  const BUILD_STAMP = "2026-12-23 18:05Z".startsWith("__") ? "dev" : "2026-12-23 18:05Z";
   const API_ENDPOINT = typeof window !== "undefined" && window.EMBER_API_PROXY || "/api/messages";
   const STATUS_ENDPOINT = /\/messages$/.test(API_ENDPOINT) ? API_ENDPOINT.replace(/\/messages$/, "/connectors/status") : "/api/connectors/status";
   const OPS_FEEDS = [
