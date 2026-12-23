@@ -25,7 +25,7 @@ function E2SyncPanel() {
 function E2Settings({ host, onClose }) {
   const s = useE2(e2Settings), b = useE2(e2Board), v = host.voice, set = (p) => e2Settings.set((x) => ({ ...x, ...p })), busy = v.busy || v.conversation || host.thinking;
   return <E2Sheet title="Settings" onClose={onClose} wide>
-    <section><h3>Her look</h3><E2PlacePicker brief /></section>
+    <section><h3>Ember’s look</h3><E2PlacePicker brief /></section>
     <section><h3>Voice</h3>
       <div className="e2-row2">
         <E2Pick label="Who answers out loud" value={host.voiceBrain} onChange={host.setVoiceBrain}>{host.voiceBrains.map((k) => <option key={k} value={k}>{E2_BRAIN_SAY[k] || k}</option>)}</E2Pick>
@@ -34,8 +34,8 @@ function E2Settings({ host, onClose }) {
       </div>
       {e2PlaceNow().crew && <div className="e2-acts"><p className="e2-fine">In The Silo two men answer instead of Ember.</p>{Object.values(E2_CREW).map((man) => <button key={man.id} type="button" className="e2-btn" disabled={busy || !v.production} onClick={() => v.sample(man.voice)}>Hear {man.title.toLowerCase()}</button>)}</div>}
       {v.standIn && <p className="e2-fine" role="status">{ELEVENLABS_VOICES.get(v.standIn)} didn’t answer, so another voice is standing in. It is tried again within 10 minutes.</p>}
-      <E2Switch on={host.voiceFast} disabled={busy} onChange={host.setVoiceFast} note="On: she starts thinking while you finish, and only opens the accounts your question needs.">Fast replies</E2Switch>
-      <E2Switch on={host.talkOver === "on"} onChange={(on) => host.setTalkOver(on ? "on" : "off")} note={v.talkOverState === "unsupported" ? "This browser can’t listen while she talks. Tap the orb to interrupt her." : "Start talking and she stops. Works in Chrome on a computer."}>Talk over her</E2Switch>
+      <E2Switch on={host.voiceFast} disabled={busy} onChange={host.setVoiceFast} note="On: Ember starts thinking while you finish, and only opens the accounts your question needs.">Fast replies</E2Switch>
+      <E2Switch on={host.talkOver === "on"} onChange={(on) => host.setTalkOver(on ? "on" : "off")} note={v.talkOverState === "unsupported" ? "This browser can’t listen while Ember talks. Tap the orb to interrupt." : "Start talking and Ember stops. Works in Chrome on a computer."}>Talk over Ember</E2Switch>
     </section>
     <section><h3>Typed answers</h3><div className="e2-row2">
       <E2Pick label="Model" value={host.chatModel} disabled={host.thinking} onChange={host.setChatModel}>{host.models.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</E2Pick>

@@ -73,7 +73,7 @@ function E2Window({ host, shape, tall, setTall, open }) {
       <button type="button" className="e2-pin" data-stage-part="chip" data-stage-id="chip-tall" aria-pressed={tall} onClick={() => setTall(!tall)}>{tall ? "Smaller window" : "Bigger window"}</button>
     </div>
     <div className="e2-thread" ref={thread} onScroll={seen} role="region" aria-label="Conversation" aria-busy={host.thinking} tabIndex={0}>
-      {!msgs.length && <div className="e2-try"><p><b className="e2-hello">{hello}</b><span className="e2-below"> {crew ? "Type below, or tap the screen and talk." : "Type below, or tap her and talk."}</span></p>
+      {!msgs.length && <div className="e2-try"><p><b className="e2-hello">{hello}</b><span className="e2-below"> {crew ? "Type below, or tap the screen and talk." : "Type below, or tap Ember and talk."}</span></p>
         <div className="e2-chips">{E2_ASKS.map(([id, label]) => <button key={id} type="button" className="e2-chip" disabled={host.thinking || !host.chatReady} onClick={() => host.runPrompt(id)}>{label}</button>)}
           {!small && <button type="button" className="e2-chip" disabled={!host.chatReady} onClick={() => host.sendCommand(E2_TRY[2])}>{E2_TRY[2]}</button>}</div></div>}
       {msgs.map((x, i) => <E2Message key={x.id} m={x} host={host} last={i === msgs.length - 1} />)}
