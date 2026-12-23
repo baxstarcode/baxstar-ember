@@ -83,5 +83,5 @@ if (only) {
   items[0] = { ...items[0], clear: [...arg("clear", "0,0,0").split(",").map(Number), 0] };
 }
 const out = arg("out", "/tmp/stage-frame.json");
-fs.writeFileSync(out, JSON.stringify({ place, view: { w, h, scale }, targets: core.targets(), shaders, textures, items, layout, glass: frame.glass, dom: frame.dom, css: core.cssVars() }));
+fs.writeFileSync(out, JSON.stringify({ place, view: { w, h, scale }, targets: core.targets(), shaders, textures, items, layout, glass: frame.glass, dom: frame.dom, css: core.cssVars(), mats: Object.fromEntries(core.partIds().filter((id) => core.part(id).tilt).map((id) => [id, core.partMatrix(id)])), parts: core.partIds().map((id) => { const q = core.part(id); return { id, x: q.x, y: q.y, w: q.w, h: q.h }; }) }));
 console.log(`${place} ${w}x${h} ${phase}: ${items.length} draws -> ${out}`);

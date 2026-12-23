@@ -47,7 +47,7 @@ for (const { phase, sec } of script) {
     const frame = core.frame();
     const items = frame.items.map((it) => (it.mesh && it.mesh.dyn ? { ...it, mesh: { attrs: it.mesh.attrs, count: it.mesh.count, b64: Buffer.from(it.mesh.dyn.buffer, it.mesh.dyn.byteOffset, it.mesh.dyn.byteLength).toString("base64") } } : it));
     n++;
-    fs.writeFileSync(path.join(out, `f-${String(n).padStart(4, "0")}.json`), JSON.stringify({ place, view: { w, h, scale }, targets: core.targets(), shaders: n === 1 ? shaders : undefined, textures, items, layout: n === 1 ? layout : { labels: layout.labels || [] }, glass: frame.glass, phase }));
+    fs.writeFileSync(path.join(out, `f-${String(n).padStart(4, "0")}.json`), JSON.stringify({ place, view: { w, h, scale }, targets: core.targets(), shaders: n === 1 ? shaders : undefined, textures, items, layout: n === 1 ? layout : { labels: layout.labels || [] }, glass: frame.glass, phase, mats: Object.fromEntries(core.partIds().filter((id) => core.part(id).tilt).map((id) => [id, core.partMatrix(id)])), parts: core.partIds().map((id) => { const q = core.part(id); return { id, x: q.x, y: q.y, w: q.w, h: q.h }; }) }));
   }
 }
 console.log(`${place} ${w}x${h}: ${n} frames at ${fps} a second -> ${out}`);

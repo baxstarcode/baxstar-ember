@@ -170,9 +170,35 @@ def draw(frame, out):
                         continue
             return fonts[key]
 
+        mats, where = frame.get("mats") or {}, {p["id"]: p for p in frame.get("parts") or frame["layout"].get("parts", [])}
         for lab in frame["layout"].get("labels", []):
             col = tuple(lab.get("color", [243, 233, 216])) + (int(255 * lab.get("a", 1)),)
-            d.text(((lab["x"] + gx) * s, (lab["y"] + gy) * s), lab["text"], font=font(lab.get("size", 16) * s, lab.get("font", "")), fill=col, anchor=lab.get("anchor", "la"))
+            M, part = mats.get(lab.get("part")), where.get(lab.get("part"))
+            if M is None or part is None:
+                d.text(((lab["x"] + gx) * s, (lab["y"] + gy) * s), lab["text"], font=font(lab.get("size", 16) * s, lab.get("font", "")), fill=col, anchor=lab.get("anchor", "la"))
+                continue
+            # words on a piece that stands at an angle: drawn flat at twice the size, then set into the piece's own plane
+            k = 2 * s
+            f2 = font(lab.get("size", 16) * k, lab.get("font", ""))
+            l, t, r, b = f2.getbbox(lab["text"], anchor=lab.get("anchor", "la"))
+            tile = Image.new("RGBA", (r - l + 8, b - t + 8), (0, 0, 0, 0))
+            ImageDraw.Draw(tile).text((4 - l, 4 - t), lab["text"], font=f2, fill=col, anchor=lab.get("anchor", "la"))
+            x0, y0 = lab["x"] - part["x"] + (l - 4) / k, lab["y"] - part["y"] + (t - 4) / k
+            quad = []
+            for cx, cy in ((x0, y0), (x0 + tile.width / k, y0), (x0 + tile.width / k, y0 + tile.height / k), (x0, y0 + tile.height / k)):
+                w = M[3] * cx + M[7] * cy + M[15]
+                quad.append(((M[0] * cx + M[4] * cy + M[12]) / w * s, (M[1] * cx + M[5] * cy + M[13]) / w * s))
+            bx, by = int(min(q[0] for q in quad)) - 1, int(min(q[1] for q in quad)) - 1
+            bw, bh = int(max(q[0] for q in quad)) + 2 - bx, int(max(q[1] for q in quad)) + 2 - by
+            src = ((0, 0), (tile.width, 0), (tile.width, tile.height), (0, tile.height))
+            A, B = [], []
+            for (qx, qy), (sx, sy) in zip(quad, src):       # the picture's point (qx, qy) shows the tile's point (sx, sy)
+                X, Y = qx - bx, qy - by
+                A.append([X, Y, 1, 0, 0, 0, -sx * X, -sx * Y]); B.append(sx)
+                A.append([0, 0, 0, X, Y, 1, -sy * X, -sy * Y]); B.append(sy)
+            co = np.linalg.solve(np.array(A, dtype=np.float64), np.array(B, dtype=np.float64))
+            warped = tile.transform((bw, bh), Image.PERSPECTIVE, tuple(co), Image.BICUBIC)
+            im.paste(warped, (bx, by), warped)
     im.save(out)
     return im.size
 
