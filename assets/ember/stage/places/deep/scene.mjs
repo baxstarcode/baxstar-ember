@@ -501,8 +501,8 @@ export default {
     "drawer-s": { ...brass, radius: 8, frame: 10, bevel: 4, bead: 2.4, fill: glass(0.975, 0.8), shadow: { y: 10, blur: 30, a: 0.85 } },
     key: { ...iron, radius: 6, frame: 5.5, bevel: 3.2, bead: 1.6, fill: { kind: "enamel", color: [0.035, 0.055, 0.05] }, press: true, lamp: { x: 15, r: 4.4, rh: 0.11, color: [1, 0.62, 0.2] } },
     chip: { ...brass, radius: 5, frame: 4.2, bevel: 2.8, bead: 1.3, fill: { kind: "enamel", color: [0.04, 0.06, 0.055] }, press: true },
-    go: { metal: "copper", rough: 0.45, wear: 0.8, patina: 0.5, radius: 7, frame: 6, bevel: 3.6, bead: 1.8, fill: { kind: "enamel", color: [0.55, 0.20, 0.05] }, shadow: { y: 3, blur: 9, a: 0.6 }, press: true },
-    plate: { ...brass, radius: 4, frame: 4.2, bevel: 2.6, bead: 1.2, fill: { kind: "enamel", color: [0.035, 0.055, 0.05] }, shadow: { y: 3, blur: 8, a: 0.65 } },
+    go: { metal: "copper", rough: 0.45, wear: 0.8, patina: 0.5, radius: 7, frame: 6, bevel: 3.6, bead: 1.8, fill: { kind: "enamel", color: [0.55, 0.20, 0.05] }, press: true },
+    plate: { ...brass, radius: 4, frame: 4.2, bevel: 2.6, bead: 1.2, fill: { kind: "enamel", color: [0.035, 0.055, 0.05] } },
     dial: { ...brass, rough: 0.5, wear: 0.8, radius: 999, frame: 10, bevel: 5, bead: 2.4, fill: { kind: "dial", color: [0.86, 0.84, 0.70] }, shadow: { y: 7, blur: 18, a: 0.75 } },
     clock: { ...brass, rough: 0.5, wear: 0.8, radius: 999, frame: 10, bevel: 5, bead: 2.4, fill: { kind: "dial", clock: true, color: [0.86, 0.84, 0.70] }, shadow: { y: 7, blur: 18, a: 0.75 } },
   },
@@ -543,7 +543,7 @@ export default {
     // the bulkhead
     const M0 = modules(L, v);
     const map = [L.map[0] + mid[0], L.map[1] + mid[1], L.map[2], L.map[3]];
-    const wheels = new Array(48).fill(0); WHEELS.forEach(([x, y, r, k], i) => { if (M0 && (i === 1 || i === 4)) return; wheels[i * 4] = x / WALL[0]; wheels[i * 4 + 1] = y / WALL[1]; wheels[i * 4 + 2] = r / WALL[1]; wheels[i * 4 + 3] = st.turn[i] * k; });
+    const wheels = new Array(48).fill(0); WHEELS.forEach(([x, y, r, k], i) => { if (M0 && (i === 1 || i === 4)) return; const q = L.at(x, y); if (q[0] < -r * L.s || q[0] > v.w + r * L.s || q[1] < -r * L.s || q[1] > v.h + r * L.s) return; wheels[i * 4] = x / WALL[0]; wheels[i * 4 + 1] = y / WALL[1]; wheels[i * 4 + 2] = r / WALL[1]; wheels[i * 4 + 3] = st.turn[i] * k; });
     const needles = new Array(16).fill(0); NEEDLES.forEach(([x, y, r], i) => { needles[i * 4] = x / WALL[0]; needles[i * 4 + 1] = y / WALL[1]; needles[i * 4 + 2] = r / WALL[1]; needles[i * 4 + 3] = (st.hand[i] - 0.5) * 4.2; });
     const hide = M0 ? [796 / WALL[0], 946 / WALL[1], 100 / WALL[1], 1, 1921 / WALL[0], 947 / WALL[1], 100 / WALL[1], 1] : [0, 0, 0, 0, 0, 0, 0, 0];
     const lampL = st.lamps * (0.93 + 0.07 * Math.sin(f.t * 7.3) * Math.sin(f.t * 3.1)), lampR = st.lamps * (0.93 + 0.07 * Math.sin(f.t * 6.1 + 2) * Math.sin(f.t * 2.3));
