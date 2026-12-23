@@ -19,7 +19,7 @@ import os
 import sys
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from bakelib import bleed, blur, load_rgba, poly_mask, report, resize, save_jpg, save_webp, to_img  # noqa: E402
@@ -194,7 +194,36 @@ if want("drive"):
     e1 = np.asarray(Image.open(f"{GEN}/e1/empty.jpg").convert("RGB"), dtype=np.float32) / 255.0
     bay = e1[BAY[1]:BAY[3], BAY[0]:BAY[2]]
     bh_, bw_ = bay.shape[:2]
-    rows.append(("drive.webp", save_webp(resize(bay, (1000, round(1000 * bh_ / bw_))), f"{OUT}/drive.webp", q=80)))
+    small = np.asarray(resize(bay, (1000, round(1000 * bh_ / bw_))), dtype=np.float32)
+    small = small / 255.0 if small.max() > 1.5 else small
+    # A strip of embossed label tape on the panel over the drive: a tiny prop, so its words may be part of the picture.
+    # Drawn flat at four times its size, then laid on the panel in the panel's own perspective (its lines fall to the right).
+    K, TW, TH = 4, 372, 42
+    tape = Image.new("RGBA", (TW * K, TH * K), (0, 0, 0, 0))
+    d = ImageDraw.Draw(tape)
+    d.rounded_rectangle([0, 0, TW * K - 1, TH * K - 1], radius=3 * K, fill=(27, 28, 31, 255))
+    d.rectangle([2 * K, 3 * K, TW * K - 2 * K, 9 * K], fill=(52, 54, 58, 255))                      # the gloss along its upper edge
+    font = ImageFont.truetype(FONT_B, 25 * K)
+    words, x = "IT STILL WORKS", 15 * K
+    for ch in words:                                                                                # letter by letter, as the wheel stamps them
+        if ch != " ":
+            jog = int(rng.integers(-1, 2)) * K // 2
+            d.text((x + K, 6 * K + jog + K), ch, font=font, fill=(0, 0, 0, 255))
+            d.text((x, 6 * K + jog), ch, font=font, fill=(206, 209, 203, 255))
+        x += int(d.textlength(ch, font=font)) + 4 * K if ch != " " else 12 * K
+    flat = np.asarray(tape.filter(ImageFilter.GaussianBlur(K * 0.6)).resize((TW, TH), Image.LANCZOS), dtype=np.float32) / 255.0
+    O, ux, uy = np.array([104.0, 124.0]), np.array([0.988, -0.150]) * TW * 0.9, np.array([0.10, 1.0]) * TH * 0.9
+    quad = [tuple(O), tuple(O + ux), tuple(O + ux + uy), tuple(O + uy)]
+    Hl = homography(quad, [(0, 0), (TW, 0), (TW, TH), (0, TH)])
+    yy, xx = np.mgrid[0:small.shape[0], 0:small.shape[1]].astype(np.float64)
+    w_ = Hl[2, 0] * xx + Hl[2, 1] * yy + Hl[2, 2]
+    lab = sample(flat, (Hl[0, 0] * xx + Hl[0, 1] * yy + Hl[0, 2]) / w_ - 0.5, (Hl[1, 0] * xx + Hl[1, 1] * yy + Hl[1, 2]) / w_ - 0.5)
+    al = np.clip(lab[..., 3], 0, 1)
+    shade = blur(np.roll(np.roll(al, 3, axis=0), 2, axis=1), 2.2)                                    # it stands a little off the paint
+    small[..., :3] *= (1 - 0.42 * np.clip(shade - al, 0, 1))[..., None]
+    grainy = lab[..., :3] * (0.92 + 0.16 * rng.random(al.shape)[..., None])
+    small[..., :3] = small[..., :3] * (1 - al[..., None]) + grainy * al[..., None]
+    rows.append(("drive.webp", save_webp(small, f"{OUT}/drive.webp", q=80)))
     facts["bay"] = dict(size=[bw_, bh_], slot=[-0.2360, 905.0], lamp=[1485, 587], origin=BAY[:2])
 
 if want("disk"):

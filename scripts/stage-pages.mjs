@@ -60,7 +60,8 @@ const files = [
 
 // The stage: the engine and one folder per place. Everything in assets/ember/stage that a browser
 // loads is public; originals, bake scripts and notes live elsewhere and never land in that folder.
-const stage = (dir) => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap((e) => e.isDirectory() ? stage(`${dir}/${e.name}`) : /\.(mjs|webp|jpg|mp4)$/.test(e.name) ? [`${dir}/${e.name}`] : []);
+// (.css: a place may keep its own stylesheet beside its scene, loaded when the place is on. The Silo does.)
+const stage = (dir) => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap((e) => e.isDirectory() ? stage(`${dir}/${e.name}`) : /\.(mjs|webp|jpg|css|mp4)$/.test(e.name) ? [`${dir}/${e.name}`] : []);
 files.push(...stage("assets/ember/stage"));
 
 fs.rmSync(DIST, { recursive: true, force: true });

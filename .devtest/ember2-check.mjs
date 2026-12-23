@@ -107,6 +107,8 @@ async function open(sz, { place = PLACES[0], board = "likely", api = true, setti
   });
   await page.goto(app.url);
   await page.waitForSelector(".e2-stage");
+  // A place may keep its own stylesheet beside its scene (The Silo does) and ask for it when it comes on: nothing is judged before it is in.
+  await page.waitForFunction(() => [...document.querySelectorAll('.e2-stage link[rel="stylesheet"]')].every((l) => l.sheet) && !document.querySelector(".silo-wait"), null, { timeout: 15000 }).catch(() => {});
   return { page, context, errors, asked, hold, sz };
 }
 // Every picture on the page is waited for. One that loads lazily and lies out of view (the lower places in the picker, once there are
@@ -525,7 +527,8 @@ try {
           check(`${place} ${name}: a turn that goes to work puts a disk in the drive`, first.phase === "in" || first.phase === "loaded", JSON.stringify(first));
           await sig(page, "clear", 1); await sig(page, "disk", "weather");
           const seen = [];
-          for (const [i, settle] of [[1, 0.34], [2, 0.56], [3, 0.42]]) { await paint(page, settle); await pic(page, `${place}-${name}-6-hand-${i}`); seen.push(await drive(page)); }
+          // the frozen stage moves only when asked: it is stepped on until the hand is where each picture wants it
+          for (const [i, at] of [[1, 0.36], [2, 0.92], [3, 1.33]]) { for (let n = 0; n < 60 && (await drive(page)).t < at; n++) await paint(page, 0.03); await pic(page, `${place}-${name}-6-hand-${i}`); seen.push(await drive(page)); }
           check(`${place} ${name}: the hand brings the disk, pushes it home and thumbs the bar, and the lamp comes on`, seen.every((d) => d.phase === "in" && d.label === "weather") && seen[0].t > 0.15 && seen[0].t < 0.6 && seen[1].t > 0.72 && seen[1].t < 1.12 && seen[2].t > 1.28 && seen[2].t < 1.42 && seen[2].led > 0.5, JSON.stringify(seen));
           await paint(page, 1.5); await pic(page, `${place}-${name}-6-thinking`);
           const working = await drive(page);
@@ -765,11 +768,11 @@ try {
       const dir = new URL(`assets/ember/stage/places/${place}/`, ROOT), scene = (await import(new URL("scene.mjs", dir).href)).default, code = ["boot.mjs", "engine.mjs", "core.mjs", "shaders.mjs"].reduce((n, f) => n + statSync(new URL(`assets/ember/stage/${f}`, ROOT)).size, 0) + statSync(new URL("scene.mjs", dir)).size;
       const first = ["still.webp", "still-hero.webp"].reduce((n, f) => n + statSync(new URL(f, dir)).size, 0);
       const sum = (tier) => Object.values(scene.textures).reduce((n, t) => n + statSync(new URL(tier === "phone" && t.phone ? t.phone : t.src, dir)).size, 0);
-      // film loops and the stills that stand behind them (The Silo's two officers) are loaded by the page, not as textures: they count as well
-      const films = readdirSync(dir).filter((f) => /\.mp4$/.test(f) || (/\.jpg$/.test(f) && f !== "thumb.jpg")).reduce((n, f) => n + statSync(new URL(f, dir)).size, 0);
+      // a place's own stylesheet, its film loops and the stills that stand behind them (The Silo) are loaded by the page, not as textures: they count as well
+      const films = readdirSync(dir).filter((f) => /\.(mp4|css)$/.test(f) || (/\.jpg$/.test(f) && f !== "thumb.jpg")).reduce((n, f) => n + statSync(new URL(f, dir)).size, 0);
       check(`${place}: a computer loads at most 3.5 MB for this place`, code + first + films + sum("desk") <= 3.5e6, `${code + first + films + sum("desk")}`);
       check(`${place}: a phone loads at most 1.8 MB for this place`, code + first + films + sum("phone") <= 1.8e6, `${code + first + films + sum("phone")}`);
-      note(`${place} bytes`, { code, firstPaint: first, films, computer: sum("desk"), phone: sum("phone") });
+      note(`${place} bytes`, { code, firstPaint: first, stylesheetAndFilms: films, computer: sum("desk"), phone: sum("phone") });
     }
   });
 } finally {
