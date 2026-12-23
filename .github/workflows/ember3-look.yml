@@ -3,7 +3,7 @@
 name: ember3-look
 on:
   push:
-    branches: [ember-3d-fit]
+    branches: [ember-wall]
 permissions:
   contents: write
 concurrency:
@@ -26,14 +26,14 @@ jobs:
         run: |
           for try in $(seq 1 14); do
             rm -rf pics; git clone -q --depth 1 --branch ember3-shots "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" pics
-            mkdir -p pics/all/built; cp build.log pics/all/built/; cp index.html pics/all/built/built-index.html; echo "$GITHUB_SHA" > pics/all/built/commit.txt
+            mkdir -p pics/wall/built; cp build.log pics/wall/built/; cp index.html pics/wall/built/built-index.html; echo "$GITHUB_SHA" > pics/wall/built/commit.txt
             (cd pics && git add -A && git -c user.name=ember-ci -c user.email=ci@users.noreply.github.com commit -qm "Built page $GITHUB_SHA" && git push -q origin ember3-shots) && break || sleep $((RANDOM % 9 + 2))
           done
   look:
     strategy:
       fail-fast: false
       matrix:
-        places: [engine, throne, icehouse, valves, train, clock, maps, deep, cipher, footlights]
+        places: [maps]
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
@@ -52,14 +52,14 @@ jobs:
         if: always()
         run: |
           set -o pipefail
-          export EMBER_PLACES=${{ matrix.places }}
+          export EMBER_PLACES=${{ matrix.places }} EMBER_PARTS='wall$'
           # the checks stop themselves before the job's own limit, so a slow run still keeps its log and the pictures it took
           EMBER_SHOTS=shots timeout -k 20 34m node .devtest/ember2-check.mjs 2>&1 | tee ember2-check.log
         shell: bash
       - name: Keep them on the ember3-shots branch, one folder per branch
         if: always()
         shell: bash
-        env: { TOKEN: '${{ github.token }}', DIR: 'all/${{ matrix.places }}' }
+        env: { TOKEN: '${{ github.token }}', DIR: 'wall/${{ matrix.places }}' }
         run: |
           mkdir -p shots && cp *.log shots/ || true; cp index.html shots/built-index.html || true
           for try in $(seq 1 14); do

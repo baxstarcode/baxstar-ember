@@ -124,6 +124,14 @@ const E2_COMMANDS = [
     if (/light/.test(m[0])) { const left = (s.set - Date.now()) / 60000; return left > 0 ? `${e2Span(left)} until sunset at ${at(s.set)}.` : `The sun set at ${at(s.set)}.`; }
     return /rise|come up/.test(m[0]) ? `Sunrise${tomorrow ? " tomorrow" : ""} is ${at(s.rise)}.` : `Sunset${tomorrow ? " tomorrow" : ""} is ${at(s.set)}.`;
   }],
+  // The wall. "Put my captain's license on the wall from the Coast Guard."
+  [/^(?:show(?: me)?|open|what(?:'s| is) on|look at|let me see)(?: my| the)? (?:wall|awards?|achievements|degrees|plaques|trophies)(?: wall)?$/, (m, dry) => { if (!e2Live.open) return null; if (dry) return "ok"; e2Live.host?.setView?.("today"); e2Live.open("wall"); const n = e2Board.get().wall.length; return n ? `${n} ${n === 1 ? "piece" : "pieces"} on your wall.` : "Your wall is bare. Add the first piece here."; }],
+  [/^(?:put|hang|add)(?: my| the| a| an)? (.{3,90}?) (?:up )?(?:on|to) (?:my|the) wall(?: from (?:the )?(.{3,80}))?$/, (m, dry) => {
+    if (dry) return "open";
+    const [title, ...rest] = m[1].split(/ (?:of|in|for) /i);
+    e2Do.hang({ title: e2Cap(title), line: e2Cap(rest.join(" in ")), from: m[2] || "" });
+    return "It’s on your wall. Say show my wall to change the wording.";
+  }],
   // Looks and rooms. He doesn't have to know a name: any ordinary way of asking shows the pictures.
   [E2_LOOK_NEXT, (m, dry) => {
     // "Another one" is about looks only just after he has seen them or changed one.

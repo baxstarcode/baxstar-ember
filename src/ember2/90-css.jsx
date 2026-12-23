@@ -19,6 +19,12 @@ html.e2-locked, html.e2-locked body { overflow:hidden; } html.e2-locked .e2-orb 
 .e2 :where(button) { background:none; border:0; padding:0; cursor:pointer; text-align:inherit; }
 .e2 :where(button):disabled { cursor:default; opacity:.5; }
 .e2 :where(button,a,input,select,textarea,summary,[tabindex]):focus-visible { outline:3px solid var(--e-focus,var(--e-hot)); outline-offset:2px; }
+/* the wall's drawer: every piece large */
+.e2-wall { display:grid; gap:14px; } .e2-wall-board { padding:12px 14px 6px; border:1px solid var(--e-line); border-radius:var(--e-br,8px); background:var(--e-card); }
+.e2-wall-board h3 { display:flex; align-items:center; gap:10px; margin:0; font:var(--e-hw,600) 20px/1.25 var(--e-disp); color:var(--e-head,var(--e-ink)); } .e2-wall-art { flex:none; display:block; }
+.e2-wall-from { margin:2px 0 6px; font-size:15px; color:var(--e-soft); } .e2-wall-board li { display:flex; align-items:center; gap:10px; padding:8px 0; border-top:1px solid var(--e-rule); } .e2-wall-board li > div { flex:1; min-width:0; display:grid; gap:1px; }
+.e2-wall-board li strong { font-size:17px; line-height:1.3; font-weight:600; } .e2-wall-board li span { font-size:15px; } .e2-wall-board li small { font-size:14px; line-height:1.4; color:var(--e-soft); } .e2-wall-acts { display:flex; flex:none; }
+.e2-wall-form { display:grid; gap:10px; }
 /* a room from Ember 1.0, in a window over the one page. Its old frame (name, lights, dock, glass tanks) stays off: the page around it is the new one. */
 .e2-room { position:fixed; inset:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom)); z-index:60; overflow:auto; overscroll-behavior:contain; border-radius:14px; background:#0b0806; border:1px solid var(--e-line); box-shadow:0 0 0 5px #17100a,0 0 0 6px var(--e-line),0 30px 90px 30px rgba(0,0,0,.85),0 0 0 100vmax rgba(0,0,0,.62); color:var(--ink); }
 .e2-room > :is(.iron-bg,.tank-wrap,.atmo,.trace,.node,.fixed), .e2-room :is(.ember-header,.console-dock,.pipe-junction) { display:none!important; }

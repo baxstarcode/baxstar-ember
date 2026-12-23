@@ -142,6 +142,24 @@ test("he can change her look without knowing a name", () => {
     assert.equal(f.e2Intent(q, { dry: true }), null, q);
 });
 
+test("the wall: boards, sides and plain words", () => {
+  const e = load(); const seen = []; e.e2Live.open = (id) => seen.push(id); e.e2Live.host = { setView: () => {} };
+  assert.match(e.e2Intent("show me my wall").reply, /bare/); assert.deepEqual(seen, ["wall"]);
+  assert.equal(e.e2Intent("Put my boat license of Inland Waters on the wall from the Example Harbor School", { dry: true }).open, true, "he may still be adding to it"); assert.equal(e.e2Board.get().wall.length, 0);
+  e.e2Intent("Put my boat license of Inland Waters on the wall from the Example Harbor School");
+  const [x] = e.e2Board.get().wall; assert.deepEqual([x.title, x.line, x.from], ["Boat license", "Inland Waters", "Example Harbor School"]);
+  for (const line of ["Bluegill, 11 in", "Crappie, 14 in"]) assert.ok(e.e2Do.hang({ title: "Pond Champion", from: "Example Pond Club", line, when: "Caught May 2020" }));
+  assert.equal(e.e2Do.hang({ title: "  " }), false, "a piece needs a name");
+  const boards = e.e2WallBoards(e.e2Board.get().wall); assert.deepEqual(boards.map((g) => [g.title, g.pieces.length, g.kind]), [["Boat license", 1, "cap"], ["Pond Champion", 2, "star"]]);
+  const [left, right] = e.e2WallSides(boards); assert.equal(left[0].title, "Pond Champion"); assert.equal(right[0].title, "Boat license");
+  assert.equal(e.e2WallSides(boards.slice(0, 1))[1].length, 1, "one piece alone still hangs");
+  // it survives a reload, damage, a merge with the other device, and an undo
+  const kept = e.e2ValidBoard({ wall: [{ id: "1", title: "Good" }, { id: "2" }, null, { id: "3", title: 7, line: null }] }).wall; assert.deepEqual(kept.map((w) => [w.title, w.line]), [["Good", ""], ["7", ""]]);
+  const other = load().e2Starter(); assert.equal(e.e2Merge(e.e2Board.get(), other).wall.length, 3); assert.deepEqual(e.e2ValidBoard({}).wall, []);
+  e.e2Undo(); assert.equal(e.e2Board.get().wall.length, 2);
+  for (const q of ["put a hole in the wall", "show my calendar"]) assert.equal(e.e2Intent(q, { dry: true })?.reply, undefined, q);
+});
+
 test("the model can move the app only on his own words", () => {
   const e = load(), seen = []; e.e2Live.open = (id) => seen.push(id); e.e2Live.host = { setView: () => {} };
   const say = (line, on) => e.e2TakeActions(`Sure.\n@@${line}`, on);

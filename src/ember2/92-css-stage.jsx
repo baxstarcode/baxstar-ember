@@ -42,7 +42,7 @@ html[data-e2="throne"] { --e-body:"Inter",system-ui,sans-serif; --e-disp:"Cinzel
 .e2-stage:is([data-shape="tall"],[data-shape="low"]) .e2-bezel, .e2-stage[data-place="icehouse"] .e2-bezel { display:none; }
 .e2-stage[data-place="throne"]:is([data-shape="wide"],[data-shape="square"]) { --m:20px; }
 /* what a drawer or the big window covers goes out of sight, and comes back when it is uncovered */
-.e2-stage :is(.e2-read,.e2-dial,.e2-ember-say,.e2-win,.e2-key) { transition:opacity .26s .12s; }
+.e2-stage :is(.e2-read,.e2-dial,.e2-ember-say,.e2-win,.e2-key,.e2-hung) { transition:opacity .26s .12s; }
 .e2-stage [data-under] { visibility:hidden; opacity:0; transition:opacity .12s,visibility 0s .12s; }
 .e2-stage .short, .e2-when { display:none; } .e2-when { font-style:normal; }
 

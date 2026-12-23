@@ -245,7 +245,23 @@ const e2NextMark = (n) => E2_MARKS.find((m) => m > n) || n + 100;
 /* ---------- merging the phone's board with the Mac's ----------
    Every record carries u, the time it last changed. The newer copy of a record wins,
    and a delete (kept in `gone`) beats any older copy. */
-const E2_LISTS = ["areas", "items", "goals", "blocks", "counters", "ice", "moves", "notes"];
+const E2_LISTS = ["areas", "items", "goals", "blocks", "counters", "ice", "moves", "notes", "wall"];
+
+/* ---------- the wall: what he has earned, hung where he can see it ----------
+   A piece is { title, line, from, when, note }. Pieces that share a title and a giver hang as one board with a row each,
+   the way a trophy board does. The pieces themselves live only in his board, never in this file: the repository is public. */
+function e2WallBoards(pieces) {
+  const by = new Map();
+  for (const x of pieces) { const k = `${x.title}|${x.from || ""}`.toLowerCase(); if (!by.has(k)) by.set(k, { id: x.id, title: x.title, from: x.from || "", pieces: [] }); by.get(k).pieces.push(x); }
+  return [...by.values()].map((g) => ({ ...g, kind: /angler|walleye|musk|sturgeon|bass|pike|trout|fish/i.test(`${g.title} ${g.pieces[0].line}`) ? "fish" : /degree|bachelor|master|doctor|diploma|certif|licen[sc]e|graduat/i.test(g.title) ? "cap" : "star" }));
+}
+// Boards with rows are tall and hang on the left; single pieces hang on the right. With only one kind, they are shared out.
+function e2WallSides(boards) {
+  const rows = boards.filter((g) => g.pieces.length > 1), ones = boards.filter((g) => g.pieces.length < 2);
+  if (rows.length && ones.length) return [rows, ones];
+  const all = rows.length ? rows : ones, half = Math.floor(all.length / 2);
+  return [all.slice(0, half), all.slice(half)];
+}
 function e2Merge(a, b) {
   if (!b) return a; if (!a) return b;
   const gone = { ...a.gone };
