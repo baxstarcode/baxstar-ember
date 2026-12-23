@@ -158,8 +158,8 @@ void main(){
   for (int i = 0; i < 2; i++) {
     vec2 d = (vUV - uEye[i].xy)/(uEye[i].zw*0.56); float r = length(d);
     if (r < 1.2) { float lens = 1.0 - smoothstep(0.86, 1.04, r);
-      lit += (uHot*exp(-r*r*3.2)*0.9 + vec3(1.0, 0.92, 0.75)*exp(-r*r*22.0)*1.2) * lens * uFire.y * (1.0 - uGaze.z);
-      lit *= mix(1.0, 0.42, uGaze.z*lens); }
+      lit += (uHot*exp(-r*r*3.2)*0.9 + vec3(1.0, 0.92, 0.75)*exp(-r*r*22.0)*1.2) * lens * uFire.y * (1.0 - 0.55*uGaze.z);
+      lit *= mix(1.0, 0.72, uGaze.z*lens); }
   }
   if (!jaw) {      // behind the jaw and between the teeth: the throat, dark until she speaks
     float cut = max(jawM, cutM);
@@ -219,9 +219,9 @@ void main(){
   c *= uTint*uTone.x;
   if (uRun.w > 0.003) for (int k = 0; k < 2; k++) { vec4 C = uCab[k];      // while she works, light comes up inside the cabinets, row by row
     vec2 g = vec2((p.x - C.x)/C.z, (p.y - C.y)/C.w);
-    if (g.x > -0.62 && g.x < 2.62 && g.y > -0.6 && g.y < 4.6) { float row = floor(g.y + 0.5), fl = 0.55 + 0.45*sin(uTime*(5.0 + row*1.7) + row*2.1 + float(k)*1.3);
+    if (g.x > -0.62 && g.x < 2.62 && g.y > -0.6 && g.y < 4.6) { float row = floor(g.y + 0.5), fl = 0.74 + 0.26*sin(uTime*(2.3 + row*0.7) + row*2.1 + float(k)*1.3);
       float edge = smoothstep(-0.62, -0.3, g.x)*(1.0 - smoothstep(2.3, 2.62, g.x))*smoothstep(-0.6, -0.3, g.y)*(1.0 - smoothstep(4.3, 4.6, g.y));
-      c += (c*vec3(1.55, 1.0, 0.50) + vec3(0.060, 0.030, 0.010))*uRun.w*fl*edge; } }
+      c += (c*vec3(1.30, 0.86, 0.44) + vec3(0.050, 0.026, 0.009))*uRun.w*fl*edge; } }
   vec3 glow = vec3(0.0);
   for (int i = 0; i < 4; i++) { vec2 d = (uLP[i].xy - vW)/uLP[i].w; float a = 1.0/(1.0 + dot(d, d)*3.0); glow += uLC[i].rgb*a; }
   c += c*glow*uTone.z;
