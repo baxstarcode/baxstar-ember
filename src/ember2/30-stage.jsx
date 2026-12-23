@@ -16,7 +16,7 @@ const E2_PLACES = [
   { id: "clock", built: false, name: "The Clock Tower", line: "Behind the great dial, among the wheels that turn it." },
   { id: "maps", built: false, name: "The Map Room", line: "Charts, a turning orrery and the day drawn as a course to steer." },
   { id: "deep", built: false, name: "The Deep", line: "A ship's bridge under water, with the lake pressing on one great porthole." },
-  { id: "cipher", built: false, name: "The Cipher Desk", line: "A typing machine that strikes her answers onto paper, letter by letter." },
+  { id: "cipher", built: true, name: "The Cipher Desk", line: "A brass cipher machine in a code room at night. She is its crown, the paper in it is yours to type on, and every key you press moves it.", bar: "#08090a", fonts: "family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Oswald:wght@400;500;600", hinge: "right" },
   { id: "footlights", built: false, name: "The Footlights", line: "A stage seen from the wings, with her in the spotlight and the house dark." },
   { id: "airship", built: false, name: "The Airship Helm", line: "The one bright place: a brass helm above the clouds at sunrise." },
 ];
