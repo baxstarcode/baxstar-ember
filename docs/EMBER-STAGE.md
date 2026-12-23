@@ -3,9 +3,9 @@
 One page, ten places. This file says what the ten places are, how the page is put together, and how to add a
 place without asking anyone. It is written for the next builder.
 
-Status on this branch: the shared page, the engine, place 1 (The Engine Room, the flagship), place 2 (The Furnace
-Throne) and place 3 (The Ice House) are built. Places 4 to 10 are designs only. A place appears in the picker only when `built: true` is set for it
-in `src/ember2/30-stage.jsx`.
+Status: all ten are built and in the picker. The Engine Room is the flagship, the one a new visitor sees. A place
+appears in the picker only when `built: true` is set for it in `src/ember2/30-stage.jsx`. The Original Ember 1.0 is
+one more choice there and opens `/classic/`.
 
 The voice path is not part of any of this. Nothing here may change `useEmberVoice`, `voicePause`, `planTurn`,
 `speculateTurn`, `bufferedCall`, `sendCommand`, `callClaude`, the Worker, or anything `docs/VOICE-ENGINE.md` lists.
@@ -68,7 +68,7 @@ The page lays itself out by the shape of the window, not by one fixed picture:
 | `tall` | a phone upright | Ember on top, the three readings in a row, the text window, five keys (four tools and More); the drawer comes up in the window's place |
 | `low` | a phone on its side | Ember left; readings, window and keys right |
 
-`data-shape`, `data-place`, `data-phase`, `data-talking`, `data-chat` (a conversation is showing), `data-tall` (the
+`data-shape`, `data-place`, `data-phase`, `data-talking`, `data-turn`, `data-chat` (a conversation is showing), `data-tall` (the
 big window), `data-drawer` (`open` or `none`), `data-kb` (on-screen keyboard up) and `data-live` (the engine has
 drawn) are set on `.e2.e2-stage`. A place's CSS hangs its layout on them. The same four shapes reach a scene as
 `f.view.shape`, so a scene and its stylesheet can follow one rule.
@@ -82,8 +82,8 @@ start "Rests on" give the owner's own words or known tastes the choice stands on
 builder's bet.
 
 ### 1. The Engine Room (built, the flagship) `engine`
-- **The place.** The owner's first test plate, as the page: "Hold fuck, can you move gears and shit within this
-  iamge?" That same brass skull with red lens eyes, that same furnace door in her chest, in a bay of riveted aged
+- **The place.** The owner's first test plate, as the page: he saw it and asked whether the gears
+  in the picture itself could move. That same brass skull with red lens eyes, that same furnace door in her chest, in a bay of riveted aged
   brass with copper pipes, gauges, hand-wheels, glass tubes and levers. Every picture is an edit of that one plate,
   so she stays her; she is recomposed, not repainted: her skull is bigger in the frame than on the plate (her chest
   is drawn at three quarters of its size and tucked up under her chin).
@@ -130,7 +130,7 @@ builder's bet.
   skull's outline, jaw and bite line are traced by hand in the bake. Its furniture is made of the side wall's own
   brass (`brass.webp`, the skins' `mat`).
 
-### 2. The Furnace Throne (built, the flagship) `throne`
+### 2. The Furnace Throne (built) `throne`
 - **The place.** A foundry hall the size of a cathedral. A brass skull as big as a building, with a furnace in her
   chest, sits enthroned at the end of it.
 - **Wide.** Ember dead center, as tall as the screen allows above the text window; the furnace door meets the
@@ -321,7 +321,7 @@ builder's bet.
 - **Light.** The dial behind (its colour is the state), a keeper's lamp low in the middle of the room, her eyes.
   Brass, bronze, oiled steel and black iron, worn at the edges; nothing glows that is not a lamp.
 - **Type.** Marcellus SC for labels, Playfair Display figures on the counter wheels, Source Serif 4 to read.
-- **Rests on.** "Corner clock faces" in the build he liked; "can you move gears and shit within this image?";
+- **Rests on.** "Corner clock faces" in the build he liked; his wish to see gears move inside the picture;
   owner likes history. *Guess*: clockwork.
 - **Made of.** Two generated pictures: her skull (with a "lit" edit and a depth edit) and the dial's glass in its
   iron frame. Everything that turns is drawn by the scene's own two programs, `gear` (a wheel from its tooth
@@ -631,12 +631,21 @@ rim) instead of a recessed, grimy one.
 - Reduced motion: the scene is drawn, but only when something changes, with no drift, no particles in flight and no
   second hand.
 - Drawing stops while the tab is hidden.
-- While `data-talking` is true it draws at most 30 frames a second, and it never starts loading or compiling in
-  the middle of a voice turn. Otherwise 60 while something moves under the hand and 30 at rest. `stage.stats()`
+- `data-turn` is the stage's word for a voice turn: `busy` while she thinks or speaks, `open` while she listens or
+  waits, absent otherwise. While it is there the stage draws at most 30 frames a second, and while it is `busy` it
+  never starts loading or compiling. (`data-talking` is about layout only: it stays while the voice panel is open, so
+  a look picked after a conversation must not wait for it.) Otherwise 60 while something moves under the hand and 30 at rest. `stage.stats()`
   gives `ms` (the page's own work for a frame, averaged) and `peak`; the browser check reads them in a voice turn
   on the real clock. (Its other pages run on a fake clock, which also fakes animation frames, so nothing about
   speed may be measured there.)
-- A machine that cannot keep up gets fewer pixels and fewer particles, never a slower voice.
+- A machine that cannot keep up gets fewer pixels and fewer particles, never a slower voice. A steady 30 frames a
+  second, what a phone in Low Power Mode gives, counts as keeping up, and after a good stretch the full picture is
+  tried again.
+- Looks can be flipped quickly: the page belongs to the last one asked for (`root.__stageOwner`), and an older one
+  that finishes late takes itself away without touching it. A graphics context that was lost shows the still until
+  every picture is back. A load that failed on weak signal is tried again, on a fresh canvas.
+  `.devtest/stage-engine.test.mjs` holds all of this, and `.devtest/page-shell.test.mjs` the window's shape, the
+  on-screen keyboard and the offline copy.
 - Budgets, checked by `.devtest/ember2-check.mjs`: at most 3.5 MB for a place on a computer and 1.8 MB on a phone,
   code and first paint included.
 

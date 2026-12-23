@@ -308,7 +308,7 @@ try {
           await page.keyboard.press("Escape"); await page.locator('.e2-drawer[data-stage-open="1"]').waitFor({ state: "detached" }).catch(() => {}); await calm(page);
           check(`${place} ${sz.name}: Escape closes ${label}`, await page.locator('.e2-drawer[data-stage-open="1"]').count() === 0);
         }
-        await page.locator(".e2-key.k-more").click(); await page.getByRole("button", { name: "Change the place" }).click(); await page.locator('.e2-drawer[data-tool="looks"][data-stage-open="1"]').waitFor(); await fonts(page); await calm(page);
+        await page.locator(".e2-key.k-more").click(); await page.getByRole("button", { name: "Change the look" }).click(); await page.locator('.e2-drawer[data-tool="looks"][data-stage-open="1"]').waitFor(); await fonts(page); await calm(page);
         check(`${place} ${sz.name}: the picker shows a real picture of each place that exists, and the original Ember`, await page.locator(".e2-skin img").evaluateAll((list, n) => list.length === n && list.every((i) => i.complete && i.naturalWidth > 100), BUILT.length) && await page.getByRole("link", { name: /Original Ember 1.0/ }).getAttribute("href") === "/classic/");
         check(`${place} ${sz.name}: places that are not built stay out of the picker`, await page.locator(".e2-skin[data-pick]").count() === BUILT.length + 1);
         await shot(page, `${place}-${sz.name}-4-places`);

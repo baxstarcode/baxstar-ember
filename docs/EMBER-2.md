@@ -6,8 +6,7 @@ load", parts that motivate "small steps toward a larger goal", and "a picker sys
 choose between multiple ui skins". This page says what was built, where it lives and how to
 undo it. Voice has its own page, [VOICE-2.md](VOICE-2.md).
 
-**The page itself was rebuilt on 2026-12-23** (branch `ember-3d`) after Brady turned the first looks
-down. The four rooms and five looks described in the first version of this file are gone from the
+**The page itself was rebuilt on 2026-12-23** after Brady turned the first looks down. The four rooms and five looks described in the first version of this file are gone from the
 app: there is now one page with places, drawn by a stage engine. That part is described in
 [EMBER-STAGE.md](EMBER-STAGE.md). What this file says about the board, commands, kit, settings,
 sync and the way back to Ember 1.0 still holds. The first looks are kept on branch
@@ -17,7 +16,7 @@ sync and the way back to Ember 1.0 still holds. The first looks are kept on bran
 
 | Want | Do |
 | --- | --- |
-| Use Ember 1.0 right now | Open `/classic/`, or pick "Original Ember 1.0" under More, Change the place |
+| Use Ember 1.0 right now | Open `/classic/`, or pick "Original Ember 1.0" under More, Change the look |
 | Open on the old console every time | Settings, "Ember opens on", The console |
 | Roll the site back | Cloudflare Pages, project `baxstar-ember`, roll back to deployment `9f393b3f`; Worker `ember-claude-proxy`, version `57f2eeed` |
 | Rebuild from the old code, or fork it | Branch `snapshot/ember-1.0-original` (commit `ea2f518`) |

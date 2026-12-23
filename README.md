@@ -3,8 +3,8 @@
 **Ember, one page (December 23, 2026):** Ember center stage, a wide text window under her, three
 readings of what matters now, and every tool (the day, needs you, to-do, goals, week, mix, counts,
 weather and ice, kit) opening as a drawer on the same page. The page is drawn as a place by a small
-stage engine: The Furnace Throne and The Ice House are built, eight more are designed. Faster voice,
-and the original kept whole at `/classic/`. Start with [docs/EMBER-STAGE.md](docs/EMBER-STAGE.md) and
+stage engine, and there are ten of them to pick from, each with its own room, machinery and layout:
+The Engine Room opens first. Faster voice, and the original kept whole at `/classic/`. Start with [docs/EMBER-STAGE.md](docs/EMBER-STAGE.md) and
 [docs/EMBER-2.md](docs/EMBER-2.md).
 
 Brady Baxter's desktop-first AI command center for Baxstar Fishing and Lakes Golf
