@@ -372,6 +372,11 @@ builder's bet.
   two doors) and `chart` (what is drawn on the paper of the text window, in `front()`).
   The frames on the wall are not drawn by the stage: two blank generated plates, cut to stretch as nine pieces by
   `scripts/stage/bake_wall.py`, with the lamp beside them laid over in CSS (`90-css.jsx`, `65-wall.jsx`).
+  They hang on the painted wall, not on the page's glass: the scene's `wall(f)` says how far that wall moves, how
+  bright the room is and what stands in front of it (the cabinet, the globe), and the engine gives the same move, the
+  same light and the same edges to every element marked `data-stage-wall`. A word or a picture is never covered.
+  While pieces hang there the painted barometer, sextant and small chart give way to plain panelling
+  (`wall-bare.webp`, `scripts/stage/bake_bare.py`).
 
 ### 8. The Deep (built) `deep`
 - **The place.** The bridge of a brass and iron submarine on the bottom of a northern lake, under the ice. One
