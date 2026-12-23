@@ -115,10 +115,10 @@ function E2Shell({ host }) {
   const wx = weatherStore.report && weatherAge() < WEATHER_USABLE_MS ? weatherStore.report : null, temp = wx?.hours?.[0]?.temp ?? wx?.periods?.[0]?.temp;
   const tell = {
     day: ahead > 0 && [ahead, "still ahead today"], needs: needs.people.length > 0 && [needs.people.length, needs.people.length === 1 ? "person waiting" : "people waiting"],
-    todo: todo > 0 && [todo, "open"], goals: goals > 0 && [goals, goals === 1 ? "goal" : "goals"], outside: Number.isFinite(temp) && [`${Math.round(temp)}°`, "outside now"],
+    todo: todo > 0 && [todo, "open"], goals: goals > 0 && [goals, goals === 1 ? "goal" : "goals"], outside: Number.isFinite(temp) && [String(Math.round(temp)).replace("-", "−"), "degrees outside now", "°"],
   };
   const key = ([id, label, short]) => <button key={id} type="button" className={`e2-key k-${id}`} data-stage-part="key" data-stage-id={`key-${id}`} data-stage-lamp={drawer === id ? 1 : !tell[id] ? 0 : id === "needs" ? 0.5 : 0.2} aria-expanded={drawer === id} onClick={() => flip(id)}>
-    <span className="full">{label}</span><span className="short">{short}</span>{tell[id] && <><span className="e2-key-v" aria-hidden="true"><E2Odo text={tell[id][0]} /></span><span className="e2-sr">, {tell[id][0]} {tell[id][1]}</span></>}</button>;
+    <span className="full">{label}</span><span className="short">{short}</span>{tell[id] && <><span className="e2-key-v" aria-hidden="true"><E2Odo text={tell[id][0]} />{tell[id][2] && <u>{tell[id][2]}</u>}</span><span className="e2-sr">, {tell[id][0]} {tell[id][1]}</span></>}</button>;
 
   return <div ref={root} className="e2 e2-stage" data-place={place.id} data-shape={sh.shape} data-kb={sh.kb} data-phase={phase} data-voice-phase={v.phase} data-talking={talking} data-chat={host.chatMsgs.length > 0} data-tall={tall} data-drawer={drawer ? "open" : "none"} data-stage={stage}
     style={sh.kb ? { height: sh.h, top: sh.top } : undefined} onScroll={(e) => { const el = e.currentTarget; if (el.scrollLeft || el.scrollTop) { el.scrollLeft = 0; el.scrollTop = 0; } }}>
@@ -140,10 +140,10 @@ function E2Shell({ host }) {
           <span className="e2-read-top">Next{line.when && <i className="e2-when"> · {line.when}</i>}</span><strong>{line.big}</strong><small><span className="full">{line.small}</span><span className="short">{line.tiny}</span></small></button>
         <button type="button" className="e2-read r-needs" data-stage-part={sk("reading")} data-stage-id="read-needs" data-stage-value={e2Clamp(needs.people.length / 6, 0, 1)} onClick={() => flip("needs")}>
           <span className="e2-read-top">Needs you</span>
-          <strong><E2Odo text={unknown ? "–" : needs.people.length} /><span className="full">{unknown ? "Not checked yet" : needs.people.length ? e2WhoNeeds(needs.people) : "Nobody is waiting"}</span><span className="short">{unknown ? "Not checked" : needs.people.length ? e2WhoNeeds(needs.people, true) : "No one"}</span></strong>
+          <strong><E2Odo text={unknown ? "–" : needs.people.length} /><span className="full">{unknown ? "Not checked yet" : needs.people.length ? e2WhoNeeds(needs.people) : "Nobody is waiting"}</span><span className="short">{unknown ? "Not yet" : needs.people.length ? e2WhoNeeds(needs.people, true) : "No one"}</span></strong>
           <small><span className="full">{unknown ? "Sync to look" : aside}</span><span className="short">{unknown ? "Sync to look" : needs.others.length ? `${needs.others.length} set aside` : "people first"}</span></small></button>
         <button type="button" className="e2-read r-step" data-stage-part={sk("reading")} data-stage-id="read-step" onClick={() => flip("goals")}>
-          <span className="e2-read-top">{small ? "Small step" : "One small step"}</span><strong>{goal ? goal.next || "Pick the next step" : "Name one goal"}</strong><small><span className="full">{goal ? goal.name : "and keep the step this small"}</span><span className="short">{goal ? goal.name : "keep it small"}</span></small></button>
+          <span className="e2-read-top">{small ? "Small step" : "One small step"}</span><strong>{goal ? goal.next || "Pick the next step" : "Name one goal"}</strong><small><span className="full">{goal ? goal.name : "and keep it small"}</span><span className="short">{goal ? goal.name : "keep it small"}</span></small></button>
       </div>
       {/* the instruments: the time, her fire and a clock. A drawer may cover these */}
       <div className="e2-col r">

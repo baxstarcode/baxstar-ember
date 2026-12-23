@@ -87,7 +87,7 @@ function E2Window({ host, shape, tall, setTall, open }) {
       <label className="e2-pin pick" data-stage-part="chip" data-stage-id="chip-effort"><span>Effort</span><select value={host.chatEffort} disabled={host.thinking} aria-label="Effort" onChange={(e) => host.setChatEffort(e.target.value)}>{Object.entries(EFFORT).map(([k, x]) => <option key={k} value={k}>{E2_EFFORT_SAY[k] || x.label}</option>)}</select></label>
       <button type="button" className="e2-pin" data-stage-part="chip" data-stage-id="chip-deep" aria-pressed={deep} title="Reads up to 5 pages and takes longer" onClick={() => { setDeep(!deep); box.current?.focus(); }}>Deep search</button>
       <span className="e2-rail-gap" />
-      <span className="e2-hint">{deep ? "Deep search reads up to 5 pages and takes longer." : "She reads your accounts. She never sends or changes anything."}</span>
+      <span className="e2-hint">{deep ? "Deep search reads up to 5 pages and takes longer." : "Reads your accounts. Never sends or changes anything."}</span>
     </div>
   </section>;
 }

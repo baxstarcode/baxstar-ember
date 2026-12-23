@@ -57,7 +57,7 @@ html[data-e2="throne"] { --e-body:"Inter",system-ui,sans-serif; --e-disp:"Cinzel
 /* readings: what matters now on one side, the instruments on the other */
 .e2-col { position:absolute; top:calc(var(--m) + 8px); width:var(--col); display:flex; flex-direction:column; gap:clamp(10px,1.8cqh,16px); }
 .e2-col.l { left:var(--m); } .e2-col.r { right:var(--m); }
-.e2-stage .e2-read { display:grid; gap:3px; align-content:start; text-align:left; min-height:clamp(100px,15cqh,136px); padding:calc(var(--rf) + clamp(5px,1cqh,9px)) calc(var(--rf) + 11px) calc(var(--rf) + clamp(6px,1.1cqh,10px)); color:var(--e-ink); min-width:0; }
+.e2-stage .e2-read { display:grid; gap:3px; align-content:space-between; text-align:left; min-height:clamp(100px,15cqh,136px); padding:calc(var(--rf) + clamp(5px,1cqh,9px)) calc(var(--rf) + 11px) calc(var(--rf) + clamp(6px,1.1cqh,10px)); color:var(--e-ink); min-width:0; }
 .e2-read-top { font:700 12px/1.2 var(--e-disp); letter-spacing:.16em; text-transform:uppercase; color:var(--e-head); }
 .e2-read strong { font:600 18px/1.24 var(--e-body); overflow:hidden; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow-wrap:anywhere; }
 .e2-read small { font-size:14px; line-height:1.3; color:var(--e-soft); overflow:hidden; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; }
@@ -113,8 +113,8 @@ html[data-e2="throne"] { --e-body:"Inter",system-ui,sans-serif; --e-disp:"Cinzel
 .e2-stage .e2-key { display:flex; align-items:center; min-width:0; padding:0 12px 0 34px; font:600 15px/1.1 var(--e-body); letter-spacing:.03em; color:var(--e-ink); white-space:nowrap; overflow:hidden; }
 .e2-key[aria-expanded="true"] { color:var(--s-odo); }
 /* what a key can tell before it is opened: a figure on small wheels at its far end, where the key is long enough for one */
-.e2-key-v { display:none; margin-left:auto; padding-left:10px; } .e2-key .e2-odo { margin:0; font-size:19px; vertical-align:0; } .e2-key .e2-odo i { padding:4px 3px 3px; }
-.e2-stage[data-place="throne"][data-shape="wide"] .e2-key-v { display:block; }
+.e2-key-v { display:none; margin-left:auto; padding-left:10px; white-space:nowrap; } .e2-key-v u { text-decoration:none; font:700 17px/1 var(--e-num); color:var(--s-odo); margin-left:3px; vertical-align:7px; } .e2-key .e2-odo { margin:0; font-size:19px; vertical-align:0; } .e2-key .e2-odo i { padding:4px 3px 3px; }
+.e2-stage[data-place="throne"][data-shape="wide"] .e2-key-v { display:block; } .e2-stage[data-place="throne"][data-shape="wide"] .e2-key { padding-right:17px; }
 @container (max-width:1500px) { .e2-stage[data-place="throne"][data-shape="wide"] .e2-hint { display:none; } }      /* no room for the whole sentence: none of it */
 .e2-console { position:absolute; left:-40px; right:-40px; bottom:-40px; height:calc(var(--m) + var(--rest) + 62px); pointer-events:none; }
 .e2-post { position:absolute; top:-40px; bottom:calc(var(--m) + var(--rest) + 14px); width:14px; pointer-events:none; } .e2-post.l { left:calc(var(--m) + 24px); } .e2-post.r { right:calc(var(--m) + 24px); }
@@ -175,7 +175,7 @@ html[data-e2="throne"] { --e-body:"Inter",system-ui,sans-serif; --e-disp:"Cinzel
 .e2-stage:is([data-shape="tall"],[data-shape="low"]) { --m:8px; --key-h:50px; --read-h:92px; --wf:var(--stage-window-s-frame,13px); --rf:var(--stage-reading-s-frame,8px); --df:var(--stage-drawer-s-frame,11px); }
 .e2-stage:is([data-shape="tall"],[data-shape="low"]) :is(.e2-col.r,.e2-post) { display:none; }
 .e2-stage:is([data-shape="tall"],[data-shape="low"]) .e2-col.l { flex-direction:row; gap:6px; height:var(--read-h); width:calc(100% - var(--m) * 2); }
-.e2-stage:is([data-shape="tall"],[data-shape="low"]) .e2-read { flex:1; min-height:0; padding:calc(var(--rf) + 5px) calc(var(--rf) + 6px) calc(var(--rf) + 3px); gap:1px; align-content:start; }
+.e2-stage:is([data-shape="tall"],[data-shape="low"]) .e2-read { flex:1; min-height:0; padding:calc(var(--rf) + 5px) calc(var(--rf) + 6px) calc(var(--rf) + 4px); gap:1px; }
 .e2-stage:is([data-shape="tall"],[data-shape="low"]) .e2-read strong { font-size:14px; line-height:1.2; } .e2-stage:is([data-shape="tall"],[data-shape="low"]) .e2-read small { font-size:12px; line-height:1.3; -webkit-line-clamp:1; }
 .e2-stage:is([data-shape="tall"],[data-shape="low"]) .e2-read .full { display:none; } .e2-stage:is([data-shape="tall"],[data-shape="low"]) .e2-read .short { display:inline; }
 .e2-stage:is([data-shape="tall"],[data-shape="low"]) .e2-read-top { font-size:12px; letter-spacing:.08em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .e2-stage:is([data-shape="tall"],[data-shape="low"]) .e2-odo { font-size:18px; margin-right:6px; vertical-align:-5px; } .e2-stage:is([data-shape="tall"],[data-shape="low"]) .e2-odo i { padding:3px 2px 2px; }

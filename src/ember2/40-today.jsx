@@ -48,7 +48,7 @@ function e2NowLine(agenda, now, top) {
   const next = agenda.find((x) => x.start && !x.done && e2ToMin(x.start) > m);
   if (next) { const span = e2Span(e2ToMin(next.start) - m), short = span.replace(/ h\b/, "h").replace(/ min\b/, "m"); return { big: next.title, small: `${e2Clock(next.start)}, in ${span}`, tiny: `in ${short} · ${e2Clock(next.start)}`, when: `in ${short}` }; }
   if (top) return { big: top.text, small: "first on your list", tiny: "on your list" };
-  return { big: "Nothing on the clock", small: "a good time for one small step", tiny: "all clear" };
+  return { big: "Nothing on the clock", small: "time for a small step", tiny: "all clear" };
 }
 
 /* ---------- hero ---------- */

@@ -443,7 +443,7 @@ try {
         const sz = size(name);
         let s = await open(sz, { place, board: "none", api: false }); await live(s.page); await paint(s.page, 2);
         const text = await s.page.locator(".e2-glass").innerText(), r = await resting(s.page);
-        check(`${place} ${name}: with nothing loaded the page says so and shows no zeros`, /Not checked yet/.test(text) && !/\b0\s*\/\s*\d|\b0 of \d/.test(text), text.replace(/\s+/g, " ").slice(0, 160));
+        check(`${place} ${name}: with nothing loaded the page says so and shows no zeros`, /Not checked yet|Not yet/.test(text) && !/\b0\s*\/\s*\d|\b0 of \d/.test(text), text.replace(/\s+/g, " ").slice(0, 160));
         check(`${place} ${name}: nothing from a sample feed is shown`, !/Fair Hills|3-day pontoon|SAMPLE/i.test(text));
         const fe = await face(s.page, place);
         check(`${place} ${name}: the empty page still has everything on screen`, !r.missing.length && !r.cut.length && r.scrollY <= 0 && fe.inView && !fe.covered, JSON.stringify({ cut: r.cut, face: fe.rect }));

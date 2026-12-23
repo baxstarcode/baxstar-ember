@@ -125,48 +125,64 @@ builder's bet.
 - **Light.** Three sources that disagree on purpose: orange fire, turquoise water, a warm lantern on the paper,
   under a cold green sky.
 - **Type.** A typewriter face (Special Elite) for labels, a slab serif (Zilla Slab) for reading.
-- **Rests on.** Owner fishes through the ice. *Guess*: that a quiet cabin is the right opposite to the furnace hall.
+- **Rests on.** Owner likes ice fishing. *Guess*: that a quiet cabin is the right opposite to the furnace hall.
 - **Made of.** Cabin plate, stove with a transparent background, fire edit, depth edit. A mask of the window glass
   is cut from the plate by colour in `scripts/stage/bake_icehouse.py`; two small shaders of the place's own draw
   the moving lights and the water.
 
 ### 3. The Valve Room `valves`
 - **The place.** A recording room built into a tube amplifier: walls of glowing valves, meters, patch cords.
-- **Wide.** Ember is the big center valve, a glass skull with the filament inside, on the left third. The right two
-  thirds are a mixing desk seen from the chair: the six faders of "your mix" are real, always on the page, and
-  drag. The text window is the tape-machine panel above the desk. Needles for readings.
-- **Square / tall.** Ember above, the fader bank as a strip, the window, keys. On a phone the faders stay as short
-  throws under the readings.
-- **What moves.** Needles swing with mass, valves warm from dull red to orange with her fire, tape reels turn while
-  she thinks, the big needle follows the syllables while she speaks. Error: a valve flashes and goes dark.
+- **Wide.** The left third is Ember, floor to ceiling. The right two thirds are a mixing desk seen from the chair:
+  the six faders of "your mix" are real, always on the page, and drag. The tape-machine panel stands above the
+  desk. Readings are needle meters in the meter bridge.
+- **Square.** Ember left of center, the tape panel full width under her, the fader bank as one strip between the
+  panel and the keys.
+- **Tall.** Ember on top, the three meters in a row, the tape panel, and the faders as short throws in the More
+  drawer's place when it is closed.
+- **Ember.** Left: the biggest valve in the room, a glass skull with the filament inside.
+  **Text window.** Upper right on a computer, under her on a phone: the tape machine's front panel, cream enamel
+  with dark lettering.
+- **What moves.** Idle: the filament breathes, needles rest and tremble, a reel creeps. Listening: the room dims,
+  her filament drops to a thread and the big meter follows what she hears arrive. Thinking: both reels turn, the
+  valves along the wall warm from dull red to orange in a wave. Speaking: the big needle swings with the syllables
+  and the valves pulse. Error: one valve flashes white and goes dark, the needles fall to the pin.
 - **Light.** Valve orange on charcoal and cream; one green "on" lamp. **Type.** Condensed grotesque capitals,
   tape-label handwriting for his own words.
-- **Rests on.** Owner plays guitar and likes mixer faders. *Guess*: tube amps as his kind of machine.
+- **Rests on.** Owner likes mixer faders, and the app already draws "your mix" as faders. *Guess*: tube
+  amplifiers as his kind of machine.
 - **Made of.** Desk plate, valve-skull hero, fire and depth edits. Faders are furniture (new skin kind: a slot and a
   cap that follows `data-stage-value`).
 
 ### 4. The Night Train `train`
 - **The place.** The cab of a locomotive at speed. The firebox door is her face. Night goes by the windows.
-- **Wide.** Low camera, Ember center-low in the backhead among gauges and pipes, both cab windows with the dark
-  land streaming past. Text window is the brass order board at the bottom. Keys are the levers along the sill.
-- **Square / tall.** Firebox above, order board below, one window strip beside her.
-- **What moves.** The view outside scrolls (three plates at different speeds), the cab sways a hair, pressure
-  gauges climb with her fire, the regulator lever moves when she thinks. Speaking: the firebox doors breathe open
-  with the syllables. Listening: the fire door closes to a slit and the cab goes dark and quiet.
+- **Wide.** Low camera. Ember center and low in the backhead among gauges and pipes, a cab window on each side with
+  the dark land streaming past. The brass order board runs along the bottom. Keys are the levers along the sill.
+- **Square.** Firebox above, one window beside her, the order board full width below.
+- **Tall.** The firebox fills the top, a strip of window above it, gauges as the three readings, order board, keys.
+- **Ember.** Center, low: the firebox door with a brass skull cast into it.
+  **Text window.** Bottom, full width of the cab: the order board, black slate in a brass frame.
+- **What moves.** Idle: the view outside scrolls (three plates at different speeds), the cab sways a hair, the fire
+  flickers behind the door. Listening: the fire door closes to a slit, the cab goes dark and quiet, the land slows.
+  Thinking: the regulator lever moves, pressure gauges climb, steam passes the windows. Speaking: the firebox doors
+  breathe open with the syllables. Error: the fire sinks, the gauges fall back, a red lamp swings.
 - **Light.** Firebox orange below, cold moonlight through the windows. **Type.** Railway plate lettering.
-- **Rests on.** Owner's hands are often busy, so everything is large and low. *Guess*: a train cab.
+- **Rests on.** It is often used with busy hands, so everything is large and low. *Guess*: a train cab.
 - **Made of.** Cab plate with the windows cut out, firebox hero with fire and depth edits, one wide strip of night
   country that scrolls.
 
 ### 5. The Clock Tower `clock`
 - **The place.** Behind the glass dial of a great tower clock, inside the movement.
-- **Wide.** The dial fills the back of the screen, lit from outside, and reads the real time backwards from
-  inside. Ember is the escapement in front of it: a skull-shaped anchor that rocks. The text window is the
-  clockmaker's bench. The day is drawn as hours on the dial: his events sit on the rim where they happen.
-- **Square / tall.** Dial above with Ember in its center, bench below.
-- **What moves.** Wheels turn at their true ratios, the pendulum swings with weight, the hands are right.
-  Thinking: the train of wheels runs fast. Speaking: the strike hammer taps with the syllables. Error: the
-  escapement stops and the pendulum hangs.
+- **Wide.** The dial fills the back of the screen, lit from outside, and shows the real time, read from inside.
+  Ember hangs in front of it. The clockmaker's bench runs along the bottom. The day is drawn as hours on the dial:
+  his events sit on the rim where they happen.
+- **Square.** The dial above with Ember in its center, the bench full width below.
+- **Tall.** The lower half of the dial with Ember, readings as three small subdials, bench, keys.
+- **Ember.** Center, in front of the dial: the escapement, a skull-shaped anchor that rocks.
+  **Text window.** Bottom: the bench, a leather top under a work lamp.
+- **What moves.** Idle: wheels turn at their true ratios, the pendulum swings with weight, the hands are right.
+  Listening: the anchor holds still between two ticks and the dial's light comes up. Thinking: the train of wheels
+  runs fast. Speaking: the strike hammer taps with the syllables. Error: the escapement stops and the pendulum
+  hangs.
 - **Light.** Milky backlight through the dial, brass and blued steel in silhouette. **Type.** Roman numerals,
   engraved small capitals.
 - **Rests on.** "Corner clock faces" in the build he liked; owner likes history. *Guess*: clockwork.
@@ -175,12 +191,15 @@ builder's bet.
 
 ### 6. The Map Room `maps`
 - **The place.** A chart room: plan chests, a globe, a brass orrery under a skylight.
-- **Wide.** Ember is the orrery's sun, a lit skull at the center of rings and arms, left of center. The right is a
-  chart table seen from above at an angle: the text window is the chart, readings are brass paperweights on it,
-  the week is a course drawn across it.
-- **Square / tall.** Orrery above, chart below.
-- **What moves.** Planets ride their arms at different rates, the rings tip with the pointer, a compass needle
-  settles. Thinking: the arms sweep. Speaking: the sun pulses with the syllables. Listening: everything slows.
+- **Wide.** The orrery stands left of center. The right is a chart table seen from above at an angle: readings
+  are brass paperweights on it, and the week is a course drawn across it.
+- **Square.** Orrery above, the chart full width below.
+- **Tall.** Orrery on top, three paperweights in a row, the chart, keys.
+- **Ember.** Left of center: the orrery's sun, a lit skull at the center of rings and arms.
+  **Text window.** Right and low: the chart itself, pale paper with dark ink.
+- **What moves.** Idle: planets ride their arms at different rates, the rings tip with the pointer, a compass
+  needle settles. Listening: everything slows almost to a stop and the sun brightens. Thinking: the arms sweep.
+  Speaking: the sun pulses with the syllables. Error: the sun goes dark and the arms coast to rest.
 - **Light.** Lamp gold on parchment, deep blue outside. This is the second place with a light text surface.
 - **Type.** Chart hand and a serif with real italics.
 - **Rests on.** Owner likes maps and geography. *Guess*: an orrery.
@@ -188,23 +207,33 @@ builder's bet.
 
 ### 7. The Deep `deep`
 - **The place.** The bridge of a small submarine on the lake bottom. One great porthole.
-- **Wide.** The porthole takes the center: green water, weeds, fish going by, the surface ice far above. Ember is
-  the helm unit under it, a skull among depth gauges. The text window is the plotting glass at the bottom.
-- **Square / tall.** Porthole above, helm and glass below.
-- **What moves.** Light shafts wander, fish cross, bubbles rise. Sonar sweeps when she thinks and pings when a
-  person needs him. Speaking: the lamps pulse and bubbles burst with the syllables. Error: red battle lamps.
+- **Wide.** The porthole takes the center: green water, weeds, fish going by, the surface ice far above. The helm
+  stands under it among depth gauges. The plotting glass runs along the bottom.
+- **Square.** Porthole above, helm and plotting glass below.
+- **Tall.** Porthole on top with the helm rising into it, gauges as readings, plotting glass, keys.
+- **Ember.** Center, under the porthole: the helm unit, a skull between two depth gauges.
+  **Text window.** Bottom: the plotting glass, dark with pale green writing.
+- **What moves.** Idle: light shafts wander, fish cross, bubbles rise. Listening: the lamps go down, the water
+  outside brightens, a hydrophone needle follows what arrives. Thinking: the sonar sweeps (it pings once when a
+  person needs him). Speaking: the lamps pulse and bubbles burst with the syllables. Error: red battle lamps, the
+  sweep stops.
 - **Light.** Green from the water, small amber instrument lamps. **Type.** Stencil numerals.
-- **Rests on.** Owner is an angler. *Guess*: a submarine.
+- **Rests on.** Owner likes fishing. *Guess*: a submarine.
 - **Made of.** Bridge plate with the porthole cut out, an underwater plate behind it, helm hero, fish sprites,
   a caustics shader like the Ice House's water.
 
 ### 8. The Cipher Desk `cipher`
 - **The place.** A wooden desk under one lamp, and on it a typing machine with rotors and a lamp board.
-- **Wide.** Seen from the chair. The machine is Ember: the lamp board is her face, two lamps for eyes. Paper rises
-  out of it up the middle of the screen: the paper is the conversation. The box he types in is the keyboard row.
-- **Square / tall.** The same, closer.
-- **What moves.** Her answers are struck onto the paper letter by letter, with the type bars moving and the
-  carriage stepping. Rotors turn while she thinks. Lamps flash under the letters as she speaks.
+- **Wide.** Seen from the chair. The machine fills the lower middle. Paper rises out of it up the middle of the
+  screen. Readings are index cards pinned left; keys are the drawer pulls of the desk.
+- **Square.** The same, closer: the machine and its paper fill the screen.
+- **Tall.** The lamp board on top, the paper, the keyboard row, keys.
+- **Ember.** Center: the machine. Its lamp board is her face, two lamps for eyes.
+  **Text window.** Center, above her: the paper is the conversation, and the box he types in is the keyboard row.
+- **What moves.** Idle: the lamp sways a little, dust in its light, one lamp of the board glows and fades.
+  Listening: the rotors stop, the eye lamps go to full. Thinking: rotors turn, lamps run across the board. Speaking:
+  her answer is struck onto the paper letter by letter, type bars moving and the carriage stepping, lamps flashing
+  under the letters. Error: a type bar jams up, the board goes dark but for one red lamp.
 - **Light.** One green-shaded lamp, dark room. **Type.** Typewriter for her, his own words in pencil hand.
 - **Rests on.** Owner likes technology and history; his words: "I need a text window to type in". *Guess*: a
   cipher machine.
@@ -213,11 +242,14 @@ builder's bet.
 
 ### 9. The Footlights `footlights`
 - **The place.** A theater seen from the wings: boards, ropes, the dark house beyond the footlights.
-- **Wide.** Ember stands center stage in a spotlight, a skull on a brass stand like a microphone. The text window is
-  the prompt book on the stage manager's desk in the near corner. Keys are the rope cleats along the fly rail.
-- **Square / tall.** Stage above, prompt desk below.
-- **What moves.** Dust in the beam, the curtain's edge stirs. Listening: the house lights fall and the spot
-  tightens on her. Speaking: the footlights swell with the syllables. Thinking: the fly ropes run. Error: the spot
+- **Wide.** The stage runs left to right with the house beyond it. Ember stands in a spotlight. The stage
+  manager's desk is in the near corner. Keys are the rope cleats along the fly rail.
+- **Square.** Stage above, prompt desk full width below.
+- **Tall.** Ember in the spot on top, readings as cue lights, prompt book, keys.
+- **Ember.** Center stage: a skull on a brass stand, like a microphone.
+  **Text window.** Near corner, bottom right: the prompt book on the stage manager's desk, paper under a blue lamp.
+- **What moves.** Idle: dust in the beam, the curtain's edge stirs. Listening: the house lights fall and the spot
+  tightens on her. Thinking: the fly ropes run. Speaking: the footlights swell with the syllables. Error: the spot
   cuts to a work light.
 - **Light.** White spot, warm footlights, deep red curtain. **Type.** Playbill wood type.
 - **Rests on.** Owner likes the stage and a microphone. *Guess*: he would enjoy seeing it from the wings.
@@ -225,13 +257,16 @@ builder's bet.
 
 ### 10. The Airship Helm `airship`
 - **The place.** The control car of an airship above the clouds at sunrise. The one bright place.
-- **Wide.** A band of windows all the way across, sun low on the left, clouds below. Ember is the brass
-  compass-and-engine pedestal in the middle, a skull in a glass dome. The text window is the chart desk under the
-  windows. Dark text on light paper again; brass is polished, not black.
-- **Square / tall.** Windows above with Ember against the sky, desk below.
-- **What moves.** Clouds pass at two depths, the horizon tips a degree with the pointer, the sun flares on brass.
-  Engine telegraphs swing when she thinks. Speaking: the dome's lamp pulses and the telegraph bell arm taps.
-  Error: the engine lamps go red and the horizon drops.
+- **Wide.** A band of windows all the way across, sun low on the left, clouds below. The pedestal stands in the
+  middle. The chart desk runs under the windows. Brass is polished, not black.
+- **Square.** Windows above with Ember against the sky, desk below.
+- **Tall.** Ember against the sky on top, readings as three small dials on the sill, desk, keys.
+- **Ember.** Center: the brass compass-and-engine pedestal, a skull in a glass dome.
+  **Text window.** Bottom: the chart desk, dark text on light paper.
+- **What moves.** Idle: clouds pass at two depths, the horizon tips a degree with the pointer, the sun flares on
+  brass. Listening: the engines throttle back, the dome's lamp goes to full. Thinking: the engine telegraphs
+  swing. Speaking: the dome's lamp pulses and the telegraph bell arm taps with the syllables. Error: the engine
+  lamps go red and the horizon drops.
 - **Light.** Daylight: gold and pale blue. **Type.** Art-deco capitals.
 - **Rests on.** *Guess*: that he would want one place for a bright window on a winter morning; "another place may
   justify another light".
