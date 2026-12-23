@@ -101,6 +101,7 @@ html[data-e2="valves"] { --e-body:"Inter",system-ui,sans-serif; --e-disp:"Oswald
 .e2-stage:not([data-live]) .vr-track { background:linear-gradient(90deg,transparent calc(50% - 3px),#000 calc(50% - 3px),#000 calc(50% + 3px),transparent calc(50% + 3px)); }
 .e2-stage:not([data-live]) .vr-cap { background:var(--e-cap); border-radius:4px; box-shadow:0 3px 6px rgba(0,0,0,.7),inset 0 0 0 1px #0c0a08; }
 .e2-stage:not([data-live]) .vr-name { width:100%; text-align:center; background:#dad0b5; }
+.e2-stage[data-place="valves"][data-phase="error"] .e2-read :is(small,small span,.e2-read-top) { color:#140b05; }
 `);
 
 /* One fader of the desk. The stage draws the slot and the cap where these two elements are; the page moves the cap.

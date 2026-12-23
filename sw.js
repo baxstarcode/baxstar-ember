@@ -29,6 +29,9 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
       const keys = await caches.keys();
+      // The last page he opened comes along to the new cache, so the first open after an update works without a signal too.
+      const fresh = await caches.open(CACHE);
+      if (!(await fresh.match("./"))) for (const k of keys) { if (k === CACHE) continue; const page = await (await caches.open(k)).match("./"); if (page) { await fresh.put("./", page); break; } }
       await Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)));
       await self.clients.claim();
     })()
@@ -54,8 +57,9 @@ self.addEventListener("fetch", (event) => {
           // Only cache complete, OK, basic responses.
           if (res && res.ok && res.type === "basic") {
             await cache.put(req, res.clone());
-            // A file asked for with a version (?v=) replaces its older versions, so the cache does not grow with every build.
-            if (url.searchParams.has("v")) for (const old of await cache.keys(req, { ignoreSearch: true })) if (old.url !== req.url) await cache.delete(old);
+            // Of a file asked for with a version (?v=) the two asked for last are kept: this build's, and the one an
+            // older open tab may still use. So the cache does not grow with every build.
+            if (url.searchParams.has("v")) for (const old of (await cache.keys(req, { ignoreSearch: true })).slice(0, -2)) await cache.delete(old);
           }
           return res;
         })

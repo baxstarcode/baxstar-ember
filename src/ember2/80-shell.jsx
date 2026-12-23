@@ -34,7 +34,7 @@ function E2More({ host, open, close, small }) {
   const rooms = [["Console", "Calls, inbox and schedule on the brass console", () => host.setView("ops")], ["Caption Studio", "Captions, filters, snippets, HTML viewer", () => { host.setStudioTool("captions"); host.setView("studio"); }], ["Projects", "Progress bars and links for each build", () => host.setView("projects")], ["Mission Control", "Boards and saved tasks", () => host.setView("mission")], ["Knowledge Graph", "How your sites, tools and files connect", () => host.setGraphOpen(true)], ["Signal Log", "What deserves your attention, ranked", () => host.setSignalOpen(true)]];
   return <div className="e2-more">
     {small && <div className="e2-kit">{[...E2_KEYS_A.slice(4), ...E2_KEYS_B.slice(0, 4)].map(([id, label]) => <button key={id} type="button" className="e2-tile" onClick={() => open(id)}><span>{label}</span></button>)}</div>}
-    <div className="e2-acts"><E2Btn icon="look" onClick={() => open("looks")}>Change the place</E2Btn><E2Btn icon="gear" onClick={() => open("settings")}>Settings</E2Btn><E2Btn icon="sync" disabled={host.syncing} onClick={host.syncLive}>{host.syncing ? "Syncing" : "Sync now"}</E2Btn></div>
+    <div className="e2-acts"><E2Btn icon="look" onClick={() => open("looks")}>Change the look</E2Btn><E2Btn icon="gear" onClick={() => open("settings")}>Settings</E2Btn><E2Btn icon="sync" disabled={host.syncing} onClick={host.syncLive}>{host.syncing ? "Syncing" : "Sync now"}</E2Btn></div>
     <h3>Workshop</h3>
     <ul className="e2-rooms">{rooms.map(([name, line, run]) => <li key={name}><button type="button" onClick={go(run)}><b>{name}</b><small>{line}</small></button></li>)}</ul>
     <p className="e2-fine">Everything from Ember 1.0 is here. Build {BUILD_STAMP}.</p>
@@ -65,8 +65,10 @@ function E2Shell({ host }) {
   // The browser check has no microphone, so it may hold her in a state to take its pictures. Nothing else sets this.
   const [held, setHeld] = useState(null);
   useEffect(() => { if (!window.__EMBER_STAGE_TEST) return undefined; window.__emberPhase = setHeld; return () => { delete window.__emberPhase; }; }, []);
-  const phase = held || e2PhaseNow(host), stage = useE2Stage({ root, canvas, glass }, place, phase, host);
+  const phase = held || e2PhaseNow(host), [stage, tries] = useE2Stage({ root, canvas, glass }, place, phase, host);
   const small = sh.shape === "tall" || sh.shape === "low", talking = v.open || v.conversation;
+  // "talking" lays the window out for a conversation and stays while the voice panel is open. "turn" is what the stage goes by: busy while she thinks or speaks, open while she listens.
+  const turn = v.busy || v.phase === "playing" ? "busy" : v.conversation || ["starting", "listening"].includes(v.phase) ? "open" : undefined;
   const sk = (name) => (small ? `${name}-s` : name);     // small screens ask the place for its thinner furniture
 
   // One drawer at a time, and never together with the big window: each would cover the other.
@@ -77,7 +79,7 @@ function E2Shell({ host }) {
   // The old rooms are drawers now: "open week" still works by voice or by typing.
   useEffect(() => {
     if (host.view === "week" || host.view === "goals") { open(host.view); host.setView("today"); }
-    else if (host.view === "ask") { setDrawer(null); host.setView("today"); document.getElementById("e2-box")?.focus({ preventScroll: true }); }
+    else if (host.view === "ask") { setDrawer(null); host.setView("today"); if (!v.conversation && !small) document.getElementById("e2-box")?.focus({ preventScroll: true }); }      // the box ends a conversation when it is entered, and brings up a phone's keyboard
   }, [host.view]);
   // A drawer that has swung shut lets go of its content a moment later.
   useEffect(() => {
@@ -120,12 +122,12 @@ function E2Shell({ host }) {
   const key = ([id, label, short]) => <button key={id} type="button" className={`e2-key k-${id}`} data-stage-part="key" data-stage-id={`key-${id}`} data-stage-lamp={drawer === id ? 1 : !tell[id] ? 0 : id === "needs" ? 0.5 : 0.2} aria-expanded={drawer === id} onClick={() => flip(id)}>
     <span className="full">{label}</span><span className="short">{short}</span>{tell[id] && <><span className="e2-key-v" aria-hidden="true"><E2Odo text={tell[id][0]} />{tell[id][2] && <u>{tell[id][2]}</u>}</span><span className="e2-sr">, {tell[id][0]} {tell[id][1]}</span></>}</button>;
 
-  return <div ref={root} className="e2 e2-stage" data-place={place.id} data-shape={sh.shape} data-kb={sh.kb} data-phase={phase} data-voice-phase={v.phase} data-talking={talking} data-chat={host.chatMsgs.length > 0} data-tall={tall} data-drawer={drawer ? "open" : "none"} data-stage={stage}
+  return <div ref={root} className="e2 e2-stage" data-place={place.id} data-shape={sh.shape} data-kb={sh.kb} data-phase={phase} data-voice-phase={v.phase} data-talking={talking} data-turn={turn} data-chat={host.chatMsgs.length > 0} data-tall={tall} data-drawer={drawer ? "open" : "none"} data-stage={stage}
     style={sh.kb ? { height: sh.h, top: sh.top } : undefined} onScroll={(e) => { const el = e.currentTarget; if (el.scrollLeft || el.scrollTop) { el.scrollLeft = 0; el.scrollTop = 0; } }}>
     <a className="e2-skip" href="#e2-box">Skip to the text box</a>
     <h1 className="e2-sr">Ember</h1>
     <div className="e2-still" aria-hidden="true" />
-    <canvas key={place.id} ref={canvas} className="e2-canvas" aria-hidden="true" />
+    <canvas key={`${place.id}.${tries}`} ref={canvas} className="e2-canvas" aria-hidden="true" />
     <div ref={glass} className="e2-glass">
       <i className="e2-console" data-stage-part="console" data-stage-id="console" aria-hidden="true" />
       <i className="e2-post l" data-stage-part="strut" data-stage-id="post-l" aria-hidden="true" /><i className="e2-post r" data-stage-part="strut" data-stage-id="post-r" aria-hidden="true" />

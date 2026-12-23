@@ -72,7 +72,7 @@ html[data-e2="footlights"] :is(.e2-clock,.e2-facts dd,.e2-strip output,.e2-ring 
 .e2-stage[data-place="footlights"]:is([data-shape="tall"],[data-shape="low"]) .e2-key { font-size:13px; letter-spacing:0; padding:0 2px 0 25px; }
 .e2-stage[data-place="footlights"]:is([data-shape="tall"],[data-shape="low"]) .e2-ember-say { font-size:12.5px; letter-spacing:.1em; padding:5px 12px; bottom:-10px; }
 .e2-stage[data-place="footlights"][data-shape="low"] .e2-ember-say { bottom:5px; }
-.e2-stage[data-place="footlights"]:is([data-shape="tall"],[data-shape="low"]) .e2-read-top { padding-right:14px; }
+.e2-stage[data-place="footlights"]:is([data-shape="tall"],[data-shape="low"]) .e2-read-top { padding-right:12px; text-transform:none; font-size:13px; letter-spacing:.01em; }
 .e2-stage[data-place="footlights"][data-shape="tall"]:is([data-tall="true"],[data-kb="true"]) .e2-ember-say { display:none; }
 .e2-stage[data-place="footlights"]:is([data-shape="wide"],[data-shape="square"])[data-tall="true"] .e2-ember-say { display:none; }
 

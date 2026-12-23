@@ -105,7 +105,7 @@ html[data-e2="cipher"] { --e-body:"Courier Prime","Courier New",Courier,monospac
 .e2-stage[data-place="cipher"][data-shape="square"][data-tall="true"] .r-step { left:calc(var(--m) + var(--pw) * 2 + 12px); } .e2-stage[data-place="cipher"][data-shape="square"][data-tall="true"] .r-now { left:calc(var(--m) + var(--pw) * 3 + 18px); }
 
 /* ---- a phone: the skull fills her box and the reels run off both sides; a slim platen between the paper and five keys ---- */
-.e2-stage[data-place="cipher"][data-shape="tall"] { --ember-h:40%; } .e2-stage[data-place="cipher"][data-shape="tall"]:is([data-chat="true"],[data-talking="true"]) { --ember-h:30%; }
+.e2-stage[data-place="cipher"][data-shape="tall"] { --ember-h:38%; } .e2-stage[data-place="cipher"][data-shape="tall"]:is([data-chat="true"],[data-talking="true"]) { --ember-h:30%; }
 .e2-stage[data-place="cipher"][data-shape="tall"][data-tall="true"] { --ember-h:17%; } .e2-stage[data-place="cipher"][data-kb="true"] { --ember-h:22%; }
 .e2-stage[data-place="cipher"][data-shape="tall"][data-drawer="open"]:not([data-kb="true"]) { --ember-h:33%; }
 /* under the lamp board the machine's brass rail shows, and what she is doing is a small plate on it; the readings and the sheet start below it */
@@ -113,7 +113,7 @@ html[data-e2="cipher"] { --e-body:"Courier Prime","Courier New",Courier,monospac
 .e2-stage[data-place="cipher"][data-shape="tall"]:not([data-kb="true"]) :is(.e2-win,.e2-drawer) { top:calc(var(--top) + var(--ember-h) + var(--read-h) + 36px); }
 .e2-stage[data-place="cipher"][data-shape="tall"]:not([data-kb="true"]) .e2-win { bottom:calc(var(--m) + var(--key-h) + 26px + var(--bot)); }
 .e2-stage[data-place="cipher"]:is([data-shape="tall"],[data-shape="low"]) .e2-key { justify-self:center; padding:9px 0 0; }
-.e2-stage[data-place="cipher"]:is([data-shape="tall"],[data-shape="low"]) .e2-read strong { font-size:15px; } .e2-stage[data-place="cipher"]:is([data-shape="tall"],[data-shape="low"]) .e2-read small { font-size:12px; }
+.e2-stage[data-place="cipher"]:is([data-shape="tall"],[data-shape="low"]) .e2-read strong { font-size:15px; } .e2-stage[data-place="cipher"]:is([data-shape="tall"],[data-shape="low"]) .e2-read small { font-family:var(--e-disp); font-size:13px; letter-spacing:.02em; }
 .e2-stage[data-place="cipher"]:is([data-shape="tall"],[data-shape="low"]) .e2-read-top { letter-spacing:.1em; }
 .e2-stage[data-place="cipher"]:is([data-shape="tall"],[data-shape="low"]) .e2-box { font-size:17px; padding:11px 10px 9px; }
 .e2-stage[data-place="cipher"][data-shape="tall"] .e2-ember-say { bottom:-25px; height:21px; padding:0 10px; letter-spacing:.1em; max-width:96%; white-space:nowrap; color:var(--s-odo); }

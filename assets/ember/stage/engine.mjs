@@ -18,15 +18,18 @@ const [{ SHADERS, GLSL }, { createCore, clamp, dueNow }] = await Promise.all([im
 const ATTR = { aPos: 0, aUV: 0, aA: 0, aB: 1, aC: 2, aD: 3 };
 const now = () => performance.now();
 
-export function supported() {
-  try { const c = document.createElement("canvas"); return Boolean(c.getContext("webgl2")); } catch { return false; }
+let can = null;
+export function supported() {      // asked once: every try costs one of the few graphics contexts a browser allows
+  if (can === null) try { const gl = document.createElement("canvas").getContext("webgl2"); can = Boolean(gl); gl?.getExtension("WEBGL_lose_context")?.loseContext(); } catch { can = false; }
+  return can;
 }
 
 export async function mount(root, opts = {}) {
   const canvas = opts.canvas, glass = opts.glass || root, base = (opts.base || "assets/ember/stage/").replace(/\/?$/, "/"), test = opts.test || null;
   const placeUrl = new URL(`${base}places/${opts.place}/`, document.baseURI).href;
   const reducedQuery = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : null;
-  const mod = await import(`${placeUrl}scene.mjs${V}`);
+  const mod = await import(`${placeUrl}scene.mjs${V}${opts.attempt ? `&r=${opts.attempt}` : ""}`);      // a file that failed once is asked for under a new name: browsers remember the failure
+  if (opts.cancelled?.()) throw new Error("cancelled");
   const scene = { ...mod.default };
   if (typeof scene.shaders === "function") scene.shaders = scene.shaders(GLSL);
   const size0 = [root.clientWidth, root.clientHeight];
@@ -34,9 +37,12 @@ export async function mount(root, opts = {}) {
   const core = createCore(scene, { tier, seed: test?.seed || 7, reduced: Boolean(reducedQuery?.matches) });
 
   const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: true, powerPreference: "high-performance", preserveDrawingBuffer: Boolean(test) });
-  if (!gl) throw new Error("no-webgl2");
+  if (!gl || gl.isContextLost()) throw new Error("no-webgl2");
+  // Two looks can be on their way at once when he flips quickly. The page belongs to the last one that asked; an older one leaves it alone.
+  const me = {}; root.__stageOwner = me;
+  const mine = () => root.__stageOwner === me;
   const float = Boolean(gl.getExtension("EXT_color_buffer_half_float") || gl.getExtension("EXT_color_buffer_float"));
-  const state = { live: false, dead: false, running: !test?.freeze, dirty: true, raf: 0, last: 0, due: 0, moved: 0, frames: 0, ms: 0, peak: 0, fps: 0, slow: 0, res: 1, lost: false, draws: 0, need: 3, errors: [] };
+  const state = { live: false, dead: false, running: !test?.freeze, dirty: true, raf: 0, last: 0, due: 0, moved: 0, frames: 0, ms: 0, peak: 0, fps: 0, slow: 0, good: 0, climbs: 0, res: 1, lost: false, draws: 0, need: 3, errors: [] };
   const programs = new Map(), textures = new Map(), meshes = new Map(), targets = new Map(), elements = new Map();
   let dyn = null, sizeKey = "";
 
@@ -45,8 +51,11 @@ export async function mount(root, opts = {}) {
     const url = placeUrl + (tier === "phone" && t.phone ? t.phone : t.src) + (scene.assets ? `?a=${scene.assets}` : "");
     let img;
     if (window.createImageBitmap) {
-      const blob = await (await fetch(url)).blob();
-      img = await createImageBitmap(blob, { premultiplyAlpha: t.premul ? "premultiply" : "none", colorSpaceConversion: "none" });
+      let res = null;
+      for (let go = 0; ; go++) {      // weak lake signal: ask three times before giving up
+        try { res = await fetch(url); if (res.ok) break; throw new Error(`${name}: ${res.status}`); } catch (e) { if (go >= 2 || state.dead || opts.cancelled?.()) throw e; await new Promise((r) => setTimeout(r, 700 * (go + 1))); }
+      }
+      img = await createImageBitmap(await res.blob(), { premultiplyAlpha: t.premul ? "premultiply" : "none", colorSpaceConversion: "none" });
     } else { img = new Image(); img.src = url; await img.decode(); }
     return { name, t, img };
   }
@@ -203,6 +212,7 @@ export async function mount(root, opts = {}) {
   }
   const applied = new Map();
   function apply(fr) {
+    if (!mine()) return;
     const g = `translate3d(${fr.glass[0].toFixed(2)}px,${fr.glass[1].toFixed(2)}px,0)`;
     if (applied.get("glass") !== g) { glass.style.transform = g; applied.set("glass", g); }
     const seen = new Set();
@@ -219,14 +229,14 @@ export async function mount(root, opts = {}) {
     core.step(dt);
     const fr = core.frame();
     draw(fr.items); apply(fr);
-    if (!state.live) { state.live = true; root.dataset.live = "1"; opts.onLive?.(); state.dirty = true; state.need = 3; }      // some pieces (the dials) only take their place now, so look at the page once more
+    if (!state.live && mine()) { state.live = true; root.dataset.live = "1"; opts.onLive?.(); state.dirty = true; state.need = 3; }      // some pieces (the dials) only take their place now, so look at the page once more
   }
 
   /* ---------- the loop: 60 a second while something moves under the hand, 30 otherwise and in a voice turn ---------- */
   function tick(t) {
     state.raf = requestAnimationFrame(tick);
     if (document.hidden || state.lost || !state.running) { state.last = t; return; }
-    const talking = root.dataset.talking === "true", reduced = Boolean(reducedQuery?.matches);
+    const talking = Boolean(root.dataset.turn), reduced = Boolean(reducedQuery?.matches);
     if (reduced) { if (state.need <= 0 && !state.dirty) { state.last = t; return; } state.need--; }
     const busy = !talking && (t - state.moved < 1800 || !core.settled());
     const gap = 1000 / (busy ? 60 : 30);
@@ -237,12 +247,14 @@ export async function mount(root, opts = {}) {
     const cost = now() - t0; state.ms += (cost - state.ms) * 0.1; state.peak = Math.max(state.peak, cost); state.frames++;
     // a machine that cannot keep up gets fewer pixels and fewer sparks, never a slower voice
     const interval = dt * 1000;
-    if (state.frames > 20) { state.fps += (1000 / Math.max(1, interval) - state.fps) * 0.08; state.slow = interval > gap * 1.7 || cost > 24 ? state.slow + 1 : Math.max(0, state.slow - 1); }
+    if (state.frames > 20) { state.fps += (1000 / Math.max(1, interval) - state.fps) * 0.08; // 30 a second is what a phone in Low Power Mode gives, and it is enough: only slower than that counts as not keeping up
+      const slow = interval > Math.max(42, gap * 1.7) || cost > 24; state.slow = slow ? state.slow + 1 : Math.max(0, state.slow - 1); state.good = slow ? 0 : state.good + 1; }
     else state.fps = 1000 / gap;
     if (state.slow > 45 && !test) { state.slow = 0; if (state.res > 0.3) { state.res *= 0.72; core.quality.particles = Math.max(0.35, core.quality.particles * 0.75); sizeKey = ""; state.dirty = true; } }
+    else if (state.res < 1 && state.good > 900 && state.climbs < 2) { state.good = 0; state.climbs++; state.res = Math.min(1, state.res / 0.72); core.quality.particles = Math.min(1, core.quality.particles / 0.75); sizeKey = ""; state.dirty = true; }      // a busy minute has passed: try the full picture again, twice at most
   }
   function fail(e) {
-    state.errors.push(String(e && e.message || e)); state.running = false; state.live = false; delete root.dataset.live;
+    state.errors.push(String(e && e.message || e)); state.running = false; state.live = false; if (mine()) delete root.dataset.live;
     opts.onError?.(e);
   }
 
@@ -255,21 +267,35 @@ export async function mount(root, opts = {}) {
   let tilt0 = null;
   const onTilt = (e) => { if (e.beta == null || e.gamma == null) return; if (!tilt0) tilt0 = [e.beta, e.gamma]; tilt0[0] += (e.beta - tilt0[0]) * 0.002; tilt0[1] += (e.gamma - tilt0[1]) * 0.002;
     core.tilt(clamp((e.gamma - tilt0[1]) / 22, -1, 1), clamp((e.beta - tilt0[0]) / 22, -1, 1)); };
-  const onLost = (e) => { e.preventDefault(); state.lost = true; state.live = false; delete root.dataset.live; };
-  const onBack = () => { programs.clear(); textures.clear(); meshes.clear(); targets.clear(); dyn = null; sizeKey = ""; state.lost = false; start().catch(fail); };
+  const onLost = (e) => { e.preventDefault(); state.lost = true; state.live = false; if (mine()) delete root.dataset.live; };
+  const onBack = () => { programs.clear(); textures.clear(); meshes.clear(); targets.clear(); dyn = null; sizeKey = ""; start().then(() => { state.lost = false; state.dirty = true; state.need = 3; }).catch(fail); };      // nothing is drawn until every picture is back: the still shows meanwhile
   const onReduced = () => { core.setReduced(Boolean(reducedQuery?.matches)); state.need = 3; };
   const watch = new ResizeObserver(() => { state.dirty = true; state.need = 3; });
 
   async function start() {
     const loaded = await Promise.all(Object.entries(scene.textures || {}).map(([n, t]) => loadTexture(n, t)));
-    if (state.dead) return;
-    // never start this work in the middle of a voice turn
-    while (root.dataset.talking === "true" && !test) await new Promise((r) => setTimeout(r, 400));
-    for (const one of loaded) { uploadTexture(one); if (!test) await new Promise((r) => setTimeout(r, 0)); }
-    for (const name of ["plate", "hero", "sprite", "shadow", "panel", "part", "down", "post", ...Object.keys(scene.shaders || {})]) { program(name); if (!test) await new Promise((r) => setTimeout(r, 0)); }
-    if (state.dead) return;
+    const gone = () => state.dead || opts.cancelled?.();
+    if (gone()) return;
+    // never start this work while she thinks or speaks
+    while (root.dataset.turn === "busy" && !test) { await new Promise((r) => setTimeout(r, 300)); if (gone()) return; }
+    for (const one of loaded) { if (gone()) return; uploadTexture(one); if (!test) await new Promise((r) => setTimeout(r, 0)); }
+    for (const name of ["plate", "hero", "sprite", "shadow", "panel", "part", "down", "post", ...Object.keys(scene.shaders || {})]) { if (gone()) return; program(name); if (!test) await new Promise((r) => setTimeout(r, 0)); }
+    if (gone()) return;
     measure(); core.snap();
     if (!state.raf) state.raf = requestAnimationFrame(tick);
+  }
+
+  function destroy() {
+    state.dead = true; cancelAnimationFrame(state.raf); watch.disconnect();
+    window.removeEventListener("pointermove", onMove); window.removeEventListener("pointerdown", onDown); window.removeEventListener("pointerup", onUp);
+    document.documentElement.removeEventListener("pointerleave", onGone); window.removeEventListener("blur", onGone); window.removeEventListener("deviceorientation", onTilt);
+    canvas.removeEventListener("webglcontextlost", onLost); canvas.removeEventListener("webglcontextrestored", onBack); reducedQuery?.removeEventListener?.("change", onReduced);
+    if (mine()) {
+      glass.style.transform = ""; for (const [id, el] of elements) if (applied.has(id)) { el.style.transform = ""; el.style.opacity = ""; el.style.visibility = ""; }
+      delete root.dataset.live; delete root.__stageOwner;
+      for (const [k] of Object.entries(core.cssVars())) root.style.removeProperty(k);
+    }
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
   }
 
   window.addEventListener("pointermove", onMove, { passive: true }); window.addEventListener("pointerdown", onDown, { passive: true }); window.addEventListener("pointerup", onUp, { passive: true });
@@ -278,7 +304,7 @@ export async function mount(root, opts = {}) {
   canvas.addEventListener("webglcontextlost", onLost); canvas.addEventListener("webglcontextrestored", onBack);
   reducedQuery?.addEventListener?.("change", onReduced);
   watch.observe(root);
-  await start();
+  try { await start(); if (opts.cancelled?.()) throw new Error("cancelled"); } catch (e) { destroy(); throw e; }
 
   const stage = {
     place: opts.place, tier, core,
@@ -301,16 +327,7 @@ export async function mount(root, opts = {}) {
     },
     /* ms: the page's own work for a frame, averaged; peak: the longest one since stats(true) */
     stats(reset = false) { if (reset) state.peak = 0; return { live: state.live, frames: state.frames, fps: Math.round(state.fps), ms: +state.ms.toFixed(2), peak: +state.peak.toFixed(1), draws: state.draws, size: [canvas.width, canvas.height], scale: core.view.scale, res: state.res, float, tier, errors: state.errors.slice(), parts: elements.size }; },
-    destroy() {
-      state.dead = true; cancelAnimationFrame(state.raf); watch.disconnect();
-      window.removeEventListener("pointermove", onMove); window.removeEventListener("pointerdown", onDown); window.removeEventListener("pointerup", onUp);
-      document.documentElement.removeEventListener("pointerleave", onGone); window.removeEventListener("blur", onGone); window.removeEventListener("deviceorientation", onTilt);
-      canvas.removeEventListener("webglcontextlost", onLost); canvas.removeEventListener("webglcontextrestored", onBack); reducedQuery?.removeEventListener?.("change", onReduced);
-      glass.style.transform = ""; for (const [id, el] of elements) if (applied.has(id)) { el.style.transform = ""; el.style.opacity = ""; el.style.visibility = ""; }
-      delete root.dataset.live;
-      for (const [k] of Object.entries(core.cssVars())) root.style.removeProperty(k);
-      gl.getExtension("WEBGL_lose_context")?.loseContext();
-    },
+    destroy,
   };
   return stage;
 }

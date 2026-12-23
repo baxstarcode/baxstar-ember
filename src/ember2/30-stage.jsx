@@ -60,12 +60,15 @@ function e2PhaseNow(host) {
 
 /* ---------- the window's shape ---------- */
 const e2ShapeOf = (w, h) => h < 520 && w > h ? "low" : w / h < 0.8 ? "tall" : w / h < 1.25 || w < 1100 ? "square" : "wide";
-const e2ShapeMem = { w: 0, full: 0 };
+const e2ShapeMem = { w: 0, full: 0, kb: false };
 function useE2Shape() {
   const read = () => {
-    const vv = window.visualViewport, w = Math.round(vv ? vv.width : innerWidth), h = Math.round(vv ? vv.height : innerHeight), m = e2ShapeMem;
-    if (m.w !== w) { m.w = w; m.full = h; } else m.full = Math.max(m.full, h);
-    const kb = h < m.full - 140;       // the on-screen keyboard is up
+    const vv = window.visualViewport, z = vv?.scale || 1, w = Math.round(vv ? vv.width * z : innerWidth), h = Math.round(vv ? vv.height * z : innerHeight), m = e2ShapeMem;      // pinching in is not a smaller window
+    if (m.w !== w) { m.w = w; m.full = h; m.kb = false; } else m.full = Math.max(m.full, h);
+    // The on-screen keyboard is up: only where there is one, and only while something is being typed in. A shorter window on a computer is just a shorter window.
+    // It is still on its way down for a moment after the typing stops, so once up it counts until the height is back.
+    const kb = h < m.full - 140 && window.matchMedia("(pointer: coarse)").matches && (m.kb || /^(?:TEXTAREA|INPUT)$/.test(document.activeElement?.tagName || ""));
+    m.kb = kb; if (!kb && h < m.full - 140) m.full = h;
     return { shape: e2ShapeOf(w, kb ? m.full : h), kb, w, h, top: vv ? Math.round(vv.offsetTop) : 0 };
   };
   const [s, set] = useState(read);
@@ -78,36 +81,40 @@ function useE2Shape() {
 }
 
 /* ---------- the stage engine: loaded after the page is usable, only for the chosen place ---------- */
-let e2StageLoad = null;
+let e2StageLoad = null, e2StageTry = 0;
 function e2StageApi() {
   if (window.EmberStage) return Promise.resolve(window.EmberStage);
   if (!e2StageLoad) e2StageLoad = new Promise((done) => {
-    const s = document.createElement("script"), end = () => done(window.EmberStage || null);
-    s.type = "module"; s.src = `${E2_STAGE_BASE}boot.mjs?v=${encodeURIComponent(BUILD_STAMP)}`;
+    const s = document.createElement("script"), end = () => { if (!window.EmberStage) e2StageLoad = null; done(window.EmberStage || null); };      // a failed load is not kept: the next try asks again
+    s.type = "module"; s.src = `${E2_STAGE_BASE}boot.mjs?v=${encodeURIComponent(BUILD_STAMP)}${e2StageTry ? `&r=${e2StageTry}` : ""}`; e2StageTry++;
     window.addEventListener("ember-stage", end, { once: true }); s.onerror = end; setTimeout(end, 20000);
     document.head.appendChild(s);
   });
   return e2StageLoad;
 }
-/* state: "still" (the first picture, before the engine draws), "live", or "none" (no WebGL: the still stays). */
+/* state: "still" (the first picture, before the engine draws), "live", or "none" (no WebGL: the still stays).
+   tries: a load that failed on weak signal is tried again, on a fresh canvas, when the signal is back or a little later. */
 function useE2Stage(refs, place, phase, host) {
-  const [state, setState] = useState("still"), stage = useRef(null), want = useRef(phase); want.current = phase;
+  const [state, setState] = useState("still"), [tries, setTries] = useState(0), stage = useRef(null), want = useRef(phase); want.current = phase;
   useEffect(() => {
-    let dead = false, mine = null;
+    let dead = false, mine = null, later = 0;
+    const again = () => { if (!dead && !window.__EMBER_STAGE_TEST) setTries((n) => n + 1); };
+    const failed = () => { setState("none"); if (tries < 6) { later = setTimeout(again, [3000, 8000, 20000, 60000, 60000, 60000][tries]); window.addEventListener("online", again, { once: true }); } };
     const go = async () => {
       const api = await e2StageApi();
       if (dead) return;
-      if (!api || !api.supported()) { setState("none"); return; }
+      if (!api) { failed(); return; }
+      if (!api.supported()) { setState("none"); return; }
       try {
-        mine = await api.mount(refs.root.current, { canvas: refs.canvas.current, glass: refs.glass.current, place: place.id, base: E2_STAGE_BASE, test: window.__EMBER_STAGE_TEST || null,
+        mine = await api.mount(refs.root.current, { canvas: refs.canvas.current, glass: refs.glass.current, place: place.id, base: E2_STAGE_BASE, test: window.__EMBER_STAGE_TEST || null, attempt: tries, cancelled: () => dead,
           onLive: () => { if (!dead) setState("live"); }, onError: () => { if (!dead) setState("none"); } });
-      } catch (e) { if (!dead) setState("none"); if (window.__EMBER_STAGE_TEST) window.__emberStageError = String(e && e.message || e); return; }
+      } catch (e) { if (dead) return; if (window.__EMBER_STAGE_TEST) { setState("none"); window.__emberStageError = String(e && e.message || e); } else failed(); return; }
       if (dead) { mine.destroy(); return; }
       stage.current = mine; window.__emberStage = mine; mine.setPhase(want.current);
     };
     const idle = window.requestIdleCallback ? requestIdleCallback(go, { timeout: 900 }) : setTimeout(go, 80);
-    return () => { dead = true; if (window.requestIdleCallback) cancelIdleCallback(idle); else clearTimeout(idle); if (mine) mine.destroy(); stage.current = null; if (window.__emberStage === mine) window.__emberStage = null; setState("still"); };
-  }, [place.id]);
+    return () => { dead = true; clearTimeout(later); window.removeEventListener("online", again); if (window.requestIdleCallback) cancelIdleCallback(idle); else clearTimeout(idle); if (mine) mine.destroy(); stage.current = null; if (window.__emberStage === mine) window.__emberStage = null; setState("still"); };
+  }, [place.id, tries]);
   useEffect(() => { stage.current?.setPhase(phase); }, [phase, state]);
   React.useLayoutEffect(() => { stage.current?.relayout(); });
   // what is happening, never a sound level: the phrase she is on, words heard, text arriving, a message sent
@@ -116,7 +123,7 @@ function useE2Stage(refs, place, phase, host) {
   useEffect(() => { if (v.draft) stage.current?.signal("heard", 1); }, [v.draft]);
   useEffect(() => { if (tail?.role === "assistant" && tail.status === "streaming") stage.current?.signal("delta", 1); }, [tail?.content?.length]);
   useEffect(() => { if (tail?.role === "user") stage.current?.signal("sent", 1); }, [host.chatMsgs.length]);
-  return state;
+  return [state, tries];
 }
 
 /* ---------- picker: real pictures of the places that exist ---------- */
