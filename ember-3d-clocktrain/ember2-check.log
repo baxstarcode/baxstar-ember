@@ -1,8 +1,8 @@
 build: wrote index.html — self-contained, no CDN
   react + react-dom  139.2KB  (inlined, was fetched from unpkg)
-  compiled app       855.8KB  (was 853.3KB of JSX compiled in-browser)
+  compiled app       855.9KB  (was 853.5KB of JSX compiled in-browser)
   tailwind css       12.7KB
-  total              1009.7KB
+  total              1009.8KB
 PASS clock 987x963: the stage draws
 PASS clock 987x963: no shader or draw errors
 PASS clock 987x963: the page does not scroll
@@ -14,13 +14,13 @@ PASS clock 987x963: the box is wide and its text is 16px or more
 PASS clock 987x963: nothing pokes out of the window
 PASS clock 987x963: the window, keys and readings do not sit on each other
 PASS clock 987x963: no words under 12px
-NOTE clock 987x963 Ember: her picture 405x506 px, her face 243x375 px (39% of the height); draws 93, canvas 987x963, 16-bit true, tier desk
+NOTE clock 987x963 Ember: her picture 405x506 px, her face 243x375 px (39% of the height); draws 108, canvas 987x963, 16-bit true, tier desk
 PASS clock 987x963: words are 4.5:1 or better against what is behind them
 PASS clock 987x963: no page errors
 PASS clock 987x963: each state of hers looks different from every other
-NOTE clock 987x963 state differences (mean of 255): idle/listening 38.4, idle/thinking 31.1, idle/speaking 36.2, idle/error 42.4, listening/thinking 52.6, listening/speaking 47.9, listening/error 68.2, thinking/speaking 37.4, thinking/error 28.4, speaking/error 44.0
+NOTE clock 987x963 state differences (mean of 255): idle/listening 37.0, idle/thinking 29.3, idle/speaking 33.7, idle/error 38.9, listening/thinking 48.6, listening/speaking 45.0, listening/error 61.9, thinking/speaking 33.5, thinking/error 26.8, speaking/error 37.7
 PASS clock 987x963: the view turns when the pointer crosses the screen
-NOTE clock 987x963 pointer left against right, mean difference over her box (of 255): 39.3
+NOTE clock 987x963 pointer left against right, mean difference over her box (of 255): 37.8
 PASS clock 987x963: the answer is readable where it lands
 PASS clock 987x963: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
 PASS clock 987x963: nothing of the page shows through the big window
@@ -94,13 +94,13 @@ PASS clock 1440x900: the box is wide and its text is 16px or more
 PASS clock 1440x900: nothing pokes out of the window
 PASS clock 1440x900: the window, keys and readings do not sit on each other
 PASS clock 1440x900: no words under 12px
-NOTE clock 1440x900 Ember: her picture 481x602 px, her face 289x446 px (50% of the height); draws 97, canvas 1440x900, 16-bit true, tier desk
+NOTE clock 1440x900 Ember: her picture 481x602 px, her face 289x446 px (50% of the height); draws 112, canvas 1440x900, 16-bit true, tier desk
 PASS clock 1440x900: words are 4.5:1 or better against what is behind them
 PASS clock 1440x900: no page errors
 PASS clock 1440x900: each state of hers looks different from every other
-NOTE clock 1440x900 state differences (mean of 255): idle/listening 46.4, idle/thinking 37.5, idle/speaking 43.9, idle/error 52.8, listening/thinking 64.3, listening/speaking 56.4, listening/error 83.9, thinking/speaking 45.8, thinking/error 35.2, speaking/error 54.6
+NOTE clock 1440x900 state differences (mean of 255): idle/listening 43.9, idle/thinking 32.7, idle/speaking 34.2, idle/error 46.2, listening/thinking 57.5, listening/speaking 55.0, listening/error 74.0, thinking/speaking 32.2, thinking/error 31.7, speaking/error 40.7
 PASS clock 1440x900: the view turns when the pointer crosses the screen
-NOTE clock 1440x900 pointer left against right, mean difference over her box (of 255): 48.0
+NOTE clock 1440x900 pointer left against right, mean difference over her box (of 255): 45.7
 PASS clock 1440x900: the answer is readable where it lands
 PASS clock 1440x900: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
 PASS clock 1440x900: nothing of the page shows through the big window
@@ -174,7 +174,7 @@ PASS clock 1728x990: the box is wide and its text is 16px or more
 PASS clock 1728x990: nothing pokes out of the window
 PASS clock 1728x990: the window, keys and readings do not sit on each other
 PASS clock 1728x990: no words under 12px
-NOTE clock 1728x990 Ember: her picture 532x665 px, her face 319x492 px (50% of the height); draws 97, canvas 1728x990, 16-bit true, tier desk
+NOTE clock 1728x990 Ember: her picture 532x665 px, her face 319x492 px (50% of the height); draws 112, canvas 1728x990, 16-bit true, tier desk
 PASS clock 1728x990: words are 4.5:1 or better against what is behind them
 PASS clock 1728x990: no page errors
 PASS clock 1920x1080: the stage draws
@@ -188,7 +188,7 @@ PASS clock 1920x1080: the box is wide and its text is 16px or more
 PASS clock 1920x1080: nothing pokes out of the window
 PASS clock 1920x1080: the window, keys and readings do not sit on each other
 PASS clock 1920x1080: no words under 12px
-NOTE clock 1920x1080 Ember: her picture 587x734 px, her face 352x543 px (50% of the height); draws 97, canvas 1920x1080, 16-bit true, tier desk
+NOTE clock 1920x1080 Ember: her picture 587x734 px, her face 352x543 px (50% of the height); draws 112, canvas 1920x1080, 16-bit true, tier desk
 PASS clock 1920x1080: words are 4.5:1 or better against what is behind them
 PASS clock 1920x1080: no page errors
 PASS clock 1280x720: the stage draws
@@ -202,7 +202,7 @@ PASS clock 1280x720: the box is wide and its text is 16px or more
 PASS clock 1280x720: nothing pokes out of the window
 PASS clock 1280x720: the window, keys and readings do not sit on each other
 PASS clock 1280x720: no words under 12px
-NOTE clock 1280x720 Ember: her picture 381x476 px, her face 229x352 px (49% of the height); draws 97, canvas 1280x720, 16-bit true, tier desk
+NOTE clock 1280x720 Ember: her picture 381x476 px, her face 229x352 px (49% of the height); draws 112, canvas 1280x720, 16-bit true, tier desk
 PASS clock 1280x720: words are 4.5:1 or better against what is behind them
 PASS clock 1280x720: no page errors
 PASS clock 390x844: the stage draws
@@ -217,11 +217,11 @@ PASS clock 390x844: nothing pokes out of the window
 PASS clock 390x844: the window, keys and readings do not sit on each other
 PASS clock 390x844: no words under 12px
 PASS clock 390x844: every target is at least 40px
-NOTE clock 390x844 Ember: her picture 285x357 px, her face 171x264 px (31% of the height); draws 76, canvas 780x1688, 16-bit true, tier phone
+NOTE clock 390x844 Ember: her picture 285x357 px, her face 171x264 px (31% of the height); draws 80, canvas 780x1688, 16-bit true, tier phone
 PASS clock 390x844: words are 4.5:1 or better against what is behind them
 PASS clock 390x844: no page errors
 PASS clock 390x844: each state of hers looks different from every other
-NOTE clock 390x844 state differences (mean of 255): idle/listening 51.1, idle/thinking 38.1, idle/speaking 34.6, idle/error 57.2, listening/thinking 70.9, listening/speaking 60.8, listening/error 91.7, thinking/speaking 36.7, thinking/error 37.6, speaking/error 50.5
+NOTE clock 390x844 state differences (mean of 255): idle/listening 50.2, idle/thinking 33.9, idle/speaking 32.0, idle/error 51.1, listening/thinking 66.9, listening/speaking 59.1, listening/error 84.9, thinking/speaking 32.5, thinking/error 33.6, speaking/error 44.8
 PASS clock 390x844: the answer is readable where it lands
 PASS clock 390x844: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
 PASS clock 390x844: nothing of the page shows through the big window
@@ -264,7 +264,7 @@ PASS clock 430x932: nothing pokes out of the window
 PASS clock 430x932: the window, keys and readings do not sit on each other
 PASS clock 430x932: no words under 12px
 PASS clock 430x932: every target is at least 40px
-NOTE clock 430x932 Ember: her picture 315x393 px, her face 189x291 px (31% of the height); draws 76, canvas 860x1864, 16-bit true, tier phone
+NOTE clock 430x932 Ember: her picture 315x393 px, her face 189x291 px (31% of the height); draws 80, canvas 860x1864, 16-bit true, tier phone
 PASS clock 430x932: words are 4.5:1 or better against what is behind them
 PASS clock 430x932: no page errors
 PASS clock 844x390: the stage draws
@@ -279,7 +279,7 @@ PASS clock 844x390: nothing pokes out of the window
 PASS clock 844x390: the window, keys and readings do not sit on each other
 PASS clock 844x390: no words under 12px
 PASS clock 844x390: every target is at least 40px
-NOTE clock 844x390 Ember: her picture 295x369 px, her face 177x273 px (70% of the height); draws 80, canvas 1688x780, 16-bit true, tier phone
+NOTE clock 844x390 Ember: her picture 295x369 px, her face 177x273 px (70% of the height); draws 75, canvas 1688x780, 16-bit true, tier phone
 PASS clock 844x390: words are 4.5:1 or better against what is behind them
 PASS clock 844x390: no page errors
 PASS clock: the next thing and the time to it are read out
@@ -332,7 +332,7 @@ PASS clock: no page errors while using it
 PASS clock: in a voice turn the stage draws at most 30 frames a second
 PASS clock: in a voice turn the page's own work for one frame stays under 50 ms
 PASS clock: in a voice turn no main-thread task runs over 50 ms
-NOTE clock pacing on the software renderer: at rest 0.3 frames a second, 5.19 ms of page work a frame (peak 3.6), long tasks none; in a voice turn 0.5 frames a second, 5.29 ms a frame (peak 8), long tasks none
+NOTE clock pacing on the software renderer: at rest 0.7 frames a second, 3.56 ms of page work a frame (peak 5.6), long tasks none; in a voice turn 0.5 frames a second, 3.19 ms a frame (peak 2.6), long tasks none
 PASS clock 1440x900: with nothing loaded the page says so and shows no zeros
 PASS clock 1440x900: nothing from a sample feed is shown
 PASS clock 1440x900: the empty page still has everything on screen
@@ -356,7 +356,7 @@ PASS a place can be changed by asking, and the new one draws
 PASS the place survives a reload
 PASS no errors changing places
 PASS index.html grew by 150 KB at most (it was 1,009,150 bytes)
-NOTE index.html bytes: 1033949
+NOTE index.html bytes: 1034079
 PASS throne: a computer loads at most 3.5 MB for this place
 PASS throne: a phone loads at most 1.8 MB for this place
 NOTE throne bytes: {"code":95980,"firstPaint":72960,"computer":1088410,"phone":350664}
@@ -365,6 +365,6 @@ PASS icehouse: a phone loads at most 1.8 MB for this place
 NOTE icehouse bytes: {"code":96850,"firstPaint":95848,"computer":849326,"phone":278230}
 PASS clock: a computer loads at most 3.5 MB for this place
 PASS clock: a phone loads at most 1.8 MB for this place
-NOTE clock bytes: {"code":122620,"firstPaint":125324,"computer":829510,"phone":356174}
+NOTE clock bytes: {"code":132656,"firstPaint":142856,"computer":829506,"phone":359944}
 
 345 of 345 passed.
