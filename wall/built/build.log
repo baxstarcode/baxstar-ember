@@ -9,7 +9,7 @@
 build: ran scripts/sync-standalone.py — _preview.html refreshed
 build: wrote index.html — self-contained, no CDN
   react + react-dom  139.2KB  (inlined, was fetched from unpkg)
-  compiled app       982.4KB  (was 986.4KB of JSX compiled in-browser)
+  compiled app       988.6KB  (was 992.9KB of JSX compiled in-browser)
   tailwind css       12.7KB
-  total              1136.2KB
-stage-pages: wrote 204 public files to dist/
+  total              1142.5KB
+stage-pages: wrote 206 public files to dist/
