@@ -14,7 +14,7 @@ const E2_KEYS_B = [["mix", "Your mix", "Mix"], ["counts", "Counts", "Counts"], [
 // Every tool opens in the one drawer of the place. id: title.
 const E2_DRAWERS = {
   day: "The day", needs: "Needs you", todo: "To-do", goals: "Goals", week: "Week", mix: "Your mix", counts: "Count it", outside: "Outside", kit: "Kit", more: "More",
-  looks: "Choose a place", settings: "Settings", past: "Past chats", reply: "Reply helper", class: "Class kit", ice: "Ice check", timer: "Focus timer", notes: "Notes",
+  looks: "Choose a look", settings: "Settings", past: "Past chats", reply: "Reply helper", class: "Class kit", ice: "Ice check", timer: "Focus timer", notes: "Notes",
 };
 const e2FirstName = (from) => String(from || "").replace(/<[^>]*>/g, "").replace(/["']/g, "").trim().split(/\s+/)[0] || "Someone";
 // Who is waiting, in a few words. brief: for a small plate, one name and how many more.

@@ -67,7 +67,7 @@ html[data-e2="engine"] { --e-body:"Inter",system-ui,sans-serif; --e-disp:"Cinzel
 .e2-stage[data-place="engine"][data-shape="wide"] .e2-chest { grid-template-rows:none; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; }
 .e2-stage[data-place="engine"][data-shape="wide"] .e2-key { position:relative; flex-direction:column; justify-content:flex-end; padding:0 0 9px; font-size:clamp(12px,.88cqw,15px); letter-spacing:0; overflow:visible; }
 .e2-stage[data-place="engine"][data-shape="wide"] .e2-key .full { display:none; } .e2-stage[data-place="engine"][data-shape="wide"] .e2-key .short { display:inline; }
-@container (max-width:1380px) { .e2-stage[data-place="engine"][data-shape="wide"] .e2-key { letter-spacing:-.02em; } }
+@container (max-width:1520px) { .e2-stage[data-place="engine"][data-shape="wide"] .e2-key { font-size:12px; letter-spacing:-.025em; } }
 .e2-stage[data-place="engine"][data-shape="wide"] .e2-key-v { display:flex; align-items:center; justify-content:center; position:absolute; left:0; right:0; top:calc(var(--rest) * .27 - var(--th) * .835); height:calc(var(--th) * .5); margin:0; padding:0; }
 .e2-stage[data-place="engine"][data-shape="wide"] .e2-key .e2-odo { font-size:calc(var(--th) * .4); gap:0; }
 .e2-stage[data-place="engine"][data-shape="wide"] .e2-key .e2-odo:has(i:nth-child(2)) { font-size:calc(var(--th) * .27); }

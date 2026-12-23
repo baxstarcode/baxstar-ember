@@ -18,7 +18,7 @@
 // v3: navigations are network-first. Cache-first shell delivery kept showing
 // an older build (including the pre-picker voice UI) for one more launch after
 // every deploy, which made fixed voice bugs appear to return.
-const CACHE = "ember-shell-v5";
+const CACHE = "ember-shell-v6";
 
 self.addEventListener("install", (event) => {
   // Take over as soon as possible; the app is single-page and safe to update eagerly.
@@ -52,7 +52,11 @@ self.addEventListener("fetch", (event) => {
       const network = fetch(req)
         .then(async (res) => {
           // Only cache complete, OK, basic responses.
-          if (res && res.ok && res.type === "basic") await cache.put(req, res.clone());
+          if (res && res.ok && res.type === "basic") {
+            await cache.put(req, res.clone());
+            // A file asked for with a version (?v=) replaces its older versions, so the cache does not grow with every build.
+            if (url.searchParams.has("v")) for (const old of await cache.keys(req, { ignoreSearch: true })) if (old.url !== req.url) await cache.delete(old);
+          }
           return res;
         })
         .catch(() => null);

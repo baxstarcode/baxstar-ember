@@ -219,7 +219,7 @@ export async function mount(root, opts = {}) {
     core.step(dt);
     const fr = core.frame();
     draw(fr.items); apply(fr);
-    if (!state.live) { state.live = true; root.dataset.live = "1"; opts.onLive?.(); }
+    if (!state.live) { state.live = true; root.dataset.live = "1"; opts.onLive?.(); state.dirty = true; state.need = 3; }      // some pieces (the dials) only take their place now, so look at the page once more
   }
 
   /* ---------- the loop: 60 a second while something moves under the hand, 30 otherwise and in a voice turn ---------- */

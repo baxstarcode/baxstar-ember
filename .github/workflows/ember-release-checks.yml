@@ -19,6 +19,7 @@ jobs:
     timeout-minutes: 40
     env:
       CI: 'true'
+      EMBER_PLACES: engine   # the other nine looks are checked side by side in the job below
     steps:
       - uses: actions/checkout@v6
         with:
@@ -57,3 +58,26 @@ jobs:
             ember-generated-diff.txt
             ember-payload-sha256.txt
             dist/
+
+  looks:
+    strategy:
+      fail-fast: false
+      matrix:
+        places: ['throne', 'icehouse', 'valves', 'train', 'clock', 'maps', 'deep', 'cipher', 'footlights']
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      CI: 'true'
+      EMBER_PLACES: ${{ matrix.places }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx --no-install playwright install --with-deps chromium
+      - run: npm run build:pages
+      - run: node .devtest/ember2-check.mjs

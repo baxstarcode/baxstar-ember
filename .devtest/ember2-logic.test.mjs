@@ -274,7 +274,7 @@ test("needs you puts people first and never offers a reply to a machine", () => 
   const list = [
     mail("Northwoods Outfitters <deals@northwoods.example>", "40% off augers this weekend only"),
     mail("no-reply@parcels.example", "Your order has shipped"),
-    mail("Dana Whitfield <dana.whitfield@gmail.com>", "Can we move Thursday to 4?"),
+    mail("Dana Whitfield <dana.whitfield@mail.example>", "Can we move Thursday to 4?"),
     call("Pat Olson", "Hi, checking on Saturday. Call me back."),
     mail("Lakeside Hardware <noreply@lakeside.example>", "Receipt for your purchase"),
     mail("Sam Rivera <sam@riverabuilders.example>", "Quote for the dock repair"),

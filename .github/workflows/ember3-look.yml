@@ -3,7 +3,7 @@
 name: ember3-look
 on:
   push:
-    branches: [ember-3d, 'ember-3d-*']
+    branches: [ember-3d]
 permissions:
   contents: write
 concurrency:
@@ -11,6 +11,10 @@ concurrency:
   cancel-in-progress: true
 jobs:
   look:
+    strategy:
+      fail-fast: false
+      matrix:
+        places: [engine, throne, icehouse, valves, train, clock, maps, deep, cipher, footlights]
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
@@ -29,22 +33,19 @@ jobs:
         if: always()
         run: |
           set -o pipefail
-          # a branch that builds one or two places checks only those: put their ids in this file
-          [ -f .devtest/only-places.txt ] && export EMBER_PLACES="$(tr -d ' \n' < .devtest/only-places.txt)"
-          # and only some window sizes, the same way (.devtest/only-sizes.txt: 987x963,390x844)
-          [ -f .devtest/only-sizes.txt ] && export EMBER_SIZES="$(tr -d ' \n' < .devtest/only-sizes.txt)"
+          export EMBER_PLACES=${{ matrix.places }}
           # the checks stop themselves before the job's own limit, so a slow run still keeps its log and the pictures it took
           EMBER_SHOTS=shots timeout -k 20 34m node .devtest/ember2-check.mjs 2>&1 | tee ember2-check.log
         shell: bash
       - name: Keep them on the ember3-shots branch, one folder per branch
         if: always()
         shell: bash
-        env: { TOKEN: '${{ github.token }}', DIR: '${{ github.ref_name }}' }
+        env: { TOKEN: '${{ github.token }}', DIR: 'all/${{ matrix.places }}' }
         run: |
           mkdir -p shots && cp *.log shots/ || true; cp index.html shots/built-index.html || true
-          for try in 1 2 3 4 5 6; do
+          for try in $(seq 1 14); do
             rm -rf pics
             git clone -q --depth 1 --branch ember3-shots "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" pics || { git init -q -b ember3-shots pics; git -C pics remote add origin "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY"; }
             rm -rf "pics/$DIR"; mkdir -p "pics/$DIR"; cp shots/* "pics/$DIR/"; echo "$GITHUB_SHA" > "pics/$DIR/commit.txt"
-            (cd pics && git add -A && git -c user.name=ember-ci -c user.email=ci@users.noreply.github.com commit -qm "Pictures of $DIR $GITHUB_SHA" && git push -q origin ember3-shots) && break || sleep $((RANDOM % 5 + 2))
+            (cd pics && git add -A && git -c user.name=ember-ci -c user.email=ci@users.noreply.github.com commit -qm "Pictures of $DIR $GITHUB_SHA" && git push -q origin ember3-shots) && break || sleep $((RANDOM % 9 + 2))
           done

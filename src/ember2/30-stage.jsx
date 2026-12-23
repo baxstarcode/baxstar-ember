@@ -2,7 +2,7 @@
    EMBER — PLACES AND THE STAGE
    One page, ten places. A place is a scene the stage engine draws
    (assets/ember/stage/places/<id>/) plus a block of tokens and layout
-   in 92-css-stage.jsx. Only places marked built show in the picker.
+   in its own 93-place-<id>.jsx. Only places marked built show in the picker.
    The five Dec 22 looks are gone from here; a saved old look id falls
    back to the flagship (the first place in the list). Ember 1.0 itself is kept whole at /classic/.
    How to add a place: docs/EMBER-STAGE.md.
@@ -130,6 +130,6 @@ function E2PlacePicker() {
         <svg viewBox="0 0 160 100" className="e2-mini" aria-hidden="true"><rect width="160" height="100" fill="#070604" /><rect x="4" y="4" width="152" height="12" rx="2" fill="#17100b" stroke="#63431f" /><rect x="4" y="20" width="38" height="56" rx="2" fill="#0d0c0a" stroke="#5f4428" /><rect x="118" y="20" width="38" height="56" rx="2" fill="#0d0c0a" stroke="#5f4428" /><circle cx="80" cy="40" r="17" fill="#ff4d32" opacity=".85" /><circle cx="80" cy="40" r="17" fill="none" stroke="#b08d57" strokeWidth="5" /><rect x="48" y="64" width="64" height="12" rx="2" fill="#120c0c" stroke="#63431f" />{[0, 1, 2, 3, 4, 5].map((i) => <rect key={i} x={6 + i * 25} y="82" width="22" height="14" rx="2" fill="#2a1b0e" stroke="#7c5b32" />)}</svg>
         <b>Original Ember 1.0</b><small>The app exactly as it was before. It opens in this window and keeps your chats. Come back through your Ember bookmark or icon.</small></a>
     </div>
-    <p className="e2-fine">{E2_PLACES.filter((p) => p.built).length} of {E2_PLACES.length} places are built. The workshop rooms (console, Caption Studio, Projects, Mission Control) keep their own brass.</p>
+    <p className="e2-fine">The workshop rooms (console, Caption Studio, Projects, Mission Control) keep their own brass.</p>
   </div>;
 }
