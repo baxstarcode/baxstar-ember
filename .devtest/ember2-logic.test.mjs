@@ -150,9 +150,13 @@ test("the wall: boards, sides and plain words", () => {
   const [x] = e.e2Board.get().wall; assert.deepEqual([x.title, x.line, x.from], ["Boat license", "Inland Waters", "Example Harbor School"]);
   for (const line of ["Bluegill, 11 in", "Crappie, 14 in"]) assert.ok(e.e2Do.hang({ title: "Pond Champion", from: "Example Pond Club", line, when: "Caught May 2020" }));
   assert.equal(e.e2Do.hang({ title: "  " }), false, "a piece needs a name");
-  const boards = e.e2WallBoards(e.e2Board.get().wall); assert.deepEqual(boards.map((g) => [g.title, g.pieces.length, g.kind]), [["Boat license", 1, "cap"], ["Pond Champion", 2, "star"]]);
+  const boards = e.e2WallBoards(e.e2Board.get().wall); assert.deepEqual(boards.map((g) => [g.title, g.pieces.length, g.kind]), [["Boat license", 1, "paper"], ["Pond Champion", 2, "brass"]]);
   const [left, right] = e.e2WallSides(boards); assert.equal(left[0].title, "Pond Champion"); assert.equal(right[0].title, "Boat license");
   assert.equal(e.e2WallSides(boards.slice(0, 1))[1].length, 1, "one piece alone still hangs");
+  // paper or brass: the words say, and he can say otherwise
+  for (const [x, kind] of [[{ title: "Master’s Degree", line: "Example Studies" }, "paper"], [{ title: "Certification", line: "Example Leadership" }, "paper"], [{ title: "State Master Angler", line: "3 times" }, "brass"], [{ title: "Diploma", look: "brass" }, "brass"], [{ title: "Boat captain" }, "brass"]]) assert.equal(e.e2WallKind({ line: "", from: "", ...x }), kind, x.title);
+  // only a small picture is kept, and never anything else under its name
+  const pic = "data:image/webp;base64,AAAA"; assert.deepEqual(["javascript:alert(1)", "https://pictures.example/a.png", "data:image/svg+xml;base64,AAAA", `data:image/png;base64,${"A".repeat(44001)}`, pic].map((p) => e.e2ValidBoard({ wall: [{ id: "1", title: "T", pic: p, fill: true }] }).wall[0]).map((w) => [w.pic, w.fill]), [["", false], ["", false], ["", false], ["", false], [pic, true]]);
   // it survives a reload, damage, a merge with the other device, and an undo
   const kept = e.e2ValidBoard({ wall: [{ id: "1", title: "Good" }, { id: "2" }, null, { id: "3", title: 7, line: null }] }).wall; assert.deepEqual(kept.map((w) => [w.title, w.line]), [["Good", ""], ["7", ""]]);
   const other = load().e2Starter(); assert.equal(e.e2Merge(e.e2Board.get(), other).wall.length, 3); assert.deepEqual(e.e2ValidBoard({}).wall, []);
