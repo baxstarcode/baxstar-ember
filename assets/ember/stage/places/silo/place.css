@@ -123,7 +123,7 @@
 .e2-stage[data-place="silo"][data-shape="wide"] .e2-key .short { display:inline; }
 .e2-stage[data-place="silo"][data-shape="wide"] .silo-board { left:14px; width:var(--side); height:var(--bh); bottom:calc(var(--key-h) * 2 + 30px); }
 .e2-stage[data-place="silo"][data-shape="wide"] .silo-bay { left:calc(50% + var(--win-w) / 2 + 10px); right:0; top:calc(100% - var(--rest) - 14px); bottom:0; }
-@container (max-width:1560px) { .e2-stage[data-place="silo"][data-shape="wide"] :is(.e2-hint,.silo-board small) { display:none; } }
+@container (max-width:1560px) { .e2-stage[data-place="silo"][data-shape="wide"] :is(.e2-hint,.silo-board small) { display:none; } .e2-stage[data-place="silo"][data-shape="wide"] .silo-board b { grid-column:1 / -1; } }
 /* a squarer window: four readings in the rail, the terminal beside the board and the bay, the keys in one row */
 .e2-stage[data-place="silo"][data-shape="square"] { --k:.78; --st:65px; --bw:clamp(230px,27cqw,300px); --win-w:calc(100cqw - var(--bw) - 24px); --cam:clamp(150px,18cqw,190px); }
 .e2-stage[data-place="silo"][data-shape="square"][data-tall="true"] { --win-h:calc(100% - var(--dock) - var(--hang) - 40px); }
@@ -141,6 +141,9 @@
 .e2-stage[data-place="silo"][data-shape="square"] .silo-board { right:14px; width:calc(var(--bw) - 16px); top:calc(100% - var(--dock) - var(--rest) - 14px); height:calc(var(--dock) + var(--rest) + 4px - var(--bw) * .8642); }
 .e2-stage[data-place="silo"][data-shape="square"] .silo-cam { --cf:10px; }
 .e2-stage[data-place="silo"][data-shape="square"] :is(.silo-tag b,.silo-board small) { display:none; }
+.e2-stage[data-place="silo"][data-shape="square"] .silo-board b { grid-column:1 / -1; }
+.e2-stage[data-place="silo"][data-shape="square"] .e2-ember-say { left:calc(50% - var(--uh) * .25); width:calc(var(--uh) * .5); font-family:var(--e-disp); }
+.e2-stage[data-place="silo"][data-shape="square"] .silo-phrase { bottom:calc(var(--uh) * .38); height:calc(var(--uh) * .21); }
 
 /* ---------- a phone: one small monitor and the bay in the top corners, the board between them, the scope under ---------- */
 .e2-stage[data-place="silo"][data-shape="tall"] { --k:.74; --ember-h:44%; --cam:clamp(104px,30cqw,128px); --bw:clamp(118px,34cqw,140px); }

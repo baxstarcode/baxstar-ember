@@ -1,5 +1,15 @@
 # Ember — Current State
 
+**December 23, 2026, night · An eleventh look on its branch: The Silo.** Not merged and not deployed; branch
+`ember-silo`, stage one of two.
+
+- **The Silo.** A Cold War launch room. Two officers on camera answer in place of Ember, the round scope is the
+  talk control, and a hand slides an 8-inch disk into the drive when a turn goes to work. Built and checked at
+  1722x963, 1728x990, 1440x900, 987x963 and 390x844; the other sizes are stage two's.
+  See [EMBER-STAGE.md](EMBER-STAGE.md), place 11.
+- **The page's weight.** The page was 19 KB under its ceiling, so this look keeps its stylesheet in its own file
+  beside its scene (`place.css`), loaded when the look is on.
+
 **December 23, 2026, afternoon · A new voice, looks in Settings, rooms inside the page.** Brady's fixes from
 his first hour with the ten looks.
 

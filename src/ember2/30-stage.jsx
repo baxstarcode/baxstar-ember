@@ -1,6 +1,6 @@
 /* ============================================================
    EMBER — PLACES AND THE STAGE
-   One page, ten places. A place is a scene the stage engine draws
+   One page, eleven places. A place is a scene the stage engine draws
    (assets/ember/stage/places/<id>/) plus a block of tokens and layout
    in its own 93-place-<id>.jsx. Only places marked built show in the picker.
    The five Dec 22 looks are gone from here; a saved old look id falls
