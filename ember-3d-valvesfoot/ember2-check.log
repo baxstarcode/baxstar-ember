@@ -1,8 +1,8 @@
 build: wrote index.html — self-contained, no CDN
   react + react-dom  139.2KB  (inlined, was fetched from unpkg)
-  compiled app       882.2KB  (was 880.3KB of JSX compiled in-browser)
+  compiled app       882.4KB  (was 880.4KB of JSX compiled in-browser)
   tailwind css       12.7KB
-  total              1036.1KB
+  total              1036.2KB
 PASS valves 987x963: the stage draws
 PASS valves 987x963: no shader or draw errors
 PASS valves 987x963: the page does not scroll
@@ -98,9 +98,9 @@ NOTE valves 1440x900 Ember: her picture 558x744 px, her face 279x286 px (32% of 
 PASS valves 1440x900: words are 4.5:1 or better against what is behind them
 PASS valves 1440x900: no page errors
 PASS valves 1440x900: each state of hers looks different from every other
-NOTE valves 1440x900 state differences (mean of 255): idle/listening 20.2, idle/thinking 11.8, idle/speaking 17.2, idle/error 20.1, listening/thinking 21.8, listening/speaking 26.8, listening/error 17.0, thinking/speaking 15.5, thinking/error 21.5, speaking/error 25.7
+NOTE valves 1440x900 state differences (mean of 255): idle/listening 20.4, idle/thinking 12.9, idle/speaking 16.9, idle/error 19.7, listening/thinking 21.3, listening/speaking 26.6, listening/error 16.8, thinking/speaking 12.6, thinking/error 18.4, speaking/error 24.7
 PASS valves 1440x900: the view turns when the pointer crosses the screen
-NOTE valves 1440x900 pointer left against right, mean difference over her box (of 255): 16.2
+NOTE valves 1440x900 pointer left against right, mean difference over her box (of 255): 16.3
 PASS valves 1440x900: the answer is readable where it lands
 PASS valves 1440x900: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
 PASS valves 1440x900: nothing of the page shows through the big window
@@ -221,7 +221,7 @@ NOTE valves 390x844 Ember: her picture 306x408 px, her face 153x157 px (19% of t
 PASS valves 390x844: words are 4.5:1 or better against what is behind them
 PASS valves 390x844: no page errors
 PASS valves 390x844: each state of hers looks different from every other
-NOTE valves 390x844 state differences (mean of 255): idle/listening 22.2, idle/thinking 11.1, idle/speaking 18.0, idle/error 25.0, listening/thinking 21.8, listening/speaking 30.8, listening/error 15.8, thinking/speaking 17.0, thinking/error 24.0, speaking/error 32.5
+NOTE valves 390x844 state differences (mean of 255): idle/listening 22.4, idle/thinking 12.6, idle/speaking 17.9, idle/error 24.4, listening/thinking 21.4, listening/speaking 30.8, listening/error 15.1, thinking/speaking 15.1, thinking/error 21.5, speaking/error 31.6
 PASS valves 390x844: the answer is readable where it lands
 PASS valves 390x844: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
 PASS valves 390x844: nothing of the page shows through the big window
@@ -332,7 +332,7 @@ PASS valves: no page errors while using it
 PASS valves: in a voice turn the stage draws at most 30 frames a second
 PASS valves: in a voice turn the page's own work for one frame stays under 50 ms
 PASS valves: in a voice turn no main-thread task runs over 50 ms
-NOTE valves pacing on the software renderer: at rest 1.7 frames a second, 2.02 ms of page work a frame (peak 3.9), long tasks none; in a voice turn 0.7 frames a second, 2.11 ms a frame (peak 4.6), long tasks none
+NOTE valves pacing on the software renderer: at rest 1.7 frames a second, 3.47 ms of page work a frame (peak 5.1), long tasks none; in a voice turn 0.7 frames a second, 3.03 ms a frame (peak 5.7), long tasks none
 PASS valves 1440x900: with nothing loaded the page says so and shows no zeros
 PASS valves 1440x900: nothing from a sample feed is shown
 PASS valves 1440x900: the empty page still has everything on screen
@@ -366,9 +366,9 @@ NOTE footlights 987x963 Ember: her picture 509x678 px, her face 285x299 px (31% 
 PASS footlights 987x963: words are 4.5:1 or better against what is behind them
 PASS footlights 987x963: no page errors
 PASS footlights 987x963: each state of hers looks different from every other
-NOTE footlights 987x963 state differences (mean of 255): idle/listening 25.5, idle/thinking 12.5, idle/speaking 30.7, idle/error 32.3, listening/thinking 23.7, listening/speaking 46.2, listening/error 21.9, thinking/speaking 32.7, thinking/error 30.4, speaking/error 53.2
+NOTE footlights 987x963 state differences (mean of 255): idle/listening 26.3, idle/thinking 15.2, idle/speaking 31.7, idle/error 33.3, listening/thinking 23.6, listening/speaking 48.0, listening/error 22.2, thinking/speaking 31.6, thinking/error 30.1, speaking/error 55.0
 PASS footlights 987x963: the view turns when the pointer crosses the screen
-NOTE footlights 987x963 pointer left against right, mean difference over her box (of 255): 23.3
+NOTE footlights 987x963 pointer left against right, mean difference over her box (of 255): 23.4
 PASS footlights 987x963: the answer is readable where it lands
 PASS footlights 987x963: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
 PASS footlights 987x963: nothing of the page shows through the big window
@@ -446,9 +446,9 @@ NOTE footlights 1440x900 Ember: her picture 448x598 px, her face 251x263 px (29%
 PASS footlights 1440x900: words are 4.5:1 or better against what is behind them
 PASS footlights 1440x900: no page errors
 PASS footlights 1440x900: each state of hers looks different from every other
-NOTE footlights 1440x900 state differences (mean of 255): idle/listening 23.0, idle/thinking 13.1, idle/speaking 29.4, idle/error 28.1, listening/thinking 18.0, listening/speaking 45.8, listening/error 17.2, thinking/speaking 32.4, thinking/error 23.6, speaking/error 49.2
+NOTE footlights 1440x900 state differences (mean of 255): idle/listening 22.3, idle/thinking 11.3, idle/speaking 28.5, idle/error 27.3, listening/thinking 18.2, listening/speaking 44.2, listening/error 17.2, thinking/speaking 32.6, thinking/error 23.7, speaking/error 47.7
 PASS footlights 1440x900: the view turns when the pointer crosses the screen
-NOTE footlights 1440x900 pointer left against right, mean difference over her box (of 255): 19.1
+NOTE footlights 1440x900 pointer left against right, mean difference over her box (of 255): 19.0
 PASS footlights 1440x900: the answer is readable where it lands
 PASS footlights 1440x900: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
 PASS footlights 1440x900: nothing of the page shows through the big window
@@ -680,7 +680,7 @@ PASS footlights: no page errors while using it
 PASS footlights: in a voice turn the stage draws at most 30 frames a second
 PASS footlights: in a voice turn the page's own work for one frame stays under 50 ms
 PASS footlights: in a voice turn no main-thread task runs over 50 ms
-NOTE footlights pacing on the software renderer: at rest 2.0 frames a second, 1.96 ms of page work a frame (peak 3.9), long tasks none; in a voice turn 0.7 frames a second, 1.45 ms a frame (peak 1), long tasks none
+NOTE footlights pacing on the software renderer: at rest 1.7 frames a second, 2.58 ms of page work a frame (peak 3.2), long tasks none; in a voice turn 0.5 frames a second, 2.23 ms a frame (peak 1.4), long tasks none
 PASS footlights 1440x900: with nothing loaded the page says so and shows no zeros
 PASS footlights 1440x900: nothing from a sample feed is shown
 PASS footlights 1440x900: the empty page still has everything on screen
@@ -704,7 +704,7 @@ PASS a place can be changed by asking, and the new one draws
 PASS the place survives a reload
 PASS no errors changing places
 PASS index.html grew by 150 KB at most (it was 1,009,150 bytes)
-NOTE index.html bytes: 1061015
+NOTE index.html bytes: 1061146
 PASS throne: a computer loads at most 3.5 MB for this place
 PASS throne: a phone loads at most 1.8 MB for this place
 NOTE throne bytes: {"code":95980,"firstPaint":72960,"computer":1088410,"phone":350664}
