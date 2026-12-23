@@ -129,6 +129,7 @@ function E2Shell({ host }) {
     <div ref={glass} className="e2-glass">
       <i className="e2-console" data-stage-part="console" data-stage-id="console" aria-hidden="true" />
       <i className="e2-post l" data-stage-part="strut" data-stage-id="post-l" aria-hidden="true" /><i className="e2-post r" data-stage-part="strut" data-stage-id="post-r" aria-hidden="true" />
+      {E2_PLACE_PARTS[place.id] && React.createElement(E2_PLACE_PARTS[place.id], { host, shape: sh.shape, small, phase, drawer, tall, open, flip })}
       <div className="e2-ember-box" data-stage-box="ember">
         <button type="button" className="e2-orb e2-ember" data-phase={phase} data-voice-phase={v.phase} aria-label={E2_ORB_SAY[phase]} aria-pressed={v.conversation} onClick={v.mouth}>
           <img className="e2-hero-still" src={`${E2_STAGE_BASE}places/${place.id}/still-hero.webp`} alt="" aria-hidden="true" /></button>

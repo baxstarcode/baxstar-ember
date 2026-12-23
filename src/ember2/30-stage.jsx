@@ -12,14 +12,18 @@ const E2_PLACES = [
   { id: "engine", built: true, name: "The Engine Room", line: "Her first portrait come alive: the brass skull with red lens eyes center stage, the furnace in her chest, and a bay of riveted brass where every gauge, gear and valve works.", bar: "#0a0705", fonts: "", hinge: "right" },
   { id: "throne", built: true, name: "The Furnace Throne", line: "A brass skull the size of a building with a furnace in her chest, enthroned in a foundry hall. Center stage, the text window under her.", bar: "#0a0705", fonts: "", hinge: "right" },
   { id: "icehouse", built: true, name: "The Ice House", line: "A fish house at night. She is the stove, the window shows the northern lights, and you write in the logbook by lantern.", bar: "#080d12", fonts: "family=Special+Elite&family=Zilla+Slab:wght@400;500;600;700", hinge: "left" },
-  { id: "valves", built: false, name: "The Valve Room", line: "A studio of glowing tubes and meters where your mix is a row of real faders." },
+  { id: "valves", built: true, name: "The Valve Room", line: "A recording room inside a giant tube amplifier. Meters with needles, tape reels turning, and your mix as six real faders on the desk.", bar: "#070605", fonts: "family=Oswald:wght@500;600;700&family=Permanent+Marker", hinge: "right" },
   { id: "train", built: true, name: "The Night Train", line: "The cab of a locomotive at speed, at night. Her face is the firebox door, the gauges and the governor work, and the dark country streams past the windows.", bar: "#070605", fonts: "family=Barlow:wght@400;500;600;700&family=Oswald:wght@500;600", hinge: "right" },
   { id: "clock", built: true, name: "The Clock Tower", line: "Behind the great glass dial, inside the movement. Every wheel is in mesh and turning, the pendulum swings, and the dial tells the real time, read from behind.", bar: "#080604", fonts: "family=Marcellus+SC&family=Playfair+Display:wght@700&family=Source+Serif+4:wght@400;600;700", hinge: "right" },
   { id: "maps", built: false, name: "The Map Room", line: "Charts, a turning orrery and the day drawn as a course to steer." },
   { id: "deep", built: false, name: "The Deep", line: "A ship's bridge under water, with the lake pressing on one great porthole." },
   { id: "cipher", built: false, name: "The Cipher Desk", line: "A typing machine that strikes her answers onto paper, letter by letter." },
-  { id: "footlights", built: false, name: "The Footlights", line: "A stage seen from the wings, with her in the spotlight and the house dark." },
+  { id: "footlights", built: true, name: "The Footlights", line: "An old theatre seen from the wings. She stands in the limelight with the house beyond; beside you the fly wall works: sheaves, a counterweight, the winch.", bar: "#070504", fonts: "family=Alfa+Slab+One&family=Zilla+Slab:wght@600;700", hinge: "top" },
 ];
+/* A place may bring pieces of its own onto the page: its own file (93-place-<id>.jsx) puts a component here under
+   its id. The shell draws it inside the glass, behind the shared furniture, and hands it what it knows
+   ({ host, shape, small, phase, drawer, tall, open, flip }). Its pieces follow the same rules as any furniture. */
+const E2_PLACE_PARTS = {};
 const E2_STAGE_BASE = `${(typeof window !== "undefined" && window.EMBER_ASSET_ROOT) || "assets/ember"}/stage/`;
 // His pick if that place exists, otherwise the flagship. Old look ids (foundry, chart, board, noon, night) land here too.
 const e2Place = (id) => E2_PLACES.find((p) => p.id === id && p.built) || E2_PLACES[0];
