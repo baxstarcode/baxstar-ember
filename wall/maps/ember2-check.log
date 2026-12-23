@@ -1,8 +1,8 @@
 build: wrote index.html — self-contained, no CDN
   react + react-dom  139.2KB  (inlined, was fetched from unpkg)
-  compiled app       979.6KB  (was 983.5KB of JSX compiled in-browser)
+  compiled app       980.8KB  (was 984.6KB of JSX compiled in-browser)
   tailwind css       12.7KB
-  total              1133.5KB
+  total              1134.6KB
 PASS maps 1722x963: the wall hangs whole and touches nothing else
 PASS maps 1722x963: every piece is on it
 PASS maps 1722x963: its words are readable on the picture
@@ -13,7 +13,7 @@ PASS maps 1722x963: no page errors at the wall
 PASS maps 1512x796: the wall hangs whole and touches nothing else
 PASS maps 1512x796: every piece is on it
 PASS maps 1512x796: its words are readable on the picture
-FAIL maps: the wall ran to the end :: locator.waitFor: Timeout 20000ms exceeded. / Call log: /   - waiting for locator('.e2-answer').first() to be visible / 
+FAIL maps: the wall ran to the end :: locator.waitFor: Timeout 20000ms exceeded. / Call log: /   - waiting for locator('.e2-answer table') to be visible / 
 
 10 of 11 passed.
 Failed:
