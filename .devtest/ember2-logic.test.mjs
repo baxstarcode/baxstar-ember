@@ -160,6 +160,17 @@ test("the wall: boards, sides and plain words", () => {
   for (const q of ["put a hole in the wall", "show my calendar"]) assert.equal(e.e2Intent(q, { dry: true })?.reply, undefined, q);
 });
 
+test("he can change her voice by its name, spoken or typed", () => {
+  const e = load(), set = [], seen = []; e.e2Live.host = { setSpokenVoice: (k) => set.push(k), setView() {} }; e.e2Live.open = (w) => seen.push(w);
+  for (const [q, key] of [["use Declan", "elevenlabs-declan"], ["Change your voice to Storm.", "elevenlabs-storm"], ["Ember, talk like Declan", "elevenlabs-declan"], ["switch to Maven's voice", "elevenlabs-maven"], ["Use Aria's voice please", "en-US-AriaNeural"]]) {
+    assert.ok(e.e2Intent(q, { dry: true }), q); assert.equal(set.length, 0, "asking first changes nothing");
+    assert.match(e.e2Intent(q).reply, /^This is /, q); assert.deepEqual(set.splice(0), [key], q);
+  }
+  for (const q of ["what voices do you have", "change your voice", "let me hear another voice"]) { assert.match(e.e2Intent(q)?.reply || "", /Declan, Storm, Maven and Aria/, q); assert.deepEqual(seen.splice(0), ["settings"]); }
+  for (const q of ["use bait", "try harder", "switch to Dan", "give me ideas", "change the voice of my ad"]) assert.equal(e.e2Intent(q, { dry: true }), null, q);
+  assert.match(e.e2Intent("switch to the ice house").reply, /Ice House it is/);
+});
+
 test("the model can move the app only on his own words", () => {
   const e = load(), seen = []; e.e2Live.open = (id) => seen.push(id); e.e2Live.host = { setView: () => {} };
   const say = (line, on) => e.e2TakeActions(`Sure.\n@@${line}`, on);

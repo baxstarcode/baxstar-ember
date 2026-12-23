@@ -33,14 +33,16 @@ const MCP_SERVERS = [
 ];
 const DRIVE_SERVER = { name: "gdrive" };
 // Aria was Ember's voice until 2026-12-23. She is one tap away in Settings, and she
-// stands in when ElevenLabs does not answer.
+// stands in for a woman's voice when ElevenLabs does not answer.
 const EMBER_VOICE = "en-US-AriaNeural";
-// Brady, 2026-12-23, to "I'd darken her. Lower, slower, a little dry. Like she's
-// narrating your doom and finds it mildly amusing": "let's try whatever you just
-// described there." Maven, about a third lower than Aria. How she speaks (pace and
-// steadiness) is set in the Worker, next to her voice ID.
-const EMBER_VOICE_DARK = "elevenlabs-maven";
+// Who Ember speaks as until he picks another. Brady, 2026-12-23, after hearing eight men beside the
+// women ("Typically, I like a female voice as my assistant, but with a skull, it doesn't jive"): Declan,
+// "on the default voice", in "all of them". Maven, the darker woman made the same day, stays on the list.
+// How a voice speaks (pace and steadiness) is set in the Worker, next to its ID.
+const EMBER_VOICE_START = "elevenlabs-declan";
 const ELEVENLABS_VOICES = new Map([
+  ["elevenlabs-declan", "Declan"],
+  ["elevenlabs-storm", "Storm"],
   ["elevenlabs-maven", "Maven"],
   ["elevenlabs", "Monique"],
   ["elevenlabs-jessica", "Jessica"],
@@ -50,10 +52,12 @@ const ELEVENLABS_VOICES = new Map([
 ]);
 // The silo's two officers. They belong to that look, so they are not on Ember's list.
 const CREW_VOICES = new Set(["elevenlabs-michael", "elevenlabs-jerry"]);
+// What each new one sounds like, and the ones Ember 1.0 has never heard of.
+const VOICE_SAYS = { "elevenlabs-maven": "low and dry", "elevenlabs-declan": "deep and calm, a little raspy", "elevenlabs-storm": "dark and whispery" };
 const EMBER_VOICES = [...ELEVENLABS_VOICES].filter(([key]) => !CREW_VOICES.has(key));
 // Who speaks instead when ElevenLabs refuses, is slow or is out of credits, so that a
 // conversation never goes silent. A voice that isn't listed here says so and stops.
-const VOICE_STAND_IN = { "elevenlabs-maven": EMBER_VOICE, "elevenlabs-michael": "en-US-ChristopherNeural", "elevenlabs-jerry": "en-US-GuyNeural" };
+const VOICE_STAND_IN = { "elevenlabs-maven": EMBER_VOICE, "elevenlabs-declan": "en-US-ChristopherNeural", "elevenlabs-storm": "en-US-ChristopherNeural", "elevenlabs-michael": "en-US-ChristopherNeural", "elevenlabs-jerry": "en-US-GuyNeural" };
 const VOICE_SAMPLE = "You have two things open. One of them is on fire. The other is merely smoking. I'd start with the fire.";
 const VOICE_WAIT_MS = 3500, VOICE_REST_MS = 10 * 60 * 1000;
 // Added to a spoken turn. It changes how she says it, never how long it is.
@@ -2890,7 +2894,7 @@ export default function BaxstarEmber() {
   // Ember 2.0: "Fast replies" also covers the other levers in docs/VOICE-2.md: only the
   // connectors a question needs, starting the answer during his pause, a pause that fits
   // the words, and speaking from the first clause. voiceBrain picks the speaking model.
-  const [spokenVoice, setSpokenVoice] = useState(EMBER_VOICE_DARK);
+  const [spokenVoice, setSpokenVoice] = useState(EMBER_VOICE_START);
   const [voiceFast, setVoiceFast] = useState(true);
   const [voiceBrain, setVoiceBrain] = useState("auto");
   // Talking over her needs a second microphone while she speaks. It starts on only where
@@ -3033,7 +3037,7 @@ export default function BaxstarEmber() {
       // Ember 1.0 rewrites ember-prefs without the choices it doesn't know, so the newer
       // voice choices are also kept here on their own.
       const own = await load("ember2-voice") || {};
-      // Until this device has loaded the darker Ember once, a saved Aria is only the old
+      // Until this device has loaded the newer voices once, a saved Aria is only the old
       // default. From then on Aria is a choice, and stays.
       const chosen = own.dark ? own.spokenVoice : prefs?.spokenVoice === EMBER_VOICE ? "" : prefs?.spokenVoice;
       if (chosen === EMBER_VOICE || EMBER_VOICES.some(([key]) => key === chosen)) setSpokenVoice(chosen);
@@ -3168,7 +3172,7 @@ export default function BaxstarEmber() {
   useEffect(() => { if (hydrated.current) persist("ember-drive", driveMsgs.slice(-24)); }, [driveMsgs]);
   useEffect(() => {
     if (hydrated.current) persist("ember2-voice", { voiceBrain, talkOver, spokenVoice, dark: 1 });
-    if (hydrated.current) persist("ember-prefs", { v: PREFS_V, surfaces, chatModel: MODEL_PREVIOUS[chatModel] || chatModel, chatEffort, voiceFast, voiceBrain, talkOver, spokenVoice: spokenVoice === EMBER_VOICE_DARK ? EMBER_VOICE : spokenVoice, lake, postWindow: postTime, studioTool, coreMode, revToday });
+    if (hydrated.current) persist("ember-prefs", { v: PREFS_V, surfaces, chatModel: MODEL_PREVIOUS[chatModel] || chatModel, chatEffort, voiceFast, voiceBrain, talkOver, spokenVoice: VOICE_SAYS[spokenVoice] ? EMBER_VOICE : spokenVoice, lake, postWindow: postTime, studioTool, coreMode, revToday });
   }, [surfaces, chatModel, chatEffort, voiceFast, voiceBrain, talkOver, spokenVoice, lake, postTime, studioTool, coreMode, revToday]);
   async function saveBg(next) {
     setBg(next);

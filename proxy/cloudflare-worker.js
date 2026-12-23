@@ -1484,12 +1484,16 @@ const TTS_VOICES = new Set([
   "en-US-ChristopherNeural",
 ]);
 // `settings` is how the voice is asked to speak; without it the voice's own defaults hold.
-// Ember has been Maven since 2026-12-23: low, unhurried, a little dry. Michael and
+// Ember starts as Declan since 2026-12-23; Maven is a low, unhurried, dry woman. Michael and
 // Jerry are the two officers in the missile silo look.
 const ELEVENLABS_LIBRARY_VOICES = new Map([
   ["elevenlabs-maven", { id: "OtHu0lbpdNTqJVqaxDtR", settings: { stability: 0.6, similarity_boost: 0.8, speed: 0.86 } }],
   ["elevenlabs-michael", { id: "iPYqcpY8j8Ap4jUf28I3" }],
   ["elevenlabs-jerry", { id: "TxWZERZ5Hc6h9dGxVmXa" }],
+  // Brady, 2026-12-23, after hearing eight men: "add Declan and Storm. To my options." Both keep the
+  // sound he heard, so neither has settings of its own.
+  ["elevenlabs-declan", { id: "kqVT88a5QfII1HNAEPTJ" }],
+  ["elevenlabs-storm", { id: "YI5bDiiDOYHHb2eLadHv" }],
   ["elevenlabs-jessica", { id: "r1KmysJdVYZjJCm4mL3b" }],
   ["elevenlabs-lauren", { id: "DODLEQrClDo8wCz460ld" }],
 ]);

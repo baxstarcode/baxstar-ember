@@ -151,6 +151,16 @@ const E2_COMMANDS = [
     e2Live.host?.setView?.("today"); e2Live.open("looks"); e2Live.looksAt = Date.now();
     return `Here are all ${E2_PLACES.filter((x) => x.built).length}. Tap one, or say another one and I’ll step through them.`;
   }],
+  // Whose voice she speaks with: "use Declan", "change your voice to Storm", "what voices do you have".
+  [/^(?:(?:switch|change|set) (?:your|the|her|ember's) voice (?:to|into)|(?:switch|change) to|use|try|talk (?:like|as)|speak (?:like|as)|be|give me|let me hear|sound like) ([a-z]+)(?:'s)?(?: voice)?$/, (m, dry) => {
+    const set = e2Live.host?.setSpokenVoice, all = [...EMBER_VOICES, [EMBER_VOICE, "Aria"]], hit = all.find(([, name]) => name.toLowerCase() === m[1].toLowerCase());
+    if (!hit || !set) return null; if (dry) return "ok";
+    set(hit[0]); return `This is ${hit[1]}.`;
+  }],
+  [/^(?:(?:can i |let me |i want to |how do i |where do i )?(?:change|pick|choose|switch|see|hear) (?:your|the|her|ember's|a different|another) voices?|(?:what|which) (?:other )?voices (?:do you have|are there|can i (?:pick|use|choose)(?: from)?)|show(?: me)? (?:your|the) voices?)$/, (m, dry) => {
+    if (!e2Live.open) return null; if (dry) return "ok";
+    e2Live.host?.setView?.("today"); e2Live.open("settings"); return `Pick one under Voice, or say use and a name. I have ${e2List([...EMBER_VOICES.map(([, name]) => name), "Aria"])}.`;
+  }],
   [new RegExp(`^(?:(?:switch|change)(?: the| my)?(?: skin| look| theme| place)? (?:to|into)|go(?: to| into)?|turn(?: to| on)?|try|take me to)(?: the)? (${E2_PLACE_WORDS})(?: (?:skin|look|theme|mode|place))?$|^use (?:the )?(${E2_PLACE_WORDS}) (?:skin|look|theme|mode|place)$`), (m, dry) => {
     const say = (m[1] || m[2] || "").toLowerCase(), key = Object.keys(E2_PLACE_NAMES).find((k) => E2_PLACE_NAMES[k].test(say) || E2_PLACE_NAMES[k].test("the " + say));
     const place = E2_PLACES.find((x) => x.id === key);

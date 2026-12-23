@@ -9,6 +9,7 @@
 // (.devtest/ember2-logic.test.mjs), because it is arithmetic.
 // All people, numbers, messages and events here are made up.
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { gzipSync } from "node:zlib";
 import { chromium } from "playwright";
 import { createChatTestServer } from "./chat-test-server.mjs";
 
@@ -595,7 +596,11 @@ try {
       await s.context.close();
     }
     const page = statSync(new URL("index.html", ROOT)).size;
-    check("index.html grew by 150 KB at most (it was 1,009,150 bytes)", page <= 1009150 + 150000, `${page}`);
+    // The first budget (150 KB over the page of Dec 22) was for the ten looks alone and they used 121 KB of it. Since
+    // then the page also holds the wall, the rooms and the new voices, so the ceiling is on the whole page: what a
+    // phone downloads (compressed) and what it has to read. The Dec 22 page was 293 KB and 1009 KB.
+    const sent = gzipSync(readFileSync(new URL("index.html", ROOT)), { level: 9 }).length;
+    check("the page is 340 KB at most to download, and 1190 KB to read", sent <= 340000 && page <= 1190000, `${sent} and ${page}`);
     note("index.html bytes", page);
     for (const place of BUILT) {
       const dir = new URL(`assets/ember/stage/places/${place}/`, ROOT), scene = (await import(new URL("scene.mjs", dir).href)).default, code = ["boot.mjs", "engine.mjs", "core.mjs", "shaders.mjs"].reduce((n, f) => n + statSync(new URL(`assets/ember/stage/${f}`, ROOT)).size, 0) + statSync(new URL("scene.mjs", dir)).size;

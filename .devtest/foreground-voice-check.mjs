@@ -112,17 +112,17 @@ try{
   await f.context.close();
  }
  {
-  // 2026-12-23: Ember is Maven now. A saved Aria was only the old default, once.
+  // 2026-12-23: Ember is Declan now. A saved Aria was only the old default, once.
   const f = await fixture({ voice: '', prefs: { v: 5, spokenVoice: 'en-US-AriaNeural' } });
   const voice = f.page.getByRole('combobox', { name: 'Spoken voice', exact: true });
   const said = () => f.calls.filter(call => call.path === '/api/tts').map(call => call.body.voice);
-  await f.page.waitForFunction(() => document.querySelector('select[aria-label="Spoken voice"]')?.value === 'elevenlabs-maven');
-  check('the darker Ember is on by default, over a saved Aria', true);
+  await f.page.waitForFunction(() => document.querySelector('select[aria-label="Spoken voice"]')?.value === 'elevenlabs-declan');
+  check('Declan is on by default, over a saved Aria', true);
   check('the officers are not offered as Ember', !(await voice.innerText()).match(/Michael|Jerry/));
   check('Ember 1.0 still finds a voice it knows', await f.page.evaluate(() => JSON.parse(localStorage.getItem('ember-prefs')).spokenVoice === 'en-US-AriaNeural'));
   await f.start(); await f.ask();
   await f.panel.locator('[data-phase="playing"]').waitFor();
-  check('she speaks as Maven, with one request', said().join(',') === 'elevenlabs-maven');
+  check('Ember speaks as Declan, with one request', said().join(',') === 'elevenlabs-declan');
   await f.panel.getByRole('button', { name: 'Stop voice' }).click();
   await voice.selectOption('en-US-AriaNeural');
   await f.page.reload();

@@ -1,12 +1,14 @@
 # Ember — Current State
 
-**December 23, 2026, afternoon · A darker voice, looks in Settings, rooms inside the page.** Brady's fixes from
+**December 23, 2026, afternoon · A new voice, looks in Settings, rooms inside the page.** Brady's fixes from
 his first hour with the ten looks.
 
-- **Her voice is Maven** (ElevenLabs, `elevenlabs-maven` in the Worker): lower and slower. Aria, her voice until
-  now, is in the same list in Settings, Her voice, with a Hear her button. Aria is also the stand-in: when ElevenLabs
-  can't answer (credits, an outage, 3.5 s without a clip) Aria says the same words, and Maven is tried again
-  10 minutes later. Someone who had picked another voice keeps it.
+- **Ember speaks as Declan** (ElevenLabs, `elevenlabs-declan` in the Worker), a man, deep and calm, in every look. In
+  the same list in Settings, Ember’s voice, with a Hear it button: Storm (dark, whispery), Maven (a lower, slower
+  woman), the three from before, and Aria, her voice until now. "Use Storm" or "change your voice" works typed or
+  spoken. When ElevenLabs can't answer (credits, an outage, 3.5 s without a clip) another voice says the same words,
+  Christopher for a man and Aria for Maven, and the chosen one is tried again 10 minutes later. Someone who had
+  picked a voice other than Aria keeps it.
 - **The looks are in Settings** with their pictures, and still under More, Change the look. "Change your skin",
   "what looks do you have" and "show me another one" work typed or spoken, answered on the device.
 - **Caption Studio, Projects, Mission Control and the old console open in a window inside the page**
