@@ -1,8 +1,8 @@
 build: wrote index.html — self-contained, no CDN
   react + react-dom  139.2KB  (inlined, was fetched from unpkg)
-  compiled app       866.5KB  (was 864.7KB of JSX compiled in-browser)
+  compiled app       867.0KB  (was 865.1KB of JSX compiled in-browser)
   tailwind css       12.7KB
-  total              1020.4KB
+  total              1020.8KB
 PASS maps 987x963: the stage draws
 PASS maps 987x963: no shader or draw errors
 PASS maps 987x963: the page does not scroll
@@ -15,13 +15,13 @@ PASS maps 987x963: nothing pokes out of the window
 PASS maps 987x963: the window, keys and readings do not sit on each other
 PASS maps 987x963: no words under 12px
 NOTE maps 987x963 Ember: her picture 443x554 px, her face 266x388 px (40% of the height); draws 41, canvas 987x963, 16-bit true, tier desk
-FAIL maps 987x963: words are 4.5:1 or better against what is behind them :: .e2-win .e2-try p "Good morning. Type below, " 4.12 | .e2-win .e2-chip "What did I miss" 3.68
+PASS maps 987x963: words are 4.5:1 or better against what is behind them
 PASS maps 987x963: no page errors
 PASS maps 987x963: each state of hers looks different from every other
-NOTE maps 987x963 state differences (mean of 255): idle/listening 24.8, idle/thinking 20.7, idle/speaking 24.6, idle/error 25.8, listening/thinking 19.6, listening/speaking 35.3, listening/error 26.1, thinking/speaking 26.6, thinking/error 22.5, speaking/error 25.4
+NOTE maps 987x963 state differences (mean of 255): idle/listening 25.1, idle/thinking 20.2, idle/speaking 25.0, idle/error 26.6, listening/thinking 19.7, listening/speaking 36.2, listening/error 26.8, thinking/speaking 27.4, thinking/error 23.9, speaking/error 28.0
 PASS maps 987x963: the view turns when the pointer crosses the screen
-NOTE maps 987x963 pointer left against right, mean difference over her box (of 255): 26.4
-FAIL maps 987x963: the answer is readable where it lands :: .e2-answer td "Walking" 4.39 | .e2-answer td "Side-by-side" 4.03
+NOTE maps 987x963 pointer left against right, mean difference over her box (of 255): 27.1
+PASS maps 987x963: the answer is readable where it lands
 PASS maps 987x963: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
 PASS maps 987x963: nothing of the page shows through the big window
 PASS maps 987x963: with the big window open the three readings and a way to talk are still there
@@ -95,12 +95,12 @@ PASS maps 1440x900: nothing pokes out of the window
 PASS maps 1440x900: the window, keys and readings do not sit on each other
 PASS maps 1440x900: no words under 12px
 NOTE maps 1440x900 Ember: her picture 454x568 px, her face 273x398 px (44% of the height); draws 41, canvas 1440x900, 16-bit true, tier desk
-FAIL maps 1440x900: words are 4.5:1 or better against what is behind them :: .e2-win .e2-try p "Good morning. Type below, " 4.22
+PASS maps 1440x900: words are 4.5:1 or better against what is behind them
 PASS maps 1440x900: no page errors
 PASS maps 1440x900: each state of hers looks different from every other
-NOTE maps 1440x900 state differences (mean of 255): idle/listening 24.3, idle/thinking 20.3, idle/speaking 24.1, idle/error 25.2, listening/thinking 19.3, listening/speaking 34.1, listening/error 26.0, thinking/speaking 26.0, thinking/error 22.5, speaking/error 24.7
+NOTE maps 1440x900 state differences (mean of 255): idle/listening 24.6, idle/thinking 20.5, idle/speaking 24.3, idle/error 25.4, listening/thinking 19.5, listening/speaking 34.4, listening/error 26.2, thinking/speaking 26.2, thinking/error 22.7, speaking/error 25.0
 PASS maps 1440x900: the view turns when the pointer crosses the screen
-NOTE maps 1440x900 pointer left against right, mean difference over her box (of 255): 25.5
+NOTE maps 1440x900 pointer left against right, mean difference over her box (of 255): 25.6
 PASS maps 1440x900: the answer is readable where it lands
 PASS maps 1440x900: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
 PASS maps 1440x900: nothing of the page shows through the big window
@@ -175,7 +175,7 @@ PASS maps 1728x990: nothing pokes out of the window
 PASS maps 1728x990: the window, keys and readings do not sit on each other
 PASS maps 1728x990: no words under 12px
 NOTE maps 1728x990 Ember: her picture 502x628 px, her face 301x439 px (44% of the height); draws 41, canvas 1728x990, 16-bit true, tier desk
-FAIL maps 1728x990: words are 4.5:1 or better against what is behind them :: .e2-win .e2-try p "Good morning. Type below, " 4.18
+PASS maps 1728x990: words are 4.5:1 or better against what is behind them
 PASS maps 1728x990: no page errors
 PASS maps 1920x1080: the stage draws
 PASS maps 1920x1080: no shader or draw errors
@@ -189,7 +189,7 @@ PASS maps 1920x1080: nothing pokes out of the window
 PASS maps 1920x1080: the window, keys and readings do not sit on each other
 PASS maps 1920x1080: no words under 12px
 NOTE maps 1920x1080 Ember: her picture 550x687 px, her face 330x481 px (45% of the height); draws 41, canvas 1920x1080, 16-bit true, tier desk
-FAIL maps 1920x1080: words are 4.5:1 or better against what is behind them :: .e2-win .e2-try p "Good morning. Type below, " 4.19
+PASS maps 1920x1080: words are 4.5:1 or better against what is behind them
 PASS maps 1920x1080: no page errors
 PASS maps 1280x720: the stage draws
 PASS maps 1280x720: no shader or draw errors
@@ -203,7 +203,7 @@ PASS maps 1280x720: nothing pokes out of the window
 PASS maps 1280x720: the window, keys and readings do not sit on each other
 PASS maps 1280x720: no words under 12px
 NOTE maps 1280x720 Ember: her picture 348x435 px, her face 209x305 px (42% of the height); draws 41, canvas 1280x720, 16-bit true, tier desk
-FAIL maps 1280x720: words are 4.5:1 or better against what is behind them :: .e2-win .e2-try p "Good morning. Type below, " 4.19
+PASS maps 1280x720: words are 4.5:1 or better against what is behind them
 PASS maps 1280x720: no page errors
 PASS maps 390x844: the stage draws
 PASS maps 390x844: no shader or draw errors
@@ -218,10 +218,10 @@ PASS maps 390x844: the window, keys and readings do not sit on each other
 PASS maps 390x844: no words under 12px
 PASS maps 390x844: every target is at least 40px
 NOTE maps 390x844 Ember: her picture 321x401 px, her face 193x281 px (33% of the height); draws 31, canvas 780x1688, 16-bit true, tier phone
-FAIL maps 390x844: words are 4.5:1 or better against what is behind them :: .e2-win .e2-try p "Good morning. Type below, " 3.68
+PASS maps 390x844: words are 4.5:1 or better against what is behind them
 PASS maps 390x844: no page errors
 PASS maps 390x844: each state of hers looks different from every other
-NOTE maps 390x844 state differences (mean of 255): idle/listening 21.5, idle/thinking 20.2, idle/speaking 26.6, idle/error 25.8, listening/thinking 20.2, listening/speaking 29.4, listening/error 26.2, thinking/speaking 26.6, thinking/error 25.2, speaking/error 24.9
+NOTE maps 390x844 state differences (mean of 255): idle/listening 22.2, idle/thinking 20.7, idle/speaking 27.2, idle/error 26.5, listening/thinking 20.7, listening/speaking 30.3, listening/error 26.8, thinking/speaking 27.3, thinking/error 25.9, speaking/error 25.5
 PASS maps 390x844: the answer is readable where it lands
 PASS maps 390x844: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
 PASS maps 390x844: nothing of the page shows through the big window
@@ -265,7 +265,7 @@ PASS maps 430x932: the window, keys and readings do not sit on each other
 PASS maps 430x932: no words under 12px
 PASS maps 430x932: every target is at least 40px
 NOTE maps 430x932 Ember: her picture 354x443 px, her face 212x310 px (33% of the height); draws 31, canvas 860x1864, 16-bit true, tier phone
-FAIL maps 430x932: words are 4.5:1 or better against what is behind them :: .e2-win .e2-try p "Good morning. Type below, " 3.69
+PASS maps 430x932: words are 4.5:1 or better against what is behind them
 PASS maps 430x932: no page errors
 PASS maps 844x390: the stage draws
 PASS maps 844x390: no shader or draw errors
@@ -332,7 +332,7 @@ PASS maps: no page errors while using it
 PASS maps: in a voice turn the stage draws at most 30 frames a second
 PASS maps: in a voice turn the page's own work for one frame stays under 50 ms
 PASS maps: in a voice turn no main-thread task runs over 50 ms
-NOTE maps pacing on the software renderer: at rest 0.3 frames a second, 2.4 ms of page work a frame (peak 1.4), long tasks none; in a voice turn 0.5 frames a second, 2.13 ms a frame (peak 1.6), long tasks none
+NOTE maps pacing on the software renderer: at rest 0.7 frames a second, 2.06 ms of page work a frame (peak 1.6), long tasks none; in a voice turn 0.5 frames a second, 2.46 ms a frame (peak 5.5), long tasks none
 PASS maps 1440x900: with nothing loaded the page says so and shows no zeros
 PASS maps 1440x900: nothing from a sample feed is shown
 PASS maps 1440x900: the empty page still has everything on screen
@@ -680,7 +680,7 @@ PASS deep: no page errors while using it
 PASS deep: in a voice turn the stage draws at most 30 frames a second
 PASS deep: in a voice turn the page's own work for one frame stays under 50 ms
 PASS deep: in a voice turn no main-thread task runs over 50 ms
-NOTE deep pacing on the software renderer: at rest 0.7 frames a second, 3.09 ms of page work a frame (peak 3.6), long tasks none; in a voice turn 0.5 frames a second, 3.65 ms a frame (peak 7.9), long tasks none
+NOTE deep pacing on the software renderer: at rest 1.0 frames a second, 2.56 ms of page work a frame (peak 3.2), long tasks none; in a voice turn 0.2 frames a second, 2.46 ms a frame (peak 1.5), long tasks none
 PASS deep 1440x900: with nothing loaded the page says so and shows no zeros
 PASS deep 1440x900: nothing from a sample feed is shown
 PASS deep 1440x900: the empty page still has everything on screen
@@ -704,7 +704,7 @@ PASS a place can be changed by asking, and the new one draws
 PASS the place survives a reload
 PASS no errors changing places
 PASS index.html grew by 150 KB at most (it was 1,009,150 bytes)
-NOTE index.html bytes: 1044944
+NOTE index.html bytes: 1045378
 PASS throne: a computer loads at most 3.5 MB for this place
 PASS throne: a phone loads at most 1.8 MB for this place
 NOTE throne bytes: {"code":96266,"firstPaint":72960,"computer":1088410,"phone":350664}
@@ -713,18 +713,9 @@ PASS icehouse: a phone loads at most 1.8 MB for this place
 NOTE icehouse bytes: {"code":97136,"firstPaint":95848,"computer":849326,"phone":278230}
 PASS maps: a computer loads at most 3.5 MB for this place
 PASS maps: a phone loads at most 1.8 MB for this place
-NOTE maps bytes: {"code":133301,"firstPaint":117146,"computer":678760,"phone":226378}
+NOTE maps bytes: {"code":134094,"firstPaint":117146,"computer":678760,"phone":226378}
 PASS deep: a computer loads at most 3.5 MB for this place
 PASS deep: a phone loads at most 1.8 MB for this place
-NOTE deep bytes: {"code":140243,"firstPaint":164000,"computer":1441996,"phone":491848}
+NOTE deep bytes: {"code":141066,"firstPaint":164000,"computer":1441996,"phone":491848}
 
-673 of 681 passed.
-Failed:
-- maps 987x963: words are 4.5:1 or better against what is behind them
-- maps 987x963: the answer is readable where it lands
-- maps 1440x900: words are 4.5:1 or better against what is behind them
-- maps 1728x990: words are 4.5:1 or better against what is behind them
-- maps 1920x1080: words are 4.5:1 or better against what is behind them
-- maps 1280x720: words are 4.5:1 or better against what is behind them
-- maps 390x844: words are 4.5:1 or better against what is behind them
-- maps 430x932: words are 4.5:1 or better against what is behind them
+681 of 681 passed.
