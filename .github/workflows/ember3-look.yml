@@ -1,0 +1,45 @@
+# Temporary while the one-page interfaces are being built: builds the page, runs the quick
+# checks and takes the pictures. Everything lands on the ember3-shots branch. Removed before merge.
+name: ember3-look
+on:
+  push:
+    branches: [ember-3d, 'ember-3d-*']
+permissions:
+  contents: write
+concurrency:
+  group: ember3-look-${{ github.ref_name }}
+  cancel-in-progress: true
+jobs:
+  look:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v6
+        with: { node-version: '22', cache: npm }
+      - run: npm ci
+      - run: npx --no-install playwright install --with-deps chromium
+      - run: npm run build:pages 2>&1 | tee build.log
+        shell: bash
+      - run: node --test .devtest/ember2-logic.test.mjs .devtest/ember2-classic.test.mjs 2>&1 | tee logic.log
+        if: always()
+        shell: bash
+      - name: Checks and pictures
+        if: always()
+        run: |
+          set -o pipefail
+          EMBER_SHOTS=shots node .devtest/ember2-check.mjs 2>&1 | tee ember2-check.log
+        shell: bash
+      - name: Keep them on the ember3-shots branch, one folder per branch
+        if: always()
+        shell: bash
+        env: { TOKEN: '${{ github.token }}', DIR: '${{ github.ref_name }}' }
+        run: |
+          mkdir -p shots && cp *.log shots/ || true; cp index.html shots/built-index.html || true
+          for try in 1 2 3 4 5 6; do
+            rm -rf pics
+            git clone -q --depth 1 --branch ember3-shots "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" pics || { git init -q -b ember3-shots pics; git -C pics remote add origin "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY"; }
+            rm -rf "pics/$DIR"; mkdir -p "pics/$DIR"; cp shots/* "pics/$DIR/"; echo "$GITHUB_SHA" > "pics/$DIR/commit.txt"
+            (cd pics && git add -A && git -c user.name=ember-ci -c user.email=ci@users.noreply.github.com commit -qm "Pictures of $DIR $GITHUB_SHA" && git push -q origin ember3-shots) && break || sleep $((RANDOM % 5 + 2))
+          done
