@@ -1,0 +1,160 @@
+TAP version 13
+# Subtest: classic/index.html is Ember 1.0 plus a base tag and a tab back
+ok 1 - classic/index.html is Ember 1.0 plus a base tag and a tab back
+  ---
+  duration_ms: 6.110629
+  type: 'test'
+  ...
+# Subtest: it is deployed
+ok 2 - it is deployed
+  ---
+  duration_ms: 0.227292
+  type: 'test'
+  ...
+# Subtest: plain-English times
+ok 3 - plain-English times
+  ---
+  duration_ms: 509.393082
+  type: 'test'
+  ...
+# Subtest: times and dates people really type
+ok 4 - times and dates people really type
+  ---
+  duration_ms: 6.698268
+  type: 'test'
+  ...
+# Subtest: a brain dump is sorted into areas, plans and to-dos
+ok 5 - a brain dump is sorted into areas, plans and to-dos
+  ---
+  duration_ms: 0.914051
+  type: 'test'
+  ...
+# Subtest: sun, ice and weekly levels
+ok 6 - sun, ice and weekly levels
+  ---
+  duration_ms: 1.445476
+  type: 'test'
+  ...
+# Subtest: two devices merge without losing a line
+ok 7 - two devices merge without losing a line
+  ---
+  duration_ms: 0.696123
+  type: 'test'
+  ...
+# Subtest: a damaged saved board still opens
+ok 8 - a damaged saved board still opens
+  ---
+  duration_ms: 0.849902
+  type: 'test'
+  ...
+# Subtest: a heavy year of use fits the sync limit
+ok 9 - a heavy year of use fits the sync limit
+  ---
+  duration_ms: 3.682137
+  type: 'test'
+  ...
+# Subtest: instant commands do what they say
+ok 10 - instant commands do what they say
+  ---
+  duration_ms: 19.947972
+  type: 'test'
+  ...
+# Subtest: anything else goes to the model
+ok 11 - anything else goes to the model
+  ---
+  duration_ms: 2.004403
+  type: 'test'
+  ...
+# Subtest: questions that look like commands go to the model
+ok 12 - questions that look like commands go to the model
+  ---
+  duration_ms: 5.557554
+  type: 'test'
+  ...
+# Subtest: ice is never called safe on a guess
+ok 13 - ice is never called safe on a guess
+  ---
+  duration_ms: 0.924631
+  type: 'test'
+  ...
+# Subtest: timers hear hours and bare numbers
+ok 14 - timers hear hours and bare numbers
+  ---
+  duration_ms: 0.301073
+  type: 'test'
+  ...
+# Subtest: a dry run answers yes or no and changes nothing
+ok 15 - a dry run answers yes or no and changes nothing
+  ---
+  duration_ms: 1.158704
+  type: 'test'
+  ...
+# Subtest: the model can only add harmless things, and only from the end of a reply
+ok 16 - the model can only add harmless things, and only from the end of a reply
+  ---
+  duration_ms: 1.867388
+  type: 'test'
+  ...
+# Subtest: undo covers a whole dump, a tick and a deletion
+ok 17 - undo covers a whole dump, a tick and a deletion
+  ---
+  duration_ms: 1.528174
+  type: 'test'
+  ...
+# Subtest: undo takes back one change and leaves the other device's work alone
+ok 18 - undo takes back one change and leaves the other device's work alone
+  ---
+  duration_ms: 1.030145
+  type: 'test'
+  ...
+# Subtest: goal steps from both devices are kept, and an undone one stays gone
+ok 19 - goal steps from both devices are kept, and an undone one stays gone
+  ---
+  duration_ms: 0.552853
+  type: 'test'
+  ...
+# Subtest: a full or blocked browser store is said out loud and loses nothing
+ok 20 - a full or blocked browser store is said out loud and loses nothing
+  ---
+  duration_ms: 0.992617
+  type: 'test'
+  ...
+# Subtest: nothing on the list drops out of sight when two devices fill the top 3
+ok 21 - nothing on the list drops out of sight when two devices fill the top 3
+  ---
+  duration_ms: 0.734914
+  type: 'test'
+  ...
+# Subtest: a saved copy brings back what was removed, and keeps newer edits
+ok 22 - a saved copy brings back what was removed, and keeps newer edits
+  ---
+  duration_ms: 0.751128
+  type: 'test'
+  ...
+# Subtest: sync sends a change made while it was busy, and says why it stops
+ok 23 - sync sends a change made while it was busy, and says why it stops
+  ---
+  duration_ms: 8.155494
+  type: 'test'
+  ...
+# Subtest: Google Calendar link and phone numbers
+ok 24 - Google Calendar link and phone numbers
+  ---
+  duration_ms: 0.712294
+  type: 'test'
+  ...
+# Subtest: every look keeps its words readable
+ok 25 - every look keeps its words readable
+  ---
+  duration_ms: 1.657793
+  type: 'test'
+  ...
+1..25
+# tests 25
+# suites 0
+# pass 25
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 617.065505

@@ -1,0 +1,196 @@
+build: wrote index.html — self-contained, no CDN
+  react + react-dom  139.2KB  (inlined, was fetched from unpkg)
+  compiled app       831.6KB  (was 822.4KB of JSX compiled in-browser)
+  tailwind css       12.7KB
+  total              985.4KB
+PASS calls and email load by themselves
+PASS the day mixes his plans with Google Calendar in order
+PASS the top line is the next thing
+PASS the brain dump previews how it will sort
+PASS sorting empties the box and says what it did
+PASS the board survives a reload
+PASS the last sync shows while the new one loads
+PASS ticking a to-do lights its channel
+PASS undo brings it back
+PASS a small step counts toward the goal
+PASS a reply is drafted in place and nothing is sent
+PASS clearing a call takes it off Today
+PASS the focus timer shows on every room
+PASS the timer follows him
+PASS a typed plan lands on its day
+PASS the week loads from Google Calendar
+PASS Add to Google opens a filled-in event
+PASS Escape closes a sheet
+PASS a goal can be added
+PASS break it down sets the next step and keeps the rest
+PASS an answer has its lead line, bullets, heading and table
+PASS a command is answered without the model
+PASS a past chat opens again
+PASS a look applies at once
+PASS the original Ember is in the picker
+PASS the look survives a reload
+PASS the console is still whole
+PASS and leads back to Today
+PASS no page errors while using it
+PASS Ember opens on Today in the Foundry look
+PASS starter goals say they are examples
+PASS nothing from the console's sample feed is shown
+PASS unloaded feeds say so
+PASS no errors with every service down
+PASS the voice panel exists once
+PASS the orb starts a conversation
+PASS the same player moves with him between rooms
+PASS voice controls stay on screen
+PASS no page errors in voice
+PASS board phone today: nothing runs off the side
+PASS board phone today: text and targets are big enough
+PASS noon phone today: nothing runs off the side
+PASS noon phone today: text and targets are big enough
+PASS chart phone today: nothing runs off the side
+PASS chart phone today: text and targets are big enough
+PASS night phone today: nothing runs off the side
+PASS night phone today: text and targets are big enough
+PASS foundry phone today: nothing runs off the side
+PASS foundry phone today: text and targets are big enough
+PASS noon phone week: nothing runs off the side
+PASS noon phone week: text and targets are big enough
+PASS board phone week: nothing runs off the side
+PASS board phone week: text and targets are big enough
+PASS chart phone week: nothing runs off the side
+PASS chart phone week: text and targets are big enough
+PASS night phone week: nothing runs off the side
+PASS night phone week: text and targets are big enough
+PASS foundry phone week: nothing runs off the side
+PASS foundry phone week: text and targets are big enough
+PASS noon phone goals: nothing runs off the side
+PASS noon phone goals: text and targets are big enough
+PASS board phone goals: nothing runs off the side
+PASS board phone goals: text and targets are big enough
+PASS night phone goals: nothing runs off the side
+PASS night phone goals: text and targets are big enough
+PASS chart phone goals: nothing runs off the side
+PASS chart phone goals: text and targets are big enough
+PASS foundry phone goals: nothing runs off the side
+PASS foundry phone goals: text and targets are big enough
+PASS noon phone ask: nothing runs off the side
+PASS noon phone ask: text and targets are big enough
+PASS board phone ask: nothing runs off the side
+PASS board phone ask: text and targets are big enough
+PASS night phone ask: nothing runs off the side
+PASS night phone ask: text and targets are big enough
+PASS chart phone ask: nothing runs off the side
+PASS chart phone ask: text and targets are big enough
+PASS foundry phone ask: nothing runs off the side
+PASS foundry phone ask: text and targets are big enough
+PASS noon phone picker: nothing runs off the side
+PASS noon phone picker: text and targets are big enough
+PASS board phone picker: nothing runs off the side
+PASS board phone picker: text and targets are big enough
+PASS night phone picker: nothing runs off the side
+PASS night phone picker: text and targets are big enough
+PASS noon phone: no page errors
+PASS chart phone picker: nothing runs off the side
+PASS chart phone picker: text and targets are big enough
+PASS foundry phone picker: nothing runs off the side
+PASS foundry phone picker: text and targets are big enough
+PASS board phone: no page errors
+PASS night phone: no page errors
+PASS chart phone settings: nothing runs off the side
+PASS chart phone settings: text and targets are big enough
+PASS foundry phone settings: nothing runs off the side
+PASS foundry phone settings: text and targets are big enough
+PASS chart phone Reply helper: nothing runs off the side
+PASS chart phone Reply helper: text and targets are big enough
+PASS foundry phone Reply helper: nothing runs off the side
+PASS foundry phone Reply helper: text and targets are big enough
+PASS chart phone Class kit: nothing runs off the side
+PASS chart phone Class kit: text and targets are big enough
+PASS foundry phone Class kit: nothing runs off the side
+PASS foundry phone Class kit: text and targets are big enough
+PASS chart phone Ice check: nothing runs off the side
+PASS chart phone Ice check: text and targets are big enough
+PASS foundry phone Ice check: nothing runs off the side
+PASS foundry phone Ice check: text and targets are big enough
+PASS chart phone Focus timer: nothing runs off the side
+PASS chart phone Focus timer: text and targets are big enough
+PASS foundry phone Focus timer: nothing runs off the side
+PASS foundry phone Focus timer: text and targets are big enough
+PASS chart phone: no page errors
+PASS foundry phone: no page errors
+PASS foundry desktop today: nothing runs off the side
+PASS foundry desktop today: text and targets are big enough
+PASS night desktop today: nothing runs off the side
+PASS night desktop today: text and targets are big enough
+PASS chart desktop today: nothing runs off the side
+PASS chart desktop today: text and targets are big enough
+PASS board desktop today: nothing runs off the side
+PASS board desktop today: text and targets are big enough
+PASS noon desktop today: nothing runs off the side
+PASS noon desktop today: text and targets are big enough
+PASS foundry desktop week: nothing runs off the side
+PASS foundry desktop week: text and targets are big enough
+PASS chart desktop week: nothing runs off the side
+PASS chart desktop week: text and targets are big enough
+PASS noon desktop week: nothing runs off the side
+PASS noon desktop week: text and targets are big enough
+PASS board desktop week: nothing runs off the side
+PASS board desktop week: text and targets are big enough
+PASS night desktop week: nothing runs off the side
+PASS night desktop week: text and targets are big enough
+PASS foundry desktop goals: nothing runs off the side
+PASS foundry desktop goals: text and targets are big enough
+PASS noon desktop goals: nothing runs off the side
+PASS noon desktop goals: text and targets are big enough
+PASS chart desktop goals: nothing runs off the side
+PASS chart desktop goals: text and targets are big enough
+PASS board desktop goals: nothing runs off the side
+PASS board desktop goals: text and targets are big enough
+PASS night desktop goals: nothing runs off the side
+PASS night desktop goals: text and targets are big enough
+PASS foundry desktop ask: nothing runs off the side
+PASS foundry desktop ask: text and targets are big enough
+PASS noon desktop ask: nothing runs off the side
+PASS noon desktop ask: text and targets are big enough
+PASS chart desktop ask: nothing runs off the side
+PASS chart desktop ask: text and targets are big enough
+PASS board desktop ask: nothing runs off the side
+PASS board desktop ask: text and targets are big enough
+PASS night desktop ask: nothing runs off the side
+PASS night desktop ask: text and targets are big enough
+PASS noon desktop picker: nothing runs off the side
+PASS noon desktop picker: text and targets are big enough
+PASS noon desktop: no page errors
+PASS foundry desktop picker: nothing runs off the side
+PASS foundry desktop picker: text and targets are big enough
+PASS board desktop picker: nothing runs off the side
+PASS board desktop picker: text and targets are big enough
+PASS board desktop: no page errors
+PASS night desktop picker: nothing runs off the side
+PASS night desktop picker: text and targets are big enough
+PASS chart desktop picker: nothing runs off the side
+PASS chart desktop picker: text and targets are big enough
+PASS night desktop: no page errors
+PASS chart desktop settings: nothing runs off the side
+PASS chart desktop settings: text and targets are big enough
+PASS foundry desktop settings: nothing runs off the side
+PASS foundry desktop settings: text and targets are big enough
+PASS chart desktop Reply helper: nothing runs off the side
+PASS chart desktop Reply helper: text and targets are big enough
+PASS chart desktop Class kit: nothing runs off the side
+PASS chart desktop Class kit: text and targets are big enough
+PASS chart desktop Ice check: nothing runs off the side
+PASS chart desktop Ice check: text and targets are big enough
+PASS chart desktop Focus timer: nothing runs off the side
+PASS chart desktop Focus timer: text and targets are big enough
+PASS chart desktop: no page errors
+PASS foundry desktop Reply helper: nothing runs off the side
+PASS foundry desktop Reply helper: text and targets are big enough
+PASS foundry desktop Class kit: nothing runs off the side
+PASS foundry desktop Class kit: text and targets are big enough
+PASS foundry desktop Ice check: nothing runs off the side
+PASS foundry desktop Ice check: text and targets are big enough
+PASS foundry desktop Focus timer: nothing runs off the side
+PASS foundry desktop Focus timer: text and targets are big enough
+PASS foundry desktop: no page errors
+
+189/189 checks passed
