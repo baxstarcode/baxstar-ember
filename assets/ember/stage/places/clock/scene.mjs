@@ -162,10 +162,11 @@ void main(){
   if (kind > 5.5) {                                                // a bell is round: its sides turn away, and a moulding runs round the mouth
     float t = clamp((p.y + R*0.80)/(R*1.55), 0.0, 1.0), w = max(R*(0.40*sqrt(clamp(t/0.14, 0.0, 1.0)) + 0.20*t + 0.40*t*t*t*t), 1.0);
     float u = clamp(p.x/w, -1.0, 1.0); vec2 ax = vec2(ca, sa*uForm.z), up = vec2(-sa, ca*uForm.z);
-    N = vec3(ax*u*1.25 - up*(0.25 + 1.4*t*t*t)*0.55, sqrt(max(1.0 - u*u, 0.04)));
-    float band = exp(-pow((t - 0.90)/0.035, 2.0)) + 0.6*exp(-pow((t - 0.30)/0.025, 2.0));
-    N.xy += up*band*0.5; ao *= 1.0 - 0.25*band; lathe = 0.0;
-    ao *= 0.75 + 0.25*(1.0 - u*u);
+    N = vec3(ax*u*1.35 - up*(0.25 + 1.4*t*t*t)*0.55, sqrt(max(1.0 - u*u, 0.03)));
+    float band = exp(-pow((t - 0.90)/0.03, 2.0)) - 0.8*exp(-pow((t - 0.955)/0.02, 2.0)) + 0.6*exp(-pow((t - 0.30)/0.022, 2.0)) + 0.5*exp(-pow((t - 0.12)/0.02, 2.0));
+    N.xy += up*band*0.6; ao *= 1.0 - 0.3*abs(band); lathe = 0.0;
+    ao *= 0.42 + 0.58*sqrt(max(1.0 - u*u, 0.0));                    // a round thing: its sides turn into the dark
+    alb = mix(alb, metalAlb(metal)*0.95, 0.55); rough = mix(rough, 0.3, 0.5);
   }
   N.xy += radS*sin(r*uShade.w)*0.06*lathe;
   N.xy += (gm.gb - 0.5)*0.15;
@@ -287,8 +288,8 @@ void main(){
     lit *= 1.0 - 0.93*num;
     float sh = uHands.w/uDial.z, dark = 0.0;
     vec2 qd = q/uDial.w;
-    dark = max(dark, 1.0 - smoothstep(-sh, sh, hand(qd, uHands.x, 0.70, 0.052, 0.034, 0.2, 0.78)));       // the hour hand ends among the numerals
-    dark = max(dark, 1.0 - smoothstep(-sh, sh, hand(qd, uHands.y, 0.875, 0.036, 0.015, 0.24, 2.0)));      // the minute hand reaches the minute track
+    dark = max(dark, 1.0 - smoothstep(-sh, sh, hand(qd, uHands.x, 0.70, 0.058, 0.038, 0.2, 0.78)));       // the hour hand ends among the numerals
+    dark = max(dark, 1.0 - smoothstep(-sh, sh, hand(qd, uHands.y, 0.885, 0.040, 0.018, 0.24, 2.0)));      // the minute hand reaches the minute track
     lit *= 1.0 - uHands.z*dark*glass*(1.0 - 0.5*num);
     c = mix(c, lit, 1.0 - smoothstep(1.035, 1.075, rg));
   }
@@ -322,6 +323,8 @@ const TRAIN = [
   { id: "dW", mesh: "cP", dir: 90, n: 20, kind: 0, spokes: 4, rim: 0.017, hub: 0.028, sw: [0.011, 0.008], z: 0.7, metal: 1, thick: 0.012, seed: 12 },
   { id: "dP", arbor: "dW", n: 12, m: 0.0105, kind: 1, z: 1.0, front: true, metal: 2, thick: 0.03, seed: 13 },
   { id: "gW", mesh: "dP", dir: 55, n: 18, kind: 0, spokes: 3, rim: 0.02, hub: 0.03, sw: [0.013, 0.01], z: 1.0, front: true, metal: 0, thick: 0.02, seed: 14 },
+  // the big wheel in the foreground: it stands behind the desk at the left and turns slowly, driven by the last wheel of the left train
+  { id: "kW", mesh: "gW", dir: 168, n: 64, kind: 0, spokes: 6, rim: 0.034, hub: 0.075, sw: [0.021, 0.015], z: 1.0, front: true, open: true, metal: 1, thick: 0.012, seed: 24 },
   // the right train: down its upright to the last wheel, and up it to the fly
   { id: "rA", mesh: "i2", x: XR, up: false, n: 40, kind: 0, spokes: 6, rim: 0.02, hub: 0.034, sw: [0.011, 0.008], z: 0.56, metal: 1, thick: 0.012, seed: 15 },
   { id: "rB", mesh: "rA", dir: -90, n: 16, kind: 1, z: 0.56, metal: 2, thick: 0.03, seed: 16 },
@@ -403,7 +406,7 @@ function stageOf(f) {
   const ds = f.shift(0.2), dial = { x: r[0] + r[2] / 2 + ds[0], y: r[1] + DIAL_AT * hh + ds[1], R: DIAL_R * hh };
   // the two sides of the room, where the side columns of the page are (the stylesheet's own sums), and its floor
   const big = shape === "wide" || shape === "square", floor = win ? win.y - 20 : V.h * 0.9;
-  const col = Math.min(320, Math.max(214, V.w * 0.17));
+  const col = Math.min(330, Math.max(214, V.w * 0.17));
   const side = shape === "wide" ? { l: 16 + col * 0.5, r: V.w - 16 - col * 0.5 } : { l: V.w * 0.06, r: V.w * 0.94 };
   return { box, r: [r[0] + sh[0], r[1] + sh[1], r[2], r[3]], hh, P, dial, cx, top, big, floor, side, vp: [V.w / 2 - f.cam.x * V.w * 0.22, V.h * 0.44 - f.cam.y * V.h * 0.2] };
 }
@@ -493,7 +496,7 @@ export default {
     window: { ...iron, radius: 10, frame: 22, bevel: 7, bead: 4.5, rivet: { pitch: 58, r: 3.4, inset: 11, kind: 3 }, gusset: { len: 52, bolt: 4.6 }, fill: slate(0.93), shadow: { y: 12, blur: 34, a: 0.8 } },
     reading: { ...iron, radius: 8, frame: 15, bevel: 5.5, bead: 3.4, rivet: { pitch: 52, r: 2.7, inset: 7.5, kind: 3 }, gusset: { len: 34, bolt: 3.6 }, fill: slate(0.9), shadow: { y: 10, blur: 28, a: 0.75 } },
     drawer: { ...iron, radius: 10, frame: 16, bevel: 6, bead: 4, rivet: { pitch: 56, r: 2.9, inset: 8, kind: 3 }, gusset: { len: 42, bolt: 4 }, fill: slate(0.975), shadow: { y: 16, blur: 44, a: 0.85 } },
-    key: { ...iron, wear: 0.9, radius: 6, frame: 5.5, bevel: 3.4, bead: 1.6, fill: { kind: "enamel", color: [0.07, 0.058, 0.048] }, shadow: { y: 3, blur: 8, a: 0.65 }, press: true, lamp: { x: 17, r: 4.6, rh: 0.115, color: [1, 0.62, 0.22] } },
+    key: { ...iron, wear: 0.9, radius: 6, frame: 5.5, bevel: 3.4, bead: 1.6, fill: { kind: "enamel", color: [0.07, 0.058, 0.048] }, shadow: { y: 3, blur: 8, a: 0.65 }, press: true, lamp: { x: 14.5, r: 4.2, rh: 0.105, color: [1, 0.62, 0.22] } },
     chip: { ...iron, wear: 0.95, radius: 5, frame: 4.2, bevel: 2.8, bead: 1.3, fill: { kind: "enamel", color: [0.085, 0.07, 0.056] }, shadow: { y: 2, blur: 6, a: 0.6 }, press: true },
     go: { metal: "copper", rough: 0.45, wear: 0.8, patina: 0.45, radius: 7, frame: 6, bevel: 3.6, bead: 1.8, fill: { kind: "enamel", color: [0.52, 0.15, 0.05] }, shadow: { y: 3, blur: 9, a: 0.65 }, press: true },
     strut: { ...iron, radius: 5, frame: 7, bevel: 6, bead: 0.01, fill: { kind: "plate", color: [1.3, 1.25, 1.2] }, shadow: { y: 6, blur: 14, a: 0.55 } },
@@ -529,7 +532,7 @@ export default {
     const [hr, mn, sc] = clockNow(), minutes = mn + sc / 60, hours = (hr % 12) + minutes / 60;
     const it = f.custom("dial", { tex: { uPlate: "dial", uNum: "numerals", uBrick: "brick" }, blend: "none",
       u: { uDial: [S.dial.x, S.dial.y, S.dial.R / PLATE.glass, PLATE.glass], uGlow: [md.glow, 0.22 + 0.5 * md.listen, 0.30 + 0.16 * md.glow, f.t], uTint: md.tint,
-        uHands: [-hours * 30 * RAD, -minutes * 6 * RAD, 0.6, 2.4 * k] } });
+        uHands: [-hours * 30 * RAD, -minutes * 6 * RAD, 0.84, 1.5 * k] } });
     it.clear = [0, 0, 0, 0];
     // where a group of far wheels stands: by her, or at one side of the room
     const anchor = { T: [0, 0], L: [S.side.l - S.cx - sx(0.03), S.floor - S.top - sx(0.16)], R: [S.side.r - S.cx + sx(0.04), S.floor - S.top - sx(0.20)] };
@@ -540,7 +543,7 @@ export default {
       gear(f, S, B, { x: c[0], y: c[1], R: sx(w.R), ang: w.phase + w.k * m.drive, n: w.n, dep: sx(w.dep), rim: sx(w.rim || 0), hub: sx(w.hub || 0), spokes: w.spokes, sw: w.sw ? [sx(w.sw[0]), sx(w.sw[1])] : null,
         arbor: sx(w.kind === 1 ? w.rp * 0.36 : Math.min(0.014, w.R * 0.12)), kind: w.kind, thick: sx(w.thick) * 2.2, z: w.z, metal: w.metal, rough: w.kind === 1 ? 0.42 : 0.55, age: 0.9, seed: w.seed,
         fog: w.far ? 0.42 : w.z < 0.5 ? 0.08 : 0, blur: w.far ? 1.2 * k : 0, gain: w.far ? 0.62 : w.z < 0.5 ? 0.9 : 1,
-        shadow: w.kind === 1 || w.far ? null : w.front ? { x: sx(0.012), y: sx(-0.016), blur: sx(0.022), a: 0.42 } : w.z === 0.7 ? { x: sx(0.006), y: sx(-0.009), blur: sx(0.014), a: 0.3 } : null });
+        shadow: w.kind === 1 || w.far || w.open ? null : w.front ? { x: sx(0.012), y: sx(-0.016), blur: sx(0.022), a: 0.42 } : w.z === 0.7 ? { x: sx(0.006), y: sx(-0.009), blur: sx(0.014), a: 0.3 } : null });
     };
     for (const w of WHEELS) if (w.far) wheel(w);
     for (const z of [0.42, 0.56, 0.7]) for (const w of WHEELS) if (!w.far && !w.front && w.z === z) wheel(w);
@@ -563,11 +566,12 @@ export default {
     // the pendulum hangs at the right of the room, where there is room for it to swing
     const pend = Math.sin(Math.PI * m.tm) * m.amp;
     if (S.big) {
-      const R = sx(0.105), L = Math.max(V.h * 0.9, S.floor * 1.15), a = pend * 3.4 * RAD, dir = [Math.sin(a), Math.cos(a)];
-      const piv = [S.side.r + sx(0.02), S.floor - R - sx(0.05) - L], bob = [piv[0] + dir[0] * L, piv[1] + dir[1] * L];
+      const R = sx(0.105), L = Math.max(V.h * 0.9, S.floor * 1.15), wide = V.shape === "wide", swing = (wide ? 3.4 : 2.3) * RAD, a = pend * swing, dir = [Math.sin(a), Math.cos(a)];
+      const x0 = wide ? S.side.r + sx(0.02) : Math.min(S.side.r, V.w - R - L * Math.sin(swing) - 5);
+      const piv = [x0, S.floor - R - sx(0.05) - L], bob = [piv[0] + dir[0] * L, piv[1] + dir[1] * L];
       bar(f, S, B, { a: piv, b: [bob[0] + dir[0] * (R + sx(0.05)), bob[1] + dir[1] * (R + sx(0.05))], w: sx(0.0075), radius: 1, metal: 2, rough: 0.36, age: 0.7, z: 0.92, seed: 61 });
       gear(f, S, B, { x: bob[0], y: bob[1], R, ang: -a + 0.5, kind: 3, thick: sx(0.05), z: 0.92, metal: 0, rough: 0.36, age: 0.8, seed: 62, arbor: sx(0.011), bevel: sx(0.01), gain: 1.15,
-        shadow: { x: sx(0.016), y: sx(-0.01), blur: sx(0.024), a: 0.4 } });
+        shadow: wide ? null : { x: sx(0.014), y: sx(-0.008), blur: sx(0.02), a: 0.4 } });      // in a squarer room it swings just in front of the right train
       gear(f, S, B, { x: bob[0] + dir[0] * (R + sx(0.03)), y: bob[1] + dir[1] * (R + sx(0.03)), R: sx(0.02), ang: 0.2, n: 14, dep: sx(0.0045), kind: 1, thick: sx(0.012), z: 0.92, metal: 0, rough: 0.4, age: 0.6, seed: 63, arbor: 0 });
     }
     // Ember
@@ -583,7 +587,7 @@ export default {
       const rock = pend * 7 * RAD, pv = [pc[0], pc[1] - ry * 0.72];
       for (const side of [-1, 1]) {
         const a = Math.PI / 2 + side * 0.86 + rock, L = rx * 0.82, e = [pv[0] + Math.cos(a) * L, pv[1] + Math.sin(a) * L * sq];
-        bar(f, S, B, { a: pv, b: e, w: rx * 0.05, taper: 1.9, radius: 1, metal: 2, rough: 0.3, age: 0.4, fixed: true, seed: 72 + side, clip });
+        bar(f, S, B, { a: pv, b: e, w: rx * 0.056, taper: 1.9, radius: 1, metal: 2, rough: 0.28, age: 0.3, gain: 2.1, fixed: true, seed: 72 + side, clip });
       }
     }
     for (const w of WHEELS) if (w.front) wheel(w);

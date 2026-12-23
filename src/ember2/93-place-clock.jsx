@@ -20,6 +20,8 @@ html[data-e2="clock"] { --e-body:"Source Serif 4",Georgia,"Times New Roman",seri
 .e2-stage[data-place="clock"] .e2-odo { font-variant-numeric:lining-nums tabular-nums; font-feature-settings:"lnum" 1,"tnum" 1; } .e2-stage[data-place="clock"] .e2-odo span { text-shadow:0 0 12px rgba(255,200,120,.38); }
 .e2-stage[data-place="clock"] .e2-read.r-now strong { color:var(--e-ink); }
 .e2-stage[data-place="clock"] .d-fire { display:none; }
+/* the setting dial keeps its place before the stage is live, unseen: so the stage has measured it by its first frame, which is the only one it draws for someone who asked for less motion */
+.e2-stage[data-place="clock"][data-shape="wide"]:not([data-live]) .e2-dial.d-clock { display:grid; visibility:hidden; }
 .e2-stage[data-place="clock"] .e2-key { font-family:var(--e-body); }
 .e2-stage[data-place="clock"] .e2-pin { font-family:var(--e-body); } .e2-stage[data-place="clock"] .e2-pin.sq { font-family:var(--e-disp); }
 .e2-stage[data-place="clock"] .e2-thread .e2-chip { background:linear-gradient(180deg,#2c241a,#17120c); border:1px solid #6b5a41; box-shadow:inset 0 1px 0 rgba(255,232,180,.14),0 2px 5px rgba(0,0,0,.6); }
@@ -28,7 +30,7 @@ html[data-e2="clock"] { --e-body:"Source Serif 4",Georgia,"Times New Roman",seri
 .e2-stage[data-place="clock"]:is([data-shape="tall"],[data-shape="low"]) .e2-ember-say { font-size:12px; letter-spacing:.12em; }
 
 /* a computer: narrow side columns, so the two trains of wheels show between them and her; the text window takes what is left */
-.e2-stage[data-place="clock"][data-shape="wide"] { --m:16px; --col:clamp(214px,17cqw,320px); --win-w:min(1060px,calc(100% - var(--col) * 2 - var(--m) * 4)); }
+.e2-stage[data-place="clock"][data-shape="wide"] { --m:16px; --col:clamp(214px,17cqw,330px); --win-w:min(1130px,calc(100% - var(--col) * 2 - var(--m) * 4)); }
 .e2-stage[data-place="clock"][data-shape="wide"] .e2-col.l { display:grid; grid-auto-rows:1fr; }
 .e2-stage[data-place="clock"][data-shape="wide"] .e2-read.r-now strong { white-space:nowrap; }
 .e2-stage[data-place="clock"][data-shape="wide"] .e2-dial { --dial:clamp(120px,19cqh,200px); margin-top:6px; }
