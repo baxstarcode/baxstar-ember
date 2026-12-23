@@ -14,7 +14,7 @@ const E2_KEYS_B = [["mix", "Your mix", "Mix"], ["counts", "Counts", "Counts"], [
 // Every tool opens in the one drawer of the place. id: title.
 const E2_DRAWERS = {
   day: "The day", needs: "Needs you", todo: "To-do", goals: "Goals", week: "Week", mix: "Your mix", counts: "Count it", outside: "Outside", kit: "Kit", more: "More",
-  looks: "Choose a look", settings: "Settings", past: "Past chats", reply: "Reply helper", class: "Class kit", ice: "Ice check", timer: "Focus timer", notes: "Notes",
+  looks: "Choose a look", settings: "Settings", past: "Past chats", reply: "Reply helper", class: "Class kit", ice: "Ice check", timer: "Focus timer", notes: "Notes", wall: "Your wall",
 };
 const e2FirstName = (from) => String(from || "").replace(/<[^>]*>/g, "").replace(/["']/g, "").trim().split(/\s+/)[0] || "Someone";
 // Who is waiting, in a few words. brief: for a small plate, one name and how many more.
@@ -58,7 +58,7 @@ function E2More({ host, open, close, small }) {
   const rooms = [["The old console", "Calls, inbox and schedule, as Ember 1.0 had them", () => host.setView("ops")], ["Caption Studio", "Captions, filters, snippets, HTML viewer", () => { host.setStudioTool("captions"); host.setView("studio"); }], ["Projects", "Progress bars and links for each build", () => host.setView("projects")], ["Mission Control", "Boards and saved tasks", () => host.setView("mission")], ["Knowledge Graph", "How your sites, tools and files connect", () => host.setGraphOpen(true)], ["Signal Log", "What deserves your attention, ranked", () => host.setSignalOpen(true)]];
   return <div className="e2-more">
     {small && <div className="e2-kit">{[...E2_KEYS_A.slice(4), ...E2_KEYS_B.slice(0, 4)].map(([id, label]) => <button key={id} type="button" className="e2-tile" onClick={() => open(id)}><span>{label}</span></button>)}</div>}
-    <div className="e2-acts"><E2Btn icon="look" onClick={() => open("looks")}>Change the look</E2Btn><E2Btn icon="gear" onClick={() => open("settings")}>Settings</E2Btn><E2Btn icon="sync" disabled={host.syncing} onClick={host.syncLive}>{host.syncing ? "Syncing" : "Sync now"}</E2Btn></div>
+    <div className="e2-acts"><E2Btn icon="look" onClick={() => open("looks")}>Change the look</E2Btn><E2Btn icon="gear" onClick={() => open("settings")}>Settings</E2Btn><E2Btn icon="bench" onClick={() => open("wall")}>Your wall</E2Btn><E2Btn icon="sync" disabled={host.syncing} onClick={host.syncLive}>{host.syncing ? "Syncing" : "Sync now"}</E2Btn></div>
     <h3>Workshop</h3>
     <ul className="e2-rooms">{rooms.map(([name, line, run]) => <li key={name}><button type="button" onClick={go(run)}><b>{name}</b><small>{line}</small></button></li>)}</ul>
     <p className="e2-fine">Each opens in a window right here. Build {BUILD_STAMP}.</p>
@@ -77,6 +77,7 @@ function E2DrawerBody({ id, host, feeds, now, agenda, open, close, small }) {
   if (id === "kit") return <E2KitBlock onTool={tool} />;
   if (id === "more") return <E2More host={host} open={open} close={close} small={small} />;
   if (id === "looks") return <E2PlacePicker />;
+  if (id === "wall") return <E2Wall />;
   return <E2Inline.Provider value={true}>{id === "settings" ? <E2Settings host={host} onClose={close} /> : id === "past" ? <E2Past host={host} onClose={close} /> : <E2Tool id={id} host={host} onClose={close} />}</E2Inline.Provider>;
 }
 
@@ -122,7 +123,7 @@ function E2Shell({ host }) {
     const el = root.current; if (!el) return;
     const at = (n) => { let x = 0, y = 0, k = n; while (k && k !== el) { x += k.offsetLeft; y += k.offsetTop; k = k.offsetParent; } return [x, y, x + n.offsetWidth, y + n.offsetHeight]; };
     const win = el.querySelector(".e2-win"), over = [drawer && pane.current, tall && win].filter(Boolean).map((n) => [n, at(n)]);
-    for (const n of el.querySelectorAll(".e2-read, .e2-dial, .e2-ember-say, .e2-win, .e2-key")) {
+    for (const n of el.querySelectorAll(".e2-read, .e2-dial, .e2-ember-say, .e2-win, .e2-key, .e2-hung")) {
       const r = n.offsetWidth ? at(n) : null;
       n.toggleAttribute("data-under", Boolean(r) && over.some(([c, o]) => c !== n && !c.contains(n) && r[0] < o[2] - 4 && r[2] > o[0] + 4 && r[1] < o[3] - 4 && r[3] > o[1] + 4));
     }

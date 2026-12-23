@@ -49,6 +49,13 @@ const BOARDS = {
   }),
 };
 // long names and titles, as a real calendar has them
+// the wall: every word on it is made up
+BOARDS.wall = () => ({ ...BOARDS.likely(), wall: [
+  { id: "w1", title: "Boat captain", line: "Inland Waters and Harbor Piloting", from: "Example Institute of Navigation", when: "May 2012", note: "", u: 1 },
+  { id: "w2", title: "Diploma in Radio", line: "Broadcast Voice and Sound", from: "Northern Example College Riverside", when: "", note: "", u: 1 },
+  { id: "w3", title: "Certificate", line: "Wilderness First Aid", from: "Northern Example College Riverside", when: "", note: "", u: 1 },
+  ...[["Smallmouth, 21 in", "June 2018"], ["Northern Pike, 44 in", "October 2018"], ["Largemouth, 22 in", "June 2019"], ["Channel Catfish, 36 in", "July 2019"], ["Black Crappie, 15 in", "May 2020"]].map(([line, d], i) => ({ id: `f${i}`, title: "Example Big Fish Club", from: "Fishing League of Example County", line, when: `Caught ${d}`, note: "Example Lake. Caught and released.", u: 1 })),
+] });
 BOARDS.long = () => ({ ...BOARDS.likely(), goals: [{ id: "g1", name: "Three steady consulting clients by the end of summer", why: "", area: "consult", next: "Message one person who already knows your work and ask how it goes", steps: [], u: 1 }] });
 const events = [{ time: "8:00 AM", start: "2026-12-22T08:00:00-06:00", title: "Staff meeting", detail: "Library", link: "https://calendar.google.com/calendar/event?eid=a" }, { time: "1:00 PM", start: "2026-12-22T13:00:00-06:00", title: "Ice house turnover", detail: "House 3", link: "https://calendar.google.com/calendar/event?eid=b" }, { time: "3:30 PM", start: "2026-12-22T15:30:00-06:00", title: "Client call", detail: "", link: "https://calendar.google.com/calendar/event?eid=c" }];
 const FEEDS = {
@@ -220,7 +227,8 @@ const resting = (page) => page.evaluate(() => {
   return out;
 });
 
-const part = async (name, run) => { try { await run(); } catch (error) { check(`${name} ran to the end`, false, error.message.split("\n").slice(0, 6).join(" / ")); } };
+const ONLY = process.env.EMBER_PARTS && new RegExp(process.env.EMBER_PARTS);      // a quick look at one part while it is being built
+const part = async (name, run) => { if (ONLY && !ONLY.test(name)) return; try { await run(); } catch (error) { check(`${name} ran to the end`, false, error.message.split("\n").slice(0, 6).join(" / ")); } };
 
 try {
   for (const place of PLACES) {
@@ -499,6 +507,33 @@ try {
         await page.locator("#e2-box").fill("Is 8 inches enough for a side-by-side?"); await page.keyboard.press("Enter"); await page.locator(".e2-answer table").waitFor(); await calm(page); await calm(page);
         bad = await halves(); check(`${place} ${name}: and with an answer showing too`, !bad.length, bad.join(" | ")); await shot(page, `${place}-${name}-8-long-answer`);
         await context.close();
+      }
+    });
+
+    /* ---------- the wall: his boards hang where there is wall, whole and readable, and open the drawer ---------- */
+    if (/E2_PLACE_PARTS\.maps = E2Hung/.test(readFileSync(new URL("../src/ember2/93-place-maps.jsx", import.meta.url), "utf8")) && place === "maps") await part(`${place}: the wall`, async () => {
+      const WALL = [".e2-hung b", ".e2-hung strong", ".e2-hung small", ".e2-hung i"];
+      for (const sz of [{ name: "1722x963", width: 1722, height: 963, phone: false, dsf: 1 }, ...["1512x796", "1280x720", "1440x900", "1920x1080", "987x963", "390x844"].map(size)]) {
+        const { page, context, errors } = await open(sz, { place, board: "wall" }); page.setDefaultTimeout(20000); await live(page); await fonts(page); await calm(page); await calm(page); await paint(page, 2);
+        const r = await page.evaluate(() => {
+          const seen = (sel) => [...document.querySelectorAll(sel)].filter((el) => el.getClientRects().length && getComputedStyle(el).visibility !== "hidden"), box = (el) => el.getBoundingClientRect(), hit = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+          const boards = seen(".e2-hung"), rest = seen(".e2-read, .e2-dial, .e2-win, .e2-key, .e2-ember-say, .e2-pin");
+          return { n: boards.length, text: boards.map((b) => b.innerText).join(" / "), out: boards.filter((b) => { const q = box(b); return q.left < 0 || q.top < 0 || q.right > innerWidth || q.bottom > innerHeight; }).length, over: boards.flatMap((b) => [...rest, ...boards].filter((x) => x !== b && hit(box(b), box(x))).map((x) => x.className)), cut: boards.flatMap((b) => [...b.querySelectorAll("b,strong,small,i")].filter((x) => x.scrollWidth > x.clientWidth + 1 && getComputedStyle(x).display !== "inline").map((x) => x.textContent)), spill: boards.filter((b) => b.scrollHeight > b.clientHeight + 1 || b.scrollWidth > b.clientWidth + 1).length, sizes: boards.map((b) => `${Math.round(box(b).width)}x${Math.round(box(b).height)}`) };
+        });
+        const wide = sz.width > 1100;
+        check(`${place} ${sz.name}: the wall hangs whole and touches nothing else`, r.n === (wide ? 4 : 1) && !r.out && !r.over.length && !r.cut.length && !r.spill, JSON.stringify(r));
+        if (wide) check(`${place} ${sz.name}: every piece is on it`, ["Boat captain", "Diploma in Radio", "Wilderness First Aid", "Smallmouth, 21 in", "Black Crappie, 15 in"].every((t) => r.text.includes(t)), r.text);
+        const low = (await contrast(page, sz, WALL)).filter((w) => w.ratio < 4.5); check(`${place} ${sz.name}: its words are readable on the picture`, !low.length, low.slice(0, 5).map((w) => `${w.sel} "${w.text}" ${w.ratio.toFixed(2)}`).join(" | "));
+        await shot(page, `${place}-${sz.name}-9-wall`);
+        if (sz.name === "1512x796") { await page.locator("#e2-box").fill("Is 8 inches enough for a side-by-side?"); await page.keyboard.press("Enter"); await page.locator(".e2-answer table").waitFor(); await calm(page); await calm(page); await shot(page, `${place}-${sz.name}-9-wall-talk`); check(`${place} ${sz.name}: with an answer showing, no board is cut`, await page.evaluate(() => [...document.querySelectorAll(".e2-hung")].every((b) => b.scrollHeight <= b.clientHeight + 1 && b.getBoundingClientRect().bottom < document.querySelector(".e2-win").getBoundingClientRect().top + 4))); await page.getByRole("button", { name: "New chat" }).click(); await calm(page); }
+        await page.locator(".e2-hung").first().click(); await page.locator('.e2-drawer[data-tool="wall"][data-stage-open="1"]').waitFor(); await calm(page); await calm(page);
+        check(`${place} ${sz.name}: a tap opens the wall with every piece large`, await page.locator(".e2-wall-board li").count() === 8 && /Caught and released/.test(await page.locator(".e2-drawer").innerText())); await shot(page, `${place}-${sz.name}-9-wall-open`);
+        if (sz.name === "1722x963") {
+          await page.getByRole("button", { name: "Add a piece" }).click(); await page.getByLabel("What it is").fill("Example Medal"); await page.getByLabel("Who gave it").fill("Example Society"); await page.getByRole("button", { name: "Hang it" }).click(); await calm(page);
+          check(`${place}: a new piece is kept`, await page.evaluate(() => JSON.parse(localStorage.getItem("ember2-board")).wall.some((x) => x.title === "Example Medal")));
+          await page.getByRole("button", { name: "Take down Example Medal" }).click(); await calm(page); check(`${place}: and can be taken down`, await page.evaluate(() => JSON.parse(localStorage.getItem("ember2-board")).wall.length === 8));
+        }
+        check(`${place} ${sz.name}: no page errors at the wall`, !errors.length, errors.join(" | ")); await context.close();
       }
     });
 

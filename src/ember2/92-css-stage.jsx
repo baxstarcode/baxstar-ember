@@ -42,7 +42,7 @@ html[data-e2="throne"] { --e-body:"Inter",system-ui,sans-serif; --e-disp:"Cinzel
 .e2-stage:is([data-shape="tall"],[data-shape="low"]) .e2-bezel, .e2-stage[data-place="icehouse"] .e2-bezel { display:none; }
 .e2-stage[data-place="throne"]:is([data-shape="wide"],[data-shape="square"]) { --m:20px; }
 /* what a drawer or the big window covers goes out of sight, and comes back when it is uncovered */
-.e2-stage :is(.e2-read,.e2-dial,.e2-ember-say,.e2-win,.e2-key) { transition:opacity .26s .12s; }
+.e2-stage :is(.e2-read,.e2-dial,.e2-ember-say,.e2-win,.e2-key,.e2-hung) { transition:opacity .26s .12s; }
 .e2-stage [data-under] { visibility:hidden; opacity:0; transition:opacity .12s,visibility 0s .12s; }
 .e2-stage .short, .e2-when { display:none; } .e2-when { font-style:normal; }
 
@@ -71,7 +71,7 @@ html[data-e2="throne"] { --e-body:"Inter",system-ui,sans-serif; --e-disp:"Cinzel
 .e2-read.r-now strong { font-size:15px; color:var(--e-soft); } .e2-read.r-now[data-state="busy"] .e2-odo { animation:e2-blink 1s ease-in-out infinite; }
 .e2-stage .e2-read:disabled { opacity:1; }
 /* Brady, 2026-12-23, on the Next plate: "Just make that text smaller." The same in every place, whatever size a place gives its other titles. */
-.e2-stage.e2-stage.e2-stage .e2-col .e2-read.r-next strong { font-size:15px; } .e2-stage.e2-stage.e2-stage[data-shape="wide"] .e2-col .e2-read.r-next strong { font-size:clamp(15px,.95cqw,18px); } .e2-stage.e2-stage.e2-stage:is([data-shape="tall"],[data-shape="low"]) .e2-col .e2-read.r-next strong { font-size:13px; }
+.e2-stage.e2-stage.e2-stage .e2-col .e2-read.r-next strong { font-size:14px; } .e2-stage.e2-stage.e2-stage[data-shape="wide"] .e2-col .e2-read.r-next strong { font-size:clamp(13.5px,.9cqw,18px); } .e2-stage.e2-stage.e2-stage:is([data-shape="tall"],[data-shape="low"]) .e2-col .e2-read.r-next strong { font-size:13px; }
 .e2-dial { flex:none; align-self:center; width:var(--dial); height:var(--dial); --dial:clamp(96px,15cqh,170px); display:grid; place-items:end center; padding-bottom:calc(var(--dial) * .2); pointer-events:none; }
 .e2-dial b { font:700 12px/1 var(--e-disp); letter-spacing:.2em; text-transform:uppercase; color:#3a2410; }
 @container (max-height:800px) { .e2-stage:is([data-shape="wide"],[data-shape="square"]) .e2-read small { -webkit-line-clamp:1; } }
@@ -108,6 +108,8 @@ html[data-e2="throne"] { --e-body:"Inter",system-ui,sans-serif; --e-disp:"Cinzel
 .e2-voice-pick { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; align-items:end; } .e2-voice-pick .e2-btn { min-width:104px; }
 /* A short window (a 13-inch laptop with the browser's bars showing): the greeting and three suggestions share one line instead of being cut in half. */
 @container (max-height:890px) { .e2-stage:is([data-place="engine"],[data-place="footlights"]):is([data-shape="wide"],[data-shape="square"]) .e2-try { display:flex; flex-wrap:nowrap; align-items:center; gap:14px; overflow:hidden; } .e2-stage:is([data-place="engine"],[data-place="footlights"]):is([data-shape="wide"],[data-shape="square"]) .e2-try :is(.e2-below,.e2-chip:nth-child(4)) { display:none; } .e2-stage:is([data-place="engine"],[data-place="footlights"]):is([data-shape="wide"],[data-shape="square"]) .e2-try .e2-chips { flex-wrap:nowrap; margin:0; } .e2-stage:is([data-place="engine"],[data-place="footlights"]):is([data-shape="wide"],[data-shape="square"]) .e2-try .e2-hello { white-space:nowrap; margin:0; font-size:19px; } .e2-stage:is([data-place="engine"],[data-place="footlights"]):is([data-shape="wide"],[data-shape="square"]) .e2-try .e2-chip { white-space:nowrap; } }
+@container (max-height:760px) { .e2-stage[data-place="maps"]:is([data-shape="wide"],[data-shape="square"]) .e2-try { display:flex; flex-wrap:nowrap; align-items:center; gap:14px; overflow:hidden; } .e2-stage[data-place="maps"]:is([data-shape="wide"],[data-shape="square"]) .e2-try :is(.e2-below,.e2-chip:nth-child(4)) { display:none; } .e2-stage[data-place="maps"]:is([data-shape="wide"],[data-shape="square"]) .e2-try .e2-chips { flex-wrap:nowrap; margin:0; } .e2-stage[data-place="maps"]:is([data-shape="wide"],[data-shape="square"]) .e2-try .e2-hello { white-space:nowrap; margin:0; font-size:19px; } .e2-stage[data-place="maps"]:is([data-shape="wide"],[data-shape="square"]) .e2-try .e2-chip { white-space:nowrap; } }
+@container (max-height:760px) { .e2-stage[data-place="cipher"]:is([data-shape="wide"],[data-shape="square"]) .e2-try .e2-chip:nth-child(4) { display:none; } }      /* no room for a second row of suggestions */
 .e2-voice-slot:empty { display:none; } .e2-stage .e2-voice-slot .foreground-voice { margin:0; padding:6px 10px; background:rgba(8,5,3,.6); border:1px solid var(--e-line); border-radius:8px; box-shadow:none; }
 .e2-stage .e2-timer { position:relative; top:auto; z-index:auto; flex:none; border:1px solid var(--e-line); border-radius:8px; overflow:hidden; }
 .e2-compose { flex:none; display:flex; align-items:flex-end; gap:10px; }
