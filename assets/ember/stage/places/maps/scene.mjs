@@ -334,15 +334,22 @@ void main(){
   o = vec4(col*a1, a1 + shadow*alpha*(1.0 - a1));
 }`;
 
-/* The batch: each part is a square of two triangles carrying its numbers. */
+/* The batch: each part is a square of two triangles carrying its numbers, written straight into one block of
+   memory that every frame uses again (build() starts it at 0). A batch is finished before the next is begun. */
+let POOL = new Float32Array(84 * 128), TOP = 0;
+const CX = [-1, 1, -1, -1, 1, 1], CY = [-1, -1, 1, 1, -1, 1];
+function corner(x, y, lx, ly, b0, b1, b2, b3, c0, c1, c2, c3, d0, d1) {
+  if (TOP + 14 > POOL.length) { const big = new Float32Array(POOL.length * 2); big.set(POOL); POOL = big; }
+  const p = POOL, i = TOP; p[i] = x; p[i + 1] = y; p[i + 2] = lx; p[i + 3] = ly; p[i + 4] = b0; p[i + 5] = b1; p[i + 6] = b2; p[i + 7] = b3; p[i + 8] = c0; p[i + 9] = c1; p[i + 10] = c2; p[i + 11] = c3; p[i + 12] = d0; p[i + 13] = d1; TOP = i + 14;
+}
 function batch() {
-  const v = [];
+  const from = TOP;
   // sq flattens a part on the screen without changing its own measure: a round ring seen from the side
   const quad = (cx, cy, hw, hh, B, C, D, ang = 0, sq = 1) => { const c = Math.cos(ang), s = Math.sin(ang);
-    for (const [lx, ly] of [[-hw, -hh], [hw, -hh], [-hw, hh], [-hw, hh], [hw, -hh], [hw, hh]]) v.push(cx + lx * c - ly * sq * s, cy + lx * s + ly * sq * c, lx, ly, B[0], B[1], B[2], B[3], C[0], C[1], C[2], C[3], D[0], D[1]); };
+    for (let k = 0; k < 6; k++) { const lx = CX[k] * hw, ly = CY[k] * hh; corner(cx + lx * c - ly * sq * s, cy + lx * s + ly * sq * c, lx, ly, B[0], B[1], B[2], B[3], C[0], C[1], C[2], C[3], D[0], D[1]); } };
   const pad = (z) => z * 1.7 + 4;
   return {
-    v,
+    data: () => POOL.subarray(from, TOP), count: () => (TOP - from) / 14,
     gear(x, y, R, N, ang, { hub = R * 0.22, spokes = 0, mat = 0, z = 5, alpha = 1, seed = 0.3 } = {}) { const m = 2 * R / N, e = R + m + pad(z); quad(x, y, e, e, [0, R, N, ang], [hub, spokes, mat, z], [alpha, seed]); },
     plate(x, y, hw, hh, r, { rivet = 0, inset = 8, mat = 1, z = 4, alpha = 1, seed = 0.5 } = {}) { quad(x, y, hw + pad(z), hh + pad(z), [1, hw, hh, r], [rivet, inset, mat, z], [alpha, seed]); },
     ring(x, y, R, r, { bolts = 0, bolt = 3, marks = 0, mat = 0, z = 4, alpha = 1, seed = 0.7, tilt = 0, sq = 1 } = {}) { quad(x, y, R + pad(z), R + pad(z), [2, R, r, bolts], [bolt, marks, mat, z], [alpha, seed], tilt, sq); },   // bolts below zero: only the near half
@@ -356,7 +363,7 @@ function batch() {
       const tip = R * (1 + 2 / N) + pad(z), rm = (inner - 2 + tip) / 2, hr = (tip - inner + 2) / 2, n = 28, ht = rm * Math.tan(Math.PI / n) + hr * 0.3;
       for (let i = 0; i < n; i++) { const t = (i + 0.5) * TAU / n, ct = Math.cos(t), sn = Math.sin(t), mx = x + rm * ct, my = y + rm * sn;
         if (view && (mx < -ht - hr || my < -ht - hr || mx > view[0] + ht + hr || my > view[1] + ht + hr)) continue;
-        for (const [u, w] of [[-1, -1], [1, -1], [-1, 1], [-1, 1], [1, -1], [1, 1]]) { const lx = (rm + w * hr) * ct - u * ht * sn, ly = (rm + w * hr) * sn + u * ht * ct; v.push(x + lx, y + ly, lx, ly, 10, R, N, ang, inner, 0, 0, z, alpha, seed); } }
+        for (let k = 0; k < 6; k++) { const u = CX[k], w = CY[k], lx = (rm + w * hr) * ct - u * ht * sn, ly = (rm + w * hr) * sn + u * ht * ct; corner(x + lx, y + ly, lx, ly, 10, R, N, ang, inner, 0, 0, z, alpha, seed); } }
     },
     drum(x, y, hw, hh, tl, tr, kl, kr, { z = 4, alpha = 1, seed = 0.5 } = {}) { quad(x, y, hw + pad(z), hh + pad(z), [11, hw, hh, tl], [tr, kl, kr, z], [alpha, seed]); },
     burst(x, y, R, n, ang, inner, { z = 0, alpha = 1, seed = 0.6 } = {}) { quad(x, y, R + 2, R + 2, [12, R, n, ang], [inner, 0, 0, z], [alpha, seed]); },
@@ -384,14 +391,14 @@ void main(){
   float pt = abs(fract(ra/6.2831853*8.0 + 0.5) - 0.5)*2.0, big = step(0.5, fract(ra/6.2831853*4.0 + 0.25));
   float rose = (1.0 - smoothstep(0.0, 0.035, abs(rr - 1.0))) + (1.0 - smoothstep(0.0, 0.02, abs(rr - 0.78)))*0.6 + step(rr, mix(0.72, 1.0, big)*(1.0 - pt))*0.55;
   float edge = smoothstep(0.0, 14.0, min(min(p.x, p.y), min(s.x - p.x, s.y - p.y)));
-  float a = (lines*0.075 + coast*0.20 + sound*0.045 + hill*0.05 + land*0.035 + rose*0.085)*edge*uInk.x;
+  float a = (lines*0.065 + coast*0.14 + sound*0.04 + hill*0.045 + land*0.03 + rose*0.075)*edge*uInk.x;
   o = vec4(mix(vec3(0.22, 0.13, 0.06), vec3(0.10, 0.14, 0.24), uInk.y)*a, a);
 }`;
 
 const brass = { metal: "brass", rough: 0.56, wear: 0.6, patina: 0.75, tint: [0.78, 0.72, 0.60] };
 const wood = { metal: "wood", rough: 0.8, wear: 0.5, patina: 0.6 };
 const blue = (color = [0.060, 0.165, 0.60]) => ({ kind: "enamel", color });      // cobalt: enamel only shows its colour if it is far brighter than the room's light
-const paper = { kind: "paper", color: [0.93, 0.87, 0.72], opacity: 1, sheen: 1, extra: 0 };
+const paper = { kind: "paper", color: [1.10, 1.01, 0.80], opacity: 1, sheen: 1, extra: 0 };      // no lamp stands near the chart, so the paper itself is a little brighter than paper is
 
 export default {
   id: "maps",
@@ -416,7 +423,7 @@ export default {
   ambient: [0.10, 0.085, 0.075],
   sky: [0.42, 0.36, 0.30],                 // what metal mirrors from in front: lamplight on dark wood
   camera: { x: 26, y: 14, glass: 1 },
-  grade: { exposure: 0.97, contrast: 1.06, saturation: 1.02, bloom: 0.55, vignette: 0.55, vignetteReach: 0.42, grain: 0.04, lift: [0.004, 0.004, 0.008], gain: [1.0, 0.99, 0.975] },
+  grade: { exposure: 0.97, contrast: 1.06, saturation: 1.02, bloom: 0.55, vignette: 0.42, vignetteReach: 0.44, grain: 0.04, lift: [0.004, 0.004, 0.008], gain: [1.0, 0.99, 0.975] },
   moods: { idle: { heat: 0.2 }, open: { heat: 0.24 }, listening: { heat: 0.1 }, thinking: { heat: 0.45 }, speaking: { heat: 0.7 } },
 
   /* Furniture: dark wood and old brass. The readings are plates of deep blue enamel lettered in gold; the chart is paper. */
@@ -450,7 +457,7 @@ export default {
 
   build(f) {
     const L = lay(f), v = f.view, box = f.box("ember"), st = S || fresh(), far = f.shift(0.25), cold = f.ch.alarm;
-    st.reduced = f.reduced;
+    st.reduced = f.reduced; TOP = 0;
     const map = [L.map[0] + far[0], L.map[1] + far[1], L.map[2], L.map[3]], A = (x, y) => [map[0] + x * L.s, map[1] + y * L.s];
     const lampL = st.lamps * (0.94 + 0.06 * Math.sin(f.t * 7.3) * Math.sin(f.t * 3.1)), lampR = st.lamps * (0.94 + 0.06 * Math.sin(f.t * 6.1 + 2) * Math.sin(f.t * 2.3));
     const room = f.custom("room", { rect: [0, 0, v.w, v.h], blend: "none", tex: { uTex: "room", uWorld: "world", uMask: "globe" },
@@ -460,7 +467,7 @@ export default {
     room.clear = [0, 0, 0, 0];
     const tone = [mix(1, 0.42, st.hush) * (1 + 0.25 * st.warm), cold, st.sun, 0];
     const clip = [...A(DOORS[0][0], DOORS[0][1]), ...A(DOORS[0][2], DOORS[0][3]), ...A(DOORS[1][0], DOORS[1][1]), ...A(DOORS[1][2], DOORS[1][3])];
-    const draw = (b, t) => { if (b.v.length) f.push({ prog: "mech", target: "scene", mesh: { dyn: new Float32Array(b.v), attrs: [["aA", 4], ["aB", 4], ["aC", 4], ["aD", 2]], count: b.v.length / 14 }, blend: "premul", tex: { uWall: "room" },
+    const draw = (b, t) => { if (b.count()) f.push({ prog: "mech", target: "scene", mesh: { dyn: b.data(), attrs: [["aA", 4], ["aB", 4], ["aC", 4], ["aD", 2]], count: b.count() }, blend: "premul", tex: { uWall: "room" },
       u: { uView: [v.w, v.h], uPx: v.scale, uTime: f.t, uCam: [f.cam.x, f.cam.y], uMap: map, uTone: t, uClip: clip, uLP: f.lights.p, uLC: f.lights.c, uAmb: f.lights.amb, uSky: f.lights.sky } }); };
 
     /* The tide-predicting machine behind the cabinet's glass. A big wheel (36 teeth, half hidden by the post between

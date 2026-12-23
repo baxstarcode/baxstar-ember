@@ -430,14 +430,22 @@ void main(){
   o = vec4(col*a1, a1 + shadow*alpha*(1.0 - a1));
 }`;
 
-/* The batch: each part is a square of two triangles carrying its numbers. */
+/* The batch: each part is a square of two triangles carrying its numbers, written straight into one block of
+   memory that every frame uses again (build() starts it at 0). A batch is finished before the next is begun. */
+let POOL = new Float32Array(84 * 128), TOP = 0;
+const CX = [-1, 1, -1, -1, 1, 1], CY = [-1, -1, 1, 1, -1, 1];
+function corner(x, y, lx, ly, b0, b1, b2, b3, c0, c1, c2, c3, d0, d1) {
+  if (TOP + 14 > POOL.length) { const big = new Float32Array(POOL.length * 2); big.set(POOL); POOL = big; }
+  const p = POOL, i = TOP; p[i] = x; p[i + 1] = y; p[i + 2] = lx; p[i + 3] = ly; p[i + 4] = b0; p[i + 5] = b1; p[i + 6] = b2; p[i + 7] = b3; p[i + 8] = c0; p[i + 9] = c1; p[i + 10] = c2; p[i + 11] = c3; p[i + 12] = d0; p[i + 13] = d1; TOP = i + 14;
+}
 function batch() {
-  const v = [];
-  const quad = (cx, cy, hw, hh, B, C, D, ang = 0) => { const c = Math.cos(ang), s = Math.sin(ang);
-    for (const [lx, ly] of [[-hw, -hh], [hw, -hh], [-hw, hh], [-hw, hh], [hw, -hh], [hw, hh]]) v.push(cx + lx * c - ly * s, cy + lx * s + ly * c, lx, ly, B[0], B[1], B[2], B[3], C[0], C[1], C[2], C[3], D[0], D[1]); };
+  const from = TOP;
+  // sq flattens a part on the screen without changing its own measure: a round ring seen from the side
+  const quad = (cx, cy, hw, hh, B, C, D, ang = 0, sq = 1) => { const c = Math.cos(ang), s = Math.sin(ang);
+    for (let k = 0; k < 6; k++) { const lx = CX[k] * hw, ly = CY[k] * hh; corner(cx + lx * c - ly * sq * s, cy + lx * s + ly * sq * c, lx, ly, B[0], B[1], B[2], B[3], C[0], C[1], C[2], C[3], D[0], D[1]); } };
   const pad = (z) => z * 1.7 + 4;
   return {
-    v,
+    data: () => POOL.subarray(from, TOP), count: () => (TOP - from) / 14,
     gear(x, y, R, N, ang, { hub = R * 0.22, spokes = 0, mat = 0, z = 5, alpha = 1, seed = 0.3 } = {}) { const m = 2 * R / N, e = R + m + pad(z); quad(x, y, e, e, [0, R, N, ang], [hub, spokes, mat, z], [alpha, seed]); },
     plate(x, y, hw, hh, r, { rivet = 0, inset = 8, mat = 1, z = 4, alpha = 1, seed = 0.5 } = {}) { quad(x, y, hw + pad(z), hh + pad(z), [1, hw, hh, r], [rivet, inset, mat, z], [alpha, seed]); },
     ring(x, y, R, r, { bolts = 0, bolt = 3, marks = 0, mat = 0, z = 4, alpha = 1, seed = 0.7 } = {}) { quad(x, y, R + pad(z), R + pad(z), [2, R, r, bolts], [bolt, marks, mat, z], [alpha, seed]); },
@@ -452,7 +460,7 @@ function batch() {
       const tip = R * (1 + 2 / N) + pad(z), rm = (inner - 2 + tip) / 2, hr = (tip - inner + 2) / 2, n = 28, ht = rm * Math.tan(Math.PI / n) + hr * 0.3;
       for (let i = 0; i < n; i++) { const t = (i + 0.5) * TAU / n, ct = Math.cos(t), sn = Math.sin(t), mx = x + rm * ct, my = y + rm * sn;
         if (view && (mx < -ht - hr || my < -ht - hr || mx > view[0] + ht + hr || my > view[1] + ht + hr)) continue;
-        for (const [u, w] of [[-1, -1], [1, -1], [-1, 1], [-1, 1], [1, -1], [1, 1]]) { const lx = (rm + w * hr) * ct - u * ht * sn, ly = (rm + w * hr) * sn + u * ht * ct; v.push(x + lx, y + ly, lx, ly, 10, R, N, ang, inner, 0, 0, z, alpha, seed); } }
+        for (let k = 0; k < 6; k++) { const u = CX[k], w = CY[k], lx = (rm + w * hr) * ct - u * ht * sn, ly = (rm + w * hr) * sn + u * ht * ct; corner(x + lx, y + ly, lx, ly, 10, R, N, ang, inner, 0, 0, z, alpha, seed); } }
     },
     recess(x, y, R, alpha = 1) { quad(x, y, R, R, [9, R, 0, 0], [0, 0, 0, 0], [alpha, 0]); },
   };
@@ -520,7 +528,7 @@ export default {
 
   build(f) {
     const L = lay(f), v = f.view, box = f.box("ember"), st = S || fresh(), heat = Math.max(0, f.ch.heat);
-    st.reduced = f.reduced;
+    st.reduced = f.reduced; TOP = 0;
     const far = f.shift(0.06), mid = f.shift(0.34), mood = [st.day, st.beam, f.ch.alarm, f.ch.voice];
     const c = [L.c[0] + mid[0], L.c[1] + mid[1]], g = [c[0], c[1], L.r, 1.0], beam = [st.beamA, 0.17, st.ping, st.beam * 0.5];
     // the lake, a long way behind the glass
@@ -528,8 +536,8 @@ export default {
     const lake = f.custom("water", { rect: [c[0] - L.r * 1.06, c[1] - L.r * 1.06, L.r * 2.12, L.r * 2.12], blend: "none", tex: { uTex: "water" }, u: { uGlass: g, uDrift: drift, uMood: mood, uBeam: beam } });
     lake.clear = [0, 0, 0, 0];
     // the fish and the bubbles
-    const quads = [], sheet = f.tier === "phone" ? FISH_PHONE : null;
-    const quad = (x0, y0, x1, y1, u0, v0, u1, v1, B, C, D) => { for (const [x, y, u, w] of [[x0, y0, u0, v0], [x1, y0, u1, v0], [x0, y1, u0, v1], [x0, y1, u0, v1], [x1, y0, u1, v0], [x1, y1, u1, v1]]) quads.push(x, y, u, w, ...B, ...C, ...D); };
+    const q0 = TOP, sheet = f.tier === "phone" ? FISH_PHONE : null;
+    const quad = (x0, y0, x1, y1, u0, v0, u1, v1, B, C, D) => { for (let k = 0; k < 6; k++) { const r = CX[k] > 0, t = CY[k] > 0; corner(r ? x1 : x0, t ? y1 : y0, r ? u1 : u0, t ? v1 : v0, B[0], B[1], B[2], B[3], C[0], C[1], C[2], C[3], D[0], D[1]); } };
     for (const one of [...st.fish].sort((a, b) => b.z - a.z)) {
       const k = FISH[one.kind], size = L.r * k.len * one.k * mix(1, 0.34, one.z), h = size / k.asp, par = f.shift(mix(0.30, 0.10, one.z));
       const x = L.c[0] + par[0] + one.x * L.r * mix(1, 0.62, one.z), y = L.c[1] + par[1] + (one.y + 0.035 * Math.sin(one.bob)) * L.r * mix(1, 0.6, one.z);
@@ -538,7 +546,7 @@ export default {
       quad(hx - 0.04 * dx, y - h * (0.5 + m), hx + 1.13 * dx, y + h * (0.5 + m), -0.04, -m, 1.13, 1 + m, uv, [one.ph, one.amp ?? 1, cl(one.z * 0.95 + 0.04), 0], [0, cl(one.fade ?? 1)]);
     }
     for (const b of st.bubbles) { const par = f.shift(0.26), x = L.c[0] + par[0] + b.x * L.r, y = L.c[1] + par[1] + b.y * L.r, s = b.s * L.r; quad(x - s, y - s, x + s, y + s, -1, -1, 1, 1, [0, 0, 0, 0], [0, 0, 0, 1], [0, b.a]); }
-    if (quads.length) f.push({ prog: "fish", target: "scene", mesh: { dyn: new Float32Array(quads), attrs: [["aA", 4], ["aB", 4], ["aC", 4], ["aD", 2]], count: quads.length / 14 }, blend: "premul", tex: { uTex: "fish" },
+    if (TOP > q0) f.push({ prog: "fish", target: "scene", mesh: { dyn: POOL.subarray(q0, TOP), attrs: [["aA", 4], ["aB", 4], ["aC", 4], ["aD", 2]], count: (TOP - q0) / 14 }, blend: "premul", tex: { uTex: "fish" },
       u: { uView: [v.w, v.h], uTime: f.t, uGlass: g, uMood: mood, uBeam: beam, uHaze: [0.055, 0.20, 0.17] } });
     // the bulkhead
     const M0 = modules(L, v);
@@ -589,7 +597,7 @@ export default {
       b.sheen(rx, ry, Rm * 0.84);
       b.ring(rx, ry, Rm, Rm * 0.82, { bolts: 6, bolt: Rm * 0.052, z: 4, seed: 0.44 });
     }
-    f.push({ prog: "mech", target: "scene", mesh: { dyn: new Float32Array(b.v), attrs: [["aA", 4], ["aB", 4], ["aC", 4], ["aD", 2]], count: b.v.length / 14 }, blend: "premul", tex: { uWall: "wall" },
+    f.push({ prog: "mech", target: "scene", mesh: { dyn: b.data(), attrs: [["aA", 4], ["aB", 4], ["aC", 4], ["aD", 2]], count: b.count() }, blend: "premul", tex: { uWall: "wall" },
       u: { uView: [v.w, v.h], uPx: v.scale, uTime: f.t, uCam: [f.cam.x, f.cam.y], uMap: map, uTone: [mix(1, 0.5, st.hush) * (1 + 0.3 * st.warm), f.ch.alarm, st.scope, 0], uBlip: blips, uLP: f.lights.p, uLC: f.lights.c, uAmb: f.lights.amb, uSky: f.lights.sky } });
   },
 

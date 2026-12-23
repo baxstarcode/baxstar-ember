@@ -189,21 +189,43 @@ builder's bet.
 - **Made of.** Dial plate, escapement hero, a set of wheel sprites that the scene turns. No blaze picture: the
   second look is the dial lit versus dark.
 
-### 6. The Map Room `maps`
-- **The place.** A chart room: plan chests, a globe, a brass orrery under a skylight.
-- **Wide.** The orrery stands left of center. The right is a chart table seen from above at an angle: readings
-  are brass paperweights on it, and the week is a course drawn across it.
-- **Square.** Orrery above, the chart full width below.
-- **Tall.** Orrery on top, three paperweights in a row, the chart, keys.
-- **Ember.** Left of center: the orrery's sun, a lit skull at the center of rings and arms.
-  **Text window.** Right and low: the chart itself, pale paper with dark ink.
-- **What moves.** Idle: planets ride their arms at different rates, the rings tip with the pointer, a compass
-  needle settles. Listening: everything slows almost to a stop and the sun brightens. Thinking: the arms sweep.
-  Speaking: the sun pulses with the syllables. Error: the sun goes dark and the arms coast to rest.
-- **Light.** Lamp gold on parchment, deep blue outside. This is the second place with a light text surface.
-- **Type.** Chart hand and a serif with real italics.
-- **Rests on.** Owner likes maps and geography. *Guess*: an orrery.
-- **Made of.** Room plate, orrery hero with depth, arm and planet sprites turned by the scene, paper furniture.
+### 6. The Map Room (built) `maps`
+- **The place.** A chart room at night that is also a war room: dark panelling, an arched window full of stars,
+  two oil lamps, plan chests, racks of rolled charts, a sextant, a telescope, a terrestrial globe on its stand, a
+  glazed cabinet with a machine in it, and a chart table across the foot. No map in it carries a word.
+- **Wide.** Ember is in the middle in front of the window, with the orrery round her: a ring of 180 teeth as tall
+  as the room, a sunburst behind her head, six planets on arms. The readings hang as enamel plates in the top
+  corners (next and needs you on the left, the small step and the time on the right) with the fire dial and the
+  chronometer under their outer ends. The chart is in the middle of the foot. The keys are the drawers of two
+  plan chests, five each side of it. The cabinet and its machine show on the left, the globe on the right.
+- **Square.** The four plates in one row across the top, the chart the full width, the ten drawers in a row under
+  it. With the drawer open she moves aside.
+- **Tall.** Window and orrery on top: here the ring is a halo that just fits the width, with a pinion and wheel in
+  each lower corner. Then three plates, the chart, the keys.
+- **Ember.** Center: the sun of the orrery, a skull of polished brass engraved with star lines, lamps for eyes.
+  **Text window.** The chart itself: pale paper, dark ink, a faint graticule, coast and compass rose drawn by
+  the scene. This is the second place with a light text surface.
+- **What moves.** At rest: the planets go round at their true rates against each other (Earth once in 90 seconds,
+  Mercury in 22, Saturn hardly at all) and the Moon goes round the Earth; the ring of 180 creeps, a steel pinion
+  of 12 in mesh with it spins, and a spoked wheel of 20 turns on the pinion; the sunburst turns very slowly. In
+  the cabinet the tide-predicting machine works: a wheel of 36 drives crank wheels of 16 and 20, each crank works
+  a pulley up and down, one wire runs over them all to a pen, and the paper drum under the pen turns, so the
+  curve on it is the sum of the two motions as it happened. The globe turns inside its painted rings and stand.
+  Lamps breathe, stars twinkle, dust drifts. Listening: the lamps go down and the room with them, the night in
+  the window comes up, the machinery all but stops, her eyes and the sunburst are the light. Thinking: the
+  orrery's lamp throws a net of hour circles and stars across the walls that turns about her, the room dims
+  under it, and everything runs four times as fast. Speaking: the room warms and brightens with each word, her
+  jaw works. Error: the lamps go out, the room turns the grey blue of the window, the machinery coasts to rest.
+- **Light.** Lamp gold on wood and brass, deep blue in the window and the enamel. The drawn machinery is lit by
+  the light the room was painted in (warm, upper left) and mirrors the room's own picture, blurred.
+- **Type.** IM Fell English SC for labels and figures, Spectral for reading.
+- **Rests on.** Owner likes maps and geography. *Guess*: an orrery; that a tide machine is his kind of thing.
+- **Made of.** Room plate, skull hero with fire edit and depth edit, a world map with no words for the globe, a
+  small mask of where the globe's ball shows between its rings and stand. `scripts/stage/bake_maps.py`. Three
+  programs of its own in the scene file: `room` (the plate, the stars in its window, the turning globe, the
+  thrown sky), `mech` (gears, the toothed ring, rods, balls, Saturn's ring, the paper drum and its trace, the
+  sunburst, all from distance fields, each batch one draw; parts behind the cabinet's glass are clipped to its
+  two doors) and `chart` (what is drawn on the paper of the text window, in `front()`).
 
 ### 7. The Deep (built) `deep`
 - **The place.** The bridge of a brass and iron submarine on the bottom of a northern lake, under the ice. One

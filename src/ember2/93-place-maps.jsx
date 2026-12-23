@@ -23,7 +23,7 @@ html[data-e2="maps"] { --e-body:"Spectral",Georgia,"Times New Roman",serif; --e-
 .e2-stage[data-place="maps"] .e2-read.r-now strong { color:var(--e-ink); }
 .e2-stage[data-place="maps"] .e2-drawer-body { scrollbar-color:#7a6238 transparent; } .e2-stage[data-place="maps"] .e2-drawer-head h2 { font-weight:400; letter-spacing:.05em; }
 /* the chart: paper, so everything written on it is dark */
-.e2-stage[data-place="maps"] .e2-win { --e-ink:#1d150d; --e-soft:#45362a; --e-head:#7a2c12; --e-line:#b49f78; --e-rule:#cdbb95; --e-hot:#b8430f; --e-hot-ink:#fff6e8; --e-hot-text:#8f3209; --e-focus:#7a2c12; --e-key:#e2d3ac; --e-key-edge:1px solid #8a744e; --e-in:#f6ecd2; --e-in-edge:1px solid #8a744e; --e-ph:#57473a;
+.e2-stage[data-place="maps"] .e2-win { --e-ink:#1d150d; --e-soft:#3a2c20; --e-head:#7a2c12; --e-line:#b49f78; --e-rule:#cdbb95; --e-hot:#b8430f; --e-hot-ink:#fff6e8; --e-hot-text:#8f3209; --e-focus:#7a2c12; --e-key:#e2d3ac; --e-key-edge:1px solid #8a744e; --e-in:#f6ecd2; --e-in-edge:1px solid #8a744e; --e-ph:#57473a;
   --e-mine:#e0d0a6; --e-mine-ink:#1d150d; --e-ok-text:#1f5c4c; --e-card:#efe3c4; --e-card-solid:#efe3c4; --e-alert:#7c1f10; --e-alert-ink:#ffe9dc; color:var(--e-ink); }
 .e2-stage[data-place="maps"] .e2-win .e2-thread { scrollbar-color:#8a744e transparent; } .e2-stage[data-place="maps"] .e2-win .e2-try .e2-hello { letter-spacing:.02em; font-weight:400; font-size:24px; }
 .e2-stage[data-place="maps"] .e2-thread .e2-chip { background:rgba(70,48,22,.09); border:1.5px solid #6b563a; box-shadow:none; color:var(--e-ink); border-radius:4px; }
@@ -66,4 +66,7 @@ html[data-e2="maps"] { --e-body:"Spectral",Georgia,"Times New Roman",serif; --e-
 .e2-stage[data-place="maps"] .e2-key { font-family:var(--e-body); }
 
 .e2-stage[data-place="maps"][data-shape="tall"] { --hero-k:1.25; } .e2-stage[data-place="maps"][data-shape="low"] { --hero-k:1.2; }
+/* the still scene on a phone: the arched window where the engine would draw it (the sums of lay() in the scene) */
+.e2-stage[data-place="maps"][data-shape="tall"] .e2-still { background-size:auto 229.3cqw; background-position:-133.43cqw calc(19cqh - 91.97cqw); }
+.e2-stage[data-place="maps"][data-shape="low"] .e2-still { background-size:auto 142.86cqh; background-position:calc(17.5cqw - 114.29cqh) -9.58cqh; }
 `);
