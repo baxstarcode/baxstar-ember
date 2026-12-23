@@ -2579,8 +2579,18 @@ On contested political questions, give the strongest fair case for more than one
     return /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-hung", "data-stage-part": "board", "data-stage-id": `board-${g.id}`, onClick: () => open("wall"), title: "Open your wall" }, /* @__PURE__ */ React.createElement("span", { className: "e2-hung-head" }, /* @__PURE__ */ React.createElement(E2WallArt, { kind: g.kind }), /* @__PURE__ */ React.createElement("b", null, g.title)), !many && one.line && /* @__PURE__ */ React.createElement("strong", null, one.line), fit < 2 && g.from && /* @__PURE__ */ React.createElement("small", null, g.from), many && (fit < 2 ? /* @__PURE__ */ React.createElement("span", { className: "e2-hung-rows" }, g.pieces.map((x) => /* @__PURE__ */ React.createElement("span", { key: x.id }, /* @__PURE__ */ React.createElement("b", null, x.line || x.title), fit < 1 && x.when && /* @__PURE__ */ React.createElement("i", null, x.when)))) : /* @__PURE__ */ React.createElement("small", null, g.pieces.length, " of them")));
   }
   function E2Hung({ shape, drawer, tall, open }) {
-    const b = useE2(e2Board), root = useRef(null), [fit, setFit] = useState([0, 0]), seen = useRef("");
+    const b = useE2(e2Board), root = useRef(null), [fit, setFit] = useState([0, 0]), [, look] = useState(0), seen = useRef("");
     const boards = e2WallBoards(b.wall), sides = e2WallSides(boards), wide = shape === "wide";
+    useEffect(() => {
+      var _a;
+      let on = true;
+      (_a = document.fonts) == null ? void 0 : _a.ready.then(() => {
+        if (on) look((n) => n + 1);
+      });
+      return () => {
+        on = false;
+      };
+    }, []);
     React.useLayoutEffect(() => {
       var _a;
       const cols = root.current ? [...root.current.children] : [], now = cols.map((c) => `${c.clientWidth}x${c.clientHeight}`).join() + JSON.stringify(b.wall) + ((_a = document.fonts) == null ? void 0 : _a.status);
@@ -3262,7 +3272,7 @@ html[data-e2="throne"] { --e-body:"Inter",system-ui,sans-serif; --e-disp:"Cinzel
 .e2-read.r-now strong { font-size:15px; color:var(--e-soft); } .e2-read.r-now[data-state="busy"] .e2-odo { animation:e2-blink 1s ease-in-out infinite; }
 .e2-stage .e2-read:disabled { opacity:1; }
 /* Brady, 2026-12-23, on the Next plate: "Just make that text smaller." The same in every place, whatever size a place gives its other titles. */
-.e2-stage.e2-stage.e2-stage .e2-col .e2-read.r-next strong { font-size:15px; } .e2-stage.e2-stage.e2-stage[data-shape="wide"] .e2-col .e2-read.r-next strong { font-size:clamp(15px,.95cqw,18px); } .e2-stage.e2-stage.e2-stage:is([data-shape="tall"],[data-shape="low"]) .e2-col .e2-read.r-next strong { font-size:13px; }
+.e2-stage.e2-stage.e2-stage .e2-col .e2-read.r-next strong { font-size:14px; } .e2-stage.e2-stage.e2-stage[data-shape="wide"] .e2-col .e2-read.r-next strong { font-size:clamp(13.5px,.9cqw,18px); } .e2-stage.e2-stage.e2-stage:is([data-shape="tall"],[data-shape="low"]) .e2-col .e2-read.r-next strong { font-size:13px; }
 .e2-dial { flex:none; align-self:center; width:var(--dial); height:var(--dial); --dial:clamp(96px,15cqh,170px); display:grid; place-items:end center; padding-bottom:calc(var(--dial) * .2); pointer-events:none; }
 .e2-dial b { font:700 12px/1 var(--e-disp); letter-spacing:.2em; text-transform:uppercase; color:#3a2410; }
 @container (max-height:800px) { .e2-stage:is([data-shape="wide"],[data-shape="square"]) .e2-read small { -webkit-line-clamp:1; } }
@@ -3299,6 +3309,8 @@ html[data-e2="throne"] { --e-body:"Inter",system-ui,sans-serif; --e-disp:"Cinzel
 .e2-voice-pick { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; align-items:end; } .e2-voice-pick .e2-btn { min-width:104px; }
 /* A short window (a 13-inch laptop with the browser's bars showing): the greeting and three suggestions share one line instead of being cut in half. */
 @container (max-height:890px) { .e2-stage:is([data-place="engine"],[data-place="footlights"]):is([data-shape="wide"],[data-shape="square"]) .e2-try { display:flex; flex-wrap:nowrap; align-items:center; gap:14px; overflow:hidden; } .e2-stage:is([data-place="engine"],[data-place="footlights"]):is([data-shape="wide"],[data-shape="square"]) .e2-try :is(.e2-below,.e2-chip:nth-child(4)) { display:none; } .e2-stage:is([data-place="engine"],[data-place="footlights"]):is([data-shape="wide"],[data-shape="square"]) .e2-try .e2-chips { flex-wrap:nowrap; margin:0; } .e2-stage:is([data-place="engine"],[data-place="footlights"]):is([data-shape="wide"],[data-shape="square"]) .e2-try .e2-hello { white-space:nowrap; margin:0; font-size:19px; } .e2-stage:is([data-place="engine"],[data-place="footlights"]):is([data-shape="wide"],[data-shape="square"]) .e2-try .e2-chip { white-space:nowrap; } }
+@container (max-height:760px) { .e2-stage[data-place="maps"]:is([data-shape="wide"],[data-shape="square"]) .e2-try { display:flex; flex-wrap:nowrap; align-items:center; gap:14px; overflow:hidden; } .e2-stage[data-place="maps"]:is([data-shape="wide"],[data-shape="square"]) .e2-try :is(.e2-below,.e2-chip:nth-child(4)) { display:none; } .e2-stage[data-place="maps"]:is([data-shape="wide"],[data-shape="square"]) .e2-try .e2-chips { flex-wrap:nowrap; margin:0; } .e2-stage[data-place="maps"]:is([data-shape="wide"],[data-shape="square"]) .e2-try .e2-hello { white-space:nowrap; margin:0; font-size:19px; } .e2-stage[data-place="maps"]:is([data-shape="wide"],[data-shape="square"]) .e2-try .e2-chip { white-space:nowrap; } }
+@container (max-height:760px) { .e2-stage[data-place="cipher"]:is([data-shape="wide"],[data-shape="square"]) .e2-try .e2-chip:nth-child(4) { display:none; } }      /* no room for a second row of suggestions */
 .e2-voice-slot:empty { display:none; } .e2-stage .e2-voice-slot .foreground-voice { margin:0; padding:6px 10px; background:rgba(8,5,3,.6); border:1px solid var(--e-line); border-radius:8px; box-shadow:none; }
 .e2-stage .e2-timer { position:relative; top:auto; z-index:auto; flex:none; border:1px solid var(--e-line); border-radius:8px; overflow:hidden; }
 .e2-compose { flex:none; display:flex; align-items:flex-end; gap:10px; }
@@ -4716,7 +4728,7 @@ READ ONLY \u2014 never modify files. BLUF answers. Name the doc(s) you pulled fr
       { time: "2:00 PM", title: "Pontoon turnover", detail: "SLIP 3" }
     ]
   };
-  const BUILD_STAMP = "2026-12-23 18:45Z".startsWith("__") ? "dev" : "2026-12-23 18:45Z";
+  const BUILD_STAMP = "2026-12-23 18:51Z".startsWith("__") ? "dev" : "2026-12-23 18:51Z";
   const API_ENDPOINT = typeof window !== "undefined" && window.EMBER_API_PROXY || "/api/messages";
   const STATUS_ENDPOINT = /\/messages$/.test(API_ENDPOINT) ? API_ENDPOINT.replace(/\/messages$/, "/connectors/status") : "/api/connectors/status";
   const OPS_FEEDS = [
