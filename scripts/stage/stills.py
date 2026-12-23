@@ -5,7 +5,7 @@
   python3 scripts/stage/stills.py throne --only hero  one of them (hero | plate)
   options: --hero 440   width of her picture in px (default: what the place has now, else 440)
 
-  still.webp       the far wall alone, 1280 by 800: one frame of the place with nobody in the room
+  still.webp       the place with nobody in the room, 1280 by 800: one frame of it (a scene may give the layout for it: stillLayout)
   still-hero.webp  Ember alone, lit as she is at rest, on a clear background, in the shape of her picture
 
 Both are drawn by the same core, scene and shaders as the page (frame.mjs, then render.py), so the still is the
@@ -40,9 +40,8 @@ def draw(name, *frame_args):
 
 
 if only in ("", "plate"):
-    layout = os.path.join(tmp, "empty.json")
-    open(layout, "w").write('{"view":[1280,800],"boxes":{},"parts":[]}')
-    plate = draw("plate", "--size", "1280x800", "--layout", layout, "--grade", "plain", "--pointer", "0.5,0.5")
+    # --still: an empty page, or the place's own layout for its still (scene.stillLayout) when the room needs to know where the page's columns stand
+    plate = draw("plate", "--size", "1280x800", "--still", "--grade", "plain", "--pointer", "0.5,0.5")
     Image.fromarray((plate * 255 + 0.5).astype(np.uint8)).save(os.path.join(out_dir, "still.webp"), quality=80, method=6)
     print("still.webp", plate.shape[1], "x", plate.shape[0], os.path.getsize(os.path.join(out_dir, "still.webp")), "bytes")
 

@@ -115,6 +115,8 @@ export function createCore(scene, opts = {}) {
         else b.t = r.slice();
       }
       for (const name of [...boxes.keys()]) if (!(layout.boxes || {})[name]) boxes.delete(name);
+      // A place may make the page's pieces stand differently (a tilt, a hinge line) before they are drawn: scene.arrange(parts, boxes, view).
+      if (scene.arrange) scene.arrange(layout.parts || [], layout.boxes || {}, view);
       const seen = new Set(); order = [];
       for (const p of layout.parts || []) {
         seen.add(p.id); order.push(p.id);
@@ -143,6 +145,12 @@ export function createCore(scene, opts = {}) {
     },
     emitter(e) { const em = { max: 120, layer: "mid", kind: 0, acc: 0, list: [], ...e }; emitters.push(em); return em; },
     box(name) { const b = boxes.get(name); return b ? { x: b.x.x, y: b.y.x, w: b.w.x, h: b.h.x } : null; },
+    /* One piece of furniture as the page measured it, with where its motion is now: lamp, press, hover, open and show (0 to 1). */
+    part(id) { const s = parts.get(id); if (!s) return null; const p = s.p; return { id, skin: p.skin, x: p.x, y: p.y, w: p.w, h: p.h, tilt: p.tilt || 0, value: p.value, under: Boolean(p.under), lamp: s.lamp.x, press: s.press.x, hover: s.hover.x, open: s.open.x, show: s.show.x }; },
+    partIds() { return order.slice(); },
+    /* The matrix a piece stands in (the same one its words are moved by), so a scene can draw on its plane. */
+    partMatrix(id) { const s = parts.get(id); return s ? partMatrix(s, makeGlass()).gl : null; },
+    get reduced() { return reduced; },
     cssVars() {
       const out = {};
       for (const [name, s] of Object.entries(scene.skins || {})) out[`--stage-${name}-frame`] = `${s.frame || 0}px`;
@@ -240,7 +248,7 @@ export function createCore(scene, opts = {}) {
     const glassMax = Math.min(view.w, view.h) < 600 ? 5 : 11;
     const f = {
       items, view, t: time, ch: Object.fromEntries(Object.entries(ch).map(([n, v]) => [n, typeof v === "number" ? v : v.x])), cam: { x: cam.x.x, y: cam.y.x }, pose, phase, tier, quality, reduced,
-      shift, box: core.box, glass: shift(par.glass ?? 1).map((v) => clamp(v, -glassMax, glassMax)), k,
+      shift, box: core.box, part: core.part, partIds: core.partIds, partMatrix: core.partMatrix, glass: shift(par.glass ?? 1).map((v) => clamp(v, -glassMax, glassMax)), k,
       push(it) { items.push(it); return it; },
       /* a picture that covers a rectangle. focus = the point of the picture kept in view when it is cropped */
       plate({ tex, size, rect = [0, 0, view.w, view.h], focus = [0.5, 0.5], depth = 0.3, zoom = 1.05, gain = 1, tint = [1, 1, 1], soft = 0, light = 0.5, fade = [0, 0, 0, 0], fog = null, haze = null, alpha = 1, clear = false, flip = false }) {
@@ -289,6 +297,10 @@ export function createCore(scene, opts = {}) {
     return { p, c, amb: (scene.ambient || [0.1, 0.085, 0.07]).slice(), sky: (scene.sky || [0.5, 0.46, 0.4]).slice(), list };
   }
 
+  function makeGlass() {
+    const par = scene.camera || {}, k = Math.min(view.w, view.h) / 900, max = Math.min(view.w, view.h) < 600 ? 5 : 11;
+    return [clamp(-cam.x.x * (par.x ?? 26) * k * (par.glass ?? 1), -max, max), clamp(-cam.y.x * (par.y ?? 16) * k * (par.glass ?? 1), -max, max)];
+  }
   /* ---- furniture: one draw for the shadow and one for the piece ---- */
   function partMatrix(s, glass) {
     const p = s.p, open = s.open.x, D = 1500, cx = view.w / 2, cy = view.h / 2;
@@ -303,7 +315,8 @@ export function createCore(scene, opts = {}) {
     } else if (p.hinge === "fade") {       // no swing: it comes up a little and in, for a piece that takes another's place
       local = m4.move(0, (1 - open) * 26);
     }
-    if (p.tilt) { const px = p.tilt > 0 ? 0 : p.w; const t = m4.chain(m4.move(px, p.h / 2), m4.rotY(p.tilt * RAD), m4.move(-px, -p.h / 2)); local = local ? m4.mul(local, t) : t; }
+    // tiltAt: the page x of the line the piece turns about, so several pieces can share one wall; without it, its own near edge
+    if (p.tilt) { const px = p.tiltAt != null ? p.tiltAt - p.x : p.tilt > 0 ? 0 : p.w; const t = m4.chain(m4.move(px, p.h / 2), m4.rotY(p.tilt * RAD), m4.move(-px, -p.h / 2)); local = local ? m4.mul(local, t) : t; }
     const place = m4.move(p.x, p.y);
     if (p.fixed) glass = [0, 0];          // a piece of the screen's own housing does not move with the camera
     if (!local) return { gl: m4.move(p.x + glass[0], p.y + glass[1]), css: null, alpha: 1 };
@@ -331,8 +344,9 @@ export function createCore(scene, opts = {}) {
       const r = k.rivet, g = k.gusset, fl = k.fill || { kind: "none" }, lamp = k.lamp;
       // mask: the scene picture keeps, in its fourth channel, how much of each pixel is furniture. The glow of the
       // scene is held back there, so a lamp behind a plate does not shine through the plate.
-      f.push({ prog: "panel", target: "scene", mesh: "quad", blend: "premul", mask: true, tex: { uScene: "@s3" },
-        u: { ...common, uGrow: 1, uCam: [f.cam.x, f.cam.y], uTime: f.t, uPx: view.scale, uSeed: s.seed,
+      // mat: a picture of the place's own metal (a texture that repeats), so its furniture is made of what its walls are made of
+      f.push({ prog: "panel", target: "scene", mesh: "quad", blend: "premul", mask: true, tex: k.mat ? { uScene: "@s3", uMat: k.mat } : { uScene: "@s3" },
+        u: { ...common, uGrow: 1, uCam: [f.cam.x, f.cam.y], uTime: f.t, uPx: view.scale, uSeed: s.seed, uMatA: k.mat ? [1, k.matScale ?? 360, k.matGain ?? 1.5, k.matMix ?? 1] : [0, 1, 1, 0],
           uRivet: r ? [r.pitch ?? 44, r.r ?? 3, r.inset ?? (k.frame ?? 16) * 0.5, r.kind ?? 1] : [1, 1, 1, 0],
           uGusset: g ? [g.len ?? 40, g.bolt ?? 4, 1, 0] : [0, 0, 0, 0],
           uFrameA: [METAL[k.metal] ?? 0, k.rough ?? 0.5, k.wear ?? 0.6, k.patina ?? 0.6], uFrameC: k.tint || [1, 1, 1],

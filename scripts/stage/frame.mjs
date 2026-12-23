@@ -8,7 +8,9 @@
               --drawer left|right|none  --messages 0|1
      for stills (scripts/stage/stills.py uses these):
               --hero 440          her whole picture alone, 440 px wide; the view becomes her picture
-              --only plate|hero   keep only those draws of the scene
+              --only plate|hero   keep only those draws of the scene: a draw belongs to its `layer` if the scene gave it one, else to its program
+              --still             the layout for the still of the place with nobody in the room: the scene's own stillLayout(w, h) if it
+                                  has one (then only its "plate" layer is drawn), else an empty page
               --clear r,g,b       what is behind them
               --grade plain|flat  plain: the place's colours without vignette and grain; flat: no grade at all */
 import fs from "node:fs";
@@ -21,7 +23,8 @@ const arg = (name, fallback) => { const i = process.argv.indexOf("--" + name); r
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../..");
 const place = arg("place", "throne"), scale = +arg("scale", 1);
 let [w, h] = arg("size", "1440x900").split("x").map(Number), shape = null;
-const phase = arg("phase", "idle"), T = +arg("t", 8), only = arg("only", ""), heroW = +arg("hero", 0);
+const phase = arg("phase", "idle"), T = +arg("t", 8), heroW = +arg("hero", 0), still = process.argv.includes("--still");
+let only = arg("only", "");
 const dir = path.join(root, "assets/ember/stage/places", place);
 const scene = { ...(await import(path.join(dir, "scene.mjs"))).default };
 if (typeof scene.shaders === "function") scene.shaders = scene.shaders(GLSL);
@@ -39,6 +42,9 @@ if (heroW) {
   if (Math.abs(r[0]) > 0.5 || Math.abs(r[1]) > 0.5 || Math.abs(r[2] - heroW) > 0.5) throw new Error(`could not fit her picture: ${r}`);
   w = Math.round(r[2]); h = Math.round(r[3]); shape = "wide";
   layout = { view: [w, h], boxes: { ember: box }, parts: [] };
+} else if (still) {
+  layout = scene.stillLayout ? scene.stillLayout(w, h) : { view: [w, h], boxes: {}, parts: [] };
+  if (scene.stillLayout) only = only || "plate";
 } else {
   const layoutFile = arg("layout", "");
   layout = layoutFile ? JSON.parse(fs.readFileSync(layoutFile, "utf8")) : roughLayout(place, w, h, { drawer: arg("drawer", "none"), messages: +arg("messages", 0), scene });
@@ -72,7 +78,7 @@ let items = frame.items.map((it) => {
   return { ...it, mesh };
 });
 if (only) {
-  items = items.filter((it) => it.prog === only || it.target !== "scene");
+  items = items.filter((it) => (it.layer || it.prog) === only || it.target !== "scene");
   if (!items.length || items[0].target !== "scene") throw new Error(`nothing drawn by "${only}"`);
   items[0] = { ...items[0], clear: [...arg("clear", "0,0,0").split(",").map(Number), 0] };
 }
