@@ -12,7 +12,7 @@ const HERO = [1752, 2336], DECK = [3061, 1312], WALL = [2720, 1530];
 const FIL = [0.5023, 0.2932], MOUTH = [0.5023, 0.6421], EYE_L = [0.3779, 0.4366], EYE_R = [0.6221, 0.4366];
 // how her picture sits in the space the page gives her: [height as a share of the box, widest she may be as a share
 // of the box (her cables may run out of it), where her middle is]. The stylesheet repeats these (--hero-k, -kw, -cx).
-const FIT = { wide: [1.12, 1.24, 0.47], square: [1.12, 1.3, 0.5], tall: [1.36, 3, 0.5], low: [1.2, 1.5, 0.5] };
+const FIT = { wide: [1.12, 1.24, 0.47], square: [1.12, 1.3, 0.5], tall: [1.27, 3, 0.5], low: [1.2, 1.5, 0.5] };
 export function heroRect(box, shape) {
   const [k, kw, cx] = FIT[shape] || FIT.wide, asp = HERO[0] / HERO[1];
   const h = Math.min(box.h * k, box.w * kw / asp), w = h * asp;
@@ -133,17 +133,19 @@ uniform vec4 uCountP;      // the tape counter: centre, height of its window (px
 uniform vec4 uCountW;      // what each of its four wheels shows, units first: the figure, and how far it has rolled on to the next
 vec3 lightOff(vec3 c, vec3 soft){ return (c + 0.02)/(soft + 0.02); }
 float sdSeg(vec2 p, vec2 a, vec2 b){ vec2 pa = p - a, ba = b - a; return length(pa - ba*clamp(dot(pa, ba)/dot(ba, ba), 0.0, 1.0)); }
-// a figure painted on a counter wheel, from seven strokes. p: x from -1 to 1, y from -1.5 (top) to 1.5
+// a figure painted on a counter wheel: square-shouldered, as on an old odometer. p: x from -1 to 1, y from -1.5 (top) to 1.5
 float figure(vec2 p, float n){
-  const int MASK[10] = int[10](0x7E, 0x30, 0x6D, 0x79, 0x33, 0x5B, 0x5F, 0x70, 0x7F, 0x7B);
-  int m = MASK[int(mod(n + 0.5, 10.0))]; float d = 9.0;
-  if ((m & 0x40) != 0) d = min(d, sdSeg(p, vec2(-0.56, -1.5), vec2(0.56, -1.5)));
-  if ((m & 0x20) != 0) d = min(d, sdSeg(p, vec2(0.70, -1.36), vec2(0.70, -0.14)));
-  if ((m & 0x10) != 0) d = min(d, sdSeg(p, vec2(0.70, 0.14), vec2(0.70, 1.36)));
-  if ((m & 0x08) != 0) d = min(d, sdSeg(p, vec2(-0.56, 1.5), vec2(0.56, 1.5)));
-  if ((m & 0x04) != 0) d = min(d, sdSeg(p, vec2(-0.70, 0.14), vec2(-0.70, 1.36)));
-  if ((m & 0x02) != 0) d = min(d, sdSeg(p, vec2(-0.70, -1.36), vec2(-0.70, -0.14)));
-  if ((m & 0x01) != 0) d = min(d, sdSeg(p, vec2(-0.56, 0.0), vec2(0.56, 0.0)));
+  const int MASK[10] = int[10](0x7E, 0x00, 0x6D, 0x79, 0x33, 0x5B, 0x5F, 0x00, 0x7F, 0x7B);
+  int k = int(mod(n + 0.5, 10.0)), m = MASK[k]; float d = 9.0;
+  if (k == 1) return min(sdSeg(p, vec2(0.12, -1.5), vec2(0.12, 1.5)), sdSeg(p, vec2(-0.42, -0.98), vec2(0.12, -1.5)));
+  if (k == 7) return min(sdSeg(p, vec2(-0.7, -1.5), vec2(0.7, -1.5)), sdSeg(p, vec2(0.7, -1.5), vec2(-0.05, 1.5)));
+  if ((m & 0x40) != 0) d = min(d, sdSeg(p, vec2(-0.7, -1.5), vec2(0.7, -1.5)));
+  if ((m & 0x20) != 0) d = min(d, sdSeg(p, vec2(0.7, -1.5), vec2(0.7, 0.0)));
+  if ((m & 0x10) != 0) d = min(d, sdSeg(p, vec2(0.7, 0.0), vec2(0.7, 1.5)));
+  if ((m & 0x08) != 0) d = min(d, sdSeg(p, vec2(-0.7, 1.5), vec2(0.7, 1.5)));
+  if ((m & 0x04) != 0) d = min(d, sdSeg(p, vec2(-0.7, 0.0), vec2(-0.7, 1.5)));
+  if ((m & 0x02) != 0) d = min(d, sdSeg(p, vec2(-0.7, -1.5), vec2(-0.7, 0.0)));
+  if ((m & 0x01) != 0) d = min(d, sdSeg(p, vec2(-0.7, 0.0), vec2(0.7, 0.0)));
   return d;
 }
 vec3 lampOn(vec3 c, vec2 px, vec4 L, vec3 tint, float room){
@@ -225,7 +227,7 @@ void main(){
       float wx = (cq.x + cw*2.0)/cw, wi = clamp(floor(wx), 0.0, 3.0), lx = (fract(wx) - 0.5)*2.0, ly = cq.y/(ch_*0.5);
       float v = uCountW[int(3.0 - wi)], f = fract(v), d0 = floor(v);
       vec2 g0 = vec2(lx*1.55, (ly + 2.0*f)*2.0), g1 = vec2(lx*1.55, (ly + 2.0*f - 2.0)*2.0);
-      float ink = 1.0 - smoothstep(0.17, 0.27, min(figure(g0, d0), figure(g1, d0 + 1.0)));
+      float ink = 1.0 - smoothstep(0.15, 0.25, min(figure(g0, d0), figure(g1, d0 + 1.0)));
       float round_ = 0.30 + 0.70*cos(ly*1.32);                             // the wheel curves away above and below
       vec3 wheel = mix(vec3(0.045, 0.042, 0.040), vec3(0.88, 0.84, 0.72), ink)*round_;
       wheel *= 1.0 - 0.75*smoothstep(0.86, 1.0, abs(lx));                  // the gaps between the wheels
@@ -400,7 +402,7 @@ void main(){
         float red = on*step(0.745, u)*smoothstep(ra - zh*0.13 - 0.8, ra - zh*0.13, r)*(1.0 - smoothstep(ra - 2.2, ra - 1.4, r));
         face = mix(face, face*vec3(0.80, 0.13, 0.07), red*0.92);
         face = mix(face, face*vec3(0.07, 0.06, 0.055), ink*0.94);
-        float v = max(uDial.x, 0.0); v += prog*mix(1.0, 0.10, smoothstep(0.03, 0.09, v)); v = clamp(v, -0.045, 1.05);
+        float v = max(uDial.x, 0.0); v += prog*(0.78 + 0.44*fract(uSeed*7.31))*mix(1.0, 0.10, smoothstep(0.03, 0.09, v)); v = clamp(v, -0.045, 1.05);      // no two meters agree exactly
         float na = mix(-amax, amax, v); vec2 nd = vec2(sin(na), -cos(na));
         vec2 qs = q - vec2(2.2, 2.6); float as_ = dot(qs, nd), ds = length(qs - nd*as_);
         face *= 1.0 - 0.30*(1.0 - smoothstep(0.7, 2.8, ds))*step(0.0, as_)*step(as_, ra + lenA + 3.0);
