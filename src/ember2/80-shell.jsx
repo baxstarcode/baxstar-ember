@@ -14,7 +14,7 @@ const E2_KEYS_B = [["mix", "Your mix", "Mix"], ["counts", "Counts", "Counts"], [
 // Every tool opens in the one drawer of the place. id: title.
 const E2_DRAWERS = {
   day: "The day", needs: "Needs you", todo: "To-do", goals: "Goals", week: "Week", mix: "Your mix", counts: "Count it", outside: "Outside", kit: "Kit", more: "More",
-  looks: "Choose a look", settings: "Settings", past: "Past chats", reply: "Reply helper", class: "Class kit", ice: "Ice check", timer: "Focus timer", notes: "Notes",
+  looks: "Choose a look", settings: "Settings", past: "Past chats", reply: "Reply helper", class: "Class kit", ice: "Ice check", timer: "Focus timer", notes: "Notes", wall: "Your wall",
 };
 const e2FirstName = (from) => String(from || "").replace(/<[^>]*>/g, "").replace(/["']/g, "").trim().split(/\s+/)[0] || "Someone";
 // Who is waiting, in a few words. brief: for a small plate, one name and how many more.
@@ -29,15 +29,39 @@ function e2WhoNeeds(people, brief) {
 function E2Odo({ text }) {
   return <b className="e2-odo">{String(text).split("").map((c, i) => <i key={i} data-c={/\d/.test(c) ? "d" : "p"}><span key={c}>{c}</span></i>)}</b>;
 }
+/* The rooms kept from Ember 1.0. Each opens in a window over the one page, with its name, the other rooms and the way back on top. */
+const E2_ROOMS = { studio: "Caption Studio", projects: "Projects", mission: "Mission Control", ops: "The old console" };
+function E2RoomHead({ host }) {
+  const room = host.room, slot = useRef(null), first = useRef(null), leave = useRef(null);
+  leave.current = () => host.setView("today");
+  useEffect(() => {
+    first.current?.focus({ preventScroll: true });
+    // The browser's own Back closes the room too, instead of leaving Ember.
+    let gone = false;
+    window.history.pushState({ ...(window.history.state || {}), e2Room: true }, "");
+    const back = () => { gone = true; leave.current(); };
+    const key = (e) => { if (e.key === "Escape" && !e.defaultPrevented && !e.target?.closest?.("input,textarea,select,[contenteditable]") && !document.querySelector(".kg-overlay")) leave.current(); };
+    window.addEventListener("popstate", back); window.addEventListener("keydown", key);
+    return () => { window.removeEventListener("popstate", back); window.removeEventListener("keydown", key); if (!gone && window.history.state?.e2Room) window.history.back(); };
+  }, []);
+  React.useLayoutEffect(() => { if (room !== "ops") host.voiceSlot(slot.current); }, [room]);      // the console has a place of its own for it
+  const go = (id) => { if (id === "studio") host.setStudioTool("captions"); host.setView(id); };
+  return <header className="e2-room-head">
+    <button ref={first} type="button" className="e2-btn go" onClick={() => leave.current()}>Back to Ember</button>
+    <h2>{E2_ROOMS[room]}</h2>
+    <nav aria-label="Workshop">{Object.keys(E2_ROOMS).map((id) => <button key={id} type="button" className="e2-btn small" aria-current={id === room ? "page" : undefined} onClick={() => go(id)}>{E2_ROOMS[id]}</button>)}</nav>
+    <div className="e2-room-voice" ref={slot} />
+  </header>;
+}
 function E2More({ host, open, close, small }) {
   const go = (fn) => () => { close(); fn(); };
-  const rooms = [["Console", "Calls, inbox and schedule on the brass console", () => host.setView("ops")], ["Caption Studio", "Captions, filters, snippets, HTML viewer", () => { host.setStudioTool("captions"); host.setView("studio"); }], ["Projects", "Progress bars and links for each build", () => host.setView("projects")], ["Mission Control", "Boards and saved tasks", () => host.setView("mission")], ["Knowledge Graph", "How your sites, tools and files connect", () => host.setGraphOpen(true)], ["Signal Log", "What deserves your attention, ranked", () => host.setSignalOpen(true)]];
+  const rooms = [["The old console", "Calls, inbox and schedule, as Ember 1.0 had them", () => host.setView("ops")], ["Caption Studio", "Captions, filters, snippets, HTML viewer", () => { host.setStudioTool("captions"); host.setView("studio"); }], ["Projects", "Progress bars and links for each build", () => host.setView("projects")], ["Mission Control", "Boards and saved tasks", () => host.setView("mission")], ["Knowledge Graph", "How your sites, tools and files connect", () => host.setGraphOpen(true)], ["Signal Log", "What deserves your attention, ranked", () => host.setSignalOpen(true)]];
   return <div className="e2-more">
     {small && <div className="e2-kit">{[...E2_KEYS_A.slice(4), ...E2_KEYS_B.slice(0, 4)].map(([id, label]) => <button key={id} type="button" className="e2-tile" onClick={() => open(id)}><span>{label}</span></button>)}</div>}
-    <div className="e2-acts"><E2Btn icon="look" onClick={() => open("looks")}>Change the look</E2Btn><E2Btn icon="gear" onClick={() => open("settings")}>Settings</E2Btn><E2Btn icon="sync" disabled={host.syncing} onClick={host.syncLive}>{host.syncing ? "Syncing" : "Sync now"}</E2Btn></div>
+    <div className="e2-acts"><E2Btn icon="look" onClick={() => open("looks")}>Change the look</E2Btn><E2Btn icon="gear" onClick={() => open("settings")}>Settings</E2Btn><E2Btn icon="bench" onClick={() => open("wall")}>Your wall</E2Btn><E2Btn icon="sync" disabled={host.syncing} onClick={host.syncLive}>{host.syncing ? "Syncing" : "Sync now"}</E2Btn></div>
     <h3>Workshop</h3>
     <ul className="e2-rooms">{rooms.map(([name, line, run]) => <li key={name}><button type="button" onClick={go(run)}><b>{name}</b><small>{line}</small></button></li>)}</ul>
-    <p className="e2-fine">Everything from Ember 1.0 is here. Build {BUILD_STAMP}.</p>
+    <p className="e2-fine">Each opens in a window right here. Build {BUILD_STAMP}.</p>
   </div>;
 }
 function E2DrawerBody({ id, host, feeds, now, agenda, open, close, small }) {
@@ -53,6 +77,7 @@ function E2DrawerBody({ id, host, feeds, now, agenda, open, close, small }) {
   if (id === "kit") return <E2KitBlock onTool={tool} />;
   if (id === "more") return <E2More host={host} open={open} close={close} small={small} />;
   if (id === "looks") return <E2PlacePicker />;
+  if (id === "wall") return <E2Wall />;
   return <E2Inline.Provider value={true}>{id === "settings" ? <E2Settings host={host} onClose={close} /> : id === "past" ? <E2Past host={host} onClose={close} /> : <E2Tool id={id} host={host} onClose={close} />}</E2Inline.Provider>;
 }
 
@@ -73,6 +98,7 @@ function E2Shell({ host }) {
 
   // One drawer at a time, and never together with the big window: each would cover the other.
   const open = (id) => { if (!E2_DRAWERS[id]) return; if (!drawer) back.current = document.activeElement; setShown(id); setDrawer(id); setTallRaw(false); };
+  e2Live.open = open;
   const close = () => { setDrawer(null); const el = back.current; back.current = null; if (el?.isConnected) requestAnimationFrame(() => el.focus?.({ preventScroll: true })); };      // a frame later: what the drawer covered is back in sight by then
   const flip = (id) => (drawer === id ? close() : open(id));
   const setTall = (on) => { if (on) { setDrawer(null); back.current = null; } setTallRaw(Boolean(on)); };
@@ -90,17 +116,24 @@ function E2Shell({ host }) {
     const key = (e) => { if (e.key === "Escape" && !e.defaultPrevented && drawer && !e.target?.closest?.('[role="dialog"]')) { e.preventDefault(); close(); } };
     window.addEventListener("keydown", key); return () => window.removeEventListener("keydown", key);
   }, [drawer]);
+  const fitted = useRef("");
   /* The glass of the drawer and of the big window is drawn by the stage, under the page's words. So whatever
      one of them covers steps out of sight (the stage fades its frame too), and nothing shows through. */
   React.useLayoutEffect(() => {
     const el = root.current; if (!el) return;
     const at = (n) => { let x = 0, y = 0, k = n; while (k && k !== el) { x += k.offsetLeft; y += k.offsetTop; k = k.offsetParent; } return [x, y, x + n.offsetWidth, y + n.offsetHeight]; };
     const win = el.querySelector(".e2-win"), over = [drawer && pane.current, tall && win].filter(Boolean).map((n) => [n, at(n)]);
-    for (const n of el.querySelectorAll(".e2-read, .e2-dial, .e2-ember-say, .e2-win, .e2-key")) {
+    for (const n of el.querySelectorAll(".e2-read, .e2-dial, .e2-ember-say, .e2-win, .e2-key, .e2-hung")) {
       const r = n.offsetWidth ? at(n) : null;
       n.toggleAttribute("data-under", Boolean(r) && over.some(([c, o]) => c !== n && !c.contains(n) && r[0] < o[2] - 4 && r[2] > o[0] + 4 && r[1] < o[3] - 4 && r[3] > o[1] + 4));
     }
     pane.current?.toggleAttribute("data-broad", pane.current.offsetWidth >= 680);
+    // A reading says what its plate has room for: two lines of a title or one whole line, never half of one.
+    const cut = (n, s) => { const k = getComputedStyle(s), room = parseFloat(k.webkitLineClamp) * parseFloat(k.lineHeight), odo = s.querySelector(".e2-odo"); return s.clientHeight < Math.min(s.scrollHeight, Math.max(room || Infinity, odo ? odo.offsetHeight : 0)) - 2; };
+    const reads = [...el.querySelectorAll(".e2-read")], now = [el.offsetWidth, el.offsetHeight, document.fonts?.status, ...["place", "shape", "chat", "talking", "tall", "drawer", "kb", "live"].map((k) => el.dataset[k]), ...reads.map((n) => n.textContent)].join("|");
+    if (fitted.current === now) return;
+    fitted.current = now;
+    for (const n of reads) { n.removeAttribute("data-brief"); const s = n.querySelector("strong"); if (s && n.offsetHeight && cut(n, s)) n.setAttribute("data-brief", ""); }
   });
 
   // what matters now
@@ -122,7 +155,7 @@ function E2Shell({ host }) {
   const key = ([id, label, short]) => <button key={id} type="button" className={`e2-key k-${id}`} data-stage-part="key" data-stage-id={`key-${id}`} data-stage-lamp={drawer === id ? 1 : !tell[id] ? 0 : id === "needs" ? 0.5 : 0.2} aria-expanded={drawer === id} onClick={() => flip(id)}>
     <span className="full">{label}</span><span className="short">{short}</span>{tell[id] && <><span className="e2-key-v" aria-hidden="true"><E2Odo text={tell[id][0]} />{tell[id][2] && <u>{tell[id][2]}</u>}</span><span className="e2-sr">, {tell[id][0]} {tell[id][1]}</span></>}</button>;
 
-  return <div ref={root} className="e2 e2-stage" data-place={place.id} data-shape={sh.shape} data-kb={sh.kb} data-phase={phase} data-voice-phase={v.phase} data-talking={talking} data-turn={turn} data-chat={host.chatMsgs.length > 0} data-tall={tall} data-drawer={drawer ? "open" : "none"} data-stage={stage}
+  return <div ref={root} className="e2 e2-stage" data-place={place.id} data-shape={sh.shape} data-kb={sh.kb} data-phase={phase} data-voice-phase={v.phase} data-talking={talking} data-turn={turn} data-chat={host.chatMsgs.length > 0} data-tall={tall} data-drawer={drawer ? "open" : "none"} data-stage={stage} inert={host.room ? "" : undefined}
     style={sh.kb ? { height: sh.h, top: sh.top } : undefined} onScroll={(e) => { const el = e.currentTarget; if (el.scrollLeft || el.scrollTop) { el.scrollLeft = 0; el.scrollTop = 0; } }}>
     <a className="e2-skip" href="#e2-box">Skip to the text box</a>
     <h1 className="e2-sr">Ember</h1>

@@ -1483,9 +1483,19 @@ const TTS_VOICES = new Set([
   "en-US-GuyNeural",
   "en-US-ChristopherNeural",
 ]);
+// `settings` is how the voice is asked to speak; without it the voice's own defaults hold.
+// Ember starts as Declan since 2026-12-23; Maven is a low, unhurried, dry woman. Michael and
+// Jerry are the two officers in the missile silo look.
 const ELEVENLABS_LIBRARY_VOICES = new Map([
-  ["elevenlabs-jessica", "r1KmysJdVYZjJCm4mL3b"],
-  ["elevenlabs-lauren", "DODLEQrClDo8wCz460ld"],
+  ["elevenlabs-maven", { id: "OtHu0lbpdNTqJVqaxDtR", settings: { stability: 0.6, similarity_boost: 0.8, speed: 0.86 } }],
+  ["elevenlabs-michael", { id: "iPYqcpY8j8Ap4jUf28I3" }],
+  ["elevenlabs-jerry", { id: "TxWZERZ5Hc6h9dGxVmXa" }],
+  // Brady, 2026-12-23, after hearing eight men: "add Declan and Storm. To my options." Both keep the
+  // sound he heard, so neither has settings of its own.
+  ["elevenlabs-declan", { id: "kqVT88a5QfII1HNAEPTJ" }],
+  ["elevenlabs-storm", { id: "YI5bDiiDOYHHb2eLadHv" }],
+  ["elevenlabs-jessica", { id: "r1KmysJdVYZjJCm4mL3b" }],
+  ["elevenlabs-lauren", { id: "DODLEQrClDo8wCz460ld" }],
 ]);
 const TTS_DEFAULT_VOICE = "en-US-JennyNeural";
 // Ember speaks at most ~380 chars per reply; anything past this is not Ember.
@@ -1540,7 +1550,7 @@ async function elevenLabsSpeechError(response) {
   }
 }
 
-async function elevenLabsTts(text, voiceId, env, cors, fetchImpl, signal) {
+async function elevenLabsTts(text, { id: voiceId, settings }, env, cors, fetchImpl, signal) {
   const key = env.ELEVENLABS_API_KEY?.trim();
   if (!key || !voiceId || !/^[A-Za-z0-9_-]+$/.test(voiceId)) {
     return json({ error: "ElevenLabs voice is not configured." }, 503, cors);
@@ -1552,7 +1562,7 @@ async function elevenLabsTts(text, voiceId, env, cors, fetchImpl, signal) {
       redirect: "manual",
       signal: AbortSignal.any([signal, deadline]),
       headers: { "xi-api-key": key, "Content-Type": "application/json", Accept: "audio/mpeg" },
-      body: JSON.stringify({ text, model_id: "eleven_flash_v2_5" }),
+      body: JSON.stringify({ text, model_id: "eleven_flash_v2_5", ...(settings ? { voice_settings: settings } : {}) }),
     });
     if (response.status >= 400) {
       return json({ error: await elevenLabsSpeechError(response) }, 502, cors);
@@ -1594,8 +1604,8 @@ async function handleTts(body, env, cors, fetchImpl, now, signal) {
   if (!text) return json({ error: "No text to speak." }, 400, cors);
   if (text.length > TTS_MAX_CHARS) return json({ error: "Text too long." }, 400, cors);
   if (body.voice === "elevenlabs" || ELEVENLABS_LIBRARY_VOICES.has(body.voice)) {
-    const voiceId = ELEVENLABS_LIBRARY_VOICES.get(body.voice) ?? env.ELEVENLABS_VOICE_ID?.trim();
-    return elevenLabsTts(text, voiceId, env, cors, fetchImpl, signal);
+    const voice = ELEVENLABS_LIBRARY_VOICES.get(body.voice) ?? { id: env.ELEVENLABS_VOICE_ID?.trim() };
+    return elevenLabsTts(text, voice, env, cors, fetchImpl, signal);
   }
   const voice = TTS_VOICES.has(body.voice) ? body.voice : TTS_DEFAULT_VOICE;
 

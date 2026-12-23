@@ -477,3 +477,70 @@ test("simulated timing: the levers together, one provider with fixed delays", as
   console.table(rows);
   for (const row of rows) assert.ok(row.savedMs > 1000, JSON.stringify(row));
 });
+
+/* ---------- the voice she starts with (2026-12-23) ---------- */
+const TWO = "The boat is ready for the morning and the lake is flat. The second thing is the ice house, which still needs propane before anyone sleeps in it.";
+const voices = (f) => f.log.tts.map((c) => c.voice).join();
+
+test("Ember is Declan unless he chose another voice, and the manner line never lengthens an answer", async () => {
+  const f = await mount({ provider: plain("The lake is flat.") });
+  await f.ask("How is the lake"); await f.phase("playing");
+  assert.equal(voices(f), "elevenlabs-declan"); assert.equal(f.voice.standIn, "");
+  assert.match(prompt(f.log.calls[0]), /Manner: calm, low and dry/);
+  assert.match(prompt(f.log.calls[0]), /It never adds a sentence, never blurs a fact/);
+  await f.close();
+  const typed = await mount({ provider: plain("The lake is flat.") });
+  await typed.app.sendCommand("How is the lake");
+  assert.doesNotMatch(prompt(typed.log.calls[0]), /Manner:/);
+  await typed.close();
+  const aria = await mount({ provider: plain("The lake is flat."), prefs: { spokenVoice: "en-US-AriaNeural" } });
+  await aria.ask("How is the lake"); await aria.phase("playing");
+  assert.equal(voices(aria), "en-US-AriaNeural"); await aria.close();
+});
+
+test("out of credits: another man says the same words at once, and the next turn doesn't knock again", async () => {
+  const f = await mount({ provider: plain("The lake is flat."), speech: ({ voice }) => voice.startsWith("elevenlabs") ? { status: 502 } : null });
+  await f.ask("How is the lake"); await f.phase("playing");
+  assert.equal(f.log.ttsRefused.length, 1); assert.equal(voices(f), "en-US-ChristopherNeural");
+  assert.equal(f.log.tts[0].text, f.log.ttsRefused[0].text); assert.equal(f.voice.standIn, "elevenlabs-declan");
+  await f.phase("listening", 10000); f.mic().hear("And the wind"); await f.until(() => f.log.tts.length === 2);
+  assert.equal(f.log.ttsRefused.length, 1, "a voice that just refused rests");
+  await f.close();
+});
+
+test("a voice that hangs costs a few seconds, not the conversation", async () => {
+  const f = await mount({ provider: plain("The lake is flat."), speech: ({ voice }) => voice.startsWith("elevenlabs") ? { never: true } : null });
+  const from = await f.ask("How is the lake"); await f.phase("playing", 9000);
+  assert.equal(voices(f), "en-US-ChristopherNeural");
+  assert.ok(f.log.plays[0].at - from < 6500, `spoke after ${Math.round(f.log.plays[0].at - from)} ms`);
+  await f.close();
+});
+
+test("a voice he picked from the list, with no stand-in, still says so and stops", async () => {
+  const f = await mount({ provider: plain("The lake is flat."), prefs: { spokenVoice: "elevenlabs-lauren" }, speech: () => ({ status: 503 }) });
+  await f.ask("How is the lake"); await f.until(() => /ElevenLabs is unavailable/.test(f.voice.note));
+  assert.equal(f.log.tts.length, 0); assert.equal(f.log.ttsRefused.length, 1); await f.close();
+});
+
+test("Hear her plays one line and is never kept as the answer", async () => {
+  const f = await mount({ provider: plain(TWO) });
+  f.voice.sample(); await f.phase("playing");
+  assert.match(f.log.tts[0].text, /merely smoking/); assert.equal(f.log.calls.length, 0, "no question is sent");
+  await f.phase("ready", 5000);
+  await f.ask("What is open"); await f.phase("playing"); await f.until(() => f.log.tts.length > 1);
+  assert.doesNotMatch(f.log.tts.slice(1).map((c) => c.text).join(" "), /smoking/); await f.close();
+});
+
+test("Declan and Storm speak when chosen, and a man stands in for a man", async () => {
+  for (const voice of ["elevenlabs-declan", "elevenlabs-storm"]) {
+    const f = await mount({ provider: plain("The lake is flat."), prefs: { spokenVoice: voice } });
+    await f.ask("How is the lake"); await f.phase("playing"); assert.equal(voices(f), voice); await f.close();
+    const g = await mount({ provider: plain("The lake is flat."), prefs: { spokenVoice: voice }, speech: ({ voice: v }) => v.startsWith("elevenlabs") ? { status: 502 } : null });
+    await g.ask("How is the lake"); await g.phase("playing"); assert.equal(voices(g), "en-US-ChristopherNeural"); await g.close();
+  }
+});
+
+test("Maven, the darker woman, still speaks when chosen, with Aria standing in", async () => {
+  const f = await mount({ provider: plain("The lake is flat."), prefs: { spokenVoice: "elevenlabs-maven" }, speech: ({ voice }) => voice.startsWith("elevenlabs") ? { status: 502 } : null });
+  await f.ask("How is the lake"); await f.phase("playing"); assert.equal(voices(f), "en-US-AriaNeural"); assert.equal(f.voice.standIn, "elevenlabs-maven"); await f.close();
+});

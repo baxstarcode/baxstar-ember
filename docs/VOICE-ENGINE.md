@@ -77,6 +77,15 @@ Check these in the build you are moving it to. Each one hides a wait:
 - **The spoken cap stays:** 4 sentences or 420 characters. The rest is on screen.
 - **Keys stay on the server.** A public assistant never goes through Ember's private address.
 
+## The voice itself
+
+Ember speaks as Declan (ElevenLabs Flash v2.5, the voice's own settings) since December 23, 2026.
+Timed on Brady's Mac that day, a clip came back in about 0.3 s from ElevenLabs and about 0.8 s from the free voice,
+Aria, so a paid voice did not cost time. Two rules keep it safe in any app: a stand-in voice says the same words when
+the first one refuses or takes more than 3.5 s, and after a refusal the first voice rests for 10 minutes, so a
+conversation doesn't knock on a closed door at every sentence. The manner line for speech ("dry, short") is added
+to spoken prompts only.
+
 ## What would undo it
 
 | Change | What happens |

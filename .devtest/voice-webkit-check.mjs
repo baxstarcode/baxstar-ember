@@ -35,6 +35,7 @@ async function fixture({ ua = IPHONE, width = 390, decodeFails = false, clipSeco
   const state = { mode: 'tool' };
   page.on('pageerror', (e) => errors.push(e.message));
   await page.addInitScript(({ decodeFails, delayDecode, delayPlay }) => {
+    localStorage.getItem("ember2-voice") ?? localStorage.setItem("ember2-voice", JSON.stringify({ dark: 1, spokenVoice: "en-US-AriaNeural" }));
     window.recs = []; window.deadAudio = 0; window.audioStart = true; window.ctxMade = 0; window.micDuringPlay = 0;
     class Rec {
       start() { this.active = true; recs.push(this); setTimeout(() => { this.onstart?.(); const dead = window.deadAudio > 0 && recs.length > 1; if (dead) window.deadAudio--; else if (window.audioStart) this.onaudiostart?.(); }, 0); }
@@ -184,7 +185,7 @@ try {
     // One tap on her while she talks: Aria stops and Ember listens, no second tap.
     const f = await fixture({ clipSeconds: 6 });
     await f.tap(); await f.page.evaluate(() => say('Tell me a long story')); await playing(f.page);
-    check('while Aria talks the panel offers Interrupt and says how', await f.panel.getByRole('button', { name: 'Interrupt' }).isVisible() && (await f.panel.innerText()).includes('Tap her to interrupt'));
+    check('while Aria talks the panel offers Interrupt and says how', await f.panel.getByRole('button', { name: 'Interrupt' }).isVisible() && (await f.panel.innerText()).includes('Tap to interrupt'));
     await f.page.getByRole('button', { name: 'Talk to Ember', exact: true }).click();
     await f.page.locator('[data-voice-phase="listening"]').waitFor({ timeout: 4000 });
     check('a tap on her stops Aria and opens the mic at once', await f.page.evaluate(() => recs.length === 2 && recs[1].active && micDuringPlay === 0));

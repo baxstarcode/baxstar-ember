@@ -440,6 +440,8 @@ export default {
     chip: { ...brass, radius: 4, frame: 4, bevel: 2.6, bead: 1.2, fill: blue([0.07, 0.19, 0.66]), press: true },
     go: { ...brass, rough: 0.45, radius: 6, frame: 6, bevel: 3.6, bead: 1.8, fill: { kind: "enamel", color: [1.3, 0.17, 0.09] }, press: true },
     plate: { ...brass, radius: 4, frame: 4.2, bevel: 2.6, bead: 1.2, fill: blue() },
+    // what hangs on the wall: a gilt frame, screwed on at the corners
+    board: { metal: "brass", rough: 0.42, wear: 0.4, patina: 0.35, tint: [1.02, 0.90, 0.66], radius: 3, frame: 9, bevel: 4.4, bead: 2.4, rivet: { pitch: 900, r: 2.3, inset: 4.6, kind: 3 }, fill: blue([0.05, 0.14, 0.50]), shadow: { y: 10, blur: 22, a: 0.8 } },
     dial: { ...brass, rough: 0.5, wear: 0.8, radius: 999, frame: 10, bevel: 5, bead: 2.4, fill: { kind: "dial", color: [0.90, 0.84, 0.68] }, shadow: { y: 7, blur: 18, a: 0.75 } },
     clock: { ...brass, rough: 0.5, wear: 0.8, radius: 999, frame: 10, bevel: 5, bead: 2.4, fill: { kind: "dial", clock: true, color: [0.90, 0.84, 0.68] }, shadow: { y: 7, blur: 18, a: 0.75 } },
   },

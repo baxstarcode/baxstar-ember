@@ -109,14 +109,20 @@ test("workerd: ElevenLabs sends only the configured voice and bounded text, and 
     assert.equal(call.headers.get("accept"), "audio/mpeg");
     assert.deepEqual(call.body, { text: "Fixture reply.", model_id: "eleven_flash_v2_5" });
 
-    for (const [voice, id] of [
+    const plain = { text: "Fixture reply.", model_id: "eleven_flash_v2_5" };
+    for (const [voice, id, settings] of [
       ["elevenlabs-jessica", "r1KmysJdVYZjJCm4mL3b"],
       ["elevenlabs-lauren", "DODLEQrClDo8wCz460ld"],
+      ["elevenlabs-michael", "iPYqcpY8j8Ap4jUf28I3"],
+      ["elevenlabs-jerry", "TxWZERZ5Hc6h9dGxVmXa"],
+      ["elevenlabs-maven", "OtHu0lbpdNTqJVqaxDtR", { stability: 0.6, similarity_boost: 0.8, speed: 0.86 }],
     ]) {
-      const reply = await speak({ ...body, voice });
+      // How a voice speaks is decided here, never by the caller.
+      const reply = await speak({ ...body, voice, voice_settings: { speed: 0.1 } });
       assert.equal(reply.status, 200);
       assert.equal(reply.headers.get("x-ember-tts-provider"), "elevenlabs");
       assert.equal(calls.at(-1).url, `https://api.elevenlabs.io/v1/text-to-speech/${id}?output_format=mp3_44100_128`);
+      assert.deepEqual(calls.at(-1).body, settings ? { ...plain, voice_settings: settings } : plain);
     }
 
     result = () => Response.json({ detail: { status: "quota_exceeded", message: "private text" } }, { status: 401 });

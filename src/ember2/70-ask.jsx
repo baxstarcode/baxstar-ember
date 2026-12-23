@@ -57,6 +57,9 @@ function E2Window({ host, shape, tall, setTall, open }) {
     window.addEventListener("keydown", key); return () => window.removeEventListener("keydown", key);
   }, []);
   const rows = Math.min(shape === "tall" ? 4 : 6, Math.max(1, host.command.split("\n").length, Math.ceil(host.command.length / (small ? 34 : 78))));
+  // The one voice panel lives here, except while a workshop room is open: then it goes along, so a conversation never stops for a change of room.
+  const slot = useRef(null);
+  React.useLayoutEffect(() => { if (!host.room) host.voiceSlot(slot.current); }, [host.room]);
   return <section className="e2-win" data-stage-part={small ? "window-s" : "window"} data-stage-id="window" data-stage-box="window" data-size={size} aria-label="Talk with Ember">
     <div className="e2-rail top">
       <button type="button" className="e2-pin" data-stage-part="chip" data-stage-id="chip-past" onClick={() => open("past")}>Past chats</button>
@@ -70,7 +73,7 @@ function E2Window({ host, shape, tall, setTall, open }) {
       <button type="button" className="e2-pin" data-stage-part="chip" data-stage-id="chip-tall" aria-pressed={tall} onClick={() => setTall(!tall)}>{tall ? "Smaller window" : "Bigger window"}</button>
     </div>
     <div className="e2-thread" ref={thread} onScroll={seen} role="region" aria-label="Conversation" aria-busy={host.thinking} tabIndex={0}>
-      {!msgs.length && <div className="e2-try"><p><b className="e2-hello">{hello}</b> Type below, or tap her and talk.</p>
+      {!msgs.length && <div className="e2-try"><p><b className="e2-hello">{hello}</b><span className="e2-below"> Type below, or tap Ember and talk.</span></p>
         <div className="e2-chips">{E2_ASKS.map(([id, label]) => <button key={id} type="button" className="e2-chip" disabled={host.thinking || !host.chatReady} onClick={() => host.runPrompt(id)}>{label}</button>)}
           {!small && <button type="button" className="e2-chip" disabled={!host.chatReady} onClick={() => host.sendCommand(E2_TRY[2])}>{E2_TRY[2]}</button>}</div></div>}
       {msgs.map((x, i) => <E2Message key={x.id} m={x} host={host} last={i === msgs.length - 1} />)}
@@ -81,7 +84,7 @@ function E2Window({ host, shape, tall, setTall, open }) {
     </div>
     <span className="e2-sr" role="status">{host.thinking ? "Ember is replying." : tail?.status === "complete" && tail.role === "assistant" ? "Reply complete." : ""}</span>
     <E2TimerBar host={host} />
-    <div className="e2-voice-slot" ref={host.voiceSlot} />
+    <div className="e2-voice-slot" ref={slot} />
     <form className="e2-compose" onSubmit={(e) => { e.preventDefault(); send(); }}>
       <textarea id="e2-box" ref={box} className="e2-box" rows={rows} value={host.command} aria-label="Ask Ember" placeholder={deep ? "What should Ember dig into?" : small ? "Ask Ember anything" : "Ask Ember anything. Enter sends."} enterKeyHint="send"
         onFocus={() => { if (host.voice.conversation) host.voice.stop("Switched to typed chat."); }} onChange={(e) => host.setCommand(e.target.value)}

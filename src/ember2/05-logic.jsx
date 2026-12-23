@@ -245,7 +245,23 @@ const e2NextMark = (n) => E2_MARKS.find((m) => m > n) || n + 100;
 /* ---------- merging the phone's board with the Mac's ----------
    Every record carries u, the time it last changed. The newer copy of a record wins,
    and a delete (kept in `gone`) beats any older copy. */
-const E2_LISTS = ["areas", "items", "goals", "blocks", "counters", "ice", "moves", "notes"];
+const E2_LISTS = ["areas", "items", "goals", "blocks", "counters", "ice", "moves", "notes", "wall"];
+
+/* ---------- the wall: what he has earned, hung where he can see it ----------
+   A piece is { title, line, from, when, note }. Pieces that share a title and a giver hang as one board with a row each,
+   the way a trophy board does. The pieces themselves live only in his board, never in this file: the repository is public. */
+function e2WallBoards(pieces) {
+  const by = new Map();
+  for (const x of pieces) { const k = `${x.title}|${x.from || ""}`.toLowerCase(); if (!by.has(k)) by.set(k, { id: x.id, title: x.title, from: x.from || "", pieces: [] }); by.get(k).pieces.push(x); }
+  return [...by.values()].map((g) => ({ ...g, kind: /angler|walleye|musk|sturgeon|bass|pike|trout|fish/i.test(`${g.title} ${g.pieces[0].line}`) ? "fish" : /degree|bachelor|master|doctor|diploma|certif|licen[sc]e|graduat/i.test(g.title) ? "cap" : "star" }));
+}
+// Boards with rows are tall and hang on the left; single pieces hang on the right. With only one kind, they are shared out.
+function e2WallSides(boards) {
+  const rows = boards.filter((g) => g.pieces.length > 1), ones = boards.filter((g) => g.pieces.length < 2);
+  if (rows.length && ones.length) return [rows, ones];
+  const all = rows.length ? rows : ones, half = Math.floor(all.length / 2);
+  return [all.slice(0, half), all.slice(half)];
+}
 function e2Merge(a, b) {
   if (!b) return a; if (!a) return b;
   const gone = { ...a.gone };
@@ -323,6 +339,8 @@ const E2_NOREPLY = /(?:^|[^a-z])(?:no|do)[-_. ]?(?:not[-_. ]?)?reply|mailer-daem
 const E2_BULK_LOCAL = /^(?:news(?:letter)?s?|marketing|promos?|promotions?|deals?|offers?|sales?|rewards?|updates?|digest|store|shop|team|hello|hi|info|e?mail|orders?|receipts?|billing|accounts?|service|members?|club|community|events?|welcome|announce(?:ments?)?)$/i;
 const E2_BULK_NAME = /\b(?:newsletter|rewards?|deals?|outfitters?|superstore|marketing|promotions?|weekly ad|daily digest)\b|\.com\b/i;
 const E2_PROMO = /\d{1,2}\s?% off|\bsave (?:up to )?\$?\d|\bcoupon|\bpromo code|free shipping|limited[- ]time|last chance|ends (?:tonight|today|soon)|clearance|black friday|cyber monday|new arrivals|back in stock|shop now|unsubscribe|\bnewsletter\b|weekly (?:ad|digest)|order confirm|has shipped|out for delivery|your (?:receipt|statement) (?:is|from)|verify your email|password reset|security alert/i;
+// Services that sign with nothing but their own name. Banks, payments and booking services are left out on purpose: what they write can need him.
+const E2_SERVICE_NAME = /^(?:the )?(?:grok|xai|chatgpt|openai|anthropic|perplexity|gemini|copilot|midjourney|elevenlabs|github|gitlab|cloudflare|vercel|zapier|canva|notion|slack|dropbox|linkedin|facebook|instagram|tiktok|youtube|pinterest|reddit|nextdoor|google(?: \w+)?|apple(?: \w+)?|amazon(?:\.com)?|microsoft(?: \w+)?|netflix|spotify|hulu|doordash|uber|lyft|walmart|costco|ebay|etsy|temu|usps|ups|fedex)(?: (?:team|support|updates?|news))?$/i;
 const E2_PERSONAL_MAIL = /@(?:gmail|googlemail|yahoo|outlook|hotmail|icloud|me|mac|aol|live|msn|proton|protonmail|pm|fastmail|comcast|charter|att|verizon)\.[a-z.]+$/i;
 function e2NeedKind(type, x) {
   const from = String(x?.from || ""), addr = (from.match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/) || [""])[0].toLowerCase();
@@ -330,7 +348,7 @@ function e2NeedKind(type, x) {
   if (type === "call") return /\bspam\b|\bscam\b|telemarket|robo ?call|potential fraud/i.test(`${from} ${x?.note || ""}`) ? "robot" : "person";
   if (E2_NOREPLY.test(local) || E2_NOREPLY.test(name)) return "robot";
   const personal = E2_PERSONAL_MAIL.test(addr);
-  if (!personal && (E2_BULK_LOCAL.test(local) || E2_BULK_NAME.test(name) || E2_PROMO.test(String(x?.subject || "")))) return "ad";
+  if (!personal && (E2_SERVICE_NAME.test(name) || E2_BULK_LOCAL.test(local) || E2_BULK_NAME.test(name) || E2_PROMO.test(String(x?.subject || "")))) return "ad";
   return "person";
 }
 /* list: [{ type: "call" | "email", x }] -> { people, others }, each row with kind and reply (may a reply be drafted). */

@@ -80,4 +80,17 @@ html[data-e2="maps"] { --e-body:"Spectral",Georgia,"Times New Roman",serif; --e-
 /* a phone held upright: the first plate is the widest, since its last line carries a time and how long until it ("in 1h 35m · 12:15 PM") */
 .e2-stage[data-place="maps"][data-shape="tall"] .e2-read.r-next { flex:1.32 1 0; } .e2-stage[data-place="maps"][data-shape="tall"] .e2-read:not(.r-next) { flex:1 1 0; }
 .e2-stage[data-place="maps"]:is([data-shape="tall"],[data-shape="low"]) .e2-read-top { font-size:13px; letter-spacing:.07em; }
+
+/* His boards, hung on the panels between each lamp and her ring. --u is one pixel of the room's picture on the screen (the sums of lay() in the scene). */
+.e2-stage[data-place="maps"][data-shape="wide"] { --u:calc(max(100cqw / 2720,100cqh / 1530) * 1.015); --wall-x:max(calc(50cqw - var(--u) * 1000 + 6px),calc(var(--m) + clamp(96px,14cqh,150px) + 8px)); --wall-w:clamp(176px,calc(50cqw - 45cqh - 4px - var(--wall-x)),244px); }
+.e2-walls { display:contents; } .e2-wallside { position:absolute; top:calc(var(--m) + var(--hang) + 12px); width:var(--wall-w); height:calc(100cqh - var(--hold) - var(--hang) - var(--m) * 2 - 64px); display:flex; flex-direction:column; gap:12px; pointer-events:none; } .e2-wallside.l { left:var(--wall-x); } .e2-wallside.r { right:var(--wall-x); }
+.e2-hung { flex:none; display:flex; flex-direction:column; align-items:stretch; gap:2px; padding:15px 16px 14px!important; text-align:left; color:var(--e-ink); pointer-events:auto; cursor:pointer; }
+.e2-hung-head { display:flex; align-items:center; gap:8px; color:var(--e-head); } .e2-hung-head b { font:400 16px/1.15 var(--e-disp); letter-spacing:.03em; } .e2-hung .e2-wall-art { width:22px; height:22px; }
+.e2-hung strong { font:600 14.5px/1.25 var(--e-body); } .e2-hung small { font-size:13px; line-height:1.25; color:var(--e-soft); }
+.e2-hung-rows { display:grid; margin-top:5px; } .e2-hung-rows > span { display:flex; flex-wrap:wrap; justify-content:space-between; gap:0 8px; padding:3px 0 2px; border-top:1px solid rgba(214,178,110,.34); } .e2-hung-rows b { font:600 14px/1.25 var(--e-body); } .e2-hung-rows i { font:400 13px/1.25 var(--e-body); color:var(--e-soft); }
+.e2-hung.small { position:absolute; padding:9px 12px!important; gap:0; } .e2-hung.small b { font:400 15px/1.15 var(--e-disp); color:var(--e-head); }
+.e2-stage[data-shape="square"] .e2-hung.small { right:var(--m); top:calc(var(--m) + var(--hang) + clamp(96px,14cqh,150px) + 22px); } .e2-stage[data-shape="tall"] .e2-hung.small { left:10px; top:10px; min-height:44px; z-index:3; }
+.e2-stage[data-place="maps"]:not([data-live]) .e2-hung { background:linear-gradient(180deg,#0d1a3c,#0a1430); border-radius:4px; box-shadow:inset 0 0 0 1px #1c1206,inset 0 0 0 7px #a47c3c,inset 0 0 0 9px #3a2812,0 8px 20px rgba(0,0,0,.7); }
+@container (max-height:800px) { .e2-hung { padding:12px 14px 11px!important; } .e2-wallside { gap:8px; } }
 `);
+E2_PLACE_PARTS.maps = E2Hung;      // what only this place has: his boards on the wall

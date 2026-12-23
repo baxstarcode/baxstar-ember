@@ -16,7 +16,7 @@ sync and the way back to Ember 1.0 still holds. The first looks are kept on bran
 
 | Want | Do |
 | --- | --- |
-| Use Ember 1.0 right now | Open `/classic/`, or pick "Original Ember 1.0" under More, Change the look |
+| Use Ember 1.0 right now | Open `/classic/`, or pick "Original Ember 1.0" in Settings, or under More, Change the look |
 | Open on the old console every time | Settings, "Ember opens on", The console |
 | Roll the site back | Cloudflare Pages, project `baxstar-ember`, roll back to deployment `9f393b3f`; Worker `ember-claude-proxy`, version `57f2eeed` |
 | Rebuild from the old code, or fork it | Branch `snapshot/ember-1.0-original` (commit `ea2f518`) |
@@ -43,9 +43,10 @@ name may be declared twice.
 | `80-shell` | The one page: Ember, readings, keys, the drawer |
 | `90-css`, `92-css-stage` | The blocks, then the page and one section per place |
 
-The main file hands the rooms one object, `e2Host`. The console, Caption Studio, Projects,
-Mission Control, Knowledge Graph and Signal Log are unchanged and open from Workshop. The
-voice panel holds the only `<audio>`, so its element is moved between rooms, never remade.
+The main file hands the rooms one object, `e2Host`. The console, Caption Studio, Projects and
+Mission Control are Ember 1.0's own rooms. When Ember opened on the one page they show in a window
+over it (`e2-room`, head in `80-shell`), their old frame hidden, the stage paused and inert under
+them. The voice panel holds the only `<audio>`, so its element is moved between rooms, never remade.
 
 ## Rules that are easy to break
 

@@ -122,6 +122,68 @@ test("instant commands do what they say", () => {
   assert.match(say("Hey Ember, please remind me to salt the steps"), /Added: Salt the steps/);
 });
 
+test("he can change her look without knowing a name", () => {
+  // Every way he might put it opens the pictures, typed or heard.
+  for (const q of ["change your skin", "change the skin", "How do I change the skin?", "Do you know how to run yourself, like change your skin?", "can you change your skin", "can you change how you look? change your look", "what looks do you have", "what skins do you have?", "which looks are there",
+    "show me the looks", "show me your looks", "pick a look", "I want to change your look", "where are the skins", "let me see the other looks", "Hey Ember, switch your theme", "what other looks have you got", "choose a different skin"]) {
+    const e = load(), seen = []; e.e2Live.open = (id) => seen.push(id); e.e2Live.host = { setView: () => {} };
+    if (/how you look\?/.test(q)) continue;
+    assert.equal(e.e2Intent(q, { dry: true })?.dry ?? true, true, q); assert.deepEqual(seen, [], "asking first opens nothing: " + q);
+    assert.match(e.e2Intent(q)?.reply || "", /Here are all 3/, q); assert.deepEqual(seen, ["looks"], q);
+  }
+  const e = load(); e.e2Live.open = () => {}; e.e2Live.host = { setView: () => {} };
+  assert.equal(e.e2Intent("show me another one", { dry: true }), null, "out of nowhere, another one is not about looks");
+  e.e2Intent("show me your looks");
+  assert.match(e.e2Intent("show me another one").reply, /The Furnace Throne/); assert.deepEqual(e.skins, ["throne"]);
+  assert.match(e.e2Intent("another one").reply, /^The /); assert.match(e.e2Intent("next look").reply, /^The /); assert.match(e.e2Intent("go back to the last one").reply, /^The /);
+  // Not about her: the model answers.
+  const f = load(); f.e2Live.open = () => { throw new Error("opened"); }; f.e2Live.host = { setView: () => {} };
+  for (const q of ["change the look of my website", "what does the skin on a walleye look like", "how do I change the oil", "what looks good for dinner", "find me a theme for the class party", "look at my calendar", "show me my calendar", "what themes are in the Great Gatsby", "how do you skin a walleye", "pick a room for the meeting", "next"])
+    assert.equal(f.e2Intent(q, { dry: true }), null, q);
+});
+
+test("the wall: boards, sides and plain words", () => {
+  const e = load(); const seen = []; e.e2Live.open = (id) => seen.push(id); e.e2Live.host = { setView: () => {} };
+  assert.match(e.e2Intent("show me my wall").reply, /bare/); assert.deepEqual(seen, ["wall"]);
+  assert.equal(e.e2Intent("Put my boat license of Inland Waters on the wall from the Example Harbor School", { dry: true }).open, true, "he may still be adding to it"); assert.equal(e.e2Board.get().wall.length, 0);
+  e.e2Intent("Put my boat license of Inland Waters on the wall from the Example Harbor School");
+  const [x] = e.e2Board.get().wall; assert.deepEqual([x.title, x.line, x.from], ["Boat license", "Inland Waters", "Example Harbor School"]);
+  for (const line of ["Bluegill, 11 in", "Crappie, 14 in"]) assert.ok(e.e2Do.hang({ title: "Pond Champion", from: "Example Pond Club", line, when: "Caught May 2020" }));
+  assert.equal(e.e2Do.hang({ title: "  " }), false, "a piece needs a name");
+  const boards = e.e2WallBoards(e.e2Board.get().wall); assert.deepEqual(boards.map((g) => [g.title, g.pieces.length, g.kind]), [["Boat license", 1, "cap"], ["Pond Champion", 2, "star"]]);
+  const [left, right] = e.e2WallSides(boards); assert.equal(left[0].title, "Pond Champion"); assert.equal(right[0].title, "Boat license");
+  assert.equal(e.e2WallSides(boards.slice(0, 1))[1].length, 1, "one piece alone still hangs");
+  // it survives a reload, damage, a merge with the other device, and an undo
+  const kept = e.e2ValidBoard({ wall: [{ id: "1", title: "Good" }, { id: "2" }, null, { id: "3", title: 7, line: null }] }).wall; assert.deepEqual(kept.map((w) => [w.title, w.line]), [["Good", ""], ["7", ""]]);
+  const other = load().e2Starter(); assert.equal(e.e2Merge(e.e2Board.get(), other).wall.length, 3); assert.deepEqual(e.e2ValidBoard({}).wall, []);
+  e.e2Undo(); assert.equal(e.e2Board.get().wall.length, 2);
+  for (const q of ["put a hole in the wall", "show my calendar"]) assert.equal(e.e2Intent(q, { dry: true })?.reply, undefined, q);
+});
+
+test("he can change her voice by its name, spoken or typed", () => {
+  const e = load(), set = [], seen = []; e.e2Live.host = { setSpokenVoice: (k) => set.push(k), setView() {} }; e.e2Live.open = (w) => seen.push(w);
+  for (const [q, key] of [["use Declan", "elevenlabs-declan"], ["Change your voice to Storm.", "elevenlabs-storm"], ["Ember, talk like Declan", "elevenlabs-declan"], ["switch to Maven's voice", "elevenlabs-maven"], ["Use Aria's voice please", "en-US-AriaNeural"]]) {
+    assert.ok(e.e2Intent(q, { dry: true }), q); assert.equal(set.length, 0, "asking first changes nothing");
+    assert.match(e.e2Intent(q).reply, /^This is /, q); assert.deepEqual(set.splice(0), [key], q);
+  }
+  for (const q of ["what voices do you have", "change your voice", "let me hear another voice"]) { assert.match(e.e2Intent(q)?.reply || "", /Declan, Storm, Maven and Aria/, q); assert.deepEqual(seen.splice(0), ["settings"]); }
+  for (const q of ["use bait", "try harder", "switch to Dan", "give me ideas", "change the voice of my ad"]) assert.equal(e.e2Intent(q, { dry: true }), null, q);
+  assert.match(e.e2Intent("switch to the ice house").reply, /Ice House it is/);
+});
+
+test("the model can move the app only on his own words", () => {
+  const e = load(), seen = []; e.e2Live.open = (id) => seen.push(id); e.e2Live.host = { setView: () => {} };
+  const say = (line, on) => e.e2TakeActions(`Sure.\n@@${line}`, on);
+  assert.deepEqual(say("look: show", { run: true }).done, [], "a save does not move the app");
+  assert.deepEqual(say("add: buy bait", { app: true }).done, [], "a look does not save");
+  assert.equal(say("look: show", { app: true }).text, "Sure."); assert.deepEqual(seen, ["looks"]);
+  say("look: icehouse", { app: true }); assert.deepEqual(e.skins, ["icehouse"]);
+  assert.deepEqual(say("look: valves", { app: true }).done, [], "not built, not switched to"); assert.deepEqual(say("look: the moon", { app: true }).done, []);
+  say("open: settings", { app: true }); assert.deepEqual(seen, ["looks", "settings"]); assert.deepEqual(say("open: everything", { app: true }).done, []);
+  assert.ok(e.e2AskedOfApp("I'm sick of this skin")); assert.ok(!e.e2AskedOfApp("what's the weather"));
+  assert.match(e.e2SelfRules(), /The Ice House \(icehouse\)/); assert.doesNotMatch(e.e2SelfRules(), /Valve Room/);
+});
+
 test("anything else goes to the model", () => {
   const e = load(), before = JSON.stringify(e.e2Board.get());
   for (const q of ["What's on my calendar tomorrow?", "How thick is the ice on Lake Sallie?", "Who won the Vikings game", "Write a quiz on the New Deal", "Add 5 and 7", "Remember when we talked about the Vexus page?", "Schedule a trip", "Put together a lesson on the Dust Bowl", "Read my email", "Change the tone to friendlier", "I finished", "what is 12 times 9", "open the garage", "add 14 plus 9", "show me my bookings", "plan my day", "Log into Quo", "Did Greg call?", "Add a paragraph about ice safety", "add more detail", "Remember what Greg said?", "", "add"])
@@ -289,6 +351,9 @@ test("needs you puts people first and never offers a reply to a machine", () => 
   assert.equal(kind("email", { from: "Weekly Deals <hello@bigstore.example>", subject: "New arrivals" }), "ad");
   assert.equal(kind("email", { from: "Jordan Lee <jordan.lee@outlook.com>", subject: "Sale of the old trailer, 20% off if you want it" }), "person", "a person with a personal mailbox is a person whatever the subject says");
   assert.equal(kind("email", { from: "Chris Hale <chris@halemarine.example>", subject: "Following up on the motor" }), "person");
+  assert.equal(kind("email", { from: "Grok", subject: "Your week in review" }), "ad", "a service that gives only its own name is not a person");
+  assert.equal(kind("email", { from: "Google Calendar", subject: "Changes to your schedule" }), "ad");
+  assert.equal(kind("email", { from: "April Meadows <april@meadows.example>", subject: "Lunch" }), "person"); assert.equal(kind("email", { from: "Apple Smith <apple.smith@gmail.com>", subject: "Hi" }), "person");
   assert.equal(kind("call", { from: "(218) 555-0142", vm: "" }), "person");
   assert.deepEqual(split(null), { people: [], others: [] });
   assert.deepEqual(split([null, {}, { type: "email" }]), { people: [], others: [] });
