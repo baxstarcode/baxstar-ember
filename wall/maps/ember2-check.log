@@ -1,11 +1,12 @@
 build: wrote index.html — self-contained, no CDN
   react + react-dom  139.2KB  (inlined, was fetched from unpkg)
-  compiled app       988.6KB  (was 992.9KB of JSX compiled in-browser)
+  compiled app       988.8KB  (was 993.1KB of JSX compiled in-browser)
   tailwind css       12.7KB
-  total              1142.5KB
+  total              1142.7KB
 PASS maps 1722x963: the wall hangs whole and touches nothing else
 PASS maps 1722x963: every piece is on it
 PASS maps 1722x963: its words are readable on the picture
+PASS maps: the frames move with the wall, not with the page
 PASS maps 1722x963: a tap opens the wall with every piece large
 PASS maps: a new piece is kept
 PASS maps: a logo and a photo go into their frames, small enough to keep
@@ -55,7 +56,7 @@ PASS maps 390x844: its words are readable on the picture
 PASS maps 390x844: a tap opens the wall with every piece large
 PASS maps 390x844: no page errors at the wall
 
-41 of 43 passed.
+42 of 44 passed.
 Failed:
 - maps 1280x720: the wall hangs whole and touches nothing else
 - maps 1280x720: every piece is on it
