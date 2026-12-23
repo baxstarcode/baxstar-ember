@@ -20,6 +20,10 @@ const E2_PLACES = [
   { id: "footlights", built: false, name: "The Footlights", line: "A stage seen from the wings, with her in the spotlight and the house dark." },
   { id: "airship", built: false, name: "The Airship Helm", line: "The one bright place: a brass helm above the clouds at sunrise." },
 ];
+/* A place may bring pieces of its own onto the page: its own file (93-place-<id>.jsx) puts a component here under
+   its id. The shell draws it inside the glass, behind the shared furniture, and hands it what it knows
+   ({ host, shape, small, phase, drawer, tall, open, flip }). Its pieces follow the same rules as any furniture. */
+const E2_PLACE_PARTS = {};
 const E2_STAGE_BASE = `${(typeof window !== "undefined" && window.EMBER_ASSET_ROOT) || "assets/ember"}/stage/`;
 // His pick if that place exists, otherwise the flagship. Old look ids (foundry, chart, board, noon, night) land here too.
 const e2Place = (id) => E2_PLACES.find((p) => p.id === id && p.built) || E2_PLACES[0];
