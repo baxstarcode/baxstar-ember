@@ -1,8 +1,356 @@
 build: wrote index.html — self-contained, no CDN
   react + react-dom  139.2KB  (inlined, was fetched from unpkg)
-  compiled app       856.7KB  (was 854.2KB of JSX compiled in-browser)
+  compiled app       863.2KB  (was 861.4KB of JSX compiled in-browser)
   tailwind css       12.7KB
-  total              1010.5KB
+  total              1017.0KB
+PASS train 987x963: the stage draws
+PASS train 987x963: no shader or draw errors
+PASS train 987x963: the page does not scroll
+PASS train 987x963: the text box, send, the three readings and the frame controls are all on screen
+PASS train 987x963: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS train 987x963: the keys are on screen
+PASS train 987x963: exactly one open text box
+PASS train 987x963: the box is wide and its text is 16px or more
+PASS train 987x963: nothing pokes out of the window
+PASS train 987x963: the window, keys and readings do not sit on each other
+PASS train 987x963: no words under 12px
+NOTE train 987x963 Ember: her picture 410x513 px, her face 213x339 px (35% of the height); draws 102, canvas 987x963, 16-bit true, tier desk
+PASS train 987x963: words are 4.5:1 or better against what is behind them
+PASS train 987x963: no page errors
+PASS train 987x963: each state of hers looks different from every other
+NOTE train 987x963 state differences (mean of 255): idle/listening 21.0, idle/thinking 19.5, idle/speaking 30.4, idle/error 29.1, listening/thinking 28.4, listening/speaking 36.0, listening/error 24.2, thinking/speaking 26.3, thinking/error 28.8, speaking/error 25.4
+PASS train 987x963: the view turns when the pointer crosses the screen
+NOTE train 987x963 pointer left against right, mean difference over her box (of 255): 34.4
+PASS train 987x963: the answer is readable where it lands
+PASS train 987x963: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
+PASS train 987x963: nothing of the page shows through the big window
+PASS train 987x963: with the big window open the three readings and a way to talk are still there
+PASS train 987x963: the The day key opens its drawer on the page
+PASS train 987x963: nothing of the page shows through the The day drawer
+PASS train 987x963: with The day open, Ember's face and the three readings are still in view
+PASS train 987x963: with The day open, the text box is still there to type in
+PASS train 987x963: words in the The day drawer are readable
+PASS train 987x963: Escape closes The day
+PASS train 987x963: the Needs you key opens its drawer on the page
+PASS train 987x963: nothing of the page shows through the Needs you drawer
+PASS train 987x963: with Needs you open, Ember's face and the three readings are still in view
+PASS train 987x963: with Needs you open, the text box is still there to type in
+PASS train 987x963: words in the Needs you drawer are readable
+PASS train 987x963: Escape closes Needs you
+PASS train 987x963: the To-do key opens its drawer on the page
+PASS train 987x963: nothing of the page shows through the To-do drawer
+PASS train 987x963: with To-do open, Ember's face and the three readings are still in view
+PASS train 987x963: with To-do open, the text box is still there to type in
+PASS train 987x963: Escape closes To-do
+PASS train 987x963: the Goals key opens its drawer on the page
+PASS train 987x963: nothing of the page shows through the Goals drawer
+PASS train 987x963: with Goals open, Ember's face and the three readings are still in view
+PASS train 987x963: with Goals open, the text box is still there to type in
+PASS train 987x963: words in the Goals drawer are readable
+PASS train 987x963: Escape closes Goals
+PASS train 987x963: the Week key opens its drawer on the page
+PASS train 987x963: nothing of the page shows through the Week drawer
+PASS train 987x963: with Week open, Ember's face and the three readings are still in view
+PASS train 987x963: with Week open, the text box is still there to type in
+PASS train 987x963: words in the Week drawer are readable
+PASS train 987x963: Escape closes Week
+PASS train 987x963: the Your mix key opens its drawer on the page
+PASS train 987x963: nothing of the page shows through the Your mix drawer
+PASS train 987x963: with Your mix open, Ember's face and the three readings are still in view
+PASS train 987x963: with Your mix open, the text box is still there to type in
+PASS train 987x963: words in the Your mix drawer are readable
+PASS train 987x963: Escape closes Your mix
+PASS train 987x963: the Counts key opens its drawer on the page
+PASS train 987x963: nothing of the page shows through the Counts drawer
+PASS train 987x963: with Counts open, Ember's face and the three readings are still in view
+PASS train 987x963: with Counts open, the text box is still there to type in
+PASS train 987x963: Escape closes Counts
+PASS train 987x963: the Outside key opens its drawer on the page
+PASS train 987x963: nothing of the page shows through the Outside drawer
+PASS train 987x963: with Outside open, Ember's face and the three readings are still in view
+PASS train 987x963: with Outside open, the text box is still there to type in
+PASS train 987x963: Escape closes Outside
+PASS train 987x963: the Kit key opens its drawer on the page
+PASS train 987x963: nothing of the page shows through the Kit drawer
+PASS train 987x963: with Kit open, Ember's face and the three readings are still in view
+PASS train 987x963: with Kit open, the text box is still there to type in
+PASS train 987x963: Escape closes Kit
+PASS train 987x963: the More key opens its drawer on the page
+PASS train 987x963: nothing of the page shows through the More drawer
+PASS train 987x963: with More open, Ember's face and the three readings are still in view
+PASS train 987x963: with More open, the text box is still there to type in
+PASS train 987x963: words in the More drawer are readable
+PASS train 987x963: Escape closes More
+PASS train 987x963: the picker shows a real picture of each place that exists, and the original Ember
+PASS train 987x963: places that are not built stay out of the picker
+PASS train 1440x900: the stage draws
+PASS train 1440x900: no shader or draw errors
+PASS train 1440x900: the page does not scroll
+PASS train 1440x900: the text box, send, the three readings and the frame controls are all on screen
+PASS train 1440x900: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS train 1440x900: the keys are on screen
+PASS train 1440x900: exactly one open text box
+PASS train 1440x900: the box is wide and its text is 16px or more
+PASS train 1440x900: nothing pokes out of the window
+PASS train 1440x900: the window, keys and readings do not sit on each other
+PASS train 1440x900: no words under 12px
+NOTE train 1440x900 Ember: her picture 433x542 px, her face 225x358 px (40% of the height); draws 102, canvas 1440x900, 16-bit true, tier desk
+FAIL train 1440x900: words are 4.5:1 or better against what is behind them :: .e2-read small span "and keep it small" 4.25
+PASS train 1440x900: no page errors
+PASS train 1440x900: each state of hers looks different from every other
+NOTE train 1440x900 state differences (mean of 255): idle/listening 24.3, idle/thinking 20.4, idle/speaking 28.9, idle/error 32.3, listening/thinking 31.3, listening/speaking 36.5, listening/error 24.9, thinking/speaking 22.6, thinking/error 32.0, speaking/error 30.1
+PASS train 1440x900: the view turns when the pointer crosses the screen
+NOTE train 1440x900 pointer left against right, mean difference over her box (of 255): 38.1
+PASS train 1440x900: the answer is readable where it lands
+PASS train 1440x900: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
+PASS train 1440x900: nothing of the page shows through the big window
+PASS train 1440x900: with the big window open the three readings and a way to talk are still there
+PASS train 1440x900: the The day key opens its drawer on the page
+PASS train 1440x900: nothing of the page shows through the The day drawer
+PASS train 1440x900: with The day open, Ember's face and the three readings are still in view
+PASS train 1440x900: with The day open, the text box is still there to type in
+PASS train 1440x900: words in the The day drawer are readable
+PASS train 1440x900: Escape closes The day
+PASS train 1440x900: the Needs you key opens its drawer on the page
+PASS train 1440x900: nothing of the page shows through the Needs you drawer
+PASS train 1440x900: with Needs you open, Ember's face and the three readings are still in view
+PASS train 1440x900: with Needs you open, the text box is still there to type in
+PASS train 1440x900: words in the Needs you drawer are readable
+PASS train 1440x900: Escape closes Needs you
+PASS train 1440x900: the To-do key opens its drawer on the page
+PASS train 1440x900: nothing of the page shows through the To-do drawer
+PASS train 1440x900: with To-do open, Ember's face and the three readings are still in view
+PASS train 1440x900: with To-do open, the text box is still there to type in
+PASS train 1440x900: Escape closes To-do
+PASS train 1440x900: the Goals key opens its drawer on the page
+PASS train 1440x900: nothing of the page shows through the Goals drawer
+PASS train 1440x900: with Goals open, Ember's face and the three readings are still in view
+PASS train 1440x900: with Goals open, the text box is still there to type in
+PASS train 1440x900: words in the Goals drawer are readable
+PASS train 1440x900: Escape closes Goals
+PASS train 1440x900: the Week key opens its drawer on the page
+PASS train 1440x900: nothing of the page shows through the Week drawer
+PASS train 1440x900: with Week open, Ember's face and the three readings are still in view
+PASS train 1440x900: with Week open, the text box is still there to type in
+PASS train 1440x900: words in the Week drawer are readable
+PASS train 1440x900: Escape closes Week
+PASS train 1440x900: the Your mix key opens its drawer on the page
+PASS train 1440x900: nothing of the page shows through the Your mix drawer
+PASS train 1440x900: with Your mix open, Ember's face and the three readings are still in view
+PASS train 1440x900: with Your mix open, the text box is still there to type in
+PASS train 1440x900: words in the Your mix drawer are readable
+PASS train 1440x900: Escape closes Your mix
+PASS train 1440x900: the Counts key opens its drawer on the page
+PASS train 1440x900: nothing of the page shows through the Counts drawer
+PASS train 1440x900: with Counts open, Ember's face and the three readings are still in view
+PASS train 1440x900: with Counts open, the text box is still there to type in
+PASS train 1440x900: Escape closes Counts
+PASS train 1440x900: the Outside key opens its drawer on the page
+PASS train 1440x900: nothing of the page shows through the Outside drawer
+PASS train 1440x900: with Outside open, Ember's face and the three readings are still in view
+PASS train 1440x900: with Outside open, the text box is still there to type in
+PASS train 1440x900: Escape closes Outside
+PASS train 1440x900: the Kit key opens its drawer on the page
+PASS train 1440x900: nothing of the page shows through the Kit drawer
+PASS train 1440x900: with Kit open, Ember's face and the three readings are still in view
+PASS train 1440x900: with Kit open, the text box is still there to type in
+PASS train 1440x900: Escape closes Kit
+PASS train 1440x900: the More key opens its drawer on the page
+PASS train 1440x900: nothing of the page shows through the More drawer
+PASS train 1440x900: with More open, Ember's face and the three readings are still in view
+PASS train 1440x900: with More open, the text box is still there to type in
+PASS train 1440x900: words in the More drawer are readable
+PASS train 1440x900: Escape closes More
+PASS train 1440x900: the picker shows a real picture of each place that exists, and the original Ember
+PASS train 1440x900: places that are not built stay out of the picker
+PASS train 1728x990: the stage draws
+PASS train 1728x990: no shader or draw errors
+PASS train 1728x990: the page does not scroll
+PASS train 1728x990: the text box, send, the three readings and the frame controls are all on screen
+PASS train 1728x990: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS train 1728x990: the keys are on screen
+PASS train 1728x990: exactly one open text box
+PASS train 1728x990: the box is wide and its text is 16px or more
+PASS train 1728x990: nothing pokes out of the window
+PASS train 1728x990: the window, keys and readings do not sit on each other
+PASS train 1728x990: no words under 12px
+NOTE train 1728x990 Ember: her picture 480x600 px, her face 250x396 px (40% of the height); draws 102, canvas 1728x990, 16-bit true, tier desk
+PASS train 1728x990: words are 4.5:1 or better against what is behind them
+PASS train 1728x990: no page errors
+PASS train 1920x1080: the stage draws
+PASS train 1920x1080: no shader or draw errors
+PASS train 1920x1080: the page does not scroll
+PASS train 1920x1080: the text box, send, the three readings and the frame controls are all on screen
+PASS train 1920x1080: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS train 1920x1080: the keys are on screen
+PASS train 1920x1080: exactly one open text box
+PASS train 1920x1080: the box is wide and its text is 16px or more
+PASS train 1920x1080: nothing pokes out of the window
+PASS train 1920x1080: the window, keys and readings do not sit on each other
+PASS train 1920x1080: no words under 12px
+NOTE train 1920x1080 Ember: her picture 526x658 px, her face 274x434 px (40% of the height); draws 102, canvas 1920x1080, 16-bit true, tier desk
+PASS train 1920x1080: words are 4.5:1 or better against what is behind them
+PASS train 1920x1080: no page errors
+PASS train 1280x720: the stage draws
+PASS train 1280x720: no shader or draw errors
+PASS train 1280x720: the page does not scroll
+PASS train 1280x720: the text box, send, the three readings and the frame controls are all on screen
+PASS train 1280x720: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS train 1280x720: the keys are on screen
+PASS train 1280x720: exactly one open text box
+PASS train 1280x720: the box is wide and its text is 16px or more
+PASS train 1280x720: nothing pokes out of the window
+PASS train 1280x720: the window, keys and readings do not sit on each other
+PASS train 1280x720: no words under 12px
+NOTE train 1280x720 Ember: her picture 298x373 px, her face 155x246 px (34% of the height); draws 102, canvas 1280x720, 16-bit true, tier desk
+PASS train 1280x720: words are 4.5:1 or better against what is behind them
+PASS train 1280x720: no page errors
+PASS train 390x844: the stage draws
+PASS train 390x844: no shader or draw errors
+PASS train 390x844: the page does not scroll
+PASS train 390x844: the text box, send, the three readings and the frame controls are all on screen
+PASS train 390x844: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS train 390x844: the keys are on screen
+PASS train 390x844: exactly one open text box
+PASS train 390x844: the box is wide and its text is 16px or more
+PASS train 390x844: nothing pokes out of the window
+PASS train 390x844: the window, keys and readings do not sit on each other
+PASS train 390x844: no words under 12px
+PASS train 390x844: every target is at least 40px
+NOTE train 390x844 Ember: her picture 273x341 px, her face 142x225 px (27% of the height); draws 53, canvas 780x1688, 16-bit true, tier phone
+PASS train 390x844: words are 4.5:1 or better against what is behind them
+PASS train 390x844: no page errors
+PASS train 390x844: each state of hers looks different from every other
+NOTE train 390x844 state differences (mean of 255): idle/listening 18.4, idle/thinking 16.9, idle/speaking 26.9, idle/error 25.7, listening/thinking 23.9, listening/speaking 31.1, listening/error 25.2, thinking/speaking 23.3, thinking/error 25.0, speaking/error 20.4
+PASS train 390x844: the answer is readable where it lands
+PASS train 390x844: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
+PASS train 390x844: nothing of the page shows through the big window
+PASS train 390x844: with the big window open the three readings and a way to talk are still there
+PASS train 390x844: the Day key opens its drawer on the page
+PASS train 390x844: nothing of the page shows through the Day drawer
+PASS train 390x844: with Day open, Ember's face and the three readings are still in view
+PASS train 390x844: words in the Day drawer are readable
+PASS train 390x844: Escape closes Day
+PASS train 390x844: the Needs key opens its drawer on the page
+PASS train 390x844: nothing of the page shows through the Needs drawer
+PASS train 390x844: with Needs open, Ember's face and the three readings are still in view
+PASS train 390x844: words in the Needs drawer are readable
+PASS train 390x844: Escape closes Needs
+PASS train 390x844: the To-do key opens its drawer on the page
+PASS train 390x844: nothing of the page shows through the To-do drawer
+PASS train 390x844: with To-do open, Ember's face and the three readings are still in view
+PASS train 390x844: Escape closes To-do
+PASS train 390x844: the Goals key opens its drawer on the page
+PASS train 390x844: nothing of the page shows through the Goals drawer
+PASS train 390x844: with Goals open, Ember's face and the three readings are still in view
+PASS train 390x844: words in the Goals drawer are readable
+PASS train 390x844: Escape closes Goals
+PASS train 390x844: the More key opens its drawer on the page
+PASS train 390x844: nothing of the page shows through the More drawer
+PASS train 390x844: with More open, Ember's face and the three readings are still in view
+PASS train 390x844: words in the More drawer are readable
+PASS train 390x844: Escape closes More
+PASS train 390x844: the picker shows a real picture of each place that exists, and the original Ember
+PASS train 390x844: places that are not built stay out of the picker
+PASS train 430x932: the stage draws
+PASS train 430x932: no shader or draw errors
+PASS train 430x932: the page does not scroll
+PASS train 430x932: the text box, send, the three readings and the frame controls are all on screen
+PASS train 430x932: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS train 430x932: the keys are on screen
+PASS train 430x932: exactly one open text box
+PASS train 430x932: the box is wide and its text is 16px or more
+PASS train 430x932: nothing pokes out of the window
+PASS train 430x932: the window, keys and readings do not sit on each other
+PASS train 430x932: no words under 12px
+PASS train 430x932: every target is at least 40px
+NOTE train 430x932 Ember: her picture 301x377 px, her face 157x249 px (27% of the height); draws 53, canvas 860x1864, 16-bit true, tier phone
+PASS train 430x932: words are 4.5:1 or better against what is behind them
+PASS train 430x932: no page errors
+PASS train 844x390: the stage draws
+PASS train 844x390: no shader or draw errors
+PASS train 844x390: the page does not scroll
+PASS train 844x390: the text box, send, the three readings and the frame controls are all on screen
+PASS train 844x390: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS train 844x390: the keys are on screen
+PASS train 844x390: exactly one open text box
+PASS train 844x390: the box is wide and its text is 16px or more
+PASS train 844x390: nothing pokes out of the window
+PASS train 844x390: the window, keys and readings do not sit on each other
+PASS train 844x390: no words under 12px
+PASS train 844x390: every target is at least 40px
+NOTE train 844x390 Ember: her picture 295x369 px, her face 153x243 px (62% of the height); draws 57, canvas 1688x780, 16-bit true, tier phone
+PASS train 844x390: words are 4.5:1 or better against what is behind them
+PASS train 844x390: no page errors
+PASS train: the next thing and the time to it are read out
+PASS train: needs you counts people, not machines
+PASS train: the one small step is read out
+PASS train: "/" puts the cursor in the box
+PASS train: just typing lands in the box
+PASS train: Shift+Enter breaks the line and the box grows
+PASS train: Enter sends, and she is thinking while the answer is on its way
+PASS train: the plate under her says so
+PASS train: her answer appears in the same window, above the box
+PASS train: an answer has its lead line, bullets, heading and table
+PASS train: answer text is 16px or more
+PASS train: the reading size changes from the frame
+PASS train: a command is answered without the model
+PASS train: model, effort, deep search and past chats sit on the window's frame
+PASS train: deep search is a switch on the frame
+PASS train: the picked model is the one asked
+PASS train: a past chat opens again in the window
+PASS train: when an answer fails she shows it and the page says why
+PASS train: people come first in Needs you
+PASS train: a machine never gets "Draft a reply"
+PASS train: a reply is drafted in place and nothing is sent
+PASS train: clear your head lives in the to-do drawer and previews how it will sort
+PASS train: sorting empties it and says what it did
+PASS train: a to-do can be ticked and undone
+PASS train: a small step counts toward the goal
+PASS train: your mix has a real fader for each part of the work
+PASS train: Reply helper opens on the page
+PASS train: Class kit opens on the page
+PASS train: Ice check opens on the page
+PASS train: Notes opens on the page
+PASS train: Focus timer opens on the page
+PASS train: the focus timer shows on the page
+PASS train: Caption Studio and the links are in the kit
+PASS train: a typed plan lands on its day in the week
+PASS train: a plan opens to edit
+PASS train: Escape closes the sheet first, the drawer stays
+PASS train: weather and ice are there
+PASS train: settings open on the page
+PASS train: the voice panel exists once, with the one player
+PASS train: a tap on Ember does not move the page
+PASS train: tapping Ember starts a conversation
+PASS train: in a voice turn the window's own parts stay inside it
+PASS train: the voice controls stay inside the window
+PASS train: the console is still whole
+PASS train: and leads back to the one page
+PASS train: the board survives a reload
+PASS train: no page errors while using it
+PASS train: in a voice turn the stage draws at most 30 frames a second
+PASS train: in a voice turn the page's own work for one frame stays under 50 ms
+PASS train: in a voice turn no main-thread task runs over 50 ms
+NOTE train pacing on the software renderer: at rest 0.3 frames a second, 7.74 ms of page work a frame (peak 17.6), long tasks none; in a voice turn 0.2 frames a second, 6.78 ms a frame (peak 4.5), long tasks none
+PASS train 1440x900: with nothing loaded the page says so and shows no zeros
+PASS train 1440x900: nothing from a sample feed is shown
+PASS train 1440x900: the empty page still has everything on screen
+PASS train 1440x900: no errors with every service down
+PASS train 1440x900: without WebGL the page is a still scene that works
+PASS train 1440x900: and its words are readable
+PASS train 1440x900: without WebGL the drawers still open
+PASS train 1440x900: and nothing shows through them
+PASS train 1440x900: with reduced motion the scene still draws
+PASS train 390x844: with nothing loaded the page says so and shows no zeros
+PASS train 390x844: nothing from a sample feed is shown
+PASS train 390x844: the empty page still has everything on screen
+PASS train 390x844: no errors with every service down
+PASS train 390x844: without WebGL the page is a still scene that works
+PASS train 390x844: and its words are readable
+PASS train 390x844: without WebGL the drawers still open
+PASS train 390x844: and nothing shows through them
+PASS train 390x844: with reduced motion the scene still draws
 PASS clock 987x963: the stage draws
 PASS clock 987x963: no shader or draw errors
 PASS clock 987x963: the page does not scroll
@@ -98,9 +446,9 @@ NOTE clock 1440x900 Ember: her picture 481x602 px, her face 289x446 px (50% of t
 PASS clock 1440x900: words are 4.5:1 or better against what is behind them
 PASS clock 1440x900: no page errors
 PASS clock 1440x900: each state of hers looks different from every other
-NOTE clock 1440x900 state differences (mean of 255): idle/listening 43.7, idle/thinking 33.6, idle/speaking 40.3, idle/error 46.7, listening/thinking 57.6, listening/speaking 52.2, listening/error 73.9, thinking/speaking 40.6, thinking/error 32.2, speaking/error 46.0
+NOTE clock 1440x900 state differences (mean of 255): idle/listening 43.7, idle/thinking 33.5, idle/speaking 40.3, idle/error 46.7, listening/thinking 57.6, listening/speaking 52.2, listening/error 73.9, thinking/speaking 40.6, thinking/error 32.2, speaking/error 45.9
 PASS clock 1440x900: the view turns when the pointer crosses the screen
-NOTE clock 1440x900 pointer left against right, mean difference over her box (of 255): 45.1
+NOTE clock 1440x900 pointer left against right, mean difference over her box (of 255): 45.0
 PASS clock 1440x900: the answer is readable where it lands
 PASS clock 1440x900: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
 PASS clock 1440x900: nothing of the page shows through the big window
@@ -221,7 +569,7 @@ NOTE clock 390x844 Ember: her picture 285x357 px, her face 171x264 px (31% of th
 PASS clock 390x844: words are 4.5:1 or better against what is behind them
 PASS clock 390x844: no page errors
 PASS clock 390x844: each state of hers looks different from every other
-NOTE clock 390x844 state differences (mean of 255): idle/listening 50.0, idle/thinking 33.8, idle/speaking 32.0, idle/error 51.0, listening/thinking 66.7, listening/speaking 58.9, listening/error 84.5, thinking/speaking 32.5, thinking/error 33.6, speaking/error 44.3
+NOTE clock 390x844 state differences (mean of 255): idle/listening 50.0, idle/thinking 33.9, idle/speaking 32.0, idle/error 51.0, listening/thinking 66.7, listening/speaking 58.9, listening/error 84.5, thinking/speaking 32.5, thinking/error 33.6, speaking/error 44.3
 PASS clock 390x844: the answer is readable where it lands
 PASS clock 390x844: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
 PASS clock 390x844: nothing of the page shows through the big window
@@ -332,7 +680,7 @@ PASS clock: no page errors while using it
 PASS clock: in a voice turn the stage draws at most 30 frames a second
 PASS clock: in a voice turn the page's own work for one frame stays under 50 ms
 PASS clock: in a voice turn no main-thread task runs over 50 ms
-NOTE clock pacing on the software renderer: at rest 0.3 frames a second, 4.28 ms of page work a frame (peak 2.3), long tasks none; in a voice turn 0.7 frames a second, 4.06 ms a frame (peak 4.6), long tasks none
+NOTE clock pacing on the software renderer: at rest 0.7 frames a second, 4.26 ms of page work a frame (peak 8.8), long tasks none; in a voice turn 0.0 frames a second, 5.41 ms a frame (peak 0), long tasks none
 PASS clock 1440x900: with nothing loaded the page says so and shows no zeros
 PASS clock 1440x900: nothing from a sample feed is shown
 PASS clock 1440x900: the empty page still has everything on screen
@@ -356,15 +704,20 @@ PASS a place can be changed by asking, and the new one draws
 PASS the place survives a reload
 PASS no errors changing places
 PASS index.html grew by 150 KB at most (it was 1,009,150 bytes)
-NOTE index.html bytes: 1034852
+NOTE index.html bytes: 1041483
 PASS throne: a computer loads at most 3.5 MB for this place
 PASS throne: a phone loads at most 1.8 MB for this place
 NOTE throne bytes: {"code":95980,"firstPaint":72960,"computer":1088410,"phone":350664}
 PASS icehouse: a computer loads at most 3.5 MB for this place
 PASS icehouse: a phone loads at most 1.8 MB for this place
 NOTE icehouse bytes: {"code":96850,"firstPaint":95848,"computer":849326,"phone":278230}
+PASS train: a computer loads at most 3.5 MB for this place
+PASS train: a phone loads at most 1.8 MB for this place
+NOTE train bytes: {"code":140887,"firstPaint":158688,"computer":977906,"phone":420268}
 PASS clock: a computer loads at most 3.5 MB for this place
 PASS clock: a phone loads at most 1.8 MB for this place
 NOTE clock bytes: {"code":133582,"firstPaint":141776,"computer":829506,"phone":359944}
 
-345 of 345 passed.
+680 of 681 passed.
+Failed:
+- train 1440x900: words are 4.5:1 or better against what is behind them
