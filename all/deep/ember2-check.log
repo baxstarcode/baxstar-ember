@@ -1,18 +1,402 @@
 build: wrote index.html — self-contained, no CDN
   react + react-dom  139.2KB  (inlined, was fetched from unpkg)
-  compiled app       949.7KB  (was 953.1KB of JSX compiled in-browser)
+  compiled app       950.2KB  (was 953.9KB of JSX compiled in-browser)
   tailwind css       12.7KB
-  total              1103.5KB
-node:internal/modules/run_main:123
-    triggerUncaughtException(
-    ^
+  total              1104.1KB
+PASS deep 987x963: the stage draws
+NOTE deep 987x963 speed here: the stage was ready 1576 ms after the page was asked for, a frame took 33 and 38 ms, 3 s into the run
+PASS deep 987x963: no shader or draw errors
+PASS deep 987x963: the page does not scroll
+PASS deep 987x963: the text box, send, the three readings and the frame controls are all on screen
+PASS deep 987x963: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS deep 987x963: the keys are on screen
+PASS deep 987x963: exactly one open text box
+PASS deep 987x963: the box is wide and its text is 16px or more
+PASS deep 987x963: nothing pokes out of the window
+PASS deep 987x963: the window, keys and readings do not sit on each other
+PASS deep 987x963: no words under 12px
+NOTE deep 987x963 Ember: her picture 359x449 px, her face 190x213 px (22% of the height); draws 45, canvas 987x963, 16-bit true, tier desk
+PASS deep 987x963: words are 4.5:1 or better against what is behind them
+PASS deep 987x963: no page errors
+PASS deep 987x963: each state of hers looks different from every other
+NOTE deep 987x963 state differences (mean of 255): idle/listening 31.8, idle/thinking 25.9, idle/speaking 32.9, idle/error 60.2, listening/thinking 36.1, listening/speaking 42.6, listening/error 55.7, thinking/speaking 34.9, thinking/error 52.7, speaking/error 72.7
+PASS deep 987x963: the view turns when the pointer crosses the screen
+NOTE deep 987x963 pointer left against right, mean difference over her box (of 255): 34.0
+PASS deep 987x963: a typed answer lands with its first line in view
+PASS deep 987x963: the answer is readable where it lands
+PASS deep 987x963: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
+PASS deep 987x963: nothing of the page shows through the big window
+PASS deep 987x963: with the big window open the three readings and a way to talk are still there
+PASS deep 987x963: the The day key opens its drawer on the page
+PASS deep 987x963: nothing of the page shows through the The day drawer
+PASS deep 987x963: with The day open, Ember's face and the three readings are still in view
+PASS deep 987x963: with The day open, the text box is still there to type in
+PASS deep 987x963: words in the The day drawer are readable
+PASS deep 987x963: Escape closes The day
+PASS deep 987x963: the Needs you key opens its drawer on the page
+PASS deep 987x963: nothing of the page shows through the Needs you drawer
+PASS deep 987x963: with Needs you open, Ember's face and the three readings are still in view
+PASS deep 987x963: with Needs you open, the text box is still there to type in
+PASS deep 987x963: words in the Needs you drawer are readable
+PASS deep 987x963: Escape closes Needs you
+PASS deep 987x963: the To-do key opens its drawer on the page
+PASS deep 987x963: nothing of the page shows through the To-do drawer
+PASS deep 987x963: with To-do open, Ember's face and the three readings are still in view
+PASS deep 987x963: with To-do open, the text box is still there to type in
+PASS deep 987x963: Escape closes To-do
+PASS deep 987x963: the Goals key opens its drawer on the page
+PASS deep 987x963: nothing of the page shows through the Goals drawer
+PASS deep 987x963: with Goals open, Ember's face and the three readings are still in view
+PASS deep 987x963: with Goals open, the text box is still there to type in
+PASS deep 987x963: words in the Goals drawer are readable
+PASS deep 987x963: Escape closes Goals
+PASS deep 987x963: the Week key opens its drawer on the page
+PASS deep 987x963: nothing of the page shows through the Week drawer
+PASS deep 987x963: with Week open, Ember's face and the three readings are still in view
+PASS deep 987x963: with Week open, the text box is still there to type in
+PASS deep 987x963: words in the Week drawer are readable
+PASS deep 987x963: Escape closes Week
+PASS deep 987x963: the Your mix key opens its drawer on the page
+PASS deep 987x963: nothing of the page shows through the Your mix drawer
+PASS deep 987x963: with Your mix open, Ember's face and the three readings are still in view
+PASS deep 987x963: with Your mix open, the text box is still there to type in
+PASS deep 987x963: words in the Your mix drawer are readable
+PASS deep 987x963: Escape closes Your mix
+PASS deep 987x963: the Counts key opens its drawer on the page
+PASS deep 987x963: nothing of the page shows through the Counts drawer
+PASS deep 987x963: with Counts open, Ember's face and the three readings are still in view
+PASS deep 987x963: with Counts open, the text box is still there to type in
+PASS deep 987x963: Escape closes Counts
+PASS deep 987x963: the Outside key opens its drawer on the page
+PASS deep 987x963: nothing of the page shows through the Outside drawer
+PASS deep 987x963: with Outside open, Ember's face and the three readings are still in view
+PASS deep 987x963: with Outside open, the text box is still there to type in
+PASS deep 987x963: Escape closes Outside
+PASS deep 987x963: the Kit key opens its drawer on the page
+PASS deep 987x963: nothing of the page shows through the Kit drawer
+PASS deep 987x963: with Kit open, Ember's face and the three readings are still in view
+PASS deep 987x963: with Kit open, the text box is still there to type in
+PASS deep 987x963: Escape closes Kit
+PASS deep 987x963: the More key opens its drawer on the page
+PASS deep 987x963: nothing of the page shows through the More drawer
+PASS deep 987x963: with More open, Ember's face and the three readings are still in view
+PASS deep 987x963: with More open, the text box is still there to type in
+PASS deep 987x963: words in the More drawer are readable
+PASS deep 987x963: Escape closes More
+PASS deep 987x963: the picker shows a real picture of each place that exists, and the original Ember
+PASS deep 987x963: places that are not built stay out of the picker
+PASS deep 1440x900: the stage draws
+NOTE deep 1440x900 speed here: the stage was ready 1341 ms after the page was asked for, a frame took 49 and 40 ms, 60 s into the run
+PASS deep 1440x900: no shader or draw errors
+PASS deep 1440x900: the page does not scroll
+PASS deep 1440x900: the text box, send, the three readings and the frame controls are all on screen
+PASS deep 1440x900: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS deep 1440x900: the keys are on screen
+PASS deep 1440x900: exactly one open text box
+PASS deep 1440x900: the box is wide and its text is 16px or more
+PASS deep 1440x900: nothing pokes out of the window
+PASS deep 1440x900: the window, keys and readings do not sit on each other
+PASS deep 1440x900: no words under 12px
+NOTE deep 1440x900 Ember: her picture 387x484 px, her face 205x230 px (26% of the height); draws 45, canvas 1440x900, 16-bit true, tier desk
+PASS deep 1440x900: words are 4.5:1 or better against what is behind them
+PASS deep 1440x900: no page errors
+PASS deep 1440x900: each state of hers looks different from every other
+NOTE deep 1440x900 state differences (mean of 255): idle/listening 33.7, idle/thinking 28.1, idle/speaking 33.9, idle/error 70.4, listening/thinking 39.8, listening/speaking 42.5, listening/error 69.2, thinking/speaking 37.4, thinking/error 61.4, speaking/error 83.5
+PASS deep 1440x900: the view turns when the pointer crosses the screen
+NOTE deep 1440x900 pointer left against right, mean difference over her box (of 255): 34.9
+PASS deep 1440x900: a typed answer lands with its first line in view
+PASS deep 1440x900: the answer is readable where it lands
+PASS deep 1440x900: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
+PASS deep 1440x900: nothing of the page shows through the big window
+PASS deep 1440x900: with the big window open the three readings and a way to talk are still there
+PASS deep 1440x900: the The day key opens its drawer on the page
+PASS deep 1440x900: nothing of the page shows through the The day drawer
+PASS deep 1440x900: with The day open, Ember's face and the three readings are still in view
+PASS deep 1440x900: with The day open, the text box is still there to type in
+PASS deep 1440x900: words in the The day drawer are readable
+PASS deep 1440x900: Escape closes The day
+PASS deep 1440x900: the Needs you key opens its drawer on the page
+PASS deep 1440x900: nothing of the page shows through the Needs you drawer
+PASS deep 1440x900: with Needs you open, Ember's face and the three readings are still in view
+PASS deep 1440x900: with Needs you open, the text box is still there to type in
+PASS deep 1440x900: words in the Needs you drawer are readable
+PASS deep 1440x900: Escape closes Needs you
+PASS deep 1440x900: the To-do key opens its drawer on the page
+PASS deep 1440x900: nothing of the page shows through the To-do drawer
+PASS deep 1440x900: with To-do open, Ember's face and the three readings are still in view
+PASS deep 1440x900: with To-do open, the text box is still there to type in
+PASS deep 1440x900: Escape closes To-do
+PASS deep 1440x900: the Goals key opens its drawer on the page
+PASS deep 1440x900: nothing of the page shows through the Goals drawer
+PASS deep 1440x900: with Goals open, Ember's face and the three readings are still in view
+PASS deep 1440x900: with Goals open, the text box is still there to type in
+PASS deep 1440x900: words in the Goals drawer are readable
+PASS deep 1440x900: Escape closes Goals
+PASS deep 1440x900: the Week key opens its drawer on the page
+PASS deep 1440x900: nothing of the page shows through the Week drawer
+PASS deep 1440x900: with Week open, Ember's face and the three readings are still in view
+PASS deep 1440x900: with Week open, the text box is still there to type in
+PASS deep 1440x900: words in the Week drawer are readable
+PASS deep 1440x900: Escape closes Week
+PASS deep 1440x900: the Your mix key opens its drawer on the page
+PASS deep 1440x900: nothing of the page shows through the Your mix drawer
+PASS deep 1440x900: with Your mix open, Ember's face and the three readings are still in view
+PASS deep 1440x900: with Your mix open, the text box is still there to type in
+PASS deep 1440x900: words in the Your mix drawer are readable
+PASS deep 1440x900: Escape closes Your mix
+PASS deep 1440x900: the Counts key opens its drawer on the page
+PASS deep 1440x900: nothing of the page shows through the Counts drawer
+PASS deep 1440x900: with Counts open, Ember's face and the three readings are still in view
+PASS deep 1440x900: with Counts open, the text box is still there to type in
+PASS deep 1440x900: Escape closes Counts
+PASS deep 1440x900: the Outside key opens its drawer on the page
+PASS deep 1440x900: nothing of the page shows through the Outside drawer
+PASS deep 1440x900: with Outside open, Ember's face and the three readings are still in view
+PASS deep 1440x900: with Outside open, the text box is still there to type in
+PASS deep 1440x900: Escape closes Outside
+PASS deep 1440x900: the Kit key opens its drawer on the page
+PASS deep 1440x900: nothing of the page shows through the Kit drawer
+PASS deep 1440x900: with Kit open, Ember's face and the three readings are still in view
+PASS deep 1440x900: with Kit open, the text box is still there to type in
+PASS deep 1440x900: Escape closes Kit
+PASS deep 1440x900: the More key opens its drawer on the page
+PASS deep 1440x900: nothing of the page shows through the More drawer
+PASS deep 1440x900: with More open, Ember's face and the three readings are still in view
+PASS deep 1440x900: with More open, the text box is still there to type in
+PASS deep 1440x900: words in the More drawer are readable
+PASS deep 1440x900: Escape closes More
+PASS deep 1440x900: the picker shows a real picture of each place that exists, and the original Ember
+PASS deep 1440x900: places that are not built stay out of the picker
+PASS deep 1728x990: the stage draws
+NOTE deep 1728x990 speed here: the stage was ready 1443 ms after the page was asked for, a frame took 40 and 48 ms, 126 s into the run
+PASS deep 1728x990: no shader or draw errors
+PASS deep 1728x990: the page does not scroll
+PASS deep 1728x990: the text box, send, the three readings and the frame controls are all on screen
+PASS deep 1728x990: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS deep 1728x990: the keys are on screen
+PASS deep 1728x990: exactly one open text box
+PASS deep 1728x990: the box is wide and its text is 16px or more
+PASS deep 1728x990: nothing pokes out of the window
+PASS deep 1728x990: the window, keys and readings do not sit on each other
+PASS deep 1728x990: no words under 12px
+NOTE deep 1728x990 Ember: her picture 431x540 px, her face 229x256 px (26% of the height); draws 45, canvas 1728x990, 16-bit true, tier desk
+PASS deep 1728x990: words are 4.5:1 or better against what is behind them
+PASS deep 1728x990: no page errors
+PASS deep 1920x1080: the stage draws
+NOTE deep 1920x1080 speed here: the stage was ready 1635 ms after the page was asked for, a frame took 21 and 51 ms, 137 s into the run
+PASS deep 1920x1080: no shader or draw errors
+PASS deep 1920x1080: the page does not scroll
+PASS deep 1920x1080: the text box, send, the three readings and the frame controls are all on screen
+PASS deep 1920x1080: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS deep 1920x1080: the keys are on screen
+PASS deep 1920x1080: exactly one open text box
+PASS deep 1920x1080: the box is wide and its text is 16px or more
+PASS deep 1920x1080: nothing pokes out of the window
+PASS deep 1920x1080: the window, keys and readings do not sit on each other
+PASS deep 1920x1080: no words under 12px
+NOTE deep 1920x1080 Ember: her picture 476x595 px, her face 252x283 px (26% of the height); draws 45, canvas 1920x1080, 16-bit true, tier desk
+PASS deep 1920x1080: words are 4.5:1 or better against what is behind them
+PASS deep 1920x1080: no page errors
+PASS deep 1280x720: the stage draws
+NOTE deep 1280x720 speed here: the stage was ready 851 ms after the page was asked for, a frame took 41 and 61 ms, 149 s into the run
+PASS deep 1280x720: no shader or draw errors
+PASS deep 1280x720: the page does not scroll
+PASS deep 1280x720: the text box, send, the three readings and the frame controls are all on screen
+PASS deep 1280x720: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS deep 1280x720: the keys are on screen
+PASS deep 1280x720: exactly one open text box
+PASS deep 1280x720: the box is wide and its text is 16px or more
+PASS deep 1280x720: nothing pokes out of the window
+PASS deep 1280x720: the window, keys and readings do not sit on each other
+PASS deep 1280x720: no words under 12px
+NOTE deep 1280x720 Ember: her picture 283x354 px, her face 150x168 px (23% of the height); draws 45, canvas 1280x720, 16-bit true, tier desk
+PASS deep 1280x720: words are 4.5:1 or better against what is behind them
+PASS deep 1280x720: no page errors
+PASS deep 390x844: the stage draws
+NOTE deep 390x844 speed here: the stage was ready 457 ms after the page was asked for, a frame took 18 and 38 ms, 159 s into the run
+PASS deep 390x844: no shader or draw errors
+PASS deep 390x844: the page does not scroll
+PASS deep 390x844: the text box, send, the three readings and the frame controls are all on screen
+PASS deep 390x844: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS deep 390x844: the keys are on screen
+PASS deep 390x844: exactly one open text box
+PASS deep 390x844: the box is wide and its text is 16px or more
+PASS deep 390x844: nothing pokes out of the window
+PASS deep 390x844: the window, keys and readings do not sit on each other
+PASS deep 390x844: no words under 12px
+PASS deep 390x844: every target is at least 40px
+NOTE deep 390x844 Ember: her picture 257x321 px, her face 136x152 px (18% of the height); draws 32, canvas 780x1688, 16-bit true, tier phone
+PASS deep 390x844: words are 4.5:1 or better against what is behind them
+PASS deep 390x844: no page errors
+PASS deep 390x844: each state of hers looks different from every other
+NOTE deep 390x844 state differences (mean of 255): idle/listening 30.6, idle/thinking 27.6, idle/speaking 33.0, idle/error 68.7, listening/thinking 36.1, listening/speaking 37.1, listening/error 67.8, thinking/speaking 36.2, thinking/error 62.0, speaking/error 78.7
+PASS deep 390x844: a typed answer lands with its first line in view
+PASS deep 390x844: the answer is readable where it lands
+PASS deep 390x844: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
+PASS deep 390x844: nothing of the page shows through the big window
+PASS deep 390x844: with the big window open the three readings and a way to talk are still there
+PASS deep 390x844: the Day key opens its drawer on the page
+PASS deep 390x844: nothing of the page shows through the Day drawer
+PASS deep 390x844: with Day open, Ember's face and the three readings are still in view
+PASS deep 390x844: words in the Day drawer are readable
+PASS deep 390x844: Escape closes Day
+PASS deep 390x844: the Needs key opens its drawer on the page
+PASS deep 390x844: nothing of the page shows through the Needs drawer
+PASS deep 390x844: with Needs open, Ember's face and the three readings are still in view
+PASS deep 390x844: words in the Needs drawer are readable
+PASS deep 390x844: Escape closes Needs
+PASS deep 390x844: the To-do key opens its drawer on the page
+PASS deep 390x844: nothing of the page shows through the To-do drawer
+PASS deep 390x844: with To-do open, Ember's face and the three readings are still in view
+PASS deep 390x844: Escape closes To-do
+PASS deep 390x844: the Goals key opens its drawer on the page
+PASS deep 390x844: nothing of the page shows through the Goals drawer
+PASS deep 390x844: with Goals open, Ember's face and the three readings are still in view
+PASS deep 390x844: words in the Goals drawer are readable
+PASS deep 390x844: Escape closes Goals
+PASS deep 390x844: the More key opens its drawer on the page
+PASS deep 390x844: nothing of the page shows through the More drawer
+PASS deep 390x844: with More open, Ember's face and the three readings are still in view
+PASS deep 390x844: words in the More drawer are readable
+PASS deep 390x844: Escape closes More
+PASS deep 390x844: the picker shows a real picture of each place that exists, and the original Ember
+PASS deep 390x844: places that are not built stay out of the picker
+PASS deep 430x932: the stage draws
+NOTE deep 430x932 speed here: the stage was ready 416 ms after the page was asked for, a frame took 49 and 43 ms, 204 s into the run
+PASS deep 430x932: no shader or draw errors
+PASS deep 430x932: the page does not scroll
+PASS deep 430x932: the text box, send, the three readings and the frame controls are all on screen
+PASS deep 430x932: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS deep 430x932: the keys are on screen
+PASS deep 430x932: exactly one open text box
+PASS deep 430x932: the box is wide and its text is 16px or more
+PASS deep 430x932: nothing pokes out of the window
+PASS deep 430x932: the window, keys and readings do not sit on each other
+PASS deep 430x932: no words under 12px
+PASS deep 430x932: every target is at least 40px
+NOTE deep 430x932 Ember: her picture 283x354 px, her face 150x168 px (18% of the height); draws 32, canvas 860x1864, 16-bit true, tier phone
+PASS deep 430x932: words are 4.5:1 or better against what is behind them
+PASS deep 430x932: no page errors
+PASS deep 844x390: the stage draws
+NOTE deep 844x390 speed here: the stage was ready 571 ms after the page was asked for, a frame took 28 and 52 ms, 217 s into the run
+PASS deep 844x390: no shader or draw errors
+PASS deep 844x390: the page does not scroll
+PASS deep 844x390: the text box, send, the three readings and the frame controls are all on screen
+PASS deep 844x390: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS deep 844x390: the keys are on screen
+PASS deep 844x390: exactly one open text box
+PASS deep 844x390: the box is wide and its text is 16px or more
+PASS deep 844x390: nothing pokes out of the window
+PASS deep 844x390: the window, keys and readings do not sit on each other
+PASS deep 844x390: no words under 12px
+PASS deep 844x390: every target is at least 40px
+NOTE deep 844x390 Ember: her picture 296x371 px, her face 157x176 px (45% of the height); draws 34, canvas 1688x780, 16-bit true, tier phone
+PASS deep 844x390: words are 4.5:1 or better against what is behind them
+PASS deep 844x390: no page errors
+PASS deep: the next thing and the time to it are read out
+PASS deep: needs you counts people, not machines
+PASS deep: the one small step is read out
+PASS deep: "/" puts the cursor in the box
+PASS deep: just typing lands in the box
+PASS deep: Shift+Enter breaks the line and the box grows
+PASS deep: Enter sends, and she is thinking while the answer is on its way
+PASS deep: the plate under her says so
+PASS deep: her answer appears in the same window, above the box
+PASS deep: an answer has its lead line, bullets, heading and table
+PASS deep: answer text is 16px or more
+PASS deep: the reading size changes from the frame
+PASS deep: a command is answered without the model
+PASS deep: model, effort, deep search and past chats sit on the window's frame
+PASS deep: deep search is a switch on the frame
+PASS deep: the picked model is the one asked
+PASS deep: a past chat opens again in the window
+PASS deep: when an answer fails she shows it and the page says why
+PASS deep: people come first in Needs you
+PASS deep: a machine never gets "Draft a reply"
+PASS deep: a reply is drafted in place and nothing is sent
+PASS deep: clear your head lives in the to-do drawer and previews how it will sort
+PASS deep: sorting empties it and says what it did
+PASS deep: a to-do can be ticked and undone
+PASS deep: a small step counts toward the goal
+PASS deep: your mix has a real fader for each part of the work
+PASS deep: Reply helper opens on the page
+PASS deep: Class kit opens on the page
+PASS deep: Ice check opens on the page
+PASS deep: Notes opens on the page
+PASS deep: Focus timer opens on the page
+PASS deep: the focus timer shows on the page
+PASS deep: Caption Studio and the links are in the kit
+PASS deep: a typed plan lands on its day in the week
+PASS deep: a plan opens to edit
+PASS deep: Escape closes the sheet first, the drawer stays
+PASS deep: weather and ice are there
+PASS deep: settings open on the page
+PASS deep: the voice panel exists once, with the one player
+PASS deep: a tap on Ember does not move the page
+PASS deep: tapping Ember starts a conversation
+PASS deep: in a voice turn the window's own parts stay inside it
+PASS deep: the voice controls stay inside the window
+PASS deep: the console is still whole
+PASS deep: and leads back to the one page
+PASS deep: the board survives a reload
+PASS deep: no page errors while using it
+PASS deep: in a voice turn the stage draws at most 30 frames a second
+PASS deep: in a voice turn the page's own work for one frame stays under 50 ms
+PASS deep: in a voice turn no main-thread task runs over 50 ms
+NOTE deep pacing on the software renderer: at rest 2.3 frames a second, 2.06 ms of page work a frame (peak 2.4), long tasks none; in a voice turn 0.2 frames a second, 1.95 ms a frame (peak 1.3), long tasks none
+PASS deep 1440x900: with nothing loaded the page says so and shows no zeros
+PASS deep 1440x900: nothing from a sample feed is shown
+PASS deep 1440x900: the empty page still has everything on screen
+PASS deep 1440x900: no errors with every service down
+PASS deep 1440x900: without WebGL the page is a still scene that works
+PASS deep 1440x900: and its words are readable
+PASS deep 1440x900: without WebGL the drawers still open
+PASS deep 1440x900: and nothing shows through them
+PASS deep 1440x900: with reduced motion the scene still draws
+PASS deep 390x844: with nothing loaded the page says so and shows no zeros
+PASS deep 390x844: nothing from a sample feed is shown
+PASS deep 390x844: the empty page still has everything on screen
+PASS deep 390x844: no errors with every service down
+PASS deep 390x844: without WebGL the page is a still scene that works
+PASS deep 390x844: and its words are readable
+PASS deep 390x844: without WebGL the drawers still open
+PASS deep 390x844: and nothing shows through them
+PASS deep 390x844: with reduced motion the scene still draws
+PASS a saved old look falls back to the flagship
+PASS a place can be changed by asking, and the new one draws
+PASS the place survives a reload
+PASS no errors changing places
+PASS index.html grew by 150 KB at most (it was 1,009,150 bytes)
+NOTE index.html bytes: 1130616
+PASS engine: a computer loads at most 3.5 MB for this place
+PASS engine: a phone loads at most 1.8 MB for this place
+NOTE engine bytes: {"code":144886,"firstPaint":134004,"computer":928382,"phone":333380}
+PASS throne: a computer loads at most 3.5 MB for this place
+PASS throne: a phone loads at most 1.8 MB for this place
+NOTE throne bytes: {"code":117268,"firstPaint":104060,"computer":1161568,"phone":378010}
+PASS icehouse: a computer loads at most 3.5 MB for this place
+PASS icehouse: a phone loads at most 1.8 MB for this place
+NOTE icehouse bytes: {"code":124529,"firstPaint":142846,"computer":990884,"phone":337546}
+PASS valves: a computer loads at most 3.5 MB for this place
+PASS valves: a phone loads at most 1.8 MB for this place
+NOTE valves bytes: {"code":141188,"firstPaint":132440,"computer":1278332,"phone":377226}
+PASS train: a computer loads at most 3.5 MB for this place
+PASS train: a phone loads at most 1.8 MB for this place
+NOTE train bytes: {"code":156444,"firstPaint":162802,"computer":977906,"phone":420268}
+PASS clock: a computer loads at most 3.5 MB for this place
+PASS clock: a phone loads at most 1.8 MB for this place
+NOTE clock bytes: {"code":140922,"firstPaint":141776,"computer":829506,"phone":359944}
+PASS maps: a computer loads at most 3.5 MB for this place
+PASS maps: a phone loads at most 1.8 MB for this place
+NOTE maps bytes: {"code":141800,"firstPaint":117146,"computer":678760,"phone":226378}
+PASS deep: a computer loads at most 3.5 MB for this place
+PASS deep: a phone loads at most 1.8 MB for this place
+NOTE deep bytes: {"code":148589,"firstPaint":178726,"computer":1441996,"phone":491848}
+PASS cipher: a computer loads at most 3.5 MB for this place
+PASS cipher: a phone loads at most 1.8 MB for this place
+NOTE cipher bytes: {"code":134304,"firstPaint":209178,"computer":872810,"phone":309232}
+PASS footlights: a computer loads at most 3.5 MB for this place
+PASS footlights: a phone loads at most 1.8 MB for this place
+NOTE footlights bytes: {"code":140140,"firstPaint":141382,"computer":1142190,"phone":359590}
 
-browserType.launch: spawn ETXTBSY
-Call log:
-  - <launching> /home/runner/.cache/ms-playwright/chromium_headless_shell-1148/chrome-linux/headless_shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-extensions --disable-features=ImprovedCookieControls,LazyFrameLoading,GlobalMediaControls,DestroyProfileOnBrowserClose,MediaRouter,DialMediaRouteProvider,AcceptCHFrame,AutoExpandDetailsElement,CertificateTransparencyComponentUpdater,AvoidUnnecessaryBeforeUnloadCheckSync,Translate,HttpsUpgrades,PaintHolding,ThirdPartyStoragePartitioning,LensOverlay,PlzDedicatedWorker --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --force-color-profile=srgb --metrics-recording-only --no-first-run --enable-automation --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist --enable-webgl --user-data-dir=/tmp/playwright_chromiumdev_profile-T3BKnu --remote-debugging-pipe --no-startup-window
-
-    at /home/runner/work/baxstar-ember/baxstar-ember/.devtest/ember2-check.mjs:27:32 {
-  name: 'Error'
-}
-
-Node.js v22.23.5
+362 of 362 passed.
