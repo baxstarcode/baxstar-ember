@@ -1,10 +1,10 @@
 build: wrote index.html — self-contained, no CDN
   react + react-dom  139.2KB  (inlined, was fetched from unpkg)
-  compiled app       952.3KB  (was 956.1KB of JSX compiled in-browser)
+  compiled app       967.2KB  (was 972.0KB of JSX compiled in-browser)
   tailwind css       12.7KB
-  total              1106.1KB
+  total              1121.1KB
 PASS throne 987x963: the stage draws
-NOTE throne 987x963 speed here: the stage was ready 2328 ms after the page was asked for, a frame took 22 and 42 ms, 4 s into the run
+NOTE throne 987x963 speed here: the stage was ready 1874 ms after the page was asked for, a frame took 47 and 44 ms, 3 s into the run
 PASS throne 987x963: no shader or draw errors
 PASS throne 987x963: the page does not scroll
 PASS throne 987x963: the text box, send, the three readings and the frame controls are all on screen
@@ -19,7 +19,7 @@ NOTE throne 987x963 Ember: her picture 509x636 px, her face 234x356 px (37% of t
 PASS throne 987x963: words are 4.5:1 or better against what is behind them
 PASS throne 987x963: no page errors
 PASS throne 987x963: each state of hers looks different from every other
-NOTE throne 987x963 state differences (mean of 255): idle/listening 24.1, idle/thinking 24.8, idle/speaking 28.8, idle/error 26.7, listening/thinking 32.5, listening/speaking 35.8, listening/error 15.9, thinking/speaking 20.4, thinking/error 30.5, speaking/error 36.0
+NOTE throne 987x963 state differences (mean of 255): idle/listening 23.8, idle/thinking 22.6, idle/speaking 29.0, idle/error 27.8, listening/thinking 30.3, listening/speaking 36.5, listening/error 17.0, thinking/speaking 22.5, thinking/error 30.9, speaking/error 34.6
 PASS throne 987x963: the view turns when the pointer crosses the screen
 NOTE throne 987x963 pointer left against right, mean difference over her box (of 255): 25.0
 PASS throne 987x963: a typed answer lands with its first line in view
@@ -86,7 +86,7 @@ PASS throne 987x963: Escape closes More
 PASS throne 987x963: the picker shows a real picture of each place that exists, and the original Ember
 PASS throne 987x963: places that are not built stay out of the picker
 PASS throne 1440x900: the stage draws
-NOTE throne 1440x900 speed here: the stage was ready 1833 ms after the page was asked for, a frame took 29 and 49 ms, 133 s into the run
+NOTE throne 1440x900 speed here: the stage was ready 1515 ms after the page was asked for, a frame took 40 and 45 ms, 102 s into the run
 PASS throne 1440x900: no shader or draw errors
 PASS throne 1440x900: the page does not scroll
 PASS throne 1440x900: the text box, send, the three readings and the frame controls are all on screen
@@ -102,9 +102,9 @@ NOTE throne 1440x900 Ember: her picture 491x614 px, her face 226x344 px (38% of 
 PASS throne 1440x900: words are 4.5:1 or better against what is behind them
 PASS throne 1440x900: no page errors
 PASS throne 1440x900: each state of hers looks different from every other
-NOTE throne 1440x900 state differences (mean of 255): idle/listening 27.6, idle/thinking 20.9, idle/speaking 26.2, idle/error 30.6, listening/thinking 35.8, listening/speaking 38.0, listening/error 14.1, thinking/speaking 19.4, thinking/error 36.7, speaking/error 38.4
+NOTE throne 1440x900 state differences (mean of 255): idle/listening 27.6, idle/thinking 20.9, idle/speaking 27.6, idle/error 30.6, listening/thinking 35.8, listening/speaking 40.0, listening/error 13.9, thinking/speaking 20.7, thinking/error 36.9, speaking/error 40.9
 PASS throne 1440x900: the view turns when the pointer crosses the screen
-NOTE throne 1440x900 pointer left against right, mean difference over her box (of 255): 28.0
+NOTE throne 1440x900 pointer left against right, mean difference over her box (of 255): 28.2
 PASS throne 1440x900: a typed answer lands with its first line in view
 PASS throne 1440x900: the answer is readable where it lands
 PASS throne 1440x900: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
@@ -169,7 +169,7 @@ PASS throne 1440x900: Escape closes More
 PASS throne 1440x900: the picker shows a real picture of each place that exists, and the original Ember
 PASS throne 1440x900: places that are not built stay out of the picker
 PASS throne 1728x990: the stage draws
-NOTE throne 1728x990 speed here: the stage was ready 2313 ms after the page was asked for, a frame took 49 and 46 ms, 275 s into the run
+NOTE throne 1728x990 speed here: the stage was ready 1724 ms after the page was asked for, a frame took 29 and 50 ms, 219 s into the run
 PASS throne 1728x990: no shader or draw errors
 PASS throne 1728x990: the page does not scroll
 PASS throne 1728x990: the text box, send, the three readings and the frame controls are all on screen
@@ -185,7 +185,7 @@ NOTE throne 1728x990 Ember: her picture 542x678 px, her face 250x380 px (38% of 
 PASS throne 1728x990: words are 4.5:1 or better against what is behind them
 PASS throne 1728x990: no page errors
 PASS throne 1920x1080: the stage draws
-NOTE throne 1920x1080 speed here: the stage was ready 2249 ms after the page was asked for, a frame took 41 and 49 ms, 298 s into the run
+NOTE throne 1920x1080 speed here: the stage was ready 1804 ms after the page was asked for, a frame took 21 and 50 ms, 239 s into the run
 PASS throne 1920x1080: no shader or draw errors
 PASS throne 1920x1080: the page does not scroll
 PASS throne 1920x1080: the text box, send, the three readings and the frame controls are all on screen
@@ -201,7 +201,7 @@ NOTE throne 1920x1080 Ember: her picture 599x749 px, her face 276x420 px (39% of
 PASS throne 1920x1080: words are 4.5:1 or better against what is behind them
 PASS throne 1920x1080: no page errors
 PASS throne 1280x720: the stage draws
-NOTE throne 1280x720 speed here: the stage was ready 1154 ms after the page was asked for, a frame took 18 and 50 ms, 325 s into the run
+NOTE throne 1280x720 speed here: the stage was ready 838 ms after the page was asked for, a frame took 41 and 36 ms, 261 s into the run
 PASS throne 1280x720: no shader or draw errors
 PASS throne 1280x720: the page does not scroll
 PASS throne 1280x720: the text box, send, the three readings and the frame controls are all on screen
@@ -217,7 +217,7 @@ NOTE throne 1280x720 Ember: her picture 388x485 px, her face 178x271 px (38% of 
 PASS throne 1280x720: words are 4.5:1 or better against what is behind them
 PASS throne 1280x720: no page errors
 PASS throne 1512x796: the stage draws
-NOTE throne 1512x796 speed here: the stage was ready 1971 ms after the page was asked for, a frame took 29 and 52 ms, 339 s into the run
+NOTE throne 1512x796 speed here: the stage was ready 1613 ms after the page was asked for, a frame took 41 and 50 ms, 273 s into the run
 PASS throne 1512x796: no shader or draw errors
 PASS throne 1512x796: the page does not scroll
 PASS throne 1512x796: the text box, send, the three readings and the frame controls are all on screen
@@ -233,7 +233,7 @@ NOTE throne 1512x796 Ember: her picture 431x539 px, her face 198x302 px (38% of 
 PASS throne 1512x796: words are 4.5:1 or better against what is behind them
 PASS throne 1512x796: no page errors
 PASS throne 390x844: the stage draws
-NOTE throne 390x844 speed here: the stage was ready 546 ms after the page was asked for, a frame took 26 and 38 ms, 357 s into the run
+NOTE throne 390x844 speed here: the stage was ready 476 ms after the page was asked for, a frame took 42 and 35 ms, 288 s into the run
 PASS throne 390x844: no shader or draw errors
 PASS throne 390x844: the page does not scroll
 PASS throne 390x844: the text box, send, the three readings and the frame controls are all on screen
@@ -249,7 +249,7 @@ NOTE throne 390x844 Ember: her picture 272x340 px, her face 125x190 px (23% of t
 PASS throne 390x844: words are 4.5:1 or better against what is behind them
 PASS throne 390x844: no page errors
 PASS throne 390x844: each state of hers looks different from every other
-NOTE throne 390x844 state differences (mean of 255): idle/listening 28.4, idle/thinking 19.5, idle/speaking 26.8, idle/error 30.9, listening/thinking 36.7, listening/speaking 42.3, listening/error 15.0, thinking/speaking 19.8, thinking/error 37.8, speaking/error 43.1
+NOTE throne 390x844 state differences (mean of 255): idle/listening 27.6, idle/thinking 18.6, idle/speaking 26.5, idle/error 30.3, listening/thinking 36.1, listening/speaking 42.2, listening/error 15.2, thinking/speaking 22.9, thinking/error 38.4, speaking/error 43.6
 PASS throne 390x844: a typed answer lands with its first line in view
 PASS throne 390x844: the answer is readable where it lands
 PASS throne 390x844: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
@@ -282,7 +282,7 @@ PASS throne 390x844: Escape closes More
 PASS throne 390x844: the picker shows a real picture of each place that exists, and the original Ember
 PASS throne 390x844: places that are not built stay out of the picker
 PASS throne 430x932: the stage draws
-NOTE throne 430x932 speed here: the stage was ready 685 ms after the page was asked for, a frame took 47 and 44 ms, 428 s into the run
+NOTE throne 430x932 speed here: the stage was ready 526 ms after the page was asked for, a frame took 19 and 47 ms, 343 s into the run
 PASS throne 430x932: no shader or draw errors
 PASS throne 430x932: the page does not scroll
 PASS throne 430x932: the text box, send, the three readings and the frame controls are all on screen
@@ -298,7 +298,7 @@ NOTE throne 430x932 Ember: her picture 300x375 px, her face 138x210 px (23% of t
 PASS throne 430x932: words are 4.5:1 or better against what is behind them
 PASS throne 430x932: no page errors
 PASS throne 844x390: the stage draws
-NOTE throne 844x390 speed here: the stage was ready 648 ms after the page was asked for, a frame took 25 and 35 ms, 443 s into the run
+NOTE throne 844x390 speed here: the stage was ready 580 ms after the page was asked for, a frame took 47 and 44 ms, 355 s into the run
 PASS throne 844x390: no shader or draw errors
 PASS throne 844x390: the page does not scroll
 PASS throne 844x390: the text box, send, the three readings and the frame controls are all on screen
@@ -351,28 +351,48 @@ PASS throne: a plan opens to edit
 PASS throne: Escape closes the sheet first, the drawer stays
 PASS throne: weather and ice are there
 PASS throne: settings open on the page
+PASS throne: every look is in Settings with its picture, the one in use marked
+PASS throne: no name in it is cut
+PASS throne: “can you change your skin?” shows the looks
+PASS throne: “show me another one” goes to another look
 PASS throne: the voice panel exists once, with the one player
 PASS throne: a tap on Ember does not move the page
 PASS throne: tapping Ember starts a conversation
 PASS throne: in a voice turn the window's own parts stay inside it
 PASS throne: the voice controls stay inside the window
-PASS throne: the console is still whole
-PASS throne: and leads back to the one page
+PASS throne: Caption Studio opens inside the page, without the old frame
+PASS throne: its way back is in sight and has the focus
+PASS throne: the voice panel comes along
+PASS throne: Back to Ember leads back to the one page
+PASS throne: Projects and Mission Control open inside the page too
+PASS throne: the browser's own Back closes the room and stays in Ember
+PASS throne: the console is still whole, inside the page
+PASS throne: Escape leads back too, with the voice panel in its place
 PASS throne: the board survives a reload
 PASS throne: no page errors while using it
 PASS throne: in a voice turn the stage draws at most 30 frames a second
 PASS throne: in a voice turn the page's own work for one frame stays under 50 ms
 PASS throne: in a voice turn no main-thread task runs over 50 ms
-NOTE throne pacing on the software renderer: at rest 0.7 frames a second, 5.32 ms of page work a frame (peak 2), long tasks none; in a voice turn 0.5 frames a second, 4.93 ms a frame (peak 6), long tasks none
+NOTE throne pacing on the software renderer: at rest 0.7 frames a second, 2.96 ms of page work a frame (peak 1.9), long tasks none; in a voice turn 0.2 frames a second, 2.6 ms a frame (peak 1.7), long tasks none
 PASS throne 1440x900: long titles are cut at a whole line
+PASS throne 1440x900: the Next title is smaller than the others
+PASS throne 1440x900: no suggestion is cut by the talk window
 PASS throne 1440x900: and with an answer showing too
 PASS throne 1512x796: long titles are cut at a whole line
+PASS throne 1512x796: the Next title is smaller than the others
+PASS throne 1512x796: no suggestion is cut by the talk window
 PASS throne 1512x796: and with an answer showing too
 PASS throne 1280x720: long titles are cut at a whole line
+PASS throne 1280x720: the Next title is smaller than the others
+PASS throne 1280x720: no suggestion is cut by the talk window
 PASS throne 1280x720: and with an answer showing too
 PASS throne 987x963: long titles are cut at a whole line
+PASS throne 987x963: the Next title is smaller than the others
+PASS throne 987x963: no suggestion is cut by the talk window
 PASS throne 987x963: and with an answer showing too
 PASS throne 390x844: long titles are cut at a whole line
+PASS throne 390x844: the Next title is smaller than the others
+PASS throne 390x844: no suggestion is cut by the talk window
 PASS throne 390x844: and with an answer showing too
 PASS throne 1440x900: with nothing loaded the page says so and shows no zeros
 PASS throne 1440x900: nothing from a sample feed is shown
@@ -388,6 +408,7 @@ PASS throne 390x844: with nothing loaded the page says so and shows no zeros
 PASS throne 390x844: nothing from a sample feed is shown
 PASS throne 390x844: the empty page still has everything on screen
 PASS throne 390x844: no errors with every service down
+PASS throne 390x844: Caption Studio fits the phone, with the way back in sight
 PASS throne 390x844: without WebGL the page is a still scene that works
 PASS throne 390x844: and the still of her is where she will be
 PASS throne 390x844: and its words are readable
@@ -399,7 +420,7 @@ PASS a place can be changed by asking, and the new one draws
 PASS the place survives a reload
 PASS no errors changing places
 PASS index.html grew by 150 KB at most (it was 1,009,150 bytes)
-NOTE index.html bytes: 1132754
+NOTE index.html bytes: 1148054
 PASS engine: a computer loads at most 3.5 MB for this place
 PASS engine: a phone loads at most 1.8 MB for this place
 NOTE engine bytes: {"code":144886,"firstPaint":134004,"computer":928382,"phone":333380}
@@ -431,4 +452,4 @@ PASS footlights: a computer loads at most 3.5 MB for this place
 PASS footlights: a phone loads at most 1.8 MB for this place
 NOTE footlights bytes: {"code":140140,"firstPaint":141382,"computer":1142190,"phone":359590}
 
-392 of 392 passed.
+413 of 413 passed.
