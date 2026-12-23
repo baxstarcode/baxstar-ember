@@ -220,7 +220,7 @@ try {
       check(`${place} ${sz.name}: the keys are on screen`, r.keys === (sz.phone ? 5 : 10) && !r.keysCut.length, `${r.keys} ${r.keysCut}`);
       check(`${place} ${sz.name}: exactly one open text box`, r.open.length === 1 && r.open[0] === "e2-box", r.open.join(", "));
       const told = (await page.locator(".e2-key-v").evaluateAll((els) => els.filter((el) => el.offsetWidth > 0).map((el) => el.innerText.replace(/\s+/g, ""))));
-      if (place === "throne" && (await page.locator(".e2-stage").getAttribute("data-shape")) === "wide") check(`${place} ${sz.name}: keys with something behind them show a figure, and none shows a zero`, told.length >= 2 && told.every((t) => /[1-9]/.test(t)), told.join(" "));
+      if (["engine", "throne"].includes(place) && (await page.locator(".e2-stage").getAttribute("data-shape")) === "wide") check(`${place} ${sz.name}: keys with something behind them show a figure, and none shows a zero`, told.length >= 2 && told.every((t) => /[1-9]/.test(t)), told.join(" "));
       check(`${place} ${sz.name}: the box is wide and its text is 16px or more`, r.boxFont >= 16 && r.boxWidth >= (sz.phone ? Math.min(sz.width, 520) * 0.5 : 420), `${r.boxFont}px ${r.boxWidth}w`);
       check(`${place} ${sz.name}: nothing pokes out of the window`, !r.outside.length, r.outside.join(", "));
       check(`${place} ${sz.name}: the window, keys and readings do not sit on each other`, !r.overlap.length, r.overlap.join(", "));
@@ -473,7 +473,7 @@ try {
   await part("places", async () => {
     const sz = size("1440x900");
     let s = await open(sz, { settings: { skin: "chart" } }); await s.page.waitForSelector(".e2-stage");
-    check("a saved old look falls back to the flagship", await s.page.locator('.e2-stage[data-place="throne"]').count() === 1 && await s.page.evaluate(() => document.documentElement.dataset.e2) === "throne");
+    check("a saved old look falls back to the flagship", await s.page.locator(`.e2-stage[data-place="${BUILT[0]}"]`).count() === 1 && await s.page.evaluate(() => document.documentElement.dataset.e2) === BUILT[0] && BUILT[0] === "engine", BUILT[0]);
     await s.context.close();
     if (BUILT.length > 1) {
       s = await open(sz, { settings: { skin: BUILT[0] } }); await live(s.page);

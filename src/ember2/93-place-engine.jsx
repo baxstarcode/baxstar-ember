@@ -1,0 +1,63 @@
+/* ============ place 1: the engine room ============
+   The owner's first test plate, as the page. Ember is center stage: the brass skull as big as the window allows,
+   the furnace door in her chest standing on the console, the text window wide under her. The two side walls of
+   the bay stand at an angle and carry the page's columns: what matters now on the left under a row of gauges,
+   the time, her fire, the clock and a small engine on the right. The stage turns those columns to the walls'
+   angle itself (scene.arrange), so nothing here uses a CSS transform. The ten keys are plates on the console,
+   each with a glass tube and a lever that the stage draws.
+
+   Numbers that repeat the scene (assets/ember/stage/places/engine/scene.mjs):
+   --u    one px of her picture on the page, the sum in heroRect(): she is 1655 px from crown to the console,
+          1010 px must fit across (1700 on a phone upright), and 18, 8 or 6 px stay free above her crown.
+   --wing the width of a side wall's column. On a computer the walls end where her pipes rise (her pipes are
+          1590 px of her picture apart), so the column follows her size at rest (--u0). */
+E2_CSS_PLACES.push(`
+html[data-e2="engine"] { --e-body:"Inter",system-ui,sans-serif; --e-disp:"Cinzel",Georgia,serif; --e-num:"Cinzel",Georgia,serif; --e-hw:700; --e-hs:18px;
+  --e-bg:#0a0705; --e-ink:#f6ead7; --e-soft:#d6c3a3; --e-head:#ecd3a0; --e-line:#57452d; --e-rule:#382b1c; --e-hot:#ff7a3d; --e-hot-ink:#1d0a02; --e-hot-text:#ffa36c; --e-focus:#ffd089;
+  --e-card:#17110b; --e-card-solid:#17110b; --e-sheet:#17110b; --e-edge:1px solid #7d6640; --e-lift:none; --e-r:8px; --e-br:6px; --e-ir:6px; --e-cr:6px; --e-pad:14px;
+  --e-key:#2a1e14; --e-key-edge:1px solid #7a6138; --e-in:#0a0604; --e-in-edge:1px solid #68512f; --e-ph:#bba682; --e-off:#33271b; --e-ok:#e0a63a; --e-ok-ink:#201300; --e-ok-text:#efbf63; --e-warn:#ff8a3d; --e-bad:#ff4d32; --e-slot:#050302;
+  --e-cap:linear-gradient(180deg,#e6d0a0,#8f7748 48%,#57452a 52%,#c2a771); --e-cap-line:#2b1d0b; --e-mine:#4a2414; --e-alert:#7c1f10; --e-alert-ink:#ffe9dc; --e-toast:#f1d9ac; --e-toast-ink:#221405; --a-none:#8d7a61;
+  --still:url(assets/ember/stage/places/engine/still.webp);
+  --stage-window-frame:22px; --stage-window-s-frame:12px; --stage-reading-frame:14px; --stage-reading-s-frame:8px; --stage-drawer-frame:18px; --stage-drawer-s-frame:11px;
+  --s-plate:linear-gradient(180deg,rgba(26,18,12,.95),rgba(10,7,4,.97)); --s-brass:#8f7a52; --s-brass-hi:#cfb98a; --s-brass-lo:#31271a; --s-odo:#ffd9a0; }
+
+/* her button: the skull and the furnace under it, by the same sum as heroRect(). Her still picture is the whole of her figure, so it reaches past the button */
+.e2-stage[data-place="engine"] .e2-orb.e2-ember { --u:min(calc((100cqh - 18px) / 1655),calc(100cqw / 1010)); width:calc(var(--u) * 1090); height:calc(var(--u) * 1690); left:calc(50% - var(--u) * 542); top:auto; bottom:0; border-radius:44% 44% 14% 14% / 34% 34% 9% 9%; }
+.e2-stage[data-place="engine"][data-shape="tall"] .e2-orb.e2-ember { --u:min(calc((100cqh - 8px) / 1655),calc(100cqw / 1700)); }
+.e2-stage[data-place="engine"][data-shape="low"] .e2-orb.e2-ember { --u:min(calc((100cqh - 6px) / 1655),calc(100cqw / 1010)); }
+.e2-stage[data-place="engine"] .e2-hero-still { inset:auto; left:calc(var(--u) * -480); top:calc(var(--u) * -60); width:calc(var(--u) * 2048); height:calc(var(--u) * 1750); }
+.e2-stage[data-place="engine"] .e2-post { display:none; }
+.e2-stage[data-place="engine"] .e2-ember-say { bottom:2px; }
+
+/* ---- a computer, wide or squarer: the bay ---- */
+.e2-stage[data-place="engine"]:is([data-shape="wide"],[data-shape="square"]) { --floor:calc(var(--m) + var(--dock,0px) + var(--rest) + 6px); }
+.e2-stage[data-place="engine"][data-shape="wide"] { --m:18px; --rest:clamp(206px,26cqh,300px); --chat:clamp(310px,46cqh,500px); --win-w:min(1000px,64cqw);
+  --u0:calc((100cqh - var(--m) - var(--rest) - 30px) / 1655); --wing:calc(.867 * ((100cqw - var(--u0) * 1590 - 16px) / 2 - var(--m) - 10px)); --wing-top:min(calc(var(--wing) * .581 - 4.8cqh + 6px),21cqh); }
+.e2-stage[data-place="engine"][data-shape="square"] { --m:16px; --rest:clamp(214px,25cqh,290px); --wing:clamp(178px,21cqw,230px); --wing-top:min(calc(var(--wing) * .958 - 2.4cqh + 6px),18cqh); }
+.e2-stage[data-place="engine"]:is([data-shape="wide"],[data-shape="square"]) .e2-console { height:calc(var(--floor) + 40px); }
+.e2-stage[data-place="engine"]:is([data-shape="wide"],[data-shape="square"]) .e2-col { top:var(--wing-top); bottom:calc(var(--floor) + 12px); width:var(--wing); display:grid; }
+.e2-stage[data-place="engine"]:is([data-shape="wide"],[data-shape="square"]) .e2-col.l { grid-auto-rows:1fr; }
+.e2-stage[data-place="engine"]:is([data-shape="wide"],[data-shape="square"]) .e2-col.r { grid-template-columns:1fr 1fr; grid-template-rows:auto auto 1fr; justify-items:center; }
+.e2-stage[data-place="engine"]:is([data-shape="wide"],[data-shape="square"]) .e2-read { min-height:0; }
+.e2-stage[data-place="engine"]:is([data-shape="wide"],[data-shape="square"]) .e2-read.r-now { grid-column:1 / -1; justify-self:stretch; height:clamp(96px,13.5cqh,150px); }
+.e2-stage[data-place="engine"]:is([data-shape="wide"],[data-shape="square"]) .e2-read.r-now strong { white-space:nowrap; }
+.e2-stage[data-place="engine"]:is([data-shape="wide"],[data-shape="square"]) .e2-dial { --dial:min(calc(var(--wing) / 2 - 8px),clamp(92px,15cqh,170px)); align-self:start; }
+@container (max-height:800px) { .e2-stage[data-place="engine"]:is([data-shape="wide"],[data-shape="square"]) .e2-read { padding-top:calc(var(--rf) + 3px); padding-bottom:calc(var(--rf) + 4px); gap:1px; } .e2-stage[data-place="engine"]:is([data-shape="wide"],[data-shape="square"]) .e2-read strong { -webkit-line-clamp:1; } }
+.e2-stage[data-place="engine"][data-shape="wide"] .e2-read-top { font-size:clamp(12px,.82cqw,15px); } .e2-stage[data-place="engine"][data-shape="wide"] .e2-read strong { font-size:clamp(18px,1.25cqw,24px); }
+.e2-stage[data-place="engine"][data-shape="wide"] .e2-read small { font-size:clamp(14px,.95cqw,17px); } .e2-stage[data-place="engine"][data-shape="wide"] .e2-read.r-now strong { font-size:clamp(15px,1cqw,19px); }
+.e2-stage[data-place="engine"][data-shape="wide"] .e2-odo { font-size:clamp(30px,2cqw,38px); }
+.e2-stage[data-place="engine"][data-shape="square"] .e2-read.r-now .e2-odo { font-size:max(18px,min(calc((var(--wing) - 96px) / 3.5),30px)); }
+/* the keys: a glass tube at the near end of each plate, and on a long plate a lever at the far end */
+.e2-stage[data-place="engine"][data-shape="wide"] .e2-key { padding:0 46px 0 38px; font-size:clamp(15px,1cqw,18px); } .e2-stage[data-place="engine"][data-shape="wide"] .e2-key-v { display:block; }
+.e2-stage[data-place="engine"][data-shape="square"] .e2-key { padding:0 5px 0 31px; }
+@container (max-width:1560px) { .e2-stage[data-place="engine"][data-shape="wide"] .e2-hint { display:none; } }
+/* squarer: the big window leaves the readings alone, and she steps aside for the drawer */
+.e2-stage[data-place="engine"][data-shape="square"][data-tall="true"] .e2-win { left:calc(var(--m) + var(--wing) + 10px); width:calc(100% - var(--m) * 2 - var(--wing) - 10px); }
+.e2-stage[data-place="engine"][data-shape="square"][data-drawer="open"] .e2-ember-box { left:calc(var(--m) + var(--wing) + 12px); width:calc(100% - var(--m) * 2 - var(--wing) - var(--dw) - 24px); }
+
+/* ---- a phone: she fills the top of the screen ---- */
+.e2-stage[data-place="engine"][data-shape="tall"] { --ember-h:41%; }
+.e2-stage[data-place="engine"][data-shape="tall"]:is([data-chat="true"],[data-talking="true"]) { --ember-h:31%; } .e2-stage[data-place="engine"][data-shape="tall"][data-tall="true"] { --ember-h:17%; }
+.e2-stage[data-place="engine"][data-shape="tall"][data-kb="true"] { --ember-h:22%; }
+.e2-stage[data-place="engine"]:is([data-shape="tall"],[data-shape="low"]) .e2-key { padding:0 3px 0 23px; }
+`);

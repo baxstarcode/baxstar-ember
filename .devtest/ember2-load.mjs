@@ -11,6 +11,6 @@ export function load(saved = {}, { full = () => false, fetch } = {}) {
   const skins = [];
   const names = "e2DayKey,e2AddDays,e2When,e2SortLine,e2Sun,e2Moon,e2Ice,e2Levels,e2Quiet,e2Streak,e2Merge,e2GCal,e2Phone,e2ValidBoard,e2Starter,e2Board,e2Do,e2Undo,e2Intent,e2TakeActions,e2BoardContext,e2TopThree,e2BlocksOn,e2TodayList,e2Someday,e2Restore,e2SyncNow,e2Sync,e2Settings,e2AskedToSave,e2TimerLeft,e2Clock,e2OnDay,e2Live,E2_COMMANDS,e2NeedKind,e2NeedsSplit";
   const api = new Function("useState", "useEffect", "localStorage", "window", "document", "E2_PLACES", "e2SetPlace", "E2_LINKS", "fetch", `${code}\nreturn {${names}};`)(
-    () => [0, () => {}], () => {}, localStorage, window, {}, [{ id: "throne", name: "The Furnace Throne", built: true }, { id: "icehouse", name: "The Ice House", built: true }, { id: "valves", name: "The Valve Room", built: false }], (k) => skins.push(k), [{ key: "quo", label: "Quo", url: "https://my.quo.com" }], fetch);
+    () => [0, () => {}], () => {}, localStorage, window, {}, [{ id: "engine", name: "The Engine Room", built: true }, { id: "throne", name: "The Furnace Throne", built: true }, { id: "icehouse", name: "The Ice House", built: true }, { id: "valves", name: "The Valve Room", built: false }], (k) => skins.push(k), [{ key: "quo", label: "Quo", url: "https://my.quo.com" }], fetch);
   return { ...api, store, opened, skins };
 }

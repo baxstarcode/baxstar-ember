@@ -114,6 +114,8 @@ test("instant commands do what they say", () => {
   assert.match(say("when's sunset"), /Sunset is \d/);
   assert.match(say("switch to the ice house"), /The Ice House it is/); assert.deepEqual(e.skins, ["icehouse"]);
   assert.match(say("go to the valve room"), /not built yet/); assert.deepEqual(e.skins, ["icehouse"], "a place that is not built is never switched to");
+  assert.match(say("switch to the engine room"), /The Engine Room it is/); assert.match(say("go to steampunk"), /The Engine Room it is/); assert.match(say("take me to the throne room"), /The Furnace Throne it is/);
+  assert.deepEqual(e.skins, ["icehouse", "engine", "engine", "throne"]); assert.equal(e.e2Intent("switch to the airship", { dry: true }), null, "the airship is held back: its name is not a place");
   assert.match(say("brain dump: buy propane, call the bank tomorrow at 10, fix bay 2"), /Sorted 3/);
   assert.match(say("which area needs attention"), /of \d this week/);
   assert.match(say("What should I work on next?"), /First on your list/);
@@ -256,7 +258,7 @@ test("every place keeps its words readable", () => {
   const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
   const first = (v) => /#[0-9a-f]{3,6}/i.exec(v || "")?.[0];
   const built = [...readFileSync(new URL("30-stage.jsx", dir), "utf8").matchAll(/\{ id: "(\w+)", built: true/g)].map((m) => m[1]);
-  assert.ok(built.includes("throne"), "the flagship is built");
+  assert.equal(built[0], "engine", "the flagship is the first place and it is built");
   for (const skin of built) {
     assert.ok(css.includes(`html[data-e2="${skin}"] {`), `${skin} has its tokens`);
     const block = css.slice(css.indexOf(`html[data-e2="${skin}"] {`)).split("}")[0];
@@ -336,8 +338,23 @@ test("every built place says where her face is, and her button covers the same b
     assert.ok(Math.abs(r[3] / box.h - v.k) < 0.002, `${shape}: --hero-k ${v.k} is ${(r[3] / box.h).toFixed(4)} in the scene`);
     assert.ok(Math.abs(-r[1] / r[3] - v.up) < 0.002, `${shape}: --hero-up`); assert.ok(Math.abs((r[0] + r[2] / 2) / box.w - v.cx) < 0.002, `${shape}: --hero-cx`);
   }
-  // the flagship fits her to a narrow box too (she steps aside for the drawer)
+  // the throne fits her to a narrow box too (she steps aside for the drawer)
   const th = (await import(new URL("places/throne/scene.mjs", stageDir).href)).default, narrow = th.heroRect({ x: 200, y: 10, w: 300, h: 600 }, "square"), full = th.heroRect({ x: 0, y: 10, w: 1000, h: 600 }, "square");
   assert.ok(narrow[0] >= 200 - 0.5 && narrow[0] + narrow[2] <= 500.5, "she stays inside a narrow box"); assert.ok(Math.abs(full[1] - 10) < 0.01, "and fills a wide one from its top");
   assert.ok(Math.abs((narrow[1] + narrow[3] * 0.945) - 610) < 0.5 && Math.abs((full[1] + full[3] * 0.945) - 610) < 0.5, "her furnace door stands on the bottom of the box either way");
+  // the flagship: the stylesheet's --u is heroRect()'s own sum, for every shape; in a narrow box her skull stays inside it; she always stands on the box's bottom edge
+  const en = (await import(new URL("places/engine/scene.mjs", stageDir).href)).default, FIG = 2048;
+  for (const [shape, sel] of [["wide", '.e2-stage[data-place="engine"] .e2-orb.e2-ember {'], ["square", '.e2-stage[data-place="engine"] .e2-orb.e2-ember {'], ["tall", '.e2-stage[data-place="engine"][data-shape="tall"] .e2-orb.e2-ember {'], ["low", '.e2-stage[data-place="engine"][data-shape="low"] .e2-orb.e2-ember {']]) {
+    const [, pad, tallness, across] = /--u:min\(calc\(\(100cqh - (\d+)px\) \/ (\d+)\),calc\(100cqw \/ (\d+)\)\)/.exec(css.slice(css.indexOf(sel))).map(Number);
+    for (const b of [{ x: 40, y: 8, w: 920, h: 640 }, { x: 250, y: 8, w: 330, h: 640 }, { x: 0, y: 0, w: 390, h: 346 }, { x: 0, y: 0, w: 295, h: 390 }]) {
+      const r = en.heroRect(b, shape), u = Math.min((b.h - pad) / tallness, b.w / across);
+      assert.ok(Math.abs(r[2] / FIG - u) < 1e-6, `${shape}: --u is ${u.toFixed(5)}, the scene draws her at ${(r[2] / FIG).toFixed(5)}`);
+      assert.ok(Math.abs(r[1] + r[3] - (b.y + b.h)) < 0.01, `${shape}: her furnace stands on the bottom of the box`);
+      assert.ok(Math.abs(r[0] + 1022 * u - (b.x + b.w / 2)) < 0.01, `${shape}: she is in the middle of the box`);
+      if (shape !== "tall") assert.ok(r[0] + 517 * u >= b.x - 0.5 && r[0] + 1527 * u <= b.x + b.w + 0.5, `${shape}: her skull stays inside the box`);
+    }
+  }
+  const orb = /\.e2-stage\[data-place="engine"\] \.e2-orb\.e2-ember \{[^}]*height:calc\(var\(--u\) \* (\d+)\)/.exec(css), hs = /\.e2-stage\[data-place="engine"\] \.e2-hero-still \{[^}]*top:calc\(var\(--u\) \* -(\d+)\); width:calc\(var\(--u\) \* (\d+)\); height:calc\(var\(--u\) \* (\d+)\)/.exec(css);
+  const whole = en.heroRect({ x: 0, y: 0, w: 2000, h: 1018 }, "wide");
+  assert.equal(Number(hs[2]), FIG); assert.ok(Math.abs(Number(hs[3]) - whole[3] / (whole[2] / FIG)) < 0.5, "her still picture is as tall as her figure"); assert.equal(Number(orb[1]) + Number(hs[1]), Number(hs[3]), "her button ends where her figure ends");
 });

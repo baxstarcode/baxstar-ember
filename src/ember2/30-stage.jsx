@@ -4,11 +4,12 @@
    (assets/ember/stage/places/<id>/) plus a block of tokens and layout
    in 92-css-stage.jsx. Only places marked built show in the picker.
    The five Dec 22 looks are gone from here; a saved old look id falls
-   back to the flagship. Ember 1.0 itself is kept whole at /classic/.
+   back to the flagship (the first place in the list). Ember 1.0 itself is kept whole at /classic/.
    How to add a place: docs/EMBER-STAGE.md.
    ============================================================ */
 
 const E2_PLACES = [
+  { id: "engine", built: true, name: "The Engine Room", line: "Her first portrait come alive: the brass skull with red lens eyes center stage, the furnace in her chest, and a bay of riveted brass where every gauge, gear and valve works.", bar: "#0a0705", fonts: "", hinge: "right" },
   { id: "throne", built: true, name: "The Furnace Throne", line: "A brass skull the size of a building with a furnace in her chest, enthroned in a foundry hall. Center stage, the text window under her.", bar: "#0a0705", fonts: "", hinge: "right" },
   { id: "icehouse", built: true, name: "The Ice House", line: "A fish house at night. She is the stove, the window shows the northern lights, and you write in the logbook by lantern.", bar: "#080d12", fonts: "family=Special+Elite&family=Zilla+Slab:wght@400;500;600;700", hinge: "left" },
   { id: "valves", built: false, name: "The Valve Room", line: "A studio of glowing tubes and meters where your mix is a row of real faders." },
@@ -18,7 +19,6 @@ const E2_PLACES = [
   { id: "deep", built: false, name: "The Deep", line: "A ship's bridge under water, with the lake pressing on one great porthole." },
   { id: "cipher", built: false, name: "The Cipher Desk", line: "A typing machine that strikes her answers onto paper, letter by letter." },
   { id: "footlights", built: false, name: "The Footlights", line: "A stage seen from the wings, with her in the spotlight and the house dark." },
-  { id: "airship", built: false, name: "The Airship Helm", line: "The one bright place: a brass helm above the clouds at sunrise." },
 ];
 const E2_STAGE_BASE = `${(typeof window !== "undefined" && window.EMBER_ASSET_ROOT) || "assets/ember"}/stage/`;
 // His pick if that place exists, otherwise the flagship. Old look ids (foundry, chart, board, noon, night) land here too.

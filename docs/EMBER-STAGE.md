@@ -3,8 +3,8 @@
 One page, ten places. This file says what the ten places are, how the page is put together, and how to add a
 place without asking anyone. It is written for the next builder.
 
-Status on this branch: the shared page, the engine, place 1 (The Furnace Throne) and place 2 (The Ice House)
-are built. Places 3 to 10 are designs only. A place appears in the picker only when `built: true` is set for it
+Status on this branch: the shared page, the engine, place 1 (The Engine Room, the flagship), place 2 (The Furnace
+Throne) and place 3 (The Ice House) are built. Places 4 to 10 are designs only. A place appears in the picker only when `built: true` is set for it
 in `src/ember2/30-stage.jsx`.
 
 The voice path is not part of any of this. Nothing here may change `useEmberVoice`, `voicePause`, `planTurn`,
@@ -81,7 +81,48 @@ Each is a different place with its own composition, light, materials, type and m
 start "Rests on" give the owner's own words or known tastes the choice stands on; anything marked *guess* is the
 builder's bet.
 
-### 1. The Furnace Throne (built, the flagship) `throne`
+### 1. The Engine Room (built, the flagship) `engine`
+- **The place.** The owner's first test plate, as the page: "Hold fuck, can you move gears and shit within this
+  iamge?" That same brass skull with red lens eyes, that same furnace door in her chest, in a bay of riveted aged
+  brass with copper pipes, gauges, hand-wheels, glass tubes and levers. Every picture is an edit of that one plate,
+  so she stays her; she is recomposed, not repainted: her skull is bigger in the frame than on the plate (her chest
+  is drawn at three quarters of its size and tucked up under her chin).
+- **Wide.** She stands dead center on the console, crown to the top of the screen. Behind her a far wall of dark
+  iron and copper pipes with two pairs of gears in mesh and a valve wheel each side of her jaw. The bay's two side
+  walls stand at an angle (20 degrees) and carry the page's columns turned to the same angle: on the left a row of
+  three gauges and two hand-wheels over the three readings; on the right the same row over the time, her fire gauge
+  and the clock side by side, and under them a small horizontal engine (cylinder, crosshead, connecting rod,
+  flywheel). The console is a brass fascia: the text window wide in the middle, five keys each side, every key a
+  plate with a glass tube at one end and a toggle lever at the other. The drawer swings out from the right over the
+  instruments.
+- **Square.** The same bay, narrower walls (15 degrees) that hide the pipes rising from her ears, three of the row's
+  five instruments, the window full width and the ten keys in one row under it. She steps aside for the drawer.
+- **Tall.** She fills the top two fifths against the far wall with its gears; three readings; the window; five keys
+  with their tubes. No side walls.
+- **Ember.** Center. **Text window.** Under her, wide (64 of 100 across, to 1000 px).
+- **What moves.** Everything turns off one shaft with weight: it spins up in a second and coasts for several, so
+  gears stay in mesh and the room speeds up and runs down as one machine. At rest: the flywheel, rod, crosshead and
+  piston rod; four gears in two meshing pairs (48 and 16 teeth, 40 and 16); two valve wheels by her jaw and one on
+  each wall's pipe; four hand-wheels on the walls and three on her chest turning in place; the escapement gear on her
+  forehead, a tooth at a time; eight pointers (her two chest gauges read heat and pressure; the left wall reads how
+  near the next thing is, how many people wait, and heat; the right reads work, voice and the shaft); the page's
+  fire gauge and clock; a tube on every key, flickering; the fire behind the grate; steam at her shoulders;
+  sparks; her shutter blink; her eyes following the pointer.
+  Listening: the room goes dark, the shaft coasts to a stop, her eyes go to full and light the brass around them.
+  Thinking: the shaft runs three times as fast, steam rolls from her shoulders and jets from the valves, the tubes
+  on the keys light one after another, her eyes scan. Speaking: the furnace roars, its light pulses on the whole
+  room with her syllables, her jaw moves, the voice pointer kicks. Error: the fire goes out to coals, the room goes
+  cold and grey under a red lamp from below, every pointer falls to zero, steam bursts, the shaft stops.
+- **Light.** At rest a soft lamp overhead shows the brass as brass; her fire and her eyes take over as they rise.
+- **Type.** Cinzel capitals for labels and numerals, Inter for reading.
+- **Rests on.** His words about the plate (above) and from October: "center stage ... the biggest possible skull and
+  a wider text window below"; blacks, red-to-amber glow, brass, big numerals.
+- **Made of.** Six edits of the plate (`scripts/stage/bake_engine.py` lists them): her figure on a clear
+  background, the same with every fire up, its depth map, the far wall, one side wall, a sheet of spare parts. The
+  skull's outline, jaw and bite line are traced by hand in the bake. Its furniture is made of the side wall's own
+  brass (`brass.webp`, the skins' `mat`).
+
+### 2. The Furnace Throne (built) `throne`
 - **The place.** A foundry hall the size of a cathedral. A brass skull as big as a building, with a furnace in her
   chest, sits enthroned at the end of it.
 - **Wide.** Ember dead center, as tall as the screen allows above the text window; the furnace door meets the
@@ -105,7 +146,7 @@ builder's bet.
 - **Made of.** Hall plate, skull bust with a transparent background, a "fire roaring" edit of the same bust, a depth
   map edit. Jaw and throat masks traced by hand in `scripts/stage/bake_throne.py`.
 
-### 2. The Ice House (built) `icehouse`
+### 3. The Ice House (built) `icehouse`
 - **The place.** A fish house on the lake at night. Ember is the stove: a potbelly with a brass skull for a door.
   An ice hole glows at her feet. The window shows the northern lights, and they move.
 - **Wide.** Not symmetric: the stove fills the right third from floor to ceiling, its pipe leaving through the top
@@ -130,7 +171,7 @@ builder's bet.
   is cut from the plate by colour in `scripts/stage/bake_icehouse.py`; two small shaders of the place's own draw
   the moving lights and the water.
 
-### 3. The Valve Room `valves`
+### 4. The Valve Room `valves`
 - **The place.** A recording room built into a tube amplifier: walls of glowing valves, meters, patch cords.
 - **Wide.** The left third is Ember, floor to ceiling. The right two thirds are a mixing desk seen from the chair:
   the six faders of "your mix" are real, always on the page, and drag. The tape-machine panel stands above the
@@ -153,7 +194,7 @@ builder's bet.
 - **Made of.** Desk plate, valve-skull hero, fire and depth edits. Faders are furniture (new skin kind: a slot and a
   cap that follows `data-stage-value`).
 
-### 4. The Night Train `train`
+### 5. The Night Train `train`
 - **The place.** The cab of a locomotive at speed. The firebox door is her face. Night goes by the windows.
 - **Wide.** Low camera. Ember center and low in the backhead among gauges and pipes, a cab window on each side with
   the dark land streaming past. The brass order board runs along the bottom. Keys are the levers along the sill.
@@ -170,7 +211,7 @@ builder's bet.
 - **Made of.** Cab plate with the windows cut out, firebox hero with fire and depth edits, one wide strip of night
   country that scrolls.
 
-### 5. The Clock Tower `clock`
+### 6. The Clock Tower `clock`
 - **The place.** Behind the glass dial of a great tower clock, inside the movement.
 - **Wide.** The dial fills the back of the screen, lit from outside, and shows the real time, read from inside.
   Ember hangs in front of it. The clockmaker's bench runs along the bottom. The day is drawn as hours on the dial:
@@ -189,7 +230,7 @@ builder's bet.
 - **Made of.** Dial plate, escapement hero, a set of wheel sprites that the scene turns. No blaze picture: the
   second look is the dial lit versus dark.
 
-### 6. The Map Room `maps`
+### 7. The Map Room `maps`
 - **The place.** A chart room: plan chests, a globe, a brass orrery under a skylight.
 - **Wide.** The orrery stands left of center. The right is a chart table seen from above at an angle: readings
   are brass paperweights on it, and the week is a course drawn across it.
@@ -205,7 +246,7 @@ builder's bet.
 - **Rests on.** Owner likes maps and geography. *Guess*: an orrery.
 - **Made of.** Room plate, orrery hero with depth, arm and planet sprites turned by the scene, paper furniture.
 
-### 7. The Deep `deep`
+### 8. The Deep `deep`
 - **The place.** The bridge of a small submarine on the lake bottom. One great porthole.
 - **Wide.** The porthole takes the center: green water, weeds, fish going by, the surface ice far above. The helm
   stands under it among depth gauges. The plotting glass runs along the bottom.
@@ -222,7 +263,7 @@ builder's bet.
 - **Made of.** Bridge plate with the porthole cut out, an underwater plate behind it, helm hero, fish sprites,
   a caustics shader like the Ice House's water.
 
-### 8. The Cipher Desk `cipher`
+### 9. The Cipher Desk `cipher`
 - **The place.** A wooden desk under one lamp, and on it a typing machine with rotors and a lamp board.
 - **Wide.** Seen from the chair. The machine fills the lower middle. Paper rises out of it up the middle of the
   screen. Readings are index cards pinned left; keys are the drawer pulls of the desk.
@@ -240,7 +281,7 @@ builder's bet.
 - **Made of.** Desk plate, machine hero with depth, type-bar sprites. Text stays HTML: the "strike" is a per-letter
   reveal with a short offset, never a picture of text.
 
-### 9. The Footlights `footlights`
+### 10. The Footlights `footlights`
 - **The place.** A theater seen from the wings: boards, ropes, the dark house beyond the footlights.
 - **Wide.** The stage runs left to right with the house beyond it. Ember stands in a spotlight. The stage
   manager's desk is in the near corner. Keys are the rope cleats along the fly rail.
@@ -255,22 +296,11 @@ builder's bet.
 - **Rests on.** Owner likes the stage and a microphone. *Guess*: he would enjoy seeing it from the wings.
 - **Made of.** Stage plate, stand-and-skull hero, a beam shader, curtain sprite.
 
-### 10. The Airship Helm `airship`
-- **The place.** The control car of an airship above the clouds at sunrise. The one bright place.
-- **Wide.** A band of windows all the way across, sun low on the left, clouds below. The pedestal stands in the
-  middle. The chart desk runs under the windows. Brass is polished, not black.
-- **Square.** Windows above with Ember against the sky, desk below.
-- **Tall.** Ember against the sky on top, readings as three small dials on the sill, desk, keys.
-- **Ember.** Center: the brass compass-and-engine pedestal, a skull in a glass dome.
-  **Text window.** Bottom: the chart desk, dark text on light paper.
-- **What moves.** Idle: clouds pass at two depths, the horizon tips a degree with the pointer, the sun flares on
-  brass. Listening: the engines throttle back, the dome's lamp goes to full. Thinking: the engine telegraphs
-  swing. Speaking: the dome's lamp pulses and the telegraph bell arm taps with the syllables. Error: the engine
-  lamps go red and the horizon drops.
-- **Light.** Daylight: gold and pale blue. **Type.** Art-deco capitals.
-- **Rests on.** *Guess*: that he would want one place for a bright window on a winter morning; "another place may
-  justify another light".
-- **Made of.** Car plate with the windows cut out, sky plate and two cloud strips, pedestal hero.
+Held back: **The Airship Helm** (`airship`), the one bright place: the control car of an airship above the clouds
+at sunrise, Ember a skull in a glass dome on the compass pedestal, the text window a chart desk with dark ink on
+paper, daylight in gold and pale blue. It left the list of ten when The Engine Room became the flagship. It was a
+*guess* (a bright window for a winter morning) and nothing of it is built; its full design is in this file's
+history (commit b47b50f).
 
 Dropped from the first list: the lightning laboratory (too close to the furnace in mood).
 
@@ -317,7 +347,7 @@ HTML element, then moves all the HTML with the camera so the words stay glued to
 | `data-stage-lamp="0..1"` | keys | how bright the jewel lamp of the skin is |
 | `data-stage-value`, `data-stage-feed="fire"` | dials | the needle (0 to 1), or let her fire drive it; for a clock, minutes since midnight |
 | `data-stage-fixed` | housing | does not move with the camera |
-| `data-stage-tilt="deg"` | any | stands at an angle |
+| `data-stage-tilt="deg"` | any | stands at an angle, turned about its own near edge |
 
 Three rules: never position a stage part, or anything it sits in, with a CSS transform (the engine reads
 offsets); keep the frame widths in the place's CSS tokens (`--stage-<skin>-frame`) equal to the skins in its scene
@@ -345,7 +375,9 @@ export default {
   build(f) { ... },        // far to near, behind the furniture
   front(f) { ... },        // in front of the furniture (optional)
   setup(core) { core.emitter({...}); },          // particles
-  update(core, dt) { ... } // optional
+  update(core, dt) { ... }, // optional
+  arrange(parts, boxes, view) { ... },           // optional: change how the page's pieces stand before they are drawn
+  stillLayout(w, h) { return { view, boxes, parts }; }   // optional: a layout for still.webp, when the room needs one
 };
 ```
 
@@ -361,6 +393,19 @@ What `build(f)` gets:
   a rectangle drawn with one of the place's own programs.
 - `f.box(name)` a measured box (it glides with a spring when the page moves it, which is how she steps aside),
   `f.view` (`w`, `h`, `shape`), `f.t`, `f.tier` (`desk` or `phone`), `f.shift(depth)`, `f.cam`, `f.pose`.
+- `f.part(id)` one piece of the page as measured, with where its motion is now (`x`, `y`, `w`, `h`, `skin`, `tilt`,
+  `value`, `lamp`, `press`, `hover`, `open`, `show`), `f.partIds()` all of them in page order, `f.partMatrix(id)` the
+  matrix the piece stands in. With these a scene draws on the page's own pieces (The Engine Room's tubes and levers
+  on the keys) or builds the room around them (its side walls follow the reading columns).
+- `f.push({ prog, target: "scene", mesh, blend, tex, u, depth, layer })` any draw. `mesh` is `"quad"`, `{ grid: [nx,
+  ny] }` or `{ dyn: Float32Array, attrs, count }`: 14 numbers a corner (`aA` 4, `aB` 4, `aC` 4, `aD` 2), the shape
+  the particles use, so one draw can carry many pieces. `layer: "plate" | "hero"` says which still a draw belongs to
+  when its program's name does not (`frame.mjs --only`).
+
+`arrange(parts, boxes, view)` runs each time the page is measured, before the pieces are stored. It may set `tilt`
+(degrees) and `tiltAt` (the page x of the upright line the piece turns about) on any piece: pieces that share a
+`tiltAt` stand in one plane, and the engine moves their HTML with the same matrix. A scene that stands a picture
+in that plane itself uses the same sum (see `wallPlane` in the Engine Room's scene).
 - `f.ch` her channels, each 0 to 1 and each with mass: `heat`, `eye`, `work`, `lean`, `alarm`, `voice`, `hear`,
   `kick`, `breath`, `jaw`, `mouth`.
 
@@ -374,6 +419,13 @@ rivet: { pitch, r, inset, kind }, gusset: { len, bolt }, fill: { kind: "none"|"g
 rh, color }, press }`. `radius: 999` makes a round piece. `fill.scale` above 40 on a plate is the distance between
 seams. A lamp is `r` px, or `rh` of the piece's height where that is more, so it grows with a taller key. The page
 sets how bright it is (`data-stage-lamp`, 0 to 1).
+
+Brass is old brass everywhere: a muted yellow-brown that wanders toward olive and copper, grime in the corners,
+bare metal only on worn edges, a broad shine. A coloured lamp tints it less than it tints the air, so a frame next
+to a fire is still brass and not an orange outline. A skin may also be made of the place's own metal: `mat` names a
+repeating texture of the scene, `matScale` the px of one repeat (360), `matGain` its brightness (1.5), `matMix` how
+much of the metal's colour it replaces (1). On a `plate` fill, `extra: 1` asks for a clean face (dirt only along the
+rim) instead of a recessed, grimy one.
 
 ### Rules the engine keeps
 
