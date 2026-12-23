@@ -56,6 +56,8 @@ html[data-e2="deep"] { --e-body:"Barlow",system-ui,sans-serif; --e-disp:"Allerta
 /* the depth gauge and the chronometer are bolted to the bulkheads under the outer ends of the rails */
 .e2-stage[data-place="deep"]:is([data-shape="wide"],[data-shape="square"]) .e2-dial { position:absolute; top:calc(var(--hang) + 12px); --dial:clamp(96px,14cqh,150px); }
 .e2-stage[data-place="deep"]:is([data-shape="wide"],[data-shape="square"]) .e2-dial.d-clock { right:0; }
+/* Before the engine draws, the two dials keep their places unseen (the shared sheet takes them away), so the engine's first measure already holds them and its first frame is whole. */
+.e2-stage[data-place="deep"]:is([data-shape="wide"],[data-shape="square"]):not([data-live]) .e2-dial { display:grid; visibility:hidden; }
 .e2-stage[data-place="deep"][data-shape="wide"] .e2-dial.d-fire { left:calc(var(--rw) - var(--in)); }
 .e2-stage[data-place="deep"]:is([data-shape="wide"],[data-shape="square"]) .e2-drawer { top:calc(var(--m) + var(--hang) + 12px); }
 .e2-stage[data-place="deep"][data-shape="wide"] .e2-drawer { bottom:calc(var(--m) + var(--key-h) + 22px + var(--hold)); }
@@ -76,4 +78,8 @@ html[data-e2="deep"] { --e-body:"Barlow",system-ui,sans-serif; --e-disp:"Allerta
 .e2-stage[data-place="deep"][data-shape="tall"] .e2-still { background-size:auto 60.4%; background-position:50% -8.2%; } .e2-stage[data-place="deep"][data-shape="low"] .e2-still { background-size:auto 139%; background-position:-34cqw 0; }
 /* what runs on below the edge of the writing fades out there, so a line is never cut in half by the box under it */
 .e2-stage[data-place="deep"] .e2-win .e2-thread { padding-bottom:14px; -webkit-mask-image:linear-gradient(#000 calc(100% - 14px),transparent); mask-image:linear-gradient(#000 calc(100% - 14px),transparent); }
+/* a phone held upright: the first plate is the widest, since its last line carries a time and how long until it ("in 1h 35m · 12:15 PM") */
+.e2-stage[data-place="deep"][data-shape="tall"] .e2-read.r-next { flex:1.32 1 0; } .e2-stage[data-place="deep"][data-shape="tall"] .e2-read:not(.r-next) { flex:1 1 0; }
+/* a drawer's own writing fades at its foot too */
+.e2-stage[data-place="deep"] .e2-drawer-body { -webkit-mask-image:linear-gradient(#000 calc(100% - 16px),transparent); mask-image:linear-gradient(#000 calc(100% - 16px),transparent); }
 `);

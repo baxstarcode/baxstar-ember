@@ -258,9 +258,11 @@ builder's bet.
 - **Rests on.** Owner is a master angler. *Guess*: a submarine; that he wants to watch fish more than gauges.
 - **Made of.** Bulkhead plate (its glass is cut out in the shader as a circle, measured by the bake), a lake plate
   behind it, helm hero with fire edit and depth edit, a sheet of six fish with transparent background.
-  `scripts/stage/bake_deep.py`. Four programs of its own in the scene file: `water`, `fish` (the swimming wave
-  and the haze of distance), `wall` (the hole, handwheels that turn inside their painted rims, gauge hands) and
-  `mech`, which draws gears, rings, rods, hands and the sonar from distance fields, all parts in one draw.
+  `scripts/stage/bake_deep.py` (and after `stills.py deep`, `bake_deep.py --still` draws the marks and hands of her
+  two gauges onto the still picture of her, which the page draws itself when live). Four programs of its own in
+  the scene file: `water`, `fish` (the swimming wave and the haze of distance), `wall` (the hole, handwheels that
+  turn inside their painted rims, gauge hands) and `mech`, which draws gears, rings, rods, hands and the sonar
+  from distance fields, all parts in one draw.
 
 ### 8. The Cipher Desk `cipher`
 - **The place.** A wooden desk under one lamp, and on it a typing machine with rotors and a lamp board.

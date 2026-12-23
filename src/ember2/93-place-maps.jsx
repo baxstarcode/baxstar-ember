@@ -57,6 +57,8 @@ html[data-e2="maps"] { --e-body:"Spectral",Georgia,"Times New Roman",serif; --e-
 @container (max-width:1560px) { .e2-stage[data-place="maps"][data-shape="wide"] .e2-hint { display:none; } }
 .e2-stage[data-place="maps"]:is([data-shape="wide"],[data-shape="square"]) .e2-dial { position:absolute; top:calc(var(--hang) + 12px); --dial:clamp(96px,14cqh,150px); }
 .e2-stage[data-place="maps"]:is([data-shape="wide"],[data-shape="square"]) .e2-dial.d-clock { right:0; }
+/* Before the engine draws, the two dials keep their places unseen (the shared sheet takes them away), so the engine's first measure already holds them and its first frame is whole. */
+.e2-stage[data-place="maps"]:is([data-shape="wide"],[data-shape="square"]):not([data-live]) .e2-dial { display:grid; visibility:hidden; }
 .e2-stage[data-place="maps"][data-shape="wide"] .e2-dial.d-fire { left:calc(var(--rw) - var(--in)); }
 .e2-stage[data-place="maps"]:is([data-shape="wide"],[data-shape="square"]) .e2-drawer { top:calc(var(--m) + var(--hang) + 12px); }
 
@@ -77,4 +79,9 @@ html[data-e2="maps"] { --e-body:"Spectral",Georgia,"Times New Roman",serif; --e-
 .e2-stage[data-place="maps"][data-shape="low"] .e2-still { background-size:auto 142.86cqh; background-position:calc(17.5cqw - 114.29cqh) -9.58cqh; }
 /* what runs on below the edge of the writing fades out there, so a line is never cut in half by the box under it */
 .e2-stage[data-place="maps"] .e2-win .e2-thread { padding-bottom:14px; -webkit-mask-image:linear-gradient(#000 calc(100% - 14px),transparent); mask-image:linear-gradient(#000 calc(100% - 14px),transparent); }
+/* a phone held upright: the first plate is the widest, since its last line carries a time and how long until it ("in 1h 35m · 12:15 PM") */
+.e2-stage[data-place="maps"][data-shape="tall"] .e2-read.r-next { flex:1.32 1 0; } .e2-stage[data-place="maps"][data-shape="tall"] .e2-read:not(.r-next) { flex:1 1 0; }
+/* a drawer's own writing fades at its foot too */
+.e2-stage[data-place="maps"] .e2-drawer-body { -webkit-mask-image:linear-gradient(#000 calc(100% - 16px),transparent); mask-image:linear-gradient(#000 calc(100% - 16px),transparent); }
+.e2-stage[data-place="maps"]:is([data-shape="tall"],[data-shape="low"]) .e2-read-top { font-size:13px; letter-spacing:.07em; }
 `);

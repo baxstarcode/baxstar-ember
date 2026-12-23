@@ -97,7 +97,7 @@ void main(){
     float big = hash12(ci + 7.0); vec2 sv = (cf - (hash22(ci) - 0.5)*0.66)*vec2(6.2831853/48.0*rr, unit*0.5);
     float star = (1.0 - smoothstep(0.0, 0.9 + 2.4*big*big, length(sv)))*step(0.42, hash12(ci + 3.0))*(0.7 + 0.3*sin(uTime*(1.5 + 3.0*big) + big*40.0));
     float glint = (1.0 - smoothstep(0.0, 0.55, min(abs(sv.x), abs(sv.y))))*(1.0 - smoothstep(0.0, 7.0*big, length(sv)))*step(0.78, big)*step(0.42, hash12(ci + 3.0));
-    c += vec3(1.0, 0.84, 0.54)*(net*0.60 + star*2.6 + glint*1.4)*uTone.w*(1.0 - night)*min(0.16 + 1.1*lum(c), 0.62);
+    c += vec3(1.0, 0.84, 0.54)*(net*0.60 + star*2.6 + glint*1.4)*uTone.w*mix(min(0.16 + 1.1*lum(c), 0.62), 0.30, night);
   }
   c = mix(c, vec3(lum(c))*vec3(0.62, 0.78, 1.15), uTone.z*0.7);
   o = vec4(c, 1.0);
@@ -243,6 +243,9 @@ void main(){
     vec3 N = normalize(vec3(vec2(-vL.y, vL.x)/max(r, 1.0)*clamp(sa*rw*0.9, -1.0, 1.0)*0.62, 1.0));
     Mat mt = metalOf(0.0, q*1.3 + seed*40.0, 0.12 + 0.5*t*t, (1.0 - smoothstep(0.0, 1.6/rw, t))*0.7, seed);
     col = shade(mt, N, 1.0) + vec3(1.0, 0.60, 0.20)*uTone.z*(0.10 + 0.55*pow(1.0 - clamp(r/a, 0.0, 1.0), 1.5))*(0.6 + 0.4*(1.0 - t));
+    // while she thinks a light runs round the rays, two to a turn, and each ray flares as it passes
+    float run = pow(0.5 + 0.5*cos(2.0*(atan(vL.y, vL.x) - uTime*1.9)), 6.0);
+    col += vec3(1.0, 0.80, 0.42)*uTone.w*run*(0.25 + 0.75*(1.0 - t))*(0.35 + 0.65*smoothstep(vC.x*0.9, a*0.55, r));
   } else if (k > 10.5) {                                 // the paper drum: the curve the machine has drawn, going round with it
     float x = clamp(vL.x/a, -1.0, 1.0), y = vL.y, back = 1.25 - asin(x);
     vec3 N = normalize(vec3(x, 0.0, sqrt(max(0.0, 1.0 - x*x)) + 0.06));
@@ -328,7 +331,6 @@ void main(){
     col = shade(mt, N, 1.0);
     col *= 0.30 + 0.70*smoothstep(-0.25, 0.55, length(vL/a - vec2(-0.20, -0.30)) - 0.72 + 0.45); shadow = 0.0;
   }
-  col *= mix(1.0, 0.62, uTone.w);
   col = mix(col, vec3(lum(col))*vec3(0.62, 0.78, 1.15), uTone.y*0.7 + 0.0*0.0);
   float a1 = cover*alpha;
   o = vec4(col*a1, a1 + shadow*alpha*(1.0 - a1));
@@ -387,7 +389,7 @@ void main(){
   float sound = (1.0 - smoothstep(0.02, 0.07, abs(fract(n*17.0) - 0.5)))*(1.0 - land)*smoothstep(0.30, 0.50, n);
   float hill = (1.0 - smoothstep(0.03, 0.09, abs(fract(n*11.0) - 0.5)))*land;
   // the rose, bottom right: rings and sixteen points
-  float R = min(0.30*s.y, 118.0); vec2 rc = p - vec2(s.x - R*0.533 - 40.0, max(0.50*s.y, s.y - R*1.13 - 64.0)); float rr = length(rc)/R, ra = atan(rc.y, rc.x);      // it keeps to the lower right when the chart is opened out
+  float R = min(min(0.30*s.y, 118.0), 0.19*s.x); vec2 rc = p - vec2(s.x - R*0.533 - 40.0, max(0.50*s.y, s.y - R*1.13 - 64.0)); float rr = length(rc)/R, ra = atan(rc.y, rc.x);      // it keeps to the lower right when the chart is opened out
   float pt = abs(fract(ra/6.2831853*8.0 + 0.5) - 0.5)*2.0, big = step(0.5, fract(ra/6.2831853*4.0 + 0.25));
   float rose = (1.0 - smoothstep(0.0, 0.035, abs(rr - 1.0))) + (1.0 - smoothstep(0.0, 0.02, abs(rr - 0.78)))*0.6 + step(rr, mix(0.72, 1.0, big)*(1.0 - pt))*0.55;
   float edge = smoothstep(0.0, 14.0, min(min(p.x, p.y), min(s.x - p.x, s.y - p.y)));
@@ -465,7 +467,7 @@ export default {
         uLampP: [LAMPS[0][0] / ROOM[0], LAMPS[0][1] / ROOM[1], LAMPS[1][0] / ROOM[0], LAMPS[1][1] / ROOM[1]],
         uTone: [0.92 * mix(1, 0.30, st.hush) * (1 - 0.44 * st.stars) * (1 + 0.20 * st.warm), 0.5, cold, st.stars], uNight: [st.sky, 0, lampL, lampR], uTint: [1 + 0.03 * st.warm, 1, 1 - 0.05 * st.warm] } });
     room.clear = [0, 0, 0, 0];
-    const tone = [mix(1, 0.42, st.hush) * (1 + 0.25 * st.warm), cold, st.sun, 0];
+    const tone = [mix(1, 0.42, st.hush) * (1 + 0.25 * st.warm), cold, st.sun, st.stars];
     const clip = [...A(DOORS[0][0], DOORS[0][1]), ...A(DOORS[0][2], DOORS[0][3]), ...A(DOORS[1][0], DOORS[1][1]), ...A(DOORS[1][2], DOORS[1][3])];
     const draw = (b, t) => { if (b.count()) f.push({ prog: "mech", target: "scene", mesh: { dyn: b.data(), attrs: [["aA", 4], ["aB", 4], ["aC", 4], ["aD", 2]], count: b.count() }, blend: "premul", tex: { uWall: "room" },
       u: { uView: [v.w, v.h], uPx: v.scale, uTime: f.t, uCam: [f.cam.x, f.cam.y], uMap: map, uTone: t, uClip: clip, uLP: f.lights.p, uLC: f.lights.c, uAmb: f.lights.amb, uSky: f.lights.sky } }); };
