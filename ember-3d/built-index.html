@@ -3228,7 +3228,8 @@ html[data-e2="icehouse"] { --e-body:"Zilla Slab",Georgia,"Times New Roman",serif
 /* a phone upright: the stove's body fills the top. On its side: the whole stove on the left */
 .e2-stage[data-place="icehouse"][data-shape="tall"] { --hero-k:1.6667; --hero-up:.17; --hero-cx:.5; }
 `;
-  const E2_CSS = E2_CSS_BASE + E2_CSS_STAGE;
+  const E2_CSS_PLACES = [];
+  const E2_CSS = [E2_CSS_BASE, E2_CSS_STAGE, ...E2_CSS_PLACES].join("\n");
   const MCP_SERVERS = [
     // The browser requests names only. The Worker owns destinations, credentials,
     // and read-only toolsets, so client code cannot redirect or expand access.
@@ -3699,7 +3700,7 @@ READ ONLY \u2014 never modify files. BLUF answers. Name the doc(s) you pulled fr
       { time: "2:00 PM", title: "Pontoon turnover", detail: "SLIP 3" }
     ]
   };
-  const BUILD_STAMP = "2026-12-23 12:05Z".startsWith("__") ? "dev" : "2026-12-23 12:05Z";
+  const BUILD_STAMP = "2026-12-23 12:23Z".startsWith("__") ? "dev" : "2026-12-23 12:23Z";
   const API_ENDPOINT = typeof window !== "undefined" && window.EMBER_API_PROXY || "/api/messages";
   const STATUS_ENDPOINT = /\/messages$/.test(API_ENDPOINT) ? API_ENDPOINT.replace(/\/messages$/, "/connectors/status") : "/api/connectors/status";
   const OPS_FEEDS = [

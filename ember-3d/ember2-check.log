@@ -1,6 +1,6 @@
 build: wrote index.html — self-contained, no CDN
   react + react-dom  139.2KB  (inlined, was fetched from unpkg)
-  compiled app       848.7KB  (was 845.3KB of JSX compiled in-browser)
+  compiled app       848.8KB  (was 845.8KB of JSX compiled in-browser)
   tailwind css       12.7KB
   total              1002.6KB
 PASS throne 987x963: the stage draws
@@ -18,9 +18,9 @@ NOTE throne 987x963 Ember: her picture 509x636 px, her face 234x356 px (37% of t
 PASS throne 987x963: words are 4.5:1 or better against what is behind them
 PASS throne 987x963: no page errors
 PASS throne 987x963: each state of hers looks different from every other
-NOTE throne 987x963 state differences (mean of 255): idle/listening 16.3, idle/thinking 20.3, idle/speaking 26.7, idle/error 21.7, listening/thinking 19.9, listening/speaking 26.8, listening/error 22.5, thinking/speaking 18.8, thinking/error 19.3, speaking/error 18.7
+NOTE throne 987x963 state differences (mean of 255): idle/listening 16.3, idle/thinking 20.3, idle/speaking 26.7, idle/error 21.6, listening/thinking 19.9, listening/speaking 26.8, listening/error 22.5, thinking/speaking 18.8, thinking/error 19.3, speaking/error 18.7
 PASS throne 987x963: the view turns when the pointer crosses the screen
-NOTE throne 987x963 pointer left against right, mean difference over her box (of 255): 21.9
+NOTE throne 987x963 pointer left against right, mean difference over her box (of 255): 22.0
 PASS throne 987x963: the answer is readable where it lands
 PASS throne 987x963: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
 PASS throne 987x963: nothing of the page shows through the big window
@@ -99,9 +99,9 @@ NOTE throne 1440x900 Ember: her picture 491x614 px, her face 226x344 px (38% of 
 PASS throne 1440x900: words are 4.5:1 or better against what is behind them
 PASS throne 1440x900: no page errors
 PASS throne 1440x900: each state of hers looks different from every other
-NOTE throne 1440x900 state differences (mean of 255): idle/listening 11.4, idle/thinking 13.4, idle/speaking 19.3, idle/error 13.7, listening/thinking 14.3, listening/speaking 19.9, listening/error 15.2, thinking/speaking 12.6, thinking/error 12.9, speaking/error 16.1
+NOTE throne 1440x900 state differences (mean of 255): idle/listening 11.1, idle/thinking 11.5, idle/speaking 19.0, idle/error 14.3, listening/thinking 13.1, listening/speaking 20.0, listening/error 15.9, thinking/speaking 15.9, thinking/error 14.5, speaking/error 16.8
 PASS throne 1440x900: the view turns when the pointer crosses the screen
-NOTE throne 1440x900 pointer left against right, mean difference over her box (of 255): 17.5
+NOTE throne 1440x900 pointer left against right, mean difference over her box (of 255): 17.6
 PASS throne 1440x900: the answer is readable where it lands
 PASS throne 1440x900: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
 PASS throne 1440x900: nothing of the page shows through the big window
@@ -336,7 +336,7 @@ PASS throne: no page errors while using it
 PASS throne: in a voice turn the stage draws at most 30 frames a second
 PASS throne: in a voice turn the page's own work for one frame stays under 50 ms
 PASS throne: in a voice turn no main-thread task runs over 50 ms
-NOTE throne pacing on the software renderer: at rest 0.5 frames a second, 4.32 ms of page work a frame (peak 6), long tasks none; in a voice turn 0.2 frames a second, 4.1 ms a frame (peak 2), long tasks none
+NOTE throne pacing on the software renderer: at rest 1.7 frames a second, 2.42 ms of page work a frame (peak 4.2), long tasks none; in a voice turn 0.2 frames a second, 2.23 ms a frame (peak 0.9), long tasks none
 PASS throne 1440x900: with nothing loaded the page says so and shows no zeros
 PASS throne 1440x900: nothing from a sample feed is shown
 PASS throne 1440x900: the empty page still has everything on screen
@@ -370,9 +370,9 @@ NOTE icehouse 987x963 Ember: her picture 471x707 px, her face 156x148 px (15% of
 PASS icehouse 987x963: words are 4.5:1 or better against what is behind them
 PASS icehouse 987x963: no page errors
 PASS icehouse 987x963: each state of hers looks different from every other
-NOTE icehouse 987x963 state differences (mean of 255): idle/listening 13.2, idle/thinking 19.4, idle/speaking 24.7, idle/error 26.9, listening/thinking 17.0, listening/speaking 22.7, listening/error 26.2, thinking/speaking 17.8, thinking/error 22.2, speaking/error 16.0
+NOTE icehouse 987x963 state differences (mean of 255): idle/listening 12.8, idle/thinking 18.5, idle/speaking 24.2, idle/error 26.9, listening/thinking 16.1, listening/speaking 22.3, listening/error 25.6, thinking/speaking 17.4, thinking/error 23.0, speaking/error 19.3
 PASS icehouse 987x963: the view turns when the pointer crosses the screen
-NOTE icehouse 987x963 pointer left against right, mean difference over her box (of 255): 31.4
+NOTE icehouse 987x963 pointer left against right, mean difference over her box (of 255): 31.2
 PASS icehouse 987x963: the answer is readable where it lands
 PASS icehouse 987x963: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
 PASS icehouse 987x963: nothing of the page shows through the big window
@@ -450,7 +450,7 @@ NOTE icehouse 1440x900 Ember: her picture 648x972 px, her face 214x204 px (23% o
 PASS icehouse 1440x900: words are 4.5:1 or better against what is behind them
 PASS icehouse 1440x900: no page errors
 PASS icehouse 1440x900: each state of hers looks different from every other
-NOTE icehouse 1440x900 state differences (mean of 255): idle/listening 14.3, idle/thinking 19.6, idle/speaking 24.6, idle/error 24.5, listening/thinking 17.8, listening/speaking 23.5, listening/error 23.6, thinking/speaking 19.1, thinking/error 20.9, speaking/error 12.9
+NOTE icehouse 1440x900 state differences (mean of 255): idle/listening 14.1, idle/thinking 18.2, idle/speaking 23.6, idle/error 24.9, listening/thinking 17.7, listening/speaking 22.5, listening/error 24.2, thinking/speaking 18.3, thinking/error 22.3, speaking/error 17.2
 PASS icehouse 1440x900: the view turns when the pointer crosses the screen
 NOTE icehouse 1440x900 pointer left against right, mean difference over her box (of 255): 34.6
 PASS icehouse 1440x900: the answer is readable where it lands
@@ -526,8 +526,8 @@ PASS icehouse 1728x990: the box is wide and its text is 16px or more
 PASS icehouse 1728x990: nothing pokes out of the window
 PASS icehouse 1728x990: the window, keys and readings do not sit on each other
 PASS icehouse 1728x990: no words under 12px
-NOTE icehouse 1728x990 Ember: her picture 713x1069 px, her face 235x225 px (23% of the height); draws 60, canvas 1728x990, 16-bit true, tier desk
-FAIL icehouse 1728x990: words are 4.5:1 or better against what is behind them :: .e2-box "" 4.38 | .e2-win .e2-try p "Good morning. Type below, " 1.57 | .e2-win .e2-chip "What did I miss" 2.06 | .e2-win .e2-chip "Triage inbox" 2.23 | .e2-win .e2-chip "Brief tomorrow" 2.39
+NOTE icehouse 1728x990 Ember: her picture 713x1069 px, her face 235x225 px (23% of the height); draws 59, canvas 1728x990, 16-bit true, tier desk
+PASS icehouse 1728x990: words are 4.5:1 or better against what is behind them
 PASS icehouse 1728x990: no page errors
 PASS icehouse 1920x1080: the stage draws
 PASS icehouse 1920x1080: no shader or draw errors
@@ -684,7 +684,7 @@ PASS icehouse: no page errors while using it
 PASS icehouse: in a voice turn the stage draws at most 30 frames a second
 PASS icehouse: in a voice turn the page's own work for one frame stays under 50 ms
 PASS icehouse: in a voice turn no main-thread task runs over 50 ms
-NOTE icehouse pacing on the software renderer: at rest 2.0 frames a second, 2.38 ms of page work a frame (peak 2.8), long tasks none; in a voice turn 0.7 frames a second, 2.3 ms a frame (peak 1.9), long tasks none
+NOTE icehouse pacing on the software renderer: at rest 1.7 frames a second, 1.82 ms of page work a frame (peak 3.7), long tasks none; in a voice turn 0.7 frames a second, 1.53 ms a frame (peak 1.3), long tasks none
 PASS icehouse 1440x900: with nothing loaded the page says so and shows no zeros
 PASS icehouse 1440x900: nothing from a sample feed is shown
 PASS icehouse 1440x900: the empty page still has everything on screen
@@ -708,7 +708,7 @@ PASS a place can be changed by asking, and the new one draws
 PASS the place survives a reload
 PASS no errors changing places
 PASS index.html grew by 150 KB at most (it was 1,009,150 bytes)
-NOTE index.html bytes: 1026713
+NOTE index.html bytes: 1026771
 PASS throne: a computer loads at most 3.5 MB for this place
 PASS throne: a phone loads at most 1.8 MB for this place
 NOTE throne bytes: {"code":95980,"firstPaint":72960,"computer":1088410,"phone":350664}
@@ -716,6 +716,4 @@ PASS icehouse: a computer loads at most 3.5 MB for this place
 PASS icehouse: a phone loads at most 1.8 MB for this place
 NOTE icehouse bytes: {"code":96850,"firstPaint":95848,"computer":849326,"phone":278230}
 
-680 of 681 passed.
-Failed:
-- icehouse 1728x990: words are 4.5:1 or better against what is behind them
+681 of 681 passed.
