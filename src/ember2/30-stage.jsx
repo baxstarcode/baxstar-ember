@@ -15,7 +15,7 @@ const E2_PLACES = [
   { id: "train", built: false, name: "The Night Train", line: "A locomotive cab at speed, the firebox door open and the dark going by." },
   { id: "clock", built: false, name: "The Clock Tower", line: "Behind the great dial, among the wheels that turn it." },
   { id: "maps", built: false, name: "The Map Room", line: "Charts, a turning orrery and the day drawn as a course to steer." },
-  { id: "deep", built: false, name: "The Deep", line: "A ship's bridge under water, with the lake pressing on one great porthole." },
+  { id: "deep", built: true, name: "The Deep", line: "The bridge of a brass submarine on the bottom of a northern lake. She is the helm, walleye and pike swim past the one great porthole, and you write on the plotting glass.", bar: "#030706", fonts: "family=Allerta+Stencil&family=Barlow:wght@400;500;600;700", hinge: "right" },
   { id: "cipher", built: false, name: "The Cipher Desk", line: "A typing machine that strikes her answers onto paper, letter by letter." },
   { id: "footlights", built: false, name: "The Footlights", line: "A stage seen from the wings, with her in the spotlight and the house dark." },
   { id: "airship", built: false, name: "The Airship Helm", line: "The one bright place: a brass helm above the clouds at sunrise." },
