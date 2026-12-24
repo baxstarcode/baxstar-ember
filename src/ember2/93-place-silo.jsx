@@ -45,12 +45,14 @@ function E2SiloFilm({ src }) {
   }, []);
   return <><video ref={film} src={src} autoPlay muted playsInline loop aria-hidden="true" /><canvas ref={glass} width="400" height="300" /></>;
 }
+/* A man whose lips follow his words: lips.mjs draws him, from the sound of the clip itself. */
+function E2SiloFace({ face, id }) { const glass = useRef(null); useEffect(() => face.show(id, glass.current), []); return <canvas ref={glass} />; }
 /* What only this place has on the page: the two monitors, the status board, the drive bay and the words on the tube.
    A monitor is a man on camera. What he is doing (work, look, talk) picks the film loop; its still stands behind the
    film and the working still behind that, so the tube is never empty. data-fwd: false, true (grown) or "lit" (where
    it may not grow). The browser check takes its pictures at once, so there a window does not take half a second to grow. */
 function E2SiloParts({ host, shape, small, phase, drawer, tall }) {
-  const crew = useE2(e2CrewStore), v = host.voice, clips = useRef({}), last = useRef(0), [, redraw] = useState(0), [css, setCss] = useState(0);
+  const crew = useE2(e2CrewStore), v = host.voice, clips = useRef({}), face = useRef(null), last = useRef(0), [, redraw] = useState(0), [css, setCss] = useState(0);
   const still = matchMedia("(prefers-reduced-motion:reduce)").matches, active = phase !== "idle" && phase !== "error";
   const tell = (kind, value) => { if (window.__emberStage) window.__emberStage.signal(kind, value); };
   // who has the floor: while he is still speaking, whoever his words so far would go to
@@ -61,24 +63,30 @@ function E2SiloParts({ host, shape, small, phase, drawer, tall }) {
   const loop = (id) => (lead === id ? (phase === "speaking" ? "talk" : phase === "thinking" ? "work" : "look") : lead && phase === "speaking" ? "look" : "work");
   // the place's stylesheet: 1 when it is in; 2 when a third of a second has gone by without it, and the plain layout shows meanwhile
   useEffect(() => { const id = setTimeout(() => setCss((c) => c || 2), 300); return () => clearTimeout(id); }, []);
-  /* The six loops, each fetched whole and kept as a blob, so they play at once and offline. Asked for only once the
-     scene is up and while nobody is in the middle of a turn; given back when the place is left. */
+  /* The film loops, each fetched whole and kept as a blob, so they play at once and offline. Asked for only once the
+     scene is up and while nobody is in the middle of a turn; given back when the place is left. After the two men at
+     work comes lips.mjs: a man it has listens and speaks through it, his lips following his own words. The look and
+     talk loops are for a man it does not have, and for a browser that cannot run it. */
   useEffect(() => {
     if (still) return undefined;
-    let dead = false; const d = document.querySelector(".e2-stage").dataset;
+    let dead = false; const d = document.querySelector(".e2-stage").dataset, id = () => (e2CrewNow().id === "deputy" ? "dep" : "cmd");
+    const calm = async () => { while (!dead && !((d.live != null || d.stage === "none") && d.phase === "idle" && !d.turn)) await new Promise((r) => setTimeout(r, 500)); return !dead; };
+    const get = async (n) => {
+      const res = (await calm()) && await fetch(`${E2_SILO}${n}.mp4`).catch(() => null);
+      if (!res || !res.ok) return;
+      const url = URL.createObjectURL(new Blob([await res.blob()], { type: "video/mp4" }));      // typed here, whatever the server called it
+      if (dead) { URL.revokeObjectURL(url); return; }
+      clips.current[E2_SILO + n] = url; redraw((x) => x + 1);
+    };
     (async () => {
-      for (const n of ["cmd-work", "dep-work", "cmd-look", "dep-look", "cmd-talk", "dep-talk"]) {
-        while (!dead && !((d.live != null || d.stage === "none") && d.phase === "idle" && !d.turn)) await new Promise((r) => setTimeout(r, 500));
-        const res = dead ? null : await fetch(`${E2_SILO}${n}.mp4`).catch(() => null);
-        if (!res || !res.ok) return;
-        const url = URL.createObjectURL(new Blob([await res.blob()], { type: "video/mp4" }));      // typed here, whatever the server called it
-        if (dead) { URL.revokeObjectURL(url); return; }
-        clips.current[E2_SILO + n] = url; redraw((x) => x + 1);
-      }
+      await get("cmd-work"); await get("dep-work");
+      const f = (await calm()) && await import(new URL(`${E2_SILO}lips.mjs?v=${encodeURIComponent(BUILD_STAMP)}`, document.baseURI).href).then((m) => m.open(E2_SILO, ["cmd", "dep"], small)).catch(() => null);
+      if (f && dead) f.shut(); else if (f) { face.current = f; window.__emberLips = { hear: (b) => f.hear(b, id()), say: (b, clock) => f.say(b, clock, id()) }; redraw((x) => x + 1); }
+      for (const n of ["cmd", "dep"]) if (!f || !f.has(n)) { await get(`${n}-look`); await get(`${n}-talk`); }
     })();
     const seen = () => redraw((x) => x + 1);
     document.addEventListener("visibilitychange", seen);
-    return () => { dead = true; document.removeEventListener("visibilitychange", seen); Object.values(clips.current).forEach((u) => URL.revokeObjectURL(u)); clips.current = {}; };
+    return () => { dead = true; document.removeEventListener("visibilitychange", seen); Object.values(clips.current).forEach((u) => URL.revokeObjectURL(u)); clips.current = {}; if (face.current) { face.current.shut(); face.current = window.__emberLips = null; } };
   }, []);
   // the place is told who has the floor, and whether a window has come forward (its light falls on the console)
   useEffect(() => { tell("crew", who); tell("forward", lead && grow ? 1 : 0); });
@@ -105,9 +113,9 @@ function E2SiloParts({ host, shape, small, phase, drawer, tall }) {
   const said = phase === "speaking" && !tall && (v.phrase || (window.__EMBER_STAGE_TEST && window.__emberSaid)), box = document.querySelector(".e2-ember-box");
   // under: the drawer (on the right) or the big window covers this monitor, so it steps out of sight and its film stops
   const cam = (id, side, under) => {
-    const man = E2_CREW[id], f = `${E2_SILO}${id === "deputy" ? "dep" : "cmd"}-`, it = loop(id), on = lead === id && !under && (grow || "lit"), clip = !under && show[f + it];
+    const man = E2_CREW[id], f = `${E2_SILO}${id === "deputy" ? "dep" : "cmd"}-`, it = loop(id), on = lead === id && !under && (grow || "lit"), clip = !under && show[f + it], own = f.slice(-4, -1), real = !under && it !== "work" && show === clips.current && face.current && face.current.has(own);
     return <button key={side} type="button" className={`silo-cam ${side}`} data-fwd={on} data-under={under ? "" : undefined} data-stage-part={small ? "monitor-s" : "monitor"} data-stage-id={`cam-${side}`} style={window.__EMBER_STAGE_TEST ? { transition: "none" } : undefined} aria-label={`Talk to ${man.title.toLowerCase()}`} aria-pressed={on !== false} onClick={() => call(id)}>
-      <span className="silo-tube" style={{ backgroundImage: `url(${f}${it}.jpg),url(${f}work.jpg)` }}>{clip && <E2SiloFilm key={it} src={clip} />}</span>
+      <span className="silo-tube" style={{ backgroundImage: `url(${f}${real ? "face" : it}.jpg),url(${f}work.jpg)` }}>{real ? <E2SiloFace face={face.current} id={own} /> : clip && <E2SiloFilm key={it} src={clip} />}</span>
       <span className="silo-tag" aria-hidden="true">{active && <b>{side === "r" ? "Cam 2" : "Cam 1"}</b>}{man.label}{active ? <time>{z.slice(11, 13)}{z.slice(14, 16)}Z</time> : <em>Tap to talk</em>}</span>
     </button>;
   };

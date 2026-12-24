@@ -119,7 +119,7 @@ const live = async (page) => { await page.waitForFunction(() => window.__emberSt
 const paint = (page, settle = 1.5) => page.evaluate((s) => (window.__emberStage ? window.__emberStage.renderOnce({ settle: s }) : null), settle);
 const calm = (page) => page.waitForTimeout(220);
 // Fades run on the page's own frames, and a busy runner draws few: wait for them to end, up to 4 seconds, before judging what is left.
-const faded = (page) => page.waitForFunction(() => !document.getAnimations().some((a) => a.transitionProperty && a.playState === "running"), null, { timeout: 4000 }).catch(() => {});
+const faded = (page) => page.waitForFunction(() => !document.getAnimations().some((a) => a.transitionProperty && a.playState === "running"), null, { timeout: 12000 }).catch(() => {});
 const shot = async (page, name, settle = 1.5) => { if (!SHOTS) return; mkdirSync(SHOTS, { recursive: true }); await fonts(page); await calm(page); await paint(page, settle); await page.screenshot({ path: `${SHOTS}/${name}.jpg`, type: "jpeg", quality: 84, timeout: 45000 }); };
 const force = async (page, phase, phrase) => { await page.evaluate(([p, words]) => { window.__emberPhase?.(p); if (words) window.__emberStage?.signal("phrase", words); }, [phase, phrase || ""]); await calm(page); };
 
@@ -587,6 +587,24 @@ try {
           check(`${place}: no video lies over the stage, its picture is on a canvas`, films.length === 2 && films.every((f) => !f.shown && f.glass), JSON.stringify(films));
           // The clips are H.264, which every browser he uses plays; the browser of this check may be built without it. Then the stills stand in, as on a phone that refuses to play.
           note(`${place} films in this browser`, films.every((f) => f.ready >= 2 && !f.paused) ? "both are playing" : `not playing here (${JSON.stringify(films)}); the stills are what the pictures show`);
+          /* His lips. Four seconds of the commander saying a line that no part of this was made from, played by the clock (this
+             browser makes no sound): on his own monitor his mouth has to go through many pictures, and be at rest after. */
+          check(`${place}: the page has the officers' lips`, await page.waitForFunction(() => window.__emberLips, null, { timeout: 30000 }).then(() => true, () => false));
+          await force(page, "speaking"); const mouth = page.locator(".silo-cam.l .silo-tube canvas[data-lips]"); await mouth.waitFor({ timeout: 8000 }).catch(() => {});
+          const spoken = await page.evaluate(async (b64) => {
+            const el = document.querySelector(".silo-cam.l canvas[data-lips]"); if (!el || !window.__emberLips) return null;
+            const blob = new Blob([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], { type: "audio/wav" }), rest = el.dataset.lips, seen = [], t0 = performance.now(), at = () => (performance.now() - t0) / 1000;
+            const area = () => { const c = document.createElement("canvas"); c.width = c.height = 16; const x = c.getContext("2d", { willReadFrequently: true }), w = el.width, h = el.height; x.drawImage(el, w * 0.36, h * 0.6, w * 0.28, h * 0.25, 0, 0, 16, 16); return x.getImageData(0, 0, 16, 16).data; };
+            const before = area(); let moved = 0; window.__emberLips.say(blob, () => (at() < 4 ? at() : null));
+            while (at() < 4) { await new Promise((r) => setTimeout(r, 40)); seen.push(el.dataset.lips); const a = area(); moved = Math.max(moved, a.reduce((n, v, i) => n + Math.abs(v - before[i]), 0) / a.length); }
+            await new Promise((r) => setTimeout(r, 400)); return { rest, after: el.dataset.lips, first: seen.findIndex((v) => v !== rest) * 40, pictures: new Set(seen).size, looks: seen.length, moved: Math.round(moved * 10) / 10, size: [el.width, el.height], films: document.querySelectorAll(".silo-cam.l video").length };
+          }, readFileSync(new URL("fixtures/commander-4s.wav", import.meta.url)).toString("base64"));
+          check(`${place}: the commander's mouth follows his words, and is at rest when he has said them`, Boolean(spoken) && spoken.pictures >= 8 && spoken.moved > 1.5 && spoken.after === spoken.rest && spoken.films === 0, JSON.stringify(spoken)); note(`${place} lips in this browser`, JSON.stringify(spoken));
+          if (SHOTS) for (const at of [0.35, 0.78, 1.5]) {      // three moments of the same line, close up: speaking, his lips on an M, B or P, speaking
+            await page.evaluate(async ([b64, t]) => { window.__emberLips.say(new Blob([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], { type: "audio/wav" }), () => t); }, [readFileSync(new URL("fixtures/commander-4s.wav", import.meta.url)).toString("base64"), at]);
+            await page.waitForTimeout(900); await page.locator(".silo-cam.l").screenshot({ path: `${SHOTS}/${place}-lips-${at}.png`, timeout: 45000 });
+          }
+          await force(page, null);
           await page.locator(".e2-key.k-more").click(); await page.locator('.e2-drawer[data-tool="more"][data-stage-open="1"]').waitFor(); await calm(page);
           check(`${place}: a monitor under a drawer plays no film`, await page.locator(".silo-cam.r video").count() === 0 && await page.locator(".silo-cam.l video").count() === 1);
           await page.locator(".e2-drawer").getByRole("button", { name: /^Caption Studio/ }).click(); await page.waitForSelector(".e2-room .upzone");
@@ -770,11 +788,15 @@ try {
       const dir = new URL(`assets/ember/stage/places/${place}/`, ROOT), scene = (await import(new URL("scene.mjs", dir).href)).default, code = ["boot.mjs", "engine.mjs", "core.mjs", "shaders.mjs"].reduce((n, f) => n + statSync(new URL(`assets/ember/stage/${f}`, ROOT)).size, 0) + statSync(new URL("scene.mjs", dir)).size;
       const first = ["still.webp", "still-hero.webp"].reduce((n, f) => n + statSync(new URL(f, dir)).size, 0);
       const sum = (tier) => Object.values(scene.textures).reduce((n, t) => n + statSync(new URL(tier === "phone" && t.phone ? t.phone : t.src, dir)).size, 0);
-      // a place's own stylesheet, its film loops and the stills that stand behind them (The Silo) are loaded by the page, not as textures: they count as well
-      const films = readdirSync(dir).filter((f) => /\.(mp4|css)$/.test(f) || (/\.jpg$/.test(f) && f !== "thumb.jpg")).reduce((n, f) => n + statSync(new URL(f, dir)).size, 0);
-      check(`${place}: a computer loads at most 3.5 MB for this place`, code + first + films + sum("desk") <= 3.5e6, `${code + first + films + sum("desk")}`);
-      check(`${place}: a phone loads at most 1.8 MB for this place`, code + first + films + sum("phone") <= 1.8e6, `${code + first + films + sum("phone")}`);
-      note(`${place} bytes`, { code, firstPaint: first, stylesheetAndFilms: films, computer: sum("desk"), phone: sum("phone") });
+      /* A place's own stylesheet, its film loops and the stills that stand behind them (The Silo) are loaded by the page, not
+         as textures: they count as well. So do the officers' lips: the module, its data, and for each man his film, his
+         still and his mouths, in the size this device takes (-s is the small one). A man who has those does not load his
+         look and talk loops, which only stand in for them. */
+      const lips = existsSync(new URL("lips.json", dir)) ? Object.keys(JSON.parse(readFileSync(new URL("lips.json", dir), "utf8"))) : [], spare = new RegExp(`^(${lips.join("|") || "-"})-(look|talk)\\.mp4$`), face = /^\w+-(face|lips)(-s)?\.\w+$/;
+      const own = (tier) => readdirSync(dir).filter((f) => (face.test(f) ? /-s\.\w+$/.test(f) === (tier === "phone") : /\.(mp4|css)$|^lips\./.test(f) || (/\.jpg$/.test(f) && f !== "thumb.jpg")) && !spare.test(f)).reduce((n, f) => n + statSync(new URL(f, dir)).size, 0);
+      check(`${place}: a computer loads at most 3.5 MB for this place`, code + first + own("desk") + sum("desk") <= 3.5e6, `${code + first + own("desk") + sum("desk")}`);
+      check(`${place}: a phone loads at most 1.8 MB for this place`, code + first + own("phone") + sum("phone") <= 1.8e6, `${code + first + own("phone") + sum("phone")}`);
+      note(`${place} bytes`, { code, firstPaint: first, ownFiles: own("desk"), ownFilesPhone: own("phone"), computer: sum("desk"), phone: sum("phone") });
     }
   });
 } finally {

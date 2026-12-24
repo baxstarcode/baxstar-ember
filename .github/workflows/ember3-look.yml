@@ -45,7 +45,7 @@ jobs:
       - run: npx --no-install playwright install --with-deps chromium
       - run: npm run build:pages 2>&1 | tee build.log
         shell: bash
-      - run: node --test .devtest/ember2-logic.test.mjs .devtest/ember2-classic.test.mjs .devtest/stage-engine.test.mjs .devtest/page-shell.test.mjs 2>&1 | tee logic.log
+      - run: node --test .devtest/ember2-logic.test.mjs .devtest/ember2-classic.test.mjs .devtest/stage-engine.test.mjs .devtest/page-shell.test.mjs .devtest/silo-lips.test.mjs 2>&1 | tee logic.log
         if: always()
         shell: bash
       - name: Checks and pictures

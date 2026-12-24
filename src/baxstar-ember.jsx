@@ -2008,6 +2008,8 @@ function useEmberVoice({ onSend, onSpeculate, saves, onDraft, blocked, enabled, 
     const w = c.web; c.web = null; clearInterval(c.webTick);
     if (w) { w.src.onended = null; try { w.src.stop(); } catch {} }
   }
+  // A man on camera is told which clip is playing and how far it is, so his lips can follow. The voice never waits for him.
+  const lips = (blob, clock) => window.__emberLips?.say(blob, clock || (() => { const a = audioRef.current; return !a || a.paused || a.ended ? null : a.currentTime; }));
   // Resolves true when Jenny's clip is playing through Web Audio, false to fall back.
   async function playWeb(blob, epoch) {
     const ctx = c.ctx, audioEpoch = c.audioEpoch;
@@ -2021,7 +2023,7 @@ function useEmberVoice({ onSend, onSpeculate, saves, onDraft, blocked, enabled, 
       c.web = web; c.out = "web"; if (c.trace) c.trace.out ||= "web";
       src.onended = () => { if (c.web !== web) return; c.web = null; clearInterval(c.webTick); ended(); };
       session("playback");
-      src.start();
+      src.start(); lips(blob, () => (c.web === web ? ctx.currentTime - web.at - (ctx.outputLatency || 0) : null));
       clearInterval(c.webTick);
       c.webTick = setInterval(() => { if (c.web === web) phraseAt(ctx.currentTime - web.at, web.duration); }, 120);
       playing();
@@ -2356,7 +2358,7 @@ function useEmberVoice({ onSend, onSpeculate, saves, onDraft, blocked, enabled, 
     const audioEpoch = c.audioEpoch;
     if (webReady() && await playWeb(c.blob, epoch)) return;
     if (!c.live || c.epoch !== epoch || c.audioEpoch !== audioEpoch || c.rec || document.hidden) return;
-    c.url = URL.createObjectURL(c.blob); c.out = "element"; if (c.trace) c.trace.out ||= "element"; audio.src = c.url; audio.load();
+    c.url = URL.createObjectURL(c.blob); c.out = "element"; if (c.trace) c.trace.out ||= "element"; audio.src = c.url; audio.load(); lips(c.blob);
     patch({ audioReady: true, phase: "ready", note: `${voiceName()} is ready. Tap Play if playback does not start.` });
     session("playback");
     await playElement(epoch);
@@ -2542,7 +2544,7 @@ function useEmberVoice({ onSend, onSpeculate, saves, onDraft, blocked, enabled, 
         const blob = await response.blob();
         if (blob.size < 200 || blob.size > 2 * 1024 * 1024) throw new Error("The speech audio was empty or invalid. Your reply is saved.");
         if (c.stream !== s) return;
-        clip.blob = blob;
+        clip.blob = blob; window.__emberLips?.hear(blob);
         if (!index) mark("first-clip-ready");
         if (s.waiting && index === s.playing + 1) { s.waiting = false; playClip(s, index); }
       })
@@ -2573,7 +2575,7 @@ function useEmberVoice({ onSend, onSpeculate, saves, onDraft, blocked, enabled, 
     const audio = audioRef.current, clip = s.clips[index];
     if (c.url) URL.revokeObjectURL(c.url);
     c.url = URL.createObjectURL(clip.blob); c.out = "element"; if (c.trace) c.trace.out ||= "element";
-    audio.src = c.url; audio.load();
+    audio.src = c.url; audio.load(); lips(clip.blob);
     session("playback"); keepAwake();
     if (index === 0) patch({ audioReady: true });
     playElement(c.epoch, true);
