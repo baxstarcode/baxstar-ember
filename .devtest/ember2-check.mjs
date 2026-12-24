@@ -514,7 +514,7 @@ try {
         const wide = (await page.locator(".e2-stage").getAttribute("data-shape")) === "wide", brief = name === "1728x990";      // 1728 by 990 is 1722 by 963 again, a little taller: one picture of it is enough
         let g = await geo(page); const atRest = g.cams[0]?.w || 0;
         check(`${place} ${name}: each man's window is a button with his name, in sight and within reach`, (sz.phone ? g.cams.length === 1 && g.cams[0].name === "BUTTON Talk to the commander" : g.cams.map((c) => c.name).join("|") === "BUTTON Talk to the commander|BUTTON Talk to the deputy") && g.cams.every((c) => c.top && c.fwd === "false") && !g.over.length && !g.out.length, JSON.stringify(g));
-        const lowS = (await contrast(page, sz, [".silo-tag", ".silo-tag b", ".silo-tag time", ".silo-board b", ".silo-board small", ".silo-board i:not([data-on])"])).filter((w) => w.ratio < 4.5);
+        const lowS = (await contrast(page, sz, [".silo-tag", ".silo-tag b", ".silo-tag time", ".silo-tag em", ".silo-board b", ".silo-board small", ".silo-board i:not([data-on])"])).filter((w) => w.ratio < 4.5);
         check(`${place} ${name}: the camera tags and the status board are 4.5:1 or better (its lit window blinks between dark on yellow and yellow on dark, 13:1 both ways)`, !lowS.length, lowS.slice(0, 5).map((w) => `${w.sel} "${w.text}" ${w.ratio.toFixed(2)}`).join(" | "));
         check(`${place} ${name}: the status board says what it shows, and its 3 is the lit one`, await page.getByRole("img", { name: "Defense condition 3" }).count() === 1 && await page.locator(".silo-board i[data-on]").innerText() === "3");
         if (!brief) {
@@ -581,8 +581,10 @@ try {
           // the films: fetched whole and kept, playing where they are seen, never where a drawer or a room covers them
           await page.waitForFunction(() => [...document.querySelectorAll(".silo-cam")].every((c) => c.querySelector("video")), null, { timeout: 30000 }).catch(() => {});
           await page.waitForTimeout(800);
-          const films = await page.evaluate(() => [...document.querySelectorAll(".silo-tube video")].map((v) => ({ blob: /^blob:/.test(v.src), muted: v.muted, loop: v.loop, inline: v.playsInline, paused: v.paused, ready: v.readyState, error: v.error?.code || 0, at: Math.round(v.currentTime * 100) / 100 })));
+          const films = await page.evaluate(() => [...document.querySelectorAll(".silo-tube video")].map((v) => ({ blob: /^blob:/.test(v.src), muted: v.muted, loop: v.loop, inline: v.playsInline, paused: v.paused, ready: v.readyState, error: v.error?.code || 0, at: Math.round(v.currentTime * 100) / 100, shown: getComputedStyle(v).display !== "none", glass: Boolean(v.nextElementSibling?.matches("canvas")) })));
           check(`${place}: both men are on film, from clips fetched whole and kept, silent, looping and in the page`, films.length === 2 && films.every((f) => f.blob && f.muted && f.loop && f.inline), JSON.stringify(films));
+          // a video laid over the stage took his Mac from 120 frames a second to 20: a small canvas shows it instead
+          check(`${place}: no video lies over the stage, its picture is on a canvas`, films.length === 2 && films.every((f) => !f.shown && f.glass), JSON.stringify(films));
           // The clips are H.264, which every browser he uses plays; the browser of this check may be built without it. Then the stills stand in, as on a phone that refuses to play.
           note(`${place} films in this browser`, films.every((f) => f.ready >= 2 && !f.paused) ? "both are playing" : `not playing here (${JSON.stringify(films)}); the stills are what the pictures show`);
           await page.locator(".e2-key.k-more").click(); await page.locator('.e2-drawer[data-tool="more"][data-stage-open="1"]').waitFor(); await calm(page);

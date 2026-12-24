@@ -338,6 +338,8 @@ const e2GCal = ({ title, day, start, end, details }) => {
   if (details) p.set("details", details);
   return "https://calendar.google.com/calendar/render?" + p;
 };
+// "[(218) 555-0142](tel:+12185550142)", as a model reading the phone account writes a number: only what is to be read
+const e2Unlink = (s) => String(s).replace(/\[([^\[\]]+)\]\((?:tel:|mailto:|https?:)[^()\s]*\)/g, "$1");
 const e2Phone = (s) => { const d = String(s || "").replace(/\D/g, ""); return d.length === 10 ? "+1" + d : d.length === 11 && d[0] === "1" ? "+" + d : null; };
 
 /* ---------- needs you: people first ----------
