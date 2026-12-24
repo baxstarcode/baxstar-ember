@@ -123,7 +123,8 @@ export async function open(base, ids, small) {
   const mouth = (id, m) => { const r = now && runs.get(now.blob); if (!r || !r.run || r.id !== id) return m.rest; const t = now.clock(); return t == null ? m.rest : r.run[Math.min(r.run.length - 1, Math.max(0, Math.round(t * FPS)))]; };
   const show = (id, canvas) => {
     const m = men[id], [W, H] = m.size, [tw, th, cols] = m.tile, half = m.pose.length / 4, round = 2 * half - 2, pen = canvas.getContext("2d"), v = document.createElement("video");
-    const patch = new OffscreenCanvas(tw, th), ink = patch.getContext("2d"), oval = new OffscreenCanvas(tw, th), o = oval.getContext("2d"), [cx, cy, rx, ry, turn] = m.oval, g = o.createRadialGradient(0, 0, 0, 0, 0, 1.3);
+    // One mouth at a time is cut from the sheet on this small canvas, by the processor: the whole sheet (52 MB unpacked) never goes to the graphics chip, only the mouth does.
+    const patch = new OffscreenCanvas(tw, th), ink = patch.getContext("2d", { willReadFrequently: true }), oval = new OffscreenCanvas(tw, th), o = oval.getContext("2d", { willReadFrequently: true }), [cx, cy, rx, ry, turn] = m.oval, g = o.createRadialGradient(0, 0, 0, 0, 0, 1.3);
     for (let i = 0; i <= 20; i++) { const r = (i / 20) * 1.3, s = Math.min(1, Math.max(0, (1.2 - r) / 0.4)); g.addColorStop(i / 20, `rgba(0,0,0,${(s * s * (3 - 2 * s)).toFixed(3)})`); }
     o.translate(cx, cy); o.rotate((turn * Math.PI) / 180); o.scale(rx, ry); o.fillStyle = g; o.fillRect(-2, -2, 4, 4);
     canvas.width = W * m.k; canvas.height = H * m.k;
