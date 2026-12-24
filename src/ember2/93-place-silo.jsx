@@ -34,6 +34,17 @@ function e2SiloErrand(q) {
   if (WEB_REQUEST.test(q)) return "web";
   return { calendar: "schedule", email: "mail", "calls and texts": "calls", files: "files", messages: "today" }[liveDataNeed(q)] || "misc";
 }
+/* A film is never shown as a film: a video laid over the stage's canvas took Chrome on his Mac from 120 frames a second
+   to 20 (measured there, 2026-12-23). So it plays unseen, and its picture is copied to a small canvas as often as it has frames. */
+function E2SiloFilm({ src }) {
+  const film = useRef(null), glass = useRef(null);
+  useEffect(() => {
+    const v = film.current, pen = glass.current.getContext("2d"), id = setInterval(() => { if (v.readyState > 1) pen.drawImage(v, 0, 0, 400, 300); }, 83);
+    const go = v.play(); if (go) go.catch(() => {});
+    return () => clearInterval(id);
+  }, []);
+  return <><video ref={film} src={src} autoPlay muted playsInline loop aria-hidden="true" /><canvas ref={glass} width="400" height="300" /></>;
+}
 /* What only this place has on the page: the two monitors, the status board, the drive bay and the words on the tube.
    A monitor is a man on camera. What he is doing (work, look, talk) picks the film loop; its still stands behind the
    film and the working still behind that, so the tube is never empty. data-fwd: false, true (grown) or "lit" (where
@@ -96,7 +107,7 @@ function E2SiloParts({ host, shape, small, phase, drawer, tall }) {
   const cam = (id, side, under) => {
     const man = E2_CREW[id], f = `${E2_SILO}${id === "deputy" ? "dep" : "cmd"}-`, it = loop(id), on = lead === id && !under && (grow || "lit"), clip = !under && show[f + it];
     return <button key={side} type="button" className={`silo-cam ${side}`} data-fwd={on} data-under={under ? "" : undefined} data-stage-part={small ? "monitor-s" : "monitor"} data-stage-id={`cam-${side}`} style={window.__EMBER_STAGE_TEST ? { transition: "none" } : undefined} aria-label={`Talk to ${man.title.toLowerCase()}`} aria-pressed={on !== false} onClick={() => call(id)}>
-      <span className="silo-tube" style={{ backgroundImage: `url(${f}${it}.jpg),url(${f}work.jpg)` }}>{clip && <video key={it} src={clip} autoPlay muted playsInline loop aria-hidden="true" />}</span>
+      <span className="silo-tube" style={{ backgroundImage: `url(${f}${it}.jpg),url(${f}work.jpg)` }}>{clip && <E2SiloFilm key={it} src={clip} />}</span>
       <span className="silo-tag" aria-hidden="true"><b>{side === "r" ? "Cam 2" : "Cam 1"}</b>{man.label}<time>{z.slice(11, 13)}{z.slice(14, 16)}Z</time></span>
     </button>;
   };

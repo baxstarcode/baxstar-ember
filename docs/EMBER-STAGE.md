@@ -541,6 +541,9 @@ status board blinking 3, and a real 8-inch disk slid into a drive by a hand; "re
   place has: `E2SiloParts`. The scene answers `drive()` so the browser check can see where the disk is.
 - **The drive bay** stands a fifth of the console's height above it in a wide window (`--up` in the stylesheet), so
   the disk going in is seen; it steps down while a drawer hangs over it. A work lamp over it comes up for the hand.
+- **Never lay a playing `<video>` over the stage.** It took Chrome on Brady's MacBook Pro from 120 frames a second to
+  about 20, with the films hidden straight back to 120. `E2SiloFilm` plays them unseen and copies each frame to a small
+  canvas.
 - **Not checked by a machine:** the films. The check's browser cannot play H.264, so its pictures show the stills.
 
 ---

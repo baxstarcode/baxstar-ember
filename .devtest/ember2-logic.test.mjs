@@ -311,11 +311,13 @@ test("sync sends a change made while it was busy, and says why it stops", async 
 });
 
 test("Google Calendar link and phone numbers", () => {
-  const { e2GCal, e2Phone } = load();
+  const { e2GCal, e2Phone, e2Unlink } = load();
   const u = new URL(e2GCal({ title: "Grade & rest", day: T, start: "15:00", end: "16:30" }));
   assert.equal(u.searchParams.get("dates"), "20261222T150000/20261222T163000"); assert.equal(u.searchParams.get("text"), "Grade & rest");
   assert.equal(new URL(e2GCal({ title: "x", day: T, start: "23:30" })).searchParams.get("dates"), "20261222T233000/20261223T003000");
   assert.equal(e2Phone("(218) 555-0142"), "+12185550142"); assert.equal(e2Phone("911"), null);
+  // a number that comes in as a link is shown, and dialled, as the number
+  assert.equal(e2Unlink("[(218) 555-0142](tel:+12185550142)"), "(218) 555-0142"); assert.equal(e2Phone(e2Unlink("[(218) 555-0142](tel:+12185550142)")), "+12185550142"); assert.equal(e2Unlink("Sam [work] (218) 555-0142"), "Sam [work] (218) 555-0142");
 });
 
 test("every place keeps its words readable", () => {

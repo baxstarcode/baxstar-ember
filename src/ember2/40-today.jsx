@@ -10,7 +10,7 @@ const E2_FEED_KEEP_MS = 16 * 3600000;
 const e2FeedCache = e2Store("ember2-feeds", () => ({}), (x) => (x && typeof x === "object" && !Array.isArray(x) ? x : null));
 const e2Cleared = e2Store("ember2-cleared", () => ({}), (x) => (x && typeof x === "object" && !Array.isArray(x) ? x : null));
 // Rows come from a model reading an account, so only plain rows with text in them get through.
-const e2Rows = (list) => (Array.isArray(list) ? list : []).filter((x) => x && typeof x === "object").map((x) => Object.fromEntries(Object.entries(x).map(([k, v]) => [k, v == null ? "" : typeof v === "object" ? "" : v === true || v === false ? v : String(v)])));
+const e2Rows = (list) => (Array.isArray(list) ? list : []).filter((x) => x && typeof x === "object").map((x) => Object.fromEntries(Object.entries(x).map(([k, v]) => [k, v == null ? "" : typeof v === "object" ? "" : v === true || v === false ? v : e2Unlink(v)])));
 function useE2Feeds(host) {
   const cache = useE2(e2FeedCache);
   const fresh = host.freshFeeds.map((f) => f.key).join();

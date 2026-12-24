@@ -64,7 +64,8 @@
 .silo-cam { position:absolute; --cf:12px; --w:var(--cam); width:var(--w); height:calc(var(--w) * .75 + var(--cf) * .5 + 26px); padding:var(--cf); margin:0; border:0; background:none; color:var(--e-ink); text-align:left; cursor:pointer; transition:width .5s cubic-bezier(.25,.85,.3,1),height .5s cubic-bezier(.25,.85,.3,1),opacity .26s .12s; }
 .silo-cam:focus-visible { outline:2px solid var(--e-focus); outline-offset:2px; }
 .silo-tube { position:relative; display:block; aspect-ratio:4/3; overflow:hidden; border-radius:7% / 9%; background:#050806 50% / cover; transition:box-shadow .3s; }
-.silo-tube video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.silo-tube video { display:none; }      /* it plays unseen; the canvas shows it (E2SiloFilm) */
+.silo-tube canvas { position:absolute; inset:0; width:100%; height:100%; }
 /* scan lines and dark corners over the picture, and now and then a bar that rolls down it */
 .silo-tube::after { content:""; position:absolute; inset:0; background:repeating-linear-gradient(rgba(0,0,0,.26) 0 1px,transparent 1px 3px),radial-gradient(125% 125% at 50% 45%,transparent 52%,rgba(0,0,0,.6)); pointer-events:none; }
 .silo-tube::before { content:""; position:absolute; z-index:1; left:0; right:0; top:-30%; height:24%; background:linear-gradient(transparent,rgba(200,255,220,.06) 40%,rgba(200,255,220,.12) 55%,transparent); animation:silo-roll 9s linear infinite; pointer-events:none; }
