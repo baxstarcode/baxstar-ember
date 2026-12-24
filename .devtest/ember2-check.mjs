@@ -514,7 +514,7 @@ try {
         const wide = (await page.locator(".e2-stage").getAttribute("data-shape")) === "wide", brief = name === "1728x990";      // 1728 by 990 is 1722 by 963 again, a little taller: one picture of it is enough
         let g = await geo(page); const atRest = g.cams[0]?.w || 0;
         check(`${place} ${name}: each man's window is a button with his name, in sight and within reach`, (sz.phone ? g.cams.length === 1 && g.cams[0].name === "BUTTON Talk to the commander" : g.cams.map((c) => c.name).join("|") === "BUTTON Talk to the commander|BUTTON Talk to the deputy") && g.cams.every((c) => c.top && c.fwd === "false") && !g.over.length && !g.out.length, JSON.stringify(g));
-        const lowS = (await contrast(page, sz, [".silo-tag", ".silo-tag b", ".silo-tag time", ".silo-board b", ".silo-board small", ".silo-board i:not([data-on])"])).filter((w) => w.ratio < 4.5);
+        const lowS = (await contrast(page, sz, [".silo-tag", ".silo-tag b", ".silo-tag time", ".silo-tag em", ".silo-board b", ".silo-board small", ".silo-board i:not([data-on])"])).filter((w) => w.ratio < 4.5);
         check(`${place} ${name}: the camera tags and the status board are 4.5:1 or better (its lit window blinks between dark on yellow and yellow on dark, 13:1 both ways)`, !lowS.length, lowS.slice(0, 5).map((w) => `${w.sel} "${w.text}" ${w.ratio.toFixed(2)}`).join(" | "));
         check(`${place} ${name}: the status board says what it shows, and its 3 is the lit one`, await page.getByRole("img", { name: "Defense condition 3" }).count() === 1 && await page.locator(".silo-board i[data-on]").innerText() === "3");
         if (!brief) {
