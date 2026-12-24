@@ -1,0 +1,70 @@
+# Temporary while the one-page interfaces are being built: builds the page, runs the quick
+# checks and takes the pictures. Everything lands on the ember3-shots branch. Removed before merge.
+name: ember3-look
+on:
+  push:
+    branches: [ember-wall]
+permissions:
+  contents: write
+concurrency:
+  group: ember3-look-${{ github.ref_name }}
+  cancel-in-progress: true
+jobs:
+  built:      # the page itself, minutes ahead of its pictures
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v6
+        with: { node-version: '22', cache: npm }
+      - run: npm ci
+      - run: npm run build:pages 2>&1 | tee build.log
+        shell: bash
+      - shell: bash
+        env: { TOKEN: '${{ github.token }}' }
+        run: |
+          for try in $(seq 1 14); do
+            rm -rf pics; git clone -q --depth 1 --branch ember3-shots "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" pics
+            mkdir -p pics/wall/built; cp build.log pics/wall/built/; cp index.html pics/wall/built/built-index.html; echo "$GITHUB_SHA" > pics/wall/built/commit.txt
+            (cd pics && git add -A && git -c user.name=ember-ci -c user.email=ci@users.noreply.github.com commit -qm "Built page $GITHUB_SHA" && git push -q origin ember3-shots) && break || sleep $((RANDOM % 9 + 2))
+          done
+  look:
+    strategy:
+      fail-fast: false
+      matrix:
+        places: [maps]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v6
+        with: { node-version: '22', cache: npm }
+      - run: npm ci
+      - run: npx --no-install playwright install --with-deps chromium
+      - run: npm run build:pages 2>&1 | tee build.log
+        shell: bash
+      - run: node --test .devtest/ember2-logic.test.mjs .devtest/ember2-classic.test.mjs .devtest/stage-engine.test.mjs .devtest/page-shell.test.mjs 2>&1 | tee logic.log
+        if: always()
+        shell: bash
+      - name: Checks and pictures
+        if: always()
+        run: |
+          set -o pipefail
+          export EMBER_PLACES=${{ matrix.places }} EMBER_PARTS='wall$'
+          # the checks stop themselves before the job's own limit, so a slow run still keeps its log and the pictures it took
+          EMBER_SHOTS=shots timeout -k 20 34m node .devtest/ember2-check.mjs 2>&1 | tee ember2-check.log
+        shell: bash
+      - name: Keep them on the ember3-shots branch, one folder per branch
+        if: always()
+        shell: bash
+        env: { TOKEN: '${{ github.token }}', DIR: 'wall/${{ matrix.places }}' }
+        run: |
+          mkdir -p shots && cp *.log shots/ || true; cp index.html shots/built-index.html || true
+          for try in $(seq 1 14); do
+            rm -rf pics
+            git clone -q --depth 1 --branch ember3-shots "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" pics || { git init -q -b ember3-shots pics; git -C pics remote add origin "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY"; }
+            rm -rf "pics/$DIR"; mkdir -p "pics/$DIR"; cp shots/* "pics/$DIR/"; echo "$GITHUB_SHA" > "pics/$DIR/commit.txt"
+            (cd pics && git add -A && git -c user.name=ember-ci -c user.email=ci@users.noreply.github.com commit -qm "Pictures of $DIR $GITHUB_SHA" && git push -q origin ember3-shots) && break || sleep $((RANDOM % 9 + 2))
+          done
