@@ -436,3 +436,17 @@ test("every built place says where her face is, and her button covers the same b
   const whole = en.heroRect({ x: 0, y: 0, w: 2000, h: 1018 }, "wide");
   assert.equal(Number(hs[2]), FIG); assert.ok(Math.abs(Number(hs[3]) - whole[3] / (whole[2] / FIG)) < 0.5, "her still picture is as tall as her figure"); assert.equal(Number(orb[1]) + Number(hs[1]), Number(hs[3]), "her button ends where her figure ends");
 });
+
+test("the crew: who takes a turn is settled from his words, and only in a place with a crew", () => {
+  const off = load(); assert.equal(off.e2CrewFor("deputy, what came in"), null); assert.equal(off.e2CrewManner("hello"), ""); assert.equal(off.e2Intent("talk to the deputy"), null);
+  const e = load({}, { crew: true }), who = (q) => e.e2CrewFor(q)?.id;
+  assert.equal(who("How should I spend the morning?"), "commander"); assert.equal(who("What's on my calendar?"), "deputy"); assert.equal(who("How is the weather"), "deputy");
+  assert.equal(who("Commander, what's on my calendar?"), "commander"); assert.equal(who("hey deputy what do you think"), "deputy"); assert.equal(who("what do you think, deputy?"), "deputy");
+  assert.equal(who("the deputy's badge number"), "commander", "talking about a deputy is not talking to him");
+  assert.equal(e.e2CrewStore.get().who, "commander", "asking who would answer changes nothing");
+  assert.equal(e.e2CrewTurn("Deputy, what do you make of that?").voice, "elevenlabs-jerry"); assert.equal(who("And after that?"), "deputy", "the man he called keeps the floor");
+  assert.equal(e.e2CrewTurn("Commander, your call").voice, "elevenlabs-michael"); assert.equal(who("And then?"), "commander");
+  assert.equal(e.e2Intent("let me talk to the deputy").reply, "Deputy. What do you need?"); assert.equal(e.e2CrewNow().id, "deputy");
+  assert.match(e.e2Intent("Deputy, add buy bait to my list").reply, /Added: Buy bait/);
+  for (const q of ["Commander, plan it", "Deputy, look it up"]) { assert.match(e.e2CrewManner(q), /never swear/); assert.match(e.e2CrewManner(q), /Never speak of a real launch/); }
+});

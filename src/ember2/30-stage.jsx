@@ -1,6 +1,6 @@
 /* ============================================================
    EMBER — PLACES AND THE STAGE
-   One page, ten places. A place is a scene the stage engine draws
+   One page, eleven places. A place is a scene the stage engine draws
    (assets/ember/stage/places/<id>/) plus a block of tokens and layout
    in its own 93-place-<id>.jsx. Only places marked built show in the picker.
    The five Dec 22 looks are gone from here; a saved old look id falls
@@ -19,6 +19,7 @@ const E2_PLACES = [
   { id: "deep", built: true, name: "The Deep", line: "The bridge of a brass submarine on the bottom of a northern lake. She is the helm, walleye and pike swim past the one great porthole, and you write on the plotting glass.", bar: "#030706", fonts: "family=Allerta+Stencil&family=Barlow:wght@400;500;600;700", hinge: "right" },
   { id: "cipher", built: true, name: "The Cipher Desk", line: "A brass cipher machine in a code room at night. She is its crown, the paper in it is yours to type on, and every key you press moves it.", bar: "#08090a", fonts: "family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Oswald:wght@400;500;600", hinge: "right" },
   { id: "footlights", built: true, name: "The Footlights", line: "An old theatre seen from the wings. She stands in the limelight with the house beyond; beside you the fly wall works: sheaves, a counterweight, the winch.", bar: "#070504", fonts: "family=Alfa+Slab+One&family=Zilla+Slab:wght@600;700", hinge: "top" },
+  { id: "silo", built: true, crew: true, name: "The Silo", line: "Launch control, sixty feet down, some time in the Cold War. Two tired officers on camera, green screens, red keys, and a hand that slides a floppy disk in when they go to work.", bar: "#040705", fonts: "family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&family=Overpass+Mono:wght@400;500;600;700", hinge: "right" },
 ];
 /* A place may bring pieces of its own onto the page: its own file (93-place-<id>.jsx) puts a component here under
    its id. The shell draws it inside the glass, behind the shared furniture, and hands it what it knows
@@ -51,6 +52,10 @@ function useE2Place(settings) {
 const e2Phase = (v) => v.phase === "playing" ? "speaking" : ["starting", "listening"].includes(v.phase) ? "listening" : v.busy ? "thinking" : v.conversation ? "open" : "idle";
 const E2_ORB_SAY = { speaking: "Interrupt Ember", listening: "Stop listening", thinking: "Stop Ember", open: "Stop the conversation", idle: "Talk to Ember", error: "Talk to Ember" };
 const E2_STATE_SAY = { speaking: "Speaking. Tap to cut in", listening: "Listening", thinking: "Thinking", open: "Your turn", idle: "Tap to talk", error: "That did not work. Tap to try again" };
+// In a place with a crew he is talking to two men on a wire, not to her.
+const E2_CREW_ORB_SAY = { speaking: "Interrupt the crew", listening: "Stop listening", thinking: "Stop the crew", open: "Stop the conversation", idle: "Talk to the crew", error: "Talk to the crew" };
+const E2_CREW_STATE_SAY = { speaking: "Transmitting. Tap to cut in", listening: "Receiving", thinking: "Decoding", open: "Go ahead", idle: "Tap to talk", error: "No copy. Tap to try again" };
+const e2OrbSay = (place, phase) => (place.crew ? E2_CREW_ORB_SAY : E2_ORB_SAY)[phase], e2StateSay = (place, phase) => (place.crew ? E2_CREW_STATE_SAY : E2_STATE_SAY)[phase];
 function e2PhaseNow(host) {
   const v = host.voice, p = e2Phase(v);
   if (p !== "idle") return p;

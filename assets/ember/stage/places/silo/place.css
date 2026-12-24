@@ -1,0 +1,175 @@
+/* The Silo (place 11): what the page looks like in launch control.
+   This file is the place's own stylesheet. The page asks for it when the place is on (src/ember2/93-place-silo.jsx),
+   because the page itself has a ceiling on its weight; only the colour tokens and where the still picture lies are
+   in the page. Rules here come after the page's own, so at the same weight they win.
+
+   Sums that repeat the scene (assets/ember/stage/places/silo/scene.mjs):
+   --uh    the scope unit's height: 86% of its box at most (78% in a squarer window, 74% on a phone), as heroRect().
+           The ring of the tube, which is the talk control, is .852 of that; the unit's foot runs .03 below the box.
+   --hang  the height of the rail of readings
+   --fh    the height of the scope's box, worked out from the window; --uw the unit's height from that
+   --cam   a monitor at rest: its picture is 4:3 inside a frame of --cf (the scene's "monitor" skin), with the
+           camera's tag (26 px) under it
+   --big   a monitor that has come forward: 2.2 times at most, clear of the tube's ring (--st: how far the scope
+           steps aside for it in a squarer window), and ending above the text window and the drive bay
+   --up    how far the drive bay stands above the console in a wide window (not while a drawer hangs over it)
+   Frame widths repeat the scene's skins. Smallest words 13 px, the conversation 16 px and up. */
+
+/* ---------- the scope: its tube is the talk control ---------- */
+.e2-stage[data-place="silo"] :is(.e2-post,.e2-bezel,.e2-dial) { display:none; }
+.e2-stage[data-place="silo"] .e2-ember-box > * { --uh:min(100cqh * var(--k,.86),100cqw / 2.1704); }
+.e2-stage[data-place="silo"]:is([data-shape="tall"],[data-shape="low"]) .e2-ember-box > * { --uh:calc(100cqh * var(--k,.8)); }
+.e2-stage[data-place="silo"] .e2-orb.e2-ember { width:calc(var(--uh) * .852); height:calc(var(--uh) * .852); left:calc(50% - var(--uh) * .426); bottom:calc(var(--uh) * .04185); border-radius:50%; }
+.e2-stage[data-place="silo"] .e2-orb.e2-ember:focus-visible { outline:2px solid var(--e-focus); outline-offset:-6px; }
+.e2-stage[data-place="silo"] .e2-orb.e2-ember:focus-visible + .e2-ember-say { outline:none; }
+.e2-stage[data-place="silo"] .e2-hero-still { inset:auto; max-width:none; width:calc(var(--uh) * 2.1704); height:var(--uh); left:calc(50% - var(--uh) * 1.0844); top:calc(50% - var(--uh) * .50215); }
+/* what the wire is doing, written on the dark foot of the glass */
+.e2-stage[data-place="silo"] .e2-ember-say { left:calc(50% - var(--uh) * .21); width:calc(var(--uh) * .42); max-width:none; bottom:calc(var(--uh) * .2); margin:0; padding:0; background:none; box-shadow:none; text-align:center; white-space:normal; font:600 13px/1.2 var(--e-num); letter-spacing:.06em; color:var(--ph); text-shadow:0 0 8px rgba(110,255,160,.6); }
+.e2-stage[data-place="silo"][data-phase="error"] .e2-ember-say { color:#ffc9bd; text-shadow:0 0 8px rgba(255,90,60,.6); }
+/* what is being said, in the dark middle of the carrier ring */
+.silo-phrase { position:absolute; left:calc(50% - var(--uh) * .158); width:calc(var(--uh) * .316); bottom:calc(var(--uh) * .352); height:calc(var(--uh) * .235); margin:0; display:flex; flex-direction:column; justify-content:center; overflow:hidden; font:500 13px/1.3 var(--e-num); color:var(--ph); text-shadow:0 0 7px rgba(110,255,160,.5); text-align:center; text-wrap:balance; }
+
+/* ---------- readings: status windows, amber legends, green figures ---------- */
+.e2-stage[data-place="silo"] .e2-read-top { font-size:13px; letter-spacing:.1em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.e2-stage[data-place="silo"] .e2-read strong { font-family:var(--e-disp); letter-spacing:.02em; color:var(--ph); text-shadow:0 0 9px rgba(110,255,160,.28); }
+.e2-stage[data-place="silo"] .e2-read.r-now strong { color:var(--e-ink); text-shadow:none; }
+.e2-stage[data-place="silo"] .e2-odo span { text-shadow:0 0 11px rgba(255,160,50,.55); }
+
+/* ---------- the terminal: his lines amber behind a prompt, theirs green ---------- */
+.e2-stage[data-place="silo"] :is(.e2-thread,.e2-box,.e2-try p) { font-family:var(--e-num); }
+.e2-stage[data-place="silo"] .e2-answer { color:#cdf8d7; }
+.e2-stage[data-place="silo"] .e2-asked { align-self:flex-start; max-width:100%; text-align:left; }
+.e2-stage[data-place="silo"] .e2-asked p { padding:0; }
+.e2-stage[data-place="silo"] .e2-asked p::before { content:"> "; }
+.e2-stage[data-place="silo"] .e2-by { font:600 13px/1 var(--e-disp); letter-spacing:.14em; text-transform:uppercase; color:var(--e-head); }
+.e2-stage[data-place="silo"] :is(.e2-thread .e2-chip,.e2-box) { background:#060d09; border:1px solid #4e6c5b; border-radius:3px; box-shadow:inset 0 1px 0 rgba(190,255,215,.1); }
+.e2-stage[data-place="silo"] .e2-box:focus { border-color:var(--ph); box-shadow:0 0 0 2px rgba(110,255,160,.5),0 0 24px rgba(70,230,140,.24); }
+.e2-stage[data-place="silo"] .e2-pin[aria-pressed="true"] { text-shadow:0 0 10px rgba(255,170,60,.6); }
+.e2-stage[data-place="silo"] select option { background:#0b1610; color:#dcf7e2; }
+.e2-stage[data-place="silo"] :is(.e2-drawer-body,.e2-thread) { scrollbar-color:#456152 transparent; }
+.e2-stage[data-place="silo"] .e2-hint { background:rgba(3,7,5,.92); }
+/* the keys and what reads like a stencil: narrow capitals */
+.e2-stage[data-place="silo"] :is(.e2-key,.e2-hello,.e2-drawer-head h2) { font-family:var(--e-disp); letter-spacing:.06em; text-transform:uppercase; }
+.e2-stage[data-place="silo"] .e2-key[aria-expanded="true"] { text-shadow:0 0 10px rgba(255,170,60,.6); }
+/* a short window: the greeting and three suggestions share one line instead of being cut in half */
+@container (max-height:940px) {
+  .e2-stage[data-place="silo"]:is([data-shape="wide"],[data-shape="square"]) .e2-try { display:flex; flex-wrap:nowrap; align-items:center; gap:14px; overflow:hidden; }
+  .e2-stage[data-place="silo"]:is([data-shape="wide"],[data-shape="square"]) .e2-try :is(.e2-below,.e2-chip:nth-child(4)) { display:none; }
+  .e2-stage[data-place="silo"]:is([data-shape="wide"],[data-shape="square"]) .e2-try .e2-chips { flex-wrap:nowrap; margin:0; }
+  .e2-stage[data-place="silo"]:is([data-shape="wide"],[data-shape="square"]) .e2-try .e2-hello { white-space:nowrap; margin:0; font-size:19px; }
+  .e2-stage[data-place="silo"]:is([data-shape="wide"],[data-shape="square"]) .e2-try .e2-chip { white-space:nowrap; }
+}
+
+/* ---------- the two monitors: a man on camera in each ---------- */
+.silo-cam { position:absolute; --cf:12px; --w:var(--cam); width:var(--w); height:calc(var(--w) * .75 + var(--cf) * .5 + 26px); padding:var(--cf); margin:0; border:0; background:none; color:var(--e-ink); text-align:left; cursor:pointer; transition:width .5s cubic-bezier(.25,.85,.3,1),height .5s cubic-bezier(.25,.85,.3,1),opacity .26s .12s; }
+.silo-cam:focus-visible { outline:2px solid var(--e-focus); outline-offset:2px; }
+.silo-tube { position:relative; display:block; aspect-ratio:4/3; overflow:hidden; border-radius:7% / 9%; background:#050806 50% / cover; transition:box-shadow .3s; }
+.silo-tube video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+/* scan lines and dark corners over the picture, and now and then a bar that rolls down it */
+.silo-tube::after { content:""; position:absolute; inset:0; background:repeating-linear-gradient(rgba(0,0,0,.26) 0 1px,transparent 1px 3px),radial-gradient(125% 125% at 50% 45%,transparent 52%,rgba(0,0,0,.6)); pointer-events:none; }
+.silo-tube::before { content:""; position:absolute; z-index:1; left:0; right:0; top:-30%; height:24%; background:linear-gradient(transparent,rgba(200,255,220,.06) 40%,rgba(200,255,220,.12) 55%,transparent); animation:silo-roll 9s linear infinite; pointer-events:none; }
+.silo-cam.r .silo-tube::before { animation-delay:-3.7s; }
+@keyframes silo-roll { 0%,62% { top:-30%; } 100% { top:106%; } }
+.silo-cam:not([data-fwd="false"]) .silo-tube { box-shadow:0 0 0 1.5px rgba(169,255,196,.75),0 0 22px rgba(110,255,160,.4); }
+.silo-tag { display:flex; align-items:center; gap:7px; height:26px; padding:6px 3px 0; font:600 13px/1 var(--e-disp); letter-spacing:.08em; text-transform:uppercase; white-space:nowrap; overflow:hidden; }
+.silo-tag b { font-weight:600; color:var(--e-head); }
+.silo-tag time { margin-left:auto; color:var(--e-soft); }
+.silo-tag time::before { content:""; display:inline-block; width:7px; height:7px; margin-right:6px; border-radius:50%; background:#ff4a36; box-shadow:0 0 7px #ff4a36; animation:silo-rec 2s steps(1) infinite; }
+@keyframes silo-rec { 50% { opacity:.25; } }
+
+/* ---------- the status board: five windows, the third one lit and blinking (dark on yellow, then yellow on dark) ---------- */
+.silo-board { position:absolute; display:grid; grid-template:auto 1fr / repeat(5,1fr); gap:5px 6px; padding:15px 16px; cursor:default; }
+.silo-board :is(b,small) { grid-column:1 / 3; font:600 13px/1 var(--e-disp); letter-spacing:.16em; text-transform:uppercase; color:var(--e-head); white-space:nowrap; }
+.silo-board small { grid-column:3 / -1; justify-self:end; letter-spacing:.05em; color:var(--e-soft); }
+.silo-board i { display:grid; place-items:center; min-height:0; border-radius:3px; font:700 26px/1 var(--e-num); color:#b9bdb6; background:linear-gradient(#0c130f,#060a08); box-shadow:inset 0 0 0 1px #24332a,inset 0 2px 5px #000; }
+.silo-board i:nth-of-type(1) { color:#5b93d0; }
+.silo-board i:nth-of-type(2) { color:#57b872; }
+.silo-board i:nth-of-type(4) { color:#e0685c; }
+.silo-board i[data-on] { color:#191303; background:radial-gradient(120% 130% at 50% 40%,#ffe58a,#ffd23f 55%,#b9901d); box-shadow:inset 0 0 0 1px #6b5512,0 0 16px rgba(255,210,63,.5); animation:silo-blink 2.2s steps(1) infinite; }
+@keyframes silo-blink { 63% { color:#ffd23f; background:#070b09; box-shadow:inset 0 0 0 1px #24332a; } }
+
+/* ---------- the drive bay: the scene draws the drive, the disk and the hand inside this box ---------- */
+.silo-bay { position:absolute; pointer-events:none; }
+.silo-bay > i { position:absolute; inset:0 -24px -24px 0; }
+
+/* ---------- a computer: the rail along the top, a monitor under each end of it, the scope in the middle ---------- */
+.e2-stage[data-place="silo"]:is([data-shape="wide"],[data-shape="square"]) { --hang:clamp(92px,10.4cqh,104px); --fh:calc(100cqh - var(--dock,0px) - var(--hold) - var(--hang) - 38px); --uw:min(var(--fh) * var(--k,.86),(100cqw - 28px) / 2.1704);
+  --big:max(var(--cam),min(var(--cam) * 2.2,50cqw + var(--st,0px) - 28px - var(--uw) * .426,(var(--fh) - 38px) * 1.333,(100cqh - var(--dock,0px) - var(--rest) - var(--up,0px) - var(--hang) - 76px) * 1.333)); }
+.e2-stage[data-place="silo"]:is([data-shape="wide"],[data-shape="square"])[data-drawer="open"] { --win-h:var(--rest); --hold:var(--rest); }
+.e2-stage[data-place="silo"]:is([data-shape="wide"],[data-shape="square"])[data-drawer="open"][data-talking="true"] { --win-h:max(var(--rest),350px); --hold:max(var(--rest),350px); }
+.e2-stage[data-place="silo"]:is([data-shape="wide"],[data-shape="square"]) .e2-ember-box { left:14px; width:calc(100% - 28px); top:calc(var(--hang) + 20px); bottom:calc(var(--dock,0px) + var(--hold) + 18px); }
+.e2-stage[data-place="silo"]:is([data-shape="wide"],[data-shape="square"]) .e2-console { height:calc(var(--dock,0px) + var(--rest) + 64px); }
+.e2-stage[data-place="silo"]:is([data-shape="wide"],[data-shape="square"]) .e2-col { top:14px; flex-direction:row; gap:10px; height:var(--hang); }
+.e2-stage[data-place="silo"]:is([data-shape="wide"],[data-shape="square"]) .e2-read { flex:1 1 0; min-height:0; padding:15px 20px; gap:1px; }
+.e2-stage[data-place="silo"]:is([data-shape="wide"],[data-shape="square"]) .e2-read :is(strong,small) { -webkit-line-clamp:1; }
+.e2-stage[data-place="silo"]:is([data-shape="wide"],[data-shape="square"]) .e2-read strong { font-size:clamp(16px,1.08cqw,19px); }
+.e2-stage[data-place="silo"]:is([data-shape="wide"],[data-shape="square"]) .e2-read small { font-size:clamp(14px,.92cqw,16px); }
+.e2-stage[data-place="silo"]:is([data-shape="wide"],[data-shape="square"]) .e2-col .e2-read .e2-odo { font-size:18px; vertical-align:-4px; }
+.e2-stage[data-place="silo"]:is([data-shape="wide"],[data-shape="square"]) .e2-col .e2-read .e2-odo i { padding:3px 2px 2px; }
+.e2-stage[data-place="silo"]:is([data-shape="wide"],[data-shape="square"]) .e2-drawer { top:calc(var(--hang) + 26px); }
+.e2-stage[data-place="silo"]:is([data-shape="wide"],[data-shape="square"]) .silo-cam { top:calc(var(--hang) + 22px); }
+.e2-stage[data-place="silo"]:is([data-shape="wide"],[data-shape="square"]) .silo-cam.l { left:14px; }
+.e2-stage[data-place="silo"]:is([data-shape="wide"],[data-shape="square"]) .silo-cam.r { right:14px; }
+.e2-stage[data-place="silo"]:is([data-shape="wide"],[data-shape="square"]) .silo-cam[data-fwd="true"] { --w:var(--big); }
+/* a wide window: keys and board | terminal | drive bay along the foot */
+.e2-stage[data-place="silo"][data-shape="wide"] { --rest:clamp(228px,27cqh,300px); --win-w:min(940px,54cqw); --side:calc(50cqw - var(--win-w) / 2 - 24px); --cam:clamp(196px,13cqw,236px); --rw:calc(25cqw - clamp(65px,4.5cqw,82px) - 12px); --bh:clamp(84px,9.6cqh,100px); --key-h:calc(var(--rest) / 2 - var(--bh) / 2 - 8px); --up:calc(var(--rest) * .2); }
+.e2-stage[data-place="silo"][data-shape="wide"][data-drawer="open"] { --up:0px; }
+.e2-stage[data-place="silo"][data-shape="wide"][data-tall="true"] { --win-h:calc(100% - var(--hang) - 40px); }
+.e2-stage[data-place="silo"][data-shape="wide"] .e2-col.l { width:calc(var(--rw) * 2 + 10px); }
+.e2-stage[data-place="silo"][data-shape="wide"] .e2-col.r { width:var(--rw); }
+.e2-stage[data-place="silo"][data-shape="wide"] .r-step { position:absolute; top:0; height:100%; width:var(--rw); left:calc(100cqw - var(--rw) * 2 - 38px); }
+.e2-stage[data-place="silo"][data-shape="wide"] .e2-chest { left:14px; right:auto; width:var(--side); height:var(--key-h); grid-template:none / repeat(5,1fr); }
+.e2-stage[data-place="silo"][data-shape="wide"] .e2-chest.a { bottom:calc(var(--key-h) + 22px); }
+.e2-stage[data-place="silo"][data-shape="wide"] .e2-key { align-items:flex-end; justify-content:center; padding:0 2px 10px; font-size:clamp(13px,.86cqw,15px); }
+.e2-stage[data-place="silo"][data-shape="wide"] .e2-key .full { display:none; }
+.e2-stage[data-place="silo"][data-shape="wide"] .e2-key .short { display:inline; }
+.e2-stage[data-place="silo"][data-shape="wide"] .silo-board { left:14px; width:var(--side); height:var(--bh); bottom:calc(var(--key-h) * 2 + 30px); }
+.e2-stage[data-place="silo"][data-shape="wide"] .silo-bay { left:calc(50% + var(--win-w) / 2 + 10px); right:0; top:calc(100% - var(--rest) - 14px - var(--up)); bottom:0; }
+@container (max-width:1560px) { .e2-stage[data-place="silo"][data-shape="wide"] :is(.e2-hint,.silo-board small) { display:none; } .e2-stage[data-place="silo"][data-shape="wide"] .silo-board b { grid-column:1 / -1; } }
+/* a squarer window: four readings in the rail, the terminal beside the board and the bay, the keys in one row */
+.e2-stage[data-place="silo"][data-shape="square"] { --k:.78; --st:65px; --bw:clamp(230px,27cqw,300px); --win-w:calc(100cqw - var(--bw) - 24px); --cam:clamp(150px,18cqw,190px); }
+.e2-stage[data-place="silo"][data-shape="square"][data-tall="true"] { --win-h:calc(100% - var(--dock) - var(--hang) - 40px); }
+.e2-stage[data-place="silo"][data-shape="square"] .e2-col.l { width:calc(75cqw - 26px); }
+.e2-stage[data-place="silo"][data-shape="square"] .e2-col.r { width:calc(25cqw - 12px); }
+.e2-stage[data-place="silo"][data-shape="square"]:has(.silo-cam.l[data-fwd="true"]) .e2-ember-box { left:144px; width:calc(100% - 158px); }
+.e2-stage[data-place="silo"][data-shape="square"]:has(.silo-cam.r[data-fwd="true"]) .e2-ember-box { width:calc(100% - 158px); }
+.e2-stage[data-place="silo"][data-shape="square"][data-drawer="open"] .e2-ember-box { width:calc(100% - var(--dw) - 38px); }
+.e2-stage[data-place="silo"][data-shape="square"] .e2-win { left:14px; }
+.e2-stage[data-place="silo"][data-shape="square"] .e2-chest { width:calc(var(--win-w) / 2 - 3px); }
+.e2-stage[data-place="silo"][data-shape="square"] .e2-chest.b { right:auto; left:calc(var(--win-w) / 2 + 17px); }
+.e2-stage[data-place="silo"][data-shape="square"] .e2-key { padding:0 2px 0 22px; }
+.e2-stage[data-place="silo"][data-shape="square"] .e2-drawer { bottom:calc(var(--dock) + var(--hold) + 28px); }
+.e2-stage[data-place="silo"][data-shape="square"] .silo-bay { right:0; bottom:0; width:var(--bw); height:calc(var(--bw) * .8642); }
+.e2-stage[data-place="silo"][data-shape="square"] .silo-board { right:14px; width:calc(var(--bw) - 16px); top:calc(100% - var(--dock) - var(--rest) - 14px); height:calc(var(--dock) + var(--rest) + 4px - var(--bw) * .8642); }
+.e2-stage[data-place="silo"][data-shape="square"] .silo-cam { --cf:10px; }
+.e2-stage[data-place="silo"][data-shape="square"] :is(.silo-tag b,.silo-board small) { display:none; }
+.e2-stage[data-place="silo"][data-shape="square"] .silo-board b { grid-column:1 / -1; }
+.e2-stage[data-place="silo"][data-shape="square"] .e2-ember-say { left:calc(50% - var(--uh) * .25); width:calc(var(--uh) * .5); font-family:var(--e-disp); }
+.e2-stage[data-place="silo"][data-shape="square"] .silo-phrase { bottom:calc(var(--uh) * .38); height:calc(var(--uh) * .21); }
+
+/* ---------- a phone: one small monitor and the bay in the top corners, the board between them, the scope under ---------- */
+.e2-stage[data-place="silo"][data-shape="tall"] { --k:.74; --ember-h:44%; --cam:clamp(104px,30cqw,128px); --bw:clamp(118px,34cqw,140px); }
+.e2-stage[data-place="silo"][data-shape="tall"]:is([data-chat="true"],[data-talking="true"]) { --ember-h:32%; }
+.e2-stage[data-place="silo"][data-shape="tall"][data-tall="true"] { --ember-h:20%; }
+.e2-stage[data-place="silo"][data-shape="tall"][data-kb="true"][data-kb] { --ember-h:22%; }
+.e2-stage[data-place="silo"][data-kb="true"] :is(.silo-cam,.silo-bay,.silo-board), .e2-stage[data-place="silo"][data-shape="low"] :is(.silo-bay,.silo-board) { display:none; }
+.e2-stage[data-place="silo"]:is([data-shape="tall"],[data-shape="low"]) .e2-ember-say { left:calc(50% - var(--uh) * .25); width:calc(var(--uh) * .5); bottom:calc(var(--uh) * .23); font-family:var(--e-disp); }
+.e2-stage[data-place="silo"]:is([data-shape="tall"],[data-shape="low"]) :is(.silo-phrase,.silo-tag b,.silo-tag time,.e2-below) { display:none; }
+.e2-stage[data-place="silo"]:is([data-shape="tall"],[data-shape="low"]) .silo-cam { --cf:7px; left:8px; top:calc(var(--top,0px) + 8px); }
+.e2-stage[data-place="silo"]:is([data-shape="tall"],[data-shape="low"]) .silo-tag { justify-content:center; }
+.e2-stage[data-place="silo"]:is([data-shape="tall"],[data-shape="low"]) .e2-read-top { letter-spacing:.06em; }
+.e2-stage[data-place="silo"]:is([data-shape="tall"],[data-shape="low"]) .e2-read small { display:block; font-size:13px; white-space:nowrap; text-overflow:ellipsis; }
+.e2-stage[data-place="silo"]:is([data-shape="tall"],[data-shape="low"]) .e2-key { font-size:13.5px; }
+.e2-stage[data-place="silo"][data-shape="tall"] .silo-bay { right:0; top:var(--top); width:var(--bw); height:calc(var(--bw) * .8642); }
+.e2-stage[data-place="silo"][data-shape="tall"] .silo-bay > i { inset:-12px -12px 0 0; }
+.e2-stage[data-place="silo"][data-shape="tall"] .silo-board { left:calc(var(--cam) + 14px); right:calc(var(--bw) + 6px); top:calc(var(--top) + 6px); height:34px; padding:6px; gap:3px; grid-template-rows:1fr; }
+.e2-stage[data-place="silo"][data-shape="tall"] .silo-board :is(b,small) { display:none; }
+.e2-stage[data-place="silo"][data-shape="tall"] .silo-board i { font-size:14px; }
+.e2-stage[data-place="silo"][data-shape="low"] { --cam:104px; }
+
+/* ---------- before the engine draws, and where it cannot: the same furniture, painted plainly ---------- */
+.e2-stage[data-place="silo"]:not([data-live]) :is(.e2-key,.e2-pin) { background:linear-gradient(#16241c,#080f0b); }
+.e2-stage[data-place="silo"]:not([data-live]) .e2-send { background:linear-gradient(#a02b1c,#5e120a); box-shadow:inset 0 0 0 1px #1c0703,0 3px 9px rgba(0,0,0,.6); }
+.e2-stage[data-place="silo"]:not([data-live]) .e2-console { background:linear-gradient(#8fa593,#6c8272 12px,#5d7263); box-shadow:inset 0 2px 0 #b5c9b8,0 -10px 30px rgba(0,0,0,.5); }
+.e2-stage[data-place="silo"]:not([data-live]) :is(.silo-cam,.silo-board) { background:#0a0f0c; border-radius:9px; box-shadow:inset 0 0 0 2px #26332a,inset 0 0 0 8px #73897a,0 10px 26px rgba(0,0,0,.6); }
+.e2-stage[data-place="silo"]:not([data-live]) .silo-bay { background:#56695b url(drive.webp) 50% 0 / cover no-repeat; box-shadow:inset 0 0 0 2px #26332a,inset 0 0 0 9px #73897a; }

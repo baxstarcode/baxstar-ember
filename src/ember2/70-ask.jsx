@@ -10,7 +10,7 @@ function E2Message({ m, host, last }) {
     {m.content ? <ChatText text={m.content} /> : <p className="e2-wait" role="status"><i /><i /><i /><span className="e2-sr">Ember is thinking</span></p>}
     {m.actions?.length > 0 && <ul className="e2-did">{m.actions.map((a) => <li key={a}><E2Icon n="check" size={16} />{a}</li>)}</ul>}
     {m.sources?.length > 0 && <div className="e2-sources"><h3>{m.sourceLabel || "Sources"}</h3><ol>{m.sources.map(({ url, title }) => <li key={url}><a href={url} target="_blank" rel="noopener noreferrer">{title}<small>{new URL(url).hostname.replace(/^www\./, "")}</small></a></li>)}</ol></div>}
-    <footer>{state && <span>{state}</span>}{m.status === "complete" && <><E2Btn small quiet icon={host.copiedChatId === m.id ? "check" : "copy"} onClick={() => host.copyChat(m)}>{host.copiedChatId === m.id ? "Copied" : "Copy"}</E2Btn>
+    <footer>{m.by && E2_CREW[m.by] && <span className="e2-by">{E2_CREW[m.by].label}</span>}{state && <span>{state}</span>}{m.status === "complete" && <><E2Btn small quiet icon={host.copiedChatId === m.id ? "check" : "copy"} onClick={() => host.copyChat(m)}>{host.copiedChatId === m.id ? "Copied" : "Copy"}</E2Btn>
       {!m.local && <E2Btn small quiet icon="plus" onClick={() => e2Do.note(m.content)}>Keep as a note</E2Btn>}</>}
       {m.model && <span className="e2-by">{modelName(m.model)}</span>}{m.local && <span className="e2-by">Answered on this device</span>}</footer>
   </article>;
@@ -32,7 +32,7 @@ const E2_EFFORT_SAY = { low: "Low, quickest", medium: "Medium", high: "High", xt
    The one open box on the page. Her answers and the conversation sit above it in the same glass;
    model, effort, deep search and past chats are small controls on its frame. */
 function E2Window({ host, shape, tall, setTall, open }) {
-  const s = useE2(e2Settings), [deep, setDeep] = useState(false), box = useRef(null), thread = useRef(null), pinned = useRef(true);
+  const s = useE2(e2Settings), crew = Boolean(e2PlaceNow().crew), [deep, setDeep] = useState(false), box = useRef(null), thread = useRef(null), pinned = useRef(true);
   const size = e2Clamp(s.textSize ?? 1, 0, 3), msgs = host.chatMsgs, tail = msgs.at(-1), v = host.voice, small = shape === "tall" || shape === "low";
   const m = e2MinutesNow(+host.now), hello = m < 300 ? "Still up." : m < 720 ? "Good morning." : m < 1020 ? "Good afternoon." : "Good evening.";
   // A typed question lands with its answer's first line in view, and a long answer stays there to be read from the top.
@@ -73,7 +73,7 @@ function E2Window({ host, shape, tall, setTall, open }) {
       <button type="button" className="e2-pin" data-stage-part="chip" data-stage-id="chip-tall" aria-pressed={tall} onClick={() => setTall(!tall)}>{tall ? "Smaller window" : "Bigger window"}</button>
     </div>
     <div className="e2-thread" ref={thread} onScroll={seen} role="region" aria-label="Conversation" aria-busy={host.thinking} tabIndex={0}>
-      {!msgs.length && <div className="e2-try"><p><b className="e2-hello">{hello}</b><span className="e2-below"> Type below, or tap Ember and talk.</span></p>
+      {!msgs.length && <div className="e2-try"><p><b className="e2-hello">{hello}</b><span className="e2-below"> {crew ? "Type below, or tap the screen and talk." : "Type below, or tap Ember and talk."}</span></p>
         <div className="e2-chips">{E2_ASKS.map(([id, label]) => <button key={id} type="button" className="e2-chip" disabled={host.thinking || !host.chatReady} onClick={() => host.runPrompt(id)}>{label}</button>)}
           {!small && <button type="button" className="e2-chip" disabled={!host.chatReady} onClick={() => host.sendCommand(E2_TRY[2])}>{E2_TRY[2]}</button>}</div></div>}
       {msgs.map((x, i) => <E2Message key={x.id} m={x} host={host} last={i === msgs.length - 1} />)}
@@ -86,7 +86,7 @@ function E2Window({ host, shape, tall, setTall, open }) {
     <E2TimerBar host={host} />
     <div className="e2-voice-slot" ref={slot} />
     <form className="e2-compose" onSubmit={(e) => { e.preventDefault(); send(); }}>
-      <textarea id="e2-box" ref={box} className="e2-box" rows={rows} value={host.command} aria-label="Ask Ember" placeholder={deep ? "What should Ember dig into?" : small ? "Ask Ember anything" : "Ask Ember anything. Enter sends."} enterKeyHint="send"
+      <textarea id="e2-box" ref={box} className="e2-box" rows={rows} value={host.command} aria-label="Ask Ember" placeholder={deep ? `What should ${crew ? "they" : "Ember"} dig into?` : `Ask ${crew ? "the crew" : "Ember"} anything${small ? "" : ". Enter sends."}`} enterKeyHint="send"
         onFocus={() => { if (host.voice.conversation) host.voice.stop("Switched to typed chat."); }} onChange={(e) => host.setCommand(e.target.value)}
         onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && e.nativeEvent.keyCode !== 229) { e.preventDefault(); if (!e.repeat) send(); } if (e.key === "Escape" && host.thinking) { e.preventDefault(); host.stopChat(); } }} />
       {host.thinking ? <button type="button" className="e2-send" data-stage-part="go" data-stage-id="send" onClick={host.stopChat}>Stop</button>

@@ -1,5 +1,15 @@
 # Ember — Current State
 
+**December 23, 2026, evening · An eleventh look: The Silo.** Goes live with the merge that carries this note.
+
+- **The Silo.** A Cold War launch room. Two officers on camera answer in place of Ember, each in his own voice
+  (commander: Michael, deputy: Jerry B.; `E2_CREW` in `src/ember2/35-crew.jsx` is where to swap one), the round scope
+  is the talk control, and a hand slides an 8-inch disk into the drive when a turn goes to work. Checked in all ten
+  window sizes. The officers' films need H.264, which the check's browser cannot play, so the checks see their stills.
+  Not seen yet on a real iPhone. See [EMBER-STAGE.md](EMBER-STAGE.md), place 11.
+- **The page's weight.** The page was 19 KB under its ceiling, so this look keeps its stylesheet in its own file
+  beside its scene (`place.css`), loaded when the look is on.
+
 **December 23, 2026, afternoon · A new voice, looks in Settings, rooms inside the page.** Brady's fixes from
 his first hour with the ten looks.
 
