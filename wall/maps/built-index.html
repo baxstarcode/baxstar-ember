@@ -702,6 +702,7 @@ if ("serviceWorker" in navigator) {
     if (details) p.set("details", details);
     return "https://calendar.google.com/calendar/render?" + p;
   };
+  const e2Unlink = (s) => String(s).replace(/\[([^\[\]]+)\]\((?:tel:|mailto:|https?:)[^()\s]*\)/g, "$1");
   const e2Phone = (s) => {
     const d = String(s || "").replace(/\D/g, "");
     return d.length === 10 ? "+1" + d : d.length === 11 && d[0] === "1" ? "+" + d : null;
@@ -2114,7 +2115,7 @@ Manner: ${man.manner}${E2_CREW_RULES}` : "";
   const E2_FEED_KEEP_MS = 16 * 36e5;
   const e2FeedCache = e2Store("ember2-feeds", () => ({}), (x) => x && typeof x === "object" && !Array.isArray(x) ? x : null);
   const e2Cleared = e2Store("ember2-cleared", () => ({}), (x) => x && typeof x === "object" && !Array.isArray(x) ? x : null);
-  const e2Rows = (list) => (Array.isArray(list) ? list : []).filter((x) => x && typeof x === "object").map((x) => Object.fromEntries(Object.entries(x).map(([k, v]) => [k, v == null ? "" : typeof v === "object" ? "" : v === true || v === false ? v : String(v)])));
+  const e2Rows = (list) => (Array.isArray(list) ? list : []).filter((x) => x && typeof x === "object").map((x) => Object.fromEntries(Object.entries(x).map(([k, v]) => [k, v == null ? "" : typeof v === "object" ? "" : v === true || v === false ? v : e2Unlink(v)])));
   function useE2Feeds(host) {
     const cache = useE2(e2FeedCache);
     const fresh = host.freshFeeds.map((f) => f.key).join();
@@ -4204,6 +4205,19 @@ html[data-e2="silo"] { --e-body:"Barlow",system-ui,sans-serif; --e-disp:"Barlow 
     if (WEB_REQUEST.test(q)) return "web";
     return { calendar: "schedule", email: "mail", "calls and texts": "calls", files: "files", messages: "today" }[liveDataNeed(q)] || "misc";
   }
+  function E2SiloFilm({ src }) {
+    const film = useRef(null), glass = useRef(null);
+    useEffect(() => {
+      const v = film.current, pen = glass.current.getContext("2d"), id = setInterval(() => {
+        if (v.readyState > 1) pen.drawImage(v, 0, 0, 400, 300);
+      }, 83);
+      const go = v.play();
+      if (go) go.catch(() => {
+      });
+      return () => clearInterval(id);
+    }, []);
+    return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("video", { ref: film, src, autoPlay: true, muted: true, playsInline: true, loop: true, "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("canvas", { ref: glass, width: "400", height: "300" }));
+  }
   function E2SiloParts({ host, shape, small, phase, drawer, tall }) {
     const crew = useE2(e2CrewStore), v = host.voice, clips = useRef({}), last = useRef(0), [, redraw] = useState(0), [css, setCss] = useState(0);
     const still = matchMedia("(prefers-reduced-motion:reduce)").matches, active = phase !== "idle" && phase !== "error";
@@ -4282,7 +4296,7 @@ html[data-e2="silo"] { --e-body:"Barlow",system-ui,sans-serif; --e-disp:"Barlow 
     const said = phase === "speaking" && !tall && (v.phrase || window.__EMBER_STAGE_TEST && window.__emberSaid), box = document.querySelector(".e2-ember-box");
     const cam = (id, side, under) => {
       const man = E2_CREW[id], f = `${E2_SILO}${id === "deputy" ? "dep" : "cmd"}-`, it = loop(id), on = lead === id && !under && (grow || "lit"), clip = !under && show[f + it];
-      return /* @__PURE__ */ React.createElement("button", { key: side, type: "button", className: `silo-cam ${side}`, "data-fwd": on, "data-under": under ? "" : void 0, "data-stage-part": small ? "monitor-s" : "monitor", "data-stage-id": `cam-${side}`, style: window.__EMBER_STAGE_TEST ? { transition: "none" } : void 0, "aria-label": `Talk to ${man.title.toLowerCase()}`, "aria-pressed": on !== false, onClick: () => call(id) }, /* @__PURE__ */ React.createElement("span", { className: "silo-tube", style: { backgroundImage: `url(${f}${it}.jpg),url(${f}work.jpg)` } }, clip && /* @__PURE__ */ React.createElement("video", { key: it, src: clip, autoPlay: true, muted: true, playsInline: true, loop: true, "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("span", { className: "silo-tag", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("b", null, side === "r" ? "Cam 2" : "Cam 1"), man.label, /* @__PURE__ */ React.createElement("time", null, z.slice(11, 13), z.slice(14, 16), "Z")));
+      return /* @__PURE__ */ React.createElement("button", { key: side, type: "button", className: `silo-cam ${side}`, "data-fwd": on, "data-under": under ? "" : void 0, "data-stage-part": small ? "monitor-s" : "monitor", "data-stage-id": `cam-${side}`, style: window.__EMBER_STAGE_TEST ? { transition: "none" } : void 0, "aria-label": `Talk to ${man.title.toLowerCase()}`, "aria-pressed": on !== false, onClick: () => call(id) }, /* @__PURE__ */ React.createElement("span", { className: "silo-tube", style: { backgroundImage: `url(${f}${it}.jpg),url(${f}work.jpg)` } }, clip && /* @__PURE__ */ React.createElement(E2SiloFilm, { key: it, src: clip })), /* @__PURE__ */ React.createElement("span", { className: "silo-tag", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("b", null, side === "r" ? "Cam 2" : "Cam 1"), man.label, /* @__PURE__ */ React.createElement("time", null, z.slice(11, 13), z.slice(14, 16), "Z")));
     };
     return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("link", { rel: "stylesheet", href: `${E2_SILO}place.css?v=${encodeURIComponent(BUILD_STAMP)}`, onLoad: () => setCss(1) }), !css && /* @__PURE__ */ React.createElement("i", { className: "silo-wait" }), css === 1 && /* @__PURE__ */ React.createElement(React.Fragment, null, said && box && ReactDOM.createPortal(/* @__PURE__ */ React.createElement("p", { className: "silo-phrase", "aria-hidden": "true" }, said), box), small ? cam(lead || crew.who, "one") : /* @__PURE__ */ React.createElement(React.Fragment, null, cam(drawer && lead === "deputy" ? "deputy" : "commander", "l", tall && shape === "square"), cam("deputy", "r", Boolean(drawer))), /* @__PURE__ */ React.createElement("div", { className: "silo-board", "data-stage-part": small ? "board-s" : "board", "data-stage-id": "defcon", role: "img", "aria-label": "Defense condition 3" }, /* @__PURE__ */ React.createElement("b", null, "Defcon"), /* @__PURE__ */ React.createElement("small", null, "Days since last end of the world: 0"), [5, 4, 3, 2, 1].map((n) => /* @__PURE__ */ React.createElement("i", { key: n, "data-on": n === 3 ? "" : void 0 }, n))), /* @__PURE__ */ React.createElement("i", { className: "silo-bay", "data-stage-box": "bay", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("i", { "data-stage-part": small ? "bay-s" : "bay", "data-stage-id": "bay" }))));
   }
@@ -5000,7 +5014,7 @@ READ ONLY \u2014 never modify files. BLUF answers. Name the doc(s) you pulled fr
       { time: "2:00 PM", title: "Pontoon turnover", detail: "SLIP 3" }
     ]
   };
-  const BUILD_STAMP = "2026-12-24 00:03Z".startsWith("__") ? "dev" : "2026-12-24 00:03Z";
+  const BUILD_STAMP = "2026-12-24 00:19Z".startsWith("__") ? "dev" : "2026-12-24 00:19Z";
   const API_ENDPOINT = typeof window !== "undefined" && window.EMBER_API_PROXY || "/api/messages";
   const STATUS_ENDPOINT = /\/messages$/.test(API_ENDPOINT) ? API_ENDPOINT.replace(/\/messages$/, "/connectors/status") : "/api/connectors/status";
   const OPS_FEEDS = [
