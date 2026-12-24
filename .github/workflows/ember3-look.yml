@@ -33,7 +33,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        places: [maps]
+        places: [silo]
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
@@ -52,7 +52,7 @@ jobs:
         if: always()
         run: |
           set -o pipefail
-          export EMBER_PLACES=${{ matrix.places }} EMBER_PARTS='wall$'
+          export EMBER_PLACES=${{ matrix.places }}
           # the checks stop themselves before the job's own limit, so a slow run still keeps its log and the pictures it took
           EMBER_SHOTS=shots timeout -k 20 34m node .devtest/ember2-check.mjs 2>&1 | tee ember2-check.log
         shell: bash

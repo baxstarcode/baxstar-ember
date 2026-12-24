@@ -75,6 +75,9 @@
 .silo-tag { display:flex; align-items:center; gap:7px; height:26px; padding:6px 3px 0; font:600 13px/1 var(--e-disp); letter-spacing:.08em; text-transform:uppercase; white-space:nowrap; overflow:hidden; }
 .silo-tag b { font-weight:600; color:var(--e-head); }
 .silo-tag time { margin-left:auto; color:var(--e-soft); }
+.silo-tag em { margin-left:auto; font-style:normal; color:var(--ph); letter-spacing:.05em; }
+.silo-tag em::before { content:""; display:inline-block; width:7px; height:7px; margin-right:5px; border-radius:50%; background:#5fe08a; box-shadow:0 0 8px #5fe08a; }
+.silo-cam:hover .silo-tube { box-shadow:0 0 0 2px rgba(169,255,196,.85),0 0 22px rgba(110,255,160,.4); }
 .silo-tag time::before { content:""; display:inline-block; width:7px; height:7px; margin-right:6px; border-radius:50%; background:#ff4a36; box-shadow:0 0 7px #ff4a36; animation:silo-rec 2s steps(1) infinite; }
 @keyframes silo-rec { 50% { opacity:.25; } }
 
@@ -155,7 +158,7 @@
 .e2-stage[data-place="silo"][data-shape="tall"][data-kb="true"][data-kb] { --ember-h:22%; }
 .e2-stage[data-place="silo"][data-kb="true"] :is(.silo-cam,.silo-bay,.silo-board), .e2-stage[data-place="silo"][data-shape="low"] :is(.silo-bay,.silo-board) { display:none; }
 .e2-stage[data-place="silo"]:is([data-shape="tall"],[data-shape="low"]) .e2-ember-say { left:calc(50% - var(--uh) * .25); width:calc(var(--uh) * .5); bottom:calc(var(--uh) * .23); font-family:var(--e-disp); }
-.e2-stage[data-place="silo"]:is([data-shape="tall"],[data-shape="low"]) :is(.silo-phrase,.silo-tag b,.silo-tag time,.e2-below) { display:none; }
+.e2-stage[data-place="silo"]:is([data-shape="tall"],[data-shape="low"]) :is(.silo-phrase,.silo-tag b,.silo-tag :is(time,em),.e2-below) { display:none; }
 .e2-stage[data-place="silo"]:is([data-shape="tall"],[data-shape="low"]) .silo-cam { --cf:7px; left:8px; top:calc(var(--top,0px) + 8px); }
 .e2-stage[data-place="silo"]:is([data-shape="tall"],[data-shape="low"]) .silo-tag { justify-content:center; }
 .e2-stage[data-place="silo"]:is([data-shape="tall"],[data-shape="low"]) .e2-read-top { letter-spacing:.06em; }
@@ -167,6 +170,13 @@
 .e2-stage[data-place="silo"][data-shape="tall"] .silo-board :is(b,small) { display:none; }
 .e2-stage[data-place="silo"][data-shape="tall"] .silo-board i { font-size:14px; }
 .e2-stage[data-place="silo"][data-shape="low"] { --cam:104px; }
+
+/* ---------- the way in ---------- */
+/* at rest it is a lit button, for a man who has never seen the place: "I don't see where to talk to these guys" (2026-12-23) */
+.e2-stage[data-place="silo"][data-phase="idle"] .e2-ember-say { left:50%; width:max-content; translate:-50% 0; bottom:calc(var(--uh) * .225); padding:.42em .7em .38em; border-radius:4px; background:rgba(5,26,14,.82); font:700 clamp(15px,calc(var(--uh) * .046),23px)/1.05 var(--e-disp); letter-spacing:.09em; white-space:nowrap; color:#d9ffe5; text-shadow:0 0 10px rgba(110,255,160,.8); animation:silo-ready 2.4s ease-in-out infinite; }
+.e2-stage[data-place="silo"][data-phase="idle"]:is([data-tall="true"],[data-kb="true"]) .e2-ember-say { font-size:13px; }
+@keyframes silo-ready { 0%,100% { box-shadow:0 0 0 1.5px rgba(169,255,196,.55),0 0 10px rgba(110,255,160,.18); } 50% { box-shadow:0 0 0 1.5px #a9ffc4,0 0 26px rgba(110,255,160,.6); } }
+.e2-stage[data-place="silo"] .e2-orb.e2-ember:hover { box-shadow:0 0 0 3px rgba(169,255,196,.6),0 0 40px rgba(110,255,160,.35); }
 
 /* ---------- before the engine draws, and where it cannot: the same furniture, painted plainly ---------- */
 .e2-stage[data-place="silo"]:not([data-live]) :is(.e2-key,.e2-pin) { background:linear-gradient(#16241c,#080f0b); }

@@ -108,7 +108,7 @@ function E2SiloParts({ host, shape, small, phase, drawer, tall }) {
     const man = E2_CREW[id], f = `${E2_SILO}${id === "deputy" ? "dep" : "cmd"}-`, it = loop(id), on = lead === id && !under && (grow || "lit"), clip = !under && show[f + it];
     return <button key={side} type="button" className={`silo-cam ${side}`} data-fwd={on} data-under={under ? "" : undefined} data-stage-part={small ? "monitor-s" : "monitor"} data-stage-id={`cam-${side}`} style={window.__EMBER_STAGE_TEST ? { transition: "none" } : undefined} aria-label={`Talk to ${man.title.toLowerCase()}`} aria-pressed={on !== false} onClick={() => call(id)}>
       <span className="silo-tube" style={{ backgroundImage: `url(${f}${it}.jpg),url(${f}work.jpg)` }}>{clip && <E2SiloFilm key={it} src={clip} />}</span>
-      <span className="silo-tag" aria-hidden="true"><b>{side === "r" ? "Cam 2" : "Cam 1"}</b>{man.label}<time>{z.slice(11, 13)}{z.slice(14, 16)}Z</time></span>
+      <span className="silo-tag" aria-hidden="true">{active && <b>{side === "r" ? "Cam 2" : "Cam 1"}</b>}{man.label}{active ? <time>{z.slice(11, 13)}{z.slice(14, 16)}Z</time> : <em>Tap to talk</em>}</span>
     </button>;
   };
   return <>
