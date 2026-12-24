@@ -1,0 +1,599 @@
+build: wrote index.html — self-contained, no CDN
+  react + react-dom  139.2KB  (inlined, was fetched from unpkg)
+  compiled app       1005.5KB  (was 1012.9KB of JSX compiled in-browser)
+  tailwind css       12.7KB
+  total              1159.3KB
+PASS silo 987x963: the stage draws
+NOTE silo 987x963 speed here: the stage was ready 1327 ms after the page was asked for, a frame took 533 and 23 ms, 3 s into the run
+PASS silo 987x963: no shader or draw errors
+PASS silo 987x963: the page does not scroll
+PASS silo 987x963: the text box, send, the three readings and the frame controls are all on screen
+PASS silo 987x963: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS silo 987x963: the keys are on screen
+PASS silo 987x963: exactly one open text box
+PASS silo 987x963: the box is wide and its text is 16px or more
+PASS silo 987x963: nothing pokes out of the window
+PASS silo 987x963: the window, keys and readings do not sit on each other
+PASS silo 987x963: no words under 12px
+NOTE silo 987x963 Ember: her picture 836x385 px, her face 243x243 px (25% of the height); draws 59, canvas 987x963, 16-bit true, tier desk
+PASS silo 987x963: words are 4.5:1 or better against what is behind them
+PASS silo 987x963: no page errors
+PASS silo 987x963: each state of hers looks different from every other
+NOTE silo 987x963 state differences (mean of 255): idle/listening 37.8, idle/thinking 47.7, idle/speaking 46.5, idle/error 31.0, listening/thinking 27.0, listening/speaking 29.4, listening/error 34.4, thinking/speaking 19.2, thinking/error 48.0, speaking/error 45.7
+PASS silo 987x963: the view turns when the pointer crosses the screen
+NOTE silo 987x963 pointer left against right, mean difference over her box (of 255): 23.9
+PASS silo 987x963: a typed answer lands with its first line in view
+PASS silo 987x963: the answer is readable where it lands
+PASS silo 987x963: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
+PASS silo 987x963: nothing of the page shows through the big window
+PASS silo 987x963: with the big window open the three readings and a way to talk are still there
+PASS silo 987x963: the The day key opens its drawer on the page
+PASS silo 987x963: nothing of the page shows through the The day drawer
+PASS silo 987x963: with The day open, Ember's face and the three readings are still in view
+PASS silo 987x963: with The day open, the text box is still there to type in
+PASS silo 987x963: words in the The day drawer are readable
+PASS silo 987x963: Escape closes The day
+PASS silo 987x963: the Needs you key opens its drawer on the page
+PASS silo 987x963: nothing of the page shows through the Needs you drawer
+PASS silo 987x963: with Needs you open, Ember's face and the three readings are still in view
+PASS silo 987x963: with Needs you open, the text box is still there to type in
+PASS silo 987x963: words in the Needs you drawer are readable
+PASS silo 987x963: Escape closes Needs you
+PASS silo 987x963: the To-do key opens its drawer on the page
+PASS silo 987x963: nothing of the page shows through the To-do drawer
+PASS silo 987x963: with To-do open, Ember's face and the three readings are still in view
+PASS silo 987x963: with To-do open, the text box is still there to type in
+PASS silo 987x963: Escape closes To-do
+PASS silo 987x963: the Goals key opens its drawer on the page
+PASS silo 987x963: nothing of the page shows through the Goals drawer
+PASS silo 987x963: with Goals open, Ember's face and the three readings are still in view
+PASS silo 987x963: with Goals open, the text box is still there to type in
+PASS silo 987x963: words in the Goals drawer are readable
+PASS silo 987x963: Escape closes Goals
+PASS silo 987x963: the Week key opens its drawer on the page
+PASS silo 987x963: nothing of the page shows through the Week drawer
+PASS silo 987x963: with Week open, Ember's face and the three readings are still in view
+PASS silo 987x963: with Week open, the text box is still there to type in
+PASS silo 987x963: words in the Week drawer are readable
+PASS silo 987x963: Escape closes Week
+PASS silo 987x963: the Your mix key opens its drawer on the page
+PASS silo 987x963: nothing of the page shows through the Your mix drawer
+PASS silo 987x963: with Your mix open, Ember's face and the three readings are still in view
+PASS silo 987x963: with Your mix open, the text box is still there to type in
+PASS silo 987x963: words in the Your mix drawer are readable
+PASS silo 987x963: Escape closes Your mix
+PASS silo 987x963: the Counts key opens its drawer on the page
+PASS silo 987x963: nothing of the page shows through the Counts drawer
+PASS silo 987x963: with Counts open, Ember's face and the three readings are still in view
+PASS silo 987x963: with Counts open, the text box is still there to type in
+PASS silo 987x963: Escape closes Counts
+PASS silo 987x963: the Outside key opens its drawer on the page
+PASS silo 987x963: nothing of the page shows through the Outside drawer
+PASS silo 987x963: with Outside open, Ember's face and the three readings are still in view
+PASS silo 987x963: with Outside open, the text box is still there to type in
+PASS silo 987x963: Escape closes Outside
+PASS silo 987x963: the Kit key opens its drawer on the page
+PASS silo 987x963: nothing of the page shows through the Kit drawer
+PASS silo 987x963: with Kit open, Ember's face and the three readings are still in view
+PASS silo 987x963: with Kit open, the text box is still there to type in
+PASS silo 987x963: Escape closes Kit
+PASS silo 987x963: the More key opens its drawer on the page
+PASS silo 987x963: nothing of the page shows through the More drawer
+PASS silo 987x963: with More open, Ember's face and the three readings are still in view
+PASS silo 987x963: with More open, the text box is still there to type in
+PASS silo 987x963: words in the More drawer are readable
+PASS silo 987x963: Escape closes More
+PASS silo 987x963: the picker shows a real picture of each place that exists, and the original Ember
+PASS silo 987x963: places that are not built stay out of the picker
+PASS silo 1440x900: the stage draws
+NOTE silo 1440x900 speed here: the stage was ready 1459 ms after the page was asked for, a frame took 18 and 39 ms, 45 s into the run
+PASS silo 1440x900: no shader or draw errors
+PASS silo 1440x900: the page does not scroll
+PASS silo 1440x900: the text box, send, the three readings and the frame controls are all on screen
+PASS silo 1440x900: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS silo 1440x900: the keys are on screen
+PASS silo 1440x900: exactly one open text box
+PASS silo 1440x900: the box is wide and its text is 16px or more
+PASS silo 1440x900: nothing pokes out of the window
+PASS silo 1440x900: the window, keys and readings do not sit on each other
+PASS silo 1440x900: no words under 12px
+NOTE silo 1440x900 Ember: her picture 980x452 px, her face 285x285 px (32% of the height); draws 59, canvas 1440x900, 16-bit true, tier desk
+PASS silo 1440x900: words are 4.5:1 or better against what is behind them
+PASS silo 1440x900: no page errors
+PASS silo 1440x900: each state of hers looks different from every other
+NOTE silo 1440x900 state differences (mean of 255): idle/listening 21.7, idle/thinking 30.2, idle/speaking 30.9, idle/error 31.0, listening/thinking 27.1, listening/speaking 28.6, listening/error 27.0, thinking/speaking 16.6, thinking/error 42.1, speaking/error 39.0
+PASS silo 1440x900: the view turns when the pointer crosses the screen
+NOTE silo 1440x900 pointer left against right, mean difference over her box (of 255): 21.5
+PASS silo 1440x900: a typed answer lands with its first line in view
+PASS silo 1440x900: the answer is readable where it lands
+PASS silo 1440x900: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
+PASS silo 1440x900: nothing of the page shows through the big window
+PASS silo 1440x900: with the big window open the three readings and a way to talk are still there
+PASS silo 1440x900: the The day key opens its drawer on the page
+PASS silo 1440x900: nothing of the page shows through the The day drawer
+PASS silo 1440x900: with The day open, Ember's face and the three readings are still in view
+PASS silo 1440x900: with The day open, the text box is still there to type in
+PASS silo 1440x900: words in the The day drawer are readable
+PASS silo 1440x900: Escape closes The day
+PASS silo 1440x900: the Needs you key opens its drawer on the page
+PASS silo 1440x900: nothing of the page shows through the Needs you drawer
+PASS silo 1440x900: with Needs you open, Ember's face and the three readings are still in view
+PASS silo 1440x900: with Needs you open, the text box is still there to type in
+PASS silo 1440x900: words in the Needs you drawer are readable
+PASS silo 1440x900: Escape closes Needs you
+PASS silo 1440x900: the To-do key opens its drawer on the page
+PASS silo 1440x900: nothing of the page shows through the To-do drawer
+PASS silo 1440x900: with To-do open, Ember's face and the three readings are still in view
+PASS silo 1440x900: with To-do open, the text box is still there to type in
+PASS silo 1440x900: Escape closes To-do
+PASS silo 1440x900: the Goals key opens its drawer on the page
+PASS silo 1440x900: nothing of the page shows through the Goals drawer
+PASS silo 1440x900: with Goals open, Ember's face and the three readings are still in view
+PASS silo 1440x900: with Goals open, the text box is still there to type in
+PASS silo 1440x900: words in the Goals drawer are readable
+PASS silo 1440x900: Escape closes Goals
+PASS silo 1440x900: the Week key opens its drawer on the page
+PASS silo 1440x900: nothing of the page shows through the Week drawer
+PASS silo 1440x900: with Week open, Ember's face and the three readings are still in view
+PASS silo 1440x900: with Week open, the text box is still there to type in
+PASS silo 1440x900: words in the Week drawer are readable
+PASS silo 1440x900: Escape closes Week
+PASS silo 1440x900: the Your mix key opens its drawer on the page
+PASS silo 1440x900: nothing of the page shows through the Your mix drawer
+PASS silo 1440x900: with Your mix open, Ember's face and the three readings are still in view
+PASS silo 1440x900: with Your mix open, the text box is still there to type in
+PASS silo 1440x900: words in the Your mix drawer are readable
+PASS silo 1440x900: Escape closes Your mix
+PASS silo 1440x900: the Counts key opens its drawer on the page
+PASS silo 1440x900: nothing of the page shows through the Counts drawer
+PASS silo 1440x900: with Counts open, Ember's face and the three readings are still in view
+PASS silo 1440x900: with Counts open, the text box is still there to type in
+PASS silo 1440x900: Escape closes Counts
+PASS silo 1440x900: the Outside key opens its drawer on the page
+PASS silo 1440x900: nothing of the page shows through the Outside drawer
+PASS silo 1440x900: with Outside open, Ember's face and the three readings are still in view
+PASS silo 1440x900: with Outside open, the text box is still there to type in
+PASS silo 1440x900: Escape closes Outside
+PASS silo 1440x900: the Kit key opens its drawer on the page
+PASS silo 1440x900: nothing of the page shows through the Kit drawer
+PASS silo 1440x900: with Kit open, Ember's face and the three readings are still in view
+PASS silo 1440x900: with Kit open, the text box is still there to type in
+PASS silo 1440x900: Escape closes Kit
+PASS silo 1440x900: the More key opens its drawer on the page
+PASS silo 1440x900: nothing of the page shows through the More drawer
+PASS silo 1440x900: with More open, Ember's face and the three readings are still in view
+PASS silo 1440x900: with More open, the text box is still there to type in
+PASS silo 1440x900: words in the More drawer are readable
+PASS silo 1440x900: Escape closes More
+PASS silo 1440x900: the picker shows a real picture of each place that exists, and the original Ember
+PASS silo 1440x900: places that are not built stay out of the picker
+PASS silo 1728x990: the stage draws
+NOTE silo 1728x990 speed here: the stage was ready 1916 ms after the page was asked for, a frame took 30 and 41 ms, 92 s into the run
+PASS silo 1728x990: no shader or draw errors
+PASS silo 1728x990: the page does not scroll
+PASS silo 1728x990: the text box, send, the three readings and the frame controls are all on screen
+PASS silo 1728x990: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS silo 1728x990: the keys are on screen
+PASS silo 1728x990: exactly one open text box
+PASS silo 1728x990: the box is wide and its text is 16px or more
+PASS silo 1728x990: nothing pokes out of the window
+PASS silo 1728x990: the window, keys and readings do not sit on each other
+PASS silo 1728x990: no words under 12px
+NOTE silo 1728x990 Ember: her picture 1086x501 px, her face 316x316 px (32% of the height); draws 59, canvas 1728x990, 16-bit true, tier desk
+PASS silo 1728x990: words are 4.5:1 or better against what is behind them
+PASS silo 1728x990: no page errors
+PASS silo 1722x963: the stage draws
+NOTE silo 1722x963 speed here: the stage was ready 1580 ms after the page was asked for, a frame took 95 and 21 ms, 101 s into the run
+PASS silo 1722x963: no shader or draw errors
+PASS silo 1722x963: the page does not scroll
+PASS silo 1722x963: the text box, send, the three readings and the frame controls are all on screen
+PASS silo 1722x963: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS silo 1722x963: the keys are on screen
+PASS silo 1722x963: exactly one open text box
+PASS silo 1722x963: the box is wide and its text is 16px or more
+PASS silo 1722x963: nothing pokes out of the window
+PASS silo 1722x963: the window, keys and readings do not sit on each other
+PASS silo 1722x963: no words under 12px
+NOTE silo 1722x963 Ember: her picture 1055x486 px, her face 306x306 px (32% of the height); draws 59, canvas 1722x963, 16-bit true, tier desk
+PASS silo 1722x963: words are 4.5:1 or better against what is behind them
+PASS silo 1722x963: no page errors
+PASS silo 1920x1080: the stage draws
+NOTE silo 1920x1080 speed here: the stage was ready 2379 ms after the page was asked for, a frame took 41 and 50 ms, 110 s into the run
+PASS silo 1920x1080: no shader or draw errors
+PASS silo 1920x1080: the page does not scroll
+PASS silo 1920x1080: the text box, send, the three readings and the frame controls are all on screen
+PASS silo 1920x1080: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS silo 1920x1080: the keys are on screen
+PASS silo 1920x1080: exactly one open text box
+PASS silo 1920x1080: the box is wide and its text is 16px or more
+PASS silo 1920x1080: nothing pokes out of the window
+PASS silo 1920x1080: the window, keys and readings do not sit on each other
+PASS silo 1920x1080: no words under 12px
+NOTE silo 1920x1080 Ember: her picture 1206x556 px, her face 350x350 px (32% of the height); draws 59, canvas 1920x1080, 16-bit true, tier desk
+PASS silo 1920x1080: words are 4.5:1 or better against what is behind them
+PASS silo 1920x1080: no page errors
+PASS silo 1280x720: the stage draws
+NOTE silo 1280x720 speed here: the stage was ready 830 ms after the page was asked for, a frame took 16 and 51 ms, 119 s into the run
+PASS silo 1280x720: no shader or draw errors
+PASS silo 1280x720: the page does not scroll
+PASS silo 1280x720: the text box, send, the three readings and the frame controls are all on screen
+PASS silo 1280x720: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS silo 1280x720: the keys are on screen
+PASS silo 1280x720: exactly one open text box
+PASS silo 1280x720: the box is wide and its text is 16px or more
+PASS silo 1280x720: nothing pokes out of the window
+PASS silo 1280x720: the window, keys and readings do not sit on each other
+PASS silo 1280x720: no words under 12px
+NOTE silo 1280x720 Ember: her picture 676x311 px, her face 196x196 px (27% of the height); draws 59, canvas 1280x720, 16-bit true, tier desk
+PASS silo 1280x720: words are 4.5:1 or better against what is behind them
+PASS silo 1280x720: no page errors
+PASS silo 1512x796: the stage draws
+NOTE silo 1512x796 speed here: the stage was ready 1588 ms after the page was asked for, a frame took 23 and 48 ms, 126 s into the run
+PASS silo 1512x796: no shader or draw errors
+PASS silo 1512x796: the page does not scroll
+PASS silo 1512x796: the text box, send, the three readings and the frame controls are all on screen
+PASS silo 1512x796: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS silo 1512x796: the keys are on screen
+PASS silo 1512x796: exactly one open text box
+PASS silo 1512x796: the box is wide and its text is 16px or more
+PASS silo 1512x796: nothing pokes out of the window
+PASS silo 1512x796: the window, keys and readings do not sit on each other
+PASS silo 1512x796: no words under 12px
+NOTE silo 1512x796 Ember: her picture 818x377 px, her face 237x237 px (30% of the height); draws 59, canvas 1512x796, 16-bit true, tier desk
+PASS silo 1512x796: words are 4.5:1 or better against what is behind them
+PASS silo 1512x796: no page errors
+PASS silo 390x844: the stage draws
+NOTE silo 390x844 speed here: the stage was ready 502 ms after the page was asked for, a frame took 170 and 16 ms, 133 s into the run
+PASS silo 390x844: no shader or draw errors
+PASS silo 390x844: the page does not scroll
+PASS silo 390x844: the text box, send, the three readings and the frame controls are all on screen
+PASS silo 390x844: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS silo 390x844: the keys are on screen
+PASS silo 390x844: exactly one open text box
+PASS silo 390x844: the box is wide and its text is 16px or more
+PASS silo 390x844: nothing pokes out of the window
+PASS silo 390x844: the window, keys and readings do not sit on each other
+PASS silo 390x844: no words under 12px
+PASS silo 390x844: every target is at least 40px
+NOTE silo 390x844 Ember: her picture 596x275 px, her face 173x173 px (21% of the height); draws 43, canvas 780x1688, 16-bit true, tier phone
+PASS silo 390x844: words are 4.5:1 or better against what is behind them
+PASS silo 390x844: no page errors
+PASS silo 390x844: each state of hers looks different from every other
+NOTE silo 390x844 state differences (mean of 255): idle/listening 14.7, idle/thinking 25.7, idle/speaking 27.6, idle/error 30.5, listening/thinking 27.6, listening/speaking 29.9, listening/error 25.5, thinking/speaking 17.7, thinking/error 41.7, speaking/error 38.2
+PASS silo 390x844: a typed answer lands with its first line in view
+PASS silo 390x844: the answer is readable where it lands
+PASS silo 390x844: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
+PASS silo 390x844: nothing of the page shows through the big window
+PASS silo 390x844: with the big window open the three readings and a way to talk are still there
+PASS silo 390x844: the Day key opens its drawer on the page
+PASS silo 390x844: nothing of the page shows through the Day drawer
+PASS silo 390x844: with Day open, Ember's face and the three readings are still in view
+PASS silo 390x844: words in the Day drawer are readable
+PASS silo 390x844: Escape closes Day
+PASS silo 390x844: the Needs key opens its drawer on the page
+PASS silo 390x844: nothing of the page shows through the Needs drawer
+PASS silo 390x844: with Needs open, Ember's face and the three readings are still in view
+PASS silo 390x844: words in the Needs drawer are readable
+PASS silo 390x844: Escape closes Needs
+PASS silo 390x844: the To-do key opens its drawer on the page
+PASS silo 390x844: nothing of the page shows through the To-do drawer
+PASS silo 390x844: with To-do open, Ember's face and the three readings are still in view
+PASS silo 390x844: Escape closes To-do
+PASS silo 390x844: the Goals key opens its drawer on the page
+PASS silo 390x844: nothing of the page shows through the Goals drawer
+PASS silo 390x844: with Goals open, Ember's face and the three readings are still in view
+PASS silo 390x844: words in the Goals drawer are readable
+PASS silo 390x844: Escape closes Goals
+PASS silo 390x844: the More key opens its drawer on the page
+PASS silo 390x844: nothing of the page shows through the More drawer
+PASS silo 390x844: with More open, Ember's face and the three readings are still in view
+PASS silo 390x844: words in the More drawer are readable
+PASS silo 390x844: Escape closes More
+PASS silo 390x844: the picker shows a real picture of each place that exists, and the original Ember
+PASS silo 390x844: places that are not built stay out of the picker
+PASS silo 430x932: the stage draws
+NOTE silo 430x932 speed here: the stage was ready 433 ms after the page was asked for, a frame took 44 and 44 ms, 166 s into the run
+PASS silo 430x932: no shader or draw errors
+PASS silo 430x932: the page does not scroll
+PASS silo 430x932: the text box, send, the three readings and the frame controls are all on screen
+PASS silo 430x932: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS silo 430x932: the keys are on screen
+PASS silo 430x932: exactly one open text box
+PASS silo 430x932: the box is wide and its text is 16px or more
+PASS silo 430x932: nothing pokes out of the window
+PASS silo 430x932: the window, keys and readings do not sit on each other
+PASS silo 430x932: no words under 12px
+PASS silo 430x932: every target is at least 40px
+NOTE silo 430x932 Ember: her picture 659x303 px, her face 191x191 px (21% of the height); draws 43, canvas 860x1864, 16-bit true, tier phone
+PASS silo 430x932: words are 4.5:1 or better against what is behind them
+PASS silo 430x932: no page errors
+PASS silo 844x390: the stage draws
+NOTE silo 844x390 speed here: the stage was ready 484 ms after the page was asked for, a frame took 40 and 45 ms, 172 s into the run
+PASS silo 844x390: no shader or draw errors
+PASS silo 844x390: the page does not scroll
+PASS silo 844x390: the text box, send, the three readings and the frame controls are all on screen
+PASS silo 844x390: Ember's face is whole on the screen, under nothing, and a tap on it reaches her
+PASS silo 844x390: the keys are on screen
+PASS silo 844x390: exactly one open text box
+PASS silo 844x390: the box is wide and its text is 16px or more
+PASS silo 844x390: nothing pokes out of the window
+PASS silo 844x390: the window, keys and readings do not sit on each other
+PASS silo 844x390: no words under 12px
+PASS silo 844x390: every target is at least 40px
+NOTE silo 844x390 Ember: her picture 677x312 px, her face 197x197 px (50% of the height); draws 41, canvas 1688x780, 16-bit true, tier phone
+PASS silo 844x390: words are 4.5:1 or better against what is behind them
+PASS silo 844x390: no page errors
+PASS silo: the next thing and the time to it are read out
+PASS silo: needs you counts people, not machines
+PASS silo: the one small step is read out
+PASS silo: "/" puts the cursor in the box
+PASS silo: just typing lands in the box
+PASS silo: Shift+Enter breaks the line and the box grows
+PASS silo: Enter sends, and she is thinking while the answer is on its way
+PASS silo: the plate under her says so
+PASS silo: her answer appears in the same window, above the box
+PASS silo: an answer has its lead line, bullets, heading and table
+PASS silo: answer text is 16px or more
+PASS silo: the reading size changes from the frame
+PASS silo: a command is answered without the model
+PASS silo: model, effort, deep search and past chats sit on the window's frame
+PASS silo: deep search is a switch on the frame
+PASS silo: the picked model is the one asked
+PASS silo: a past chat opens again in the window
+PASS silo: when an answer fails she shows it and the page says why
+PASS silo: people come first in Needs you
+PASS silo: a machine never gets "Draft a reply"
+PASS silo: a reply is drafted in place and nothing is sent
+PASS silo: clear your head lives in the to-do drawer and previews how it will sort
+PASS silo: sorting empties it and says what it did
+PASS silo: a to-do can be ticked and undone
+PASS silo: a small step counts toward the goal
+PASS silo: your mix has a real fader for each part of the work
+PASS silo: Reply helper opens on the page
+PASS silo: Class kit opens on the page
+PASS silo: Ice check opens on the page
+PASS silo: Notes opens on the page
+PASS silo: Focus timer opens on the page
+PASS silo: the focus timer shows on the page
+PASS silo: Caption Studio and the links are in the kit
+PASS silo: a typed plan lands on its day in the week
+PASS silo: a plan opens to edit
+PASS silo: Escape closes the sheet first, the drawer stays
+PASS silo: weather and ice are there
+PASS silo: settings open on the page
+PASS silo: every look is in Settings with its picture, the one in use marked
+PASS silo: no name in it is cut
+PASS silo: “can you change your skin?” shows the looks
+PASS silo: “show me another one” goes to another look
+PASS silo: the voice panel exists once, with the one player
+PASS silo: a tap on Ember does not move the page
+PASS silo: tapping Ember starts a conversation
+PASS silo: in a voice turn the window's own parts stay inside it
+PASS silo: the voice controls stay inside the window
+PASS silo: Caption Studio opens inside the page, without the old frame
+PASS silo: its way back is in sight and has the focus
+PASS silo: the voice panel comes along
+PASS silo: Back to Ember leads back to the one page
+PASS silo: Projects and Mission Control open inside the page too
+PASS silo: the browser's own Back closes the room and stays in Ember
+PASS silo: the console is still whole, inside the page
+PASS silo: Escape leads back too, with the voice panel in its place
+PASS silo: the board survives a reload
+PASS silo: no page errors while using it
+PASS silo 1722x963: each man's window is a button with his name, in sight and within reach
+PASS silo 1722x963: the camera tags and the status board are 4.5:1 or better (its lit window blinks between dark on yellow and yellow on dark, 13:1 both ways)
+PASS silo 1722x963: the status board says what it shows, and its 3 is the lit one
+PASS silo 1722x963: while he speaks, the commander's window is the one that comes forward
+PASS silo 1722x963: while he speaks, his window lies over no words, no key and not over the tube, and is whole on the screen
+PASS silo 1722x963: while he speaks, it has grown to about twice its size or more
+PASS silo 1722x963: a turn that goes to work puts a disk in the drive
+PASS silo 1722x963: the hand brings the disk, pushes it home and thumbs the bar, and the lamp comes on
+PASS silo 1722x963: the hand is gone and the drive works for as long as the thinking lasts
+PASS silo 1722x963: when the answer is whole the drive lets the disk out
+PASS silo 1722x963: while the commander answers, the commander's window is the one that comes forward
+PASS silo 1722x963: while the commander answers, his window lies over no words, no key and not over the tube, and is whole on the screen
+PASS silo 1722x963: while the commander answers, it has grown to about twice its size or more
+PASS silo 1722x963: what he is saying shows on the tube, readable, with the state under it
+PASS silo 1722x963: called by name, while the deputy works, the deputy's window is the one that comes forward
+PASS silo 1722x963: called by name, while the deputy works, his window lies over no words, no key and not over the tube, and is whole on the screen
+PASS silo 1722x963: called by name, while the deputy works, it has grown to about twice its size or more
+PASS silo 1722x963: the answer carries the name of the man who gave it
+PASS silo 1722x963: with his answer in the window, the deputy's window is the one that comes forward
+PASS silo 1722x963: with his answer in the window, his window lies over no words, no key and not over the tube, and is whole on the screen
+PASS silo 1722x963: with his answer in the window, it has grown to about twice its size or more
+PASS silo 1722x963: with a drawer open, the deputy's window is the one that comes forward
+PASS silo 1722x963: with a drawer open, his window lies over no words, no key and not over the tube, and is whole on the screen
+PASS silo 1722x963: with a drawer open, it has grown to about twice its size or more
+PASS silo 1722x963: with a drawer open nothing shows through it, and the monitor under it is out of sight with no film in it
+PASS silo 1722x963: a tap on a man's window starts a conversation
+PASS silo 1722x963: after a tap on him, the commander's window is the one that comes forward
+PASS silo 1722x963: after a tap on him, his window lies over no words, no key and not over the tube, and is whole on the screen
+PASS silo 1722x963: after a tap on him, it has grown to about twice its size or more
+PASS silo 1722x963: no page errors with the crew at work
+PASS silo 1728x990: each man's window is a button with his name, in sight and within reach
+PASS silo 1728x990: the camera tags and the status board are 4.5:1 or better (its lit window blinks between dark on yellow and yellow on dark, 13:1 both ways)
+PASS silo 1728x990: the status board says what it shows, and its 3 is the lit one
+PASS silo 1728x990: while the commander answers, the commander's window is the one that comes forward
+PASS silo 1728x990: while the commander answers, his window lies over no words, no key and not over the tube, and is whole on the screen
+PASS silo 1728x990: while the commander answers, it has grown to about twice its size or more
+PASS silo 1728x990: what he is saying shows on the tube, readable, with the state under it
+PASS silo 1728x990: no page errors with the crew at work
+PASS silo 1440x900: each man's window is a button with his name, in sight and within reach
+PASS silo 1440x900: the camera tags and the status board are 4.5:1 or better (its lit window blinks between dark on yellow and yellow on dark, 13:1 both ways)
+PASS silo 1440x900: the status board says what it shows, and its 3 is the lit one
+PASS silo 1440x900: while he speaks, the commander's window is the one that comes forward
+PASS silo 1440x900: while he speaks, his window lies over no words, no key and not over the tube, and is whole on the screen
+PASS silo 1440x900: while he speaks, it has grown to about twice its size or more
+PASS silo 1440x900: a turn that goes to work puts a disk in the drive
+PASS silo 1440x900: the hand brings the disk, pushes it home and thumbs the bar, and the lamp comes on
+PASS silo 1440x900: the hand is gone and the drive works for as long as the thinking lasts
+PASS silo 1440x900: when the answer is whole the drive lets the disk out
+PASS silo 1440x900: while the commander answers, the commander's window is the one that comes forward
+PASS silo 1440x900: while the commander answers, his window lies over no words, no key and not over the tube, and is whole on the screen
+PASS silo 1440x900: while the commander answers, it has grown to about twice its size or more
+PASS silo 1440x900: what he is saying shows on the tube, readable, with the state under it
+PASS silo 1440x900: called by name, while the deputy works, the deputy's window is the one that comes forward
+PASS silo 1440x900: called by name, while the deputy works, his window lies over no words, no key and not over the tube, and is whole on the screen
+PASS silo 1440x900: called by name, while the deputy works, it has grown to about twice its size or more
+PASS silo 1440x900: the answer carries the name of the man who gave it
+PASS silo 1440x900: with his answer in the window, the deputy's window is the one that comes forward
+PASS silo 1440x900: with his answer in the window, his window lies over no words, no key and not over the tube, and is whole on the screen
+PASS silo 1440x900: with his answer in the window, it has grown to about twice its size or more
+PASS silo 1440x900: with a drawer open, the deputy's window is the one that comes forward
+PASS silo 1440x900: with a drawer open, his window lies over no words, no key and not over the tube, and is whole on the screen
+PASS silo 1440x900: with a drawer open, it has grown to about twice its size or more
+PASS silo 1440x900: with a drawer open nothing shows through it, and the monitor under it is out of sight with no film in it
+PASS silo 1440x900: a tap on a man's window starts a conversation
+PASS silo 1440x900: after a tap on him, the commander's window is the one that comes forward
+PASS silo 1440x900: after a tap on him, his window lies over no words, no key and not over the tube, and is whole on the screen
+PASS silo 1440x900: after a tap on him, it has grown to about twice its size or more
+PASS silo: both men are on film, from clips fetched whole and kept, silent, looping and in the page
+PASS silo: no video lies over the stage, its picture is on a canvas
+NOTE silo films in this browser: not playing here ([{"blob":true,"muted":true,"loop":true,"inline":true,"paused":true,"ready":0,"error":4,"at":0,"shown":false,"glass":true},{"blob":true,"muted":true,"loop":true,"inline":true,"paused":true,"ready":0,"error":4,"at":0,"shown":false,"glass":true}]); the stills are what the pictures show
+PASS silo: a monitor under a drawer plays no film
+PASS silo: no film plays while a room covers the page
+PASS silo 1440x900: no page errors with the crew at work
+PASS silo 987x963: each man's window is a button with his name, in sight and within reach
+PASS silo 987x963: the camera tags and the status board are 4.5:1 or better (its lit window blinks between dark on yellow and yellow on dark, 13:1 both ways)
+PASS silo 987x963: the status board says what it shows, and its 3 is the lit one
+PASS silo 987x963: while he speaks, the commander's window is the one that comes forward
+PASS silo 987x963: while he speaks, his window lies over no words, no key and not over the tube, and is whole on the screen
+PASS silo 987x963: while he speaks, it has grown to about twice its size or more
+PASS silo 987x963: a turn that goes to work puts a disk in the drive
+PASS silo 987x963: the hand brings the disk, pushes it home and thumbs the bar, and the lamp comes on
+PASS silo 987x963: the hand is gone and the drive works for as long as the thinking lasts
+PASS silo 987x963: when the answer is whole the drive lets the disk out
+PASS silo 987x963: while the commander answers, the commander's window is the one that comes forward
+PASS silo 987x963: while the commander answers, his window lies over no words, no key and not over the tube, and is whole on the screen
+PASS silo 987x963: while the commander answers, it has grown to about twice its size or more
+PASS silo 987x963: what he is saying shows on the tube, readable, with the state under it
+PASS silo 987x963: called by name, while the deputy works, the deputy's window is the one that comes forward
+PASS silo 987x963: called by name, while the deputy works, his window lies over no words, no key and not over the tube, and is whole on the screen
+PASS silo 987x963: called by name, while the deputy works, it has grown to about twice its size or more
+PASS silo 987x963: the answer carries the name of the man who gave it
+PASS silo 987x963: with his answer in the window, the deputy's window is the one that comes forward
+PASS silo 987x963: with his answer in the window, his window lies over no words, no key and not over the tube, and is whole on the screen
+PASS silo 987x963: with his answer in the window, it has grown to about twice its size or more
+PASS silo 987x963: with a drawer open, the deputy's window is the one that comes forward
+PASS silo 987x963: with a drawer open, his window lies over no words, no key and not over the tube, and is whole on the screen
+PASS silo 987x963: with a drawer open nothing shows through it, and the monitor under it is out of sight with no film in it
+PASS silo 987x963: a tap on a man's window starts a conversation
+PASS silo 987x963: after a tap on him, the commander's window is the one that comes forward
+PASS silo 987x963: after a tap on him, his window lies over no words, no key and not over the tube, and is whole on the screen
+PASS silo 987x963: after a tap on him, it has grown to about twice its size or more
+PASS silo 987x963: no page errors with the crew at work
+PASS silo 390x844: each man's window is a button with his name, in sight and within reach
+PASS silo 390x844: the camera tags and the status board are 4.5:1 or better (its lit window blinks between dark on yellow and yellow on dark, 13:1 both ways)
+PASS silo 390x844: the status board says what it shows, and its 3 is the lit one
+PASS silo 390x844: while he speaks, the commander's window is the one that comes forward
+PASS silo 390x844: while he speaks, his window lies over no words, no key and not over the tube, and is whole on the screen
+PASS silo 390x844: a turn that goes to work puts a disk in the drive
+PASS silo 390x844: the hand brings the disk, pushes it home and thumbs the bar, and the lamp comes on
+PASS silo 390x844: the hand is gone and the drive works for as long as the thinking lasts
+PASS silo 390x844: when the answer is whole the drive lets the disk out
+PASS silo 390x844: while the commander answers, the commander's window is the one that comes forward
+PASS silo 390x844: while the commander answers, his window lies over no words, no key and not over the tube, and is whole on the screen
+PASS silo 390x844: called by name, while the deputy works, the deputy's window is the one that comes forward
+PASS silo 390x844: called by name, while the deputy works, his window lies over no words, no key and not over the tube, and is whole on the screen
+PASS silo 390x844: the answer carries the name of the man who gave it
+PASS silo 390x844: with his answer in the window, the deputy's window is the one that comes forward
+PASS silo 390x844: with his answer in the window, his window lies over no words, no key and not over the tube, and is whole on the screen
+PASS silo 390x844: with a drawer open, the deputy's window is the one that comes forward
+PASS silo 390x844: with a drawer open, his window lies over no words, no key and not over the tube, and is whole on the screen
+PASS silo 390x844: with a drawer open nothing shows through it, and the monitor under it is out of sight with no film in it
+PASS silo 390x844: a tap on a man's window starts a conversation
+PASS silo 390x844: after a tap on him, the deputy's window is the one that comes forward
+PASS silo 390x844: after a tap on him, his window lies over no words, no key and not over the tube, and is whole on the screen
+PASS silo 390x844: no page errors with the crew at work
+PASS silo 1440x900: where nothing may move, the commander's window is the one that comes forward
+PASS silo 1440x900: where nothing may move, his window lies over no words, no key and not over the tube, and is whole on the screen
+PASS silo: where nothing may move his window stays its size
+PASS silo: where nothing may move the disk is simply in, with no hand
+PASS silo: where nothing may move there are stills in place of the films
+PASS silo: no page errors where nothing may move
+PASS silo: in a voice turn the stage draws at most 30 frames a second
+PASS silo: in a voice turn the page's own work for one frame stays under 50 ms
+PASS silo: in a voice turn no main-thread task runs over 50 ms
+NOTE silo pacing on the software renderer: at rest 2.3 frames a second, 1.44 ms of page work a frame (peak 3), long tasks none; in a voice turn 2.0 frames a second, 1.38 ms a frame (peak 1.9), long tasks none
+PASS silo 1440x900: long titles are cut at a whole line
+PASS silo 1440x900: the Next title is smaller than the others
+PASS silo 1440x900: no suggestion is cut by the talk window
+PASS silo 1440x900: and with an answer showing too
+PASS silo 1512x796: long titles are cut at a whole line
+PASS silo 1512x796: the Next title is smaller than the others
+PASS silo 1512x796: no suggestion is cut by the talk window
+PASS silo 1512x796: and with an answer showing too
+PASS silo 1280x720: long titles are cut at a whole line
+PASS silo 1280x720: the Next title is smaller than the others
+PASS silo 1280x720: no suggestion is cut by the talk window
+PASS silo 1280x720: and with an answer showing too
+PASS silo 987x963: long titles are cut at a whole line
+PASS silo 987x963: the Next title is smaller than the others
+PASS silo 987x963: no suggestion is cut by the talk window
+PASS silo 987x963: and with an answer showing too
+PASS silo 390x844: long titles are cut at a whole line
+PASS silo 390x844: the Next title is smaller than the others
+PASS silo 390x844: no suggestion is cut by the talk window
+PASS silo 390x844: and with an answer showing too
+PASS silo 1440x900: with nothing loaded the page says so and shows no zeros
+PASS silo 1440x900: nothing from a sample feed is shown
+PASS silo 1440x900: the empty page still has everything on screen
+PASS silo 1440x900: no errors with every service down
+PASS silo 1440x900: without WebGL the page is a still scene that works
+PASS silo 1440x900: and the still of her is where she will be
+PASS silo 1440x900: and its words are readable
+PASS silo 1440x900: without WebGL the drawers still open
+PASS silo 1440x900: and nothing shows through them
+PASS silo 1440x900: with reduced motion the scene still draws
+PASS silo 390x844: with nothing loaded the page says so and shows no zeros
+PASS silo 390x844: nothing from a sample feed is shown
+PASS silo 390x844: the empty page still has everything on screen
+PASS silo 390x844: no errors with every service down
+PASS silo 390x844: Caption Studio fits the phone, with the way back in sight
+PASS silo 390x844: without WebGL the page is a still scene that works
+PASS silo 390x844: and the still of her is where she will be
+PASS silo 390x844: and its words are readable
+PASS silo 390x844: without WebGL the drawers still open
+PASS silo 390x844: and nothing shows through them
+PASS silo 390x844: with reduced motion the scene still draws
+PASS a saved old look falls back to the flagship
+PASS a place can be changed by asking, and the new one draws
+PASS the place survives a reload
+PASS no errors changing places
+PASS the page is 340 KB at most to download, and 1190 KB to read
+NOTE index.html bytes: 1187233
+PASS engine: a computer loads at most 3.5 MB for this place
+PASS engine: a phone loads at most 1.8 MB for this place
+NOTE engine bytes: {"code":147726,"firstPaint":134004,"stylesheetAndFilms":0,"computer":928382,"phone":333380}
+PASS throne: a computer loads at most 3.5 MB for this place
+PASS throne: a phone loads at most 1.8 MB for this place
+NOTE throne bytes: {"code":120108,"firstPaint":104060,"stylesheetAndFilms":0,"computer":1161568,"phone":378010}
+PASS icehouse: a computer loads at most 3.5 MB for this place
+PASS icehouse: a phone loads at most 1.8 MB for this place
+NOTE icehouse bytes: {"code":127369,"firstPaint":142846,"stylesheetAndFilms":0,"computer":990884,"phone":337546}
+PASS valves: a computer loads at most 3.5 MB for this place
+PASS valves: a phone loads at most 1.8 MB for this place
+NOTE valves bytes: {"code":144028,"firstPaint":132440,"stylesheetAndFilms":0,"computer":1278332,"phone":377226}
+PASS train: a computer loads at most 3.5 MB for this place
+PASS train: a phone loads at most 1.8 MB for this place
+NOTE train bytes: {"code":159284,"firstPaint":162802,"stylesheetAndFilms":0,"computer":977906,"phone":420268}
+PASS clock: a computer loads at most 3.5 MB for this place
+PASS clock: a phone loads at most 1.8 MB for this place
+NOTE clock bytes: {"code":143762,"firstPaint":141776,"stylesheetAndFilms":0,"computer":829506,"phone":359944}
+PASS maps: a computer loads at most 3.5 MB for this place
+PASS maps: a phone loads at most 1.8 MB for this place
+NOTE maps bytes: {"code":146645,"firstPaint":117146,"stylesheetAndFilms":0,"computer":689260,"phone":236878}
+PASS deep: a computer loads at most 3.5 MB for this place
+PASS deep: a phone loads at most 1.8 MB for this place
+NOTE deep bytes: {"code":151429,"firstPaint":178726,"stylesheetAndFilms":0,"computer":1441996,"phone":491848}
+PASS cipher: a computer loads at most 3.5 MB for this place
+PASS cipher: a phone loads at most 1.8 MB for this place
+NOTE cipher bytes: {"code":137144,"firstPaint":209178,"stylesheetAndFilms":0,"computer":872810,"phone":309232}
+PASS footlights: a computer loads at most 3.5 MB for this place
+PASS footlights: a phone loads at most 1.8 MB for this place
+NOTE footlights bytes: {"code":142980,"firstPaint":141382,"stylesheetAndFilms":0,"computer":1142190,"phone":359590}
+PASS silo: a computer loads at most 3.5 MB for this place
+PASS silo: a phone loads at most 1.8 MB for this place
+NOTE silo bytes: {"code":130869,"firstPaint":131190,"stylesheetAndFilms":273692,"computer":577136,"phone":301496}
+
+553 of 553 passed.
