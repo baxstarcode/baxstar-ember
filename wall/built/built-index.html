@@ -4218,8 +4218,13 @@ html[data-e2="silo"] { --e-body:"Barlow",system-ui,sans-serif; --e-disp:"Barlow 
     }, []);
     return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("video", { ref: film, src, autoPlay: true, muted: true, playsInline: true, loop: true, "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("canvas", { ref: glass, width: "400", height: "300" }));
   }
+  function E2SiloFace({ face, id }) {
+    const glass = useRef(null);
+    useEffect(() => face.show(id, glass.current), []);
+    return /* @__PURE__ */ React.createElement("canvas", { ref: glass });
+  }
   function E2SiloParts({ host, shape, small, phase, drawer, tall }) {
-    const crew = useE2(e2CrewStore), v = host.voice, clips = useRef({}), last = useRef(0), [, redraw] = useState(0), [css, setCss] = useState(0);
+    const crew = useE2(e2CrewStore), v = host.voice, clips = useRef({}), face = useRef(null), last = useRef(0), [, redraw] = useState(0), [css, setCss] = useState(0);
     const still = matchMedia("(prefers-reduced-motion:reduce)").matches, active = phase !== "idle" && phase !== "error";
     const tell = (kind, value) => {
       if (window.__emberStage) window.__emberStage.signal(kind, value);
@@ -4234,19 +4239,35 @@ html[data-e2="silo"] { --e-body:"Barlow",system-ui,sans-serif; --e-disp:"Barlow 
     useEffect(() => {
       if (still) return void 0;
       let dead = false;
-      const d = document.querySelector(".e2-stage").dataset;
+      const d = document.querySelector(".e2-stage").dataset, id = () => e2CrewNow().id === "deputy" ? "dep" : "cmd";
+      const calm = async () => {
+        while (!dead && !((d.live != null || d.stage === "none") && d.phase === "idle" && !d.turn)) await new Promise((r) => setTimeout(r, 500));
+        return !dead;
+      };
+      const get = async (n) => {
+        const res = await calm() && await fetch(`${E2_SILO}${n}.mp4`).catch(() => null);
+        if (!res || !res.ok) return;
+        const url = URL.createObjectURL(new Blob([await res.blob()], { type: "video/mp4" }));
+        if (dead) {
+          URL.revokeObjectURL(url);
+          return;
+        }
+        clips.current[E2_SILO + n] = url;
+        redraw((x) => x + 1);
+      };
       (async () => {
-        for (const n of ["cmd-work", "dep-work", "cmd-look", "dep-look", "cmd-talk", "dep-talk"]) {
-          while (!dead && !((d.live != null || d.stage === "none") && d.phase === "idle" && !d.turn)) await new Promise((r) => setTimeout(r, 500));
-          const res = dead ? null : await fetch(`${E2_SILO}${n}.mp4`).catch(() => null);
-          if (!res || !res.ok) return;
-          const url = URL.createObjectURL(new Blob([await res.blob()], { type: "video/mp4" }));
-          if (dead) {
-            URL.revokeObjectURL(url);
-            return;
-          }
-          clips.current[E2_SILO + n] = url;
+        await get("cmd-work");
+        await get("dep-work");
+        const f = await calm() && await import(new URL(`${E2_SILO}lips.mjs?v=${encodeURIComponent(BUILD_STAMP)}`, document.baseURI).href).then((m) => m.open(E2_SILO, ["cmd", "dep"], small)).catch(() => null);
+        if (f && dead) f.shut();
+        else if (f) {
+          face.current = f;
+          window.__emberLips = { hear: (b) => f.hear(b, id()), say: (b, clock) => f.say(b, clock, id()) };
           redraw((x) => x + 1);
+        }
+        for (const n of ["cmd", "dep"]) if (!f || !f.has(n)) {
+          await get(`${n}-look`);
+          await get(`${n}-talk`);
         }
       })();
       const seen = () => redraw((x) => x + 1);
@@ -4256,6 +4277,10 @@ html[data-e2="silo"] { --e-body:"Barlow",system-ui,sans-serif; --e-disp:"Barlow 
         document.removeEventListener("visibilitychange", seen);
         Object.values(clips.current).forEach((u) => URL.revokeObjectURL(u));
         clips.current = {};
+        if (face.current) {
+          face.current.shut();
+          face.current = window.__emberLips = null;
+        }
       };
     }, []);
     useEffect(() => {
@@ -4295,8 +4320,8 @@ html[data-e2="silo"] { --e-body:"Barlow",system-ui,sans-serif; --e-disp:"Barlow 
     const z = host.now.toISOString(), show = still || host.room || document.hidden ? {} : clips.current;
     const said = phase === "speaking" && !tall && (v.phrase || window.__EMBER_STAGE_TEST && window.__emberSaid), box = document.querySelector(".e2-ember-box");
     const cam = (id, side, under) => {
-      const man = E2_CREW[id], f = `${E2_SILO}${id === "deputy" ? "dep" : "cmd"}-`, it = loop(id), on = lead === id && !under && (grow || "lit"), clip = !under && show[f + it];
-      return /* @__PURE__ */ React.createElement("button", { key: side, type: "button", className: `silo-cam ${side}`, "data-fwd": on, "data-under": under ? "" : void 0, "data-stage-part": small ? "monitor-s" : "monitor", "data-stage-id": `cam-${side}`, style: window.__EMBER_STAGE_TEST ? { transition: "none" } : void 0, "aria-label": `Talk to ${man.title.toLowerCase()}`, "aria-pressed": on !== false, onClick: () => call(id) }, /* @__PURE__ */ React.createElement("span", { className: "silo-tube", style: { backgroundImage: `url(${f}${it}.jpg),url(${f}work.jpg)` } }, clip && /* @__PURE__ */ React.createElement(E2SiloFilm, { key: it, src: clip })), /* @__PURE__ */ React.createElement("span", { className: "silo-tag", "aria-hidden": "true" }, active && /* @__PURE__ */ React.createElement("b", null, side === "r" ? "Cam 2" : "Cam 1"), man.label, active ? /* @__PURE__ */ React.createElement("time", null, z.slice(11, 13), z.slice(14, 16), "Z") : /* @__PURE__ */ React.createElement("em", null, "Tap to talk")));
+      const man = E2_CREW[id], f = `${E2_SILO}${id === "deputy" ? "dep" : "cmd"}-`, it = loop(id), on = lead === id && !under && (grow || "lit"), clip = !under && show[f + it], own = f.slice(-4, -1), real = !under && it !== "work" && show === clips.current && face.current && face.current.has(own);
+      return /* @__PURE__ */ React.createElement("button", { key: side, type: "button", className: `silo-cam ${side}`, "data-fwd": on, "data-under": under ? "" : void 0, "data-stage-part": small ? "monitor-s" : "monitor", "data-stage-id": `cam-${side}`, style: window.__EMBER_STAGE_TEST ? { transition: "none" } : void 0, "aria-label": `Talk to ${man.title.toLowerCase()}`, "aria-pressed": on !== false, onClick: () => call(id) }, /* @__PURE__ */ React.createElement("span", { className: "silo-tube", style: { backgroundImage: `url(${f}${real ? "face" : it}.jpg),url(${f}work.jpg)` } }, real ? /* @__PURE__ */ React.createElement(E2SiloFace, { face: face.current, id: own }) : clip && /* @__PURE__ */ React.createElement(E2SiloFilm, { key: it, src: clip })), /* @__PURE__ */ React.createElement("span", { className: "silo-tag", "aria-hidden": "true" }, active && /* @__PURE__ */ React.createElement("b", null, side === "r" ? "Cam 2" : "Cam 1"), man.label, active ? /* @__PURE__ */ React.createElement("time", null, z.slice(11, 13), z.slice(14, 16), "Z") : /* @__PURE__ */ React.createElement("em", null, "Tap to talk")));
     };
     return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("link", { rel: "stylesheet", href: `${E2_SILO}place.css?v=${encodeURIComponent(BUILD_STAMP)}`, onLoad: () => setCss(1) }), !css && /* @__PURE__ */ React.createElement("i", { className: "silo-wait" }), css === 1 && /* @__PURE__ */ React.createElement(React.Fragment, null, said && box && ReactDOM.createPortal(/* @__PURE__ */ React.createElement("p", { className: "silo-phrase", "aria-hidden": "true" }, said), box), small ? cam(lead || crew.who, "one") : /* @__PURE__ */ React.createElement(React.Fragment, null, cam(drawer && lead === "deputy" ? "deputy" : "commander", "l", tall && shape === "square"), cam("deputy", "r", Boolean(drawer))), /* @__PURE__ */ React.createElement("div", { className: "silo-board", "data-stage-part": small ? "board-s" : "board", "data-stage-id": "defcon", role: "img", "aria-label": "Defense condition 3" }, /* @__PURE__ */ React.createElement("b", null, "Defcon"), /* @__PURE__ */ React.createElement("small", null, "Days since last end of the world: 0"), [5, 4, 3, 2, 1].map((n) => /* @__PURE__ */ React.createElement("i", { key: n, "data-on": n === 3 ? "" : void 0 }, n))), /* @__PURE__ */ React.createElement("i", { className: "silo-bay", "data-stage-box": "bay", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("i", { "data-stage-part": small ? "bay-s" : "bay", "data-stage-id": "bay" }))));
   }
@@ -5014,7 +5039,7 @@ READ ONLY \u2014 never modify files. BLUF answers. Name the doc(s) you pulled fr
       { time: "2:00 PM", title: "Pontoon turnover", detail: "SLIP 3" }
     ]
   };
-  const BUILD_STAMP = "2026-12-24 00:23Z".startsWith("__") ? "dev" : "2026-12-24 00:23Z";
+  const BUILD_STAMP = "2026-12-24 01:11Z".startsWith("__") ? "dev" : "2026-12-24 01:11Z";
   const API_ENDPOINT = typeof window !== "undefined" && window.EMBER_API_PROXY || "/api/messages";
   const STATUS_ENDPOINT = /\/messages$/.test(API_ENDPOINT) ? API_ENDPOINT.replace(/\/messages$/, "/connectors/status") : "/api/connectors/status";
   const OPS_FEEDS = [
@@ -6241,6 +6266,13 @@ Weather rules: answer weather, wind and outdoor-conditions questions only from t
         }
       }
     }
+    const lips = (blob, clock) => {
+      var _a;
+      return (_a = window.__emberLips) == null ? void 0 : _a.say(blob, clock || (() => {
+        const a = audioRef.current;
+        return !a || a.paused || a.ended ? null : a.currentTime;
+      }));
+    };
     async function playWeb(blob, epoch) {
       var _a;
       const ctx = c.ctx, audioEpoch = c.audioEpoch;
@@ -6263,6 +6295,7 @@ Weather rules: answer weather, wind and outdoor-conditions questions only from t
         };
         session("playback");
         src.start();
+        lips(blob, () => c.web === web ? ctx.currentTime - web.at - (ctx.outputLatency || 0) : null);
         clearInterval(c.webTick);
         c.webTick = setInterval(() => {
           if (c.web === web) phraseAt(ctx.currentTime - web.at, web.duration);
@@ -6865,6 +6898,7 @@ Weather rules: answer weather, wind and outdoor-conditions questions only from t
       if (c.trace) (_a = c.trace).out || (_a.out = "element");
       audio.src = c.url;
       audio.load();
+      lips(c.blob);
       patch({ audioReady: true, phase: "ready", note: `${voiceName()} is ready. Tap Play if playback does not start.` });
       session("playback");
       await playElement(epoch);
@@ -7039,12 +7073,14 @@ Weather rules: answer weather, wind and outdoor-conditions questions only from t
       s.controller.signal.addEventListener("abort", () => controller.abort(), { once: true });
       const timeout = setTimeout(() => controller.abort(), 15e3);
       requestSpeech(text, controller.signal).then(async (response) => {
+        var _a;
         verifySpeechResponse(response);
         if (!(response.headers.get("content-type") || "").startsWith("audio/")) throw new Error("No playable audio was returned. Your reply is saved.");
         const blob = await response.blob();
         if (blob.size < 200 || blob.size > 2 * 1024 * 1024) throw new Error("The speech audio was empty or invalid. Your reply is saved.");
         if (c.stream !== s) return;
         clip.blob = blob;
+        (_a = window.__emberLips) == null ? void 0 : _a.hear(blob);
         if (!index) mark("first-clip-ready");
         if (s.waiting && index === s.playing + 1) {
           s.waiting = false;
@@ -7087,6 +7123,7 @@ Weather rules: answer weather, wind and outdoor-conditions questions only from t
       if (c.trace) (_a = c.trace).out || (_a.out = "element");
       audio.src = c.url;
       audio.load();
+      lips(clip.blob);
       session("playback");
       keepAwake();
       if (index === 0) patch({ audioReady: true });
