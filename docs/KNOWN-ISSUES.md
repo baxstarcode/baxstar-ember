@@ -1,5 +1,10 @@
 # Ember — Known Issues and Deliberate Limits
 
+**December 24, 2026 · Adding a contact is not proven on the real account yet.** Every check used a stand-in Google. Not
+seen: Google's own consent page, the People API switched on in the Cloud project, a real create and read-back, and a yes
+spoken on the iPhone. Google's contacts permission also covers editing and deleting; Ember's code is what limits it to
+creating. Limits on purpose are in [CONTACTS.md](CONTACTS.md).
+
 **December 22, 2026 · Ember 2.0.** Not proven on a device yet: voice speed on the iPhone,
 talking over her on the Mac, two devices matching boards, and the new model IDs. The exact
 checks are at the end of [VOICE-2.md](VOICE-2.md). Known limits, on purpose:
@@ -625,7 +630,8 @@ about three days, and has no lake-specific data such as water temperature or ice
   allowed through the Pages Function. The static `pages.dev` production and preview
   aliases must still remain behind Cloudflare Access so application HTML is not public.
 - General chat cannot send messages, create Quo tasks, change mail/calendar records,
-  or write Drive files. Drafting is allowed; external action is not.
+  or write Drive files. Drafting is allowed; external action is not. "Add a contact" is
+  answered by its own card, not by chat.
 - A connector-degraded response can still answer from conversation context, but it
   must say live business data was not checked.
 - OPS keeps its last live data or demo preview after a failed sync instead of replacing

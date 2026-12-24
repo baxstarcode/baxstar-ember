@@ -55,4 +55,6 @@ Keep the current UI and the Worker as the policy boundary. Add each phase only w
 | 5. Coding and previews | Start with read-only repo snapshots pinned to a commit. Run builds and tests in disposable containers without production secrets, with limited egress, CPU, memory, disk and expiry. Serve isolated previews on a separate origin. Present diffs, test evidence and rollback before reviewed GitHub or deployment actions. | Highest effort and variable cost. Meter sandbox minutes, storage, network and model use. Prefer on-demand sessions with idle shutdown. Never execute generated code inside the key-holding Worker. |
 | 6. Optional provider choice | Normalize text, tool events, citations, usage, cancellation and errors behind an adapter. Require contract tests and per-project provider consent. Reject unsupported capabilities. Never silently route private content to a second provider. | Medium to high effort. Add only after measured quality, latency or cost wins offset integration and maintenance. Avoid parallel paid calls by default. |
 
+On 2026-12-24 Brady approved one write outside this table, creating a contact he confirmed: [CONTACTS.md](CONTACTS.md).
+
 These phases are proposals. No memory service, general file intake, write grant, job runner, coding sandbox or additional model provider is enabled by this release.

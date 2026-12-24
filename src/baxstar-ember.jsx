@@ -3357,7 +3357,7 @@ export default function BaxstarEmber() {
     return spec;
   }
 
-  async function sendCommand(text, { retryId, deep = false, voiceSignal, onVoiceText, onVoiceHold, onVoiceMeta } = {}) {
+  async function sendCommand(text, { retryId, deep = false, canned = false, voiceSignal, onVoiceText, onVoiceHold, onVoiceMeta } = {}) {
     if (!voiceSignal && voice.conversation) voice.stop("Switched to text chat.");
     // Ref guard is synchronous: two clicks in one render cannot launch two requests.
     if (activeChatRef.current || !chatReady || voiceSignal?.aborted) return null;
@@ -3375,7 +3375,29 @@ export default function BaxstarEmber() {
     const assistantId = chatId(), by = e2CrewTurn(q)?.id;
     // Small jobs Ember can do on the device ("add a step", "what's next") are answered
     // there: no request, no wait. Voice speaks the same line.
-    const local = retryId ? null : e2Intent(q);
+    // canned: a prompt Ember wrote, which can quote an email. It is never his yes.
+    const local = retryId ? e2ContactHush() : e2Intent(q, { his: !canned });
+    // Adding a contact asks Google, so it is a short turn of its own (17-contacts.jsx). No model is involved.
+    if (local?.later) {
+      takeSpeculation("", null, before);
+      const request = { controller: new AbortController(), assistantId, contact: true, sure: Boolean(local.sure) };
+      activeChatRef.current = request;
+      const cancelVoice = () => { if (activeChatRef.current === request) stopChat(); };
+      voiceSignal?.addEventListener("abort", cancelVoice, { once: true });
+      chatPinnedRef.current = true;
+      updateChat(() => [...before, userMsg, { id: assistantId, role: "assistant", content: "", status: "streaming", local: true, contact: true, ...(by && { by }) }]);
+      setThinking(true); setChatError(""); setChatConnectors(""); setChatFeedback(""); setCopiedChatId(null); setCommand("");
+      const holdTimer = voiceSignal ? setTimeout(() => { if (activeChatRef.current === request && !voiceSignal.aborted) onVoiceHold?.(local.hold); }, 900) : null;
+      let reply;
+      try { reply = String(await local.later()); } catch { reply = "That did not finish. Check the contact card."; }
+      clearTimeout(holdTimer); voiceSignal?.removeEventListener("abort", cancelVoice);
+      // Stopped, or the chat was cleared. A save that was already on its way still says how it ended.
+      if (activeChatRef.current !== request) { if (request.sure) e2Say(reply, false); return null; }
+      activeChatRef.current = null;
+      updateChat((items) => items.map((m) => m.id === assistantId ? { ...m, content: reply, status: "complete" } : m));
+      setThinking(false); setChatFeedback(""); touchChat();
+      return reply;
+    }
     if (local?.reply) {
       takeSpeculation("", null, before);
       const reply = String(local.reply);
@@ -3592,6 +3614,9 @@ export default function BaxstarEmber() {
   function stopChat() {
     const request = activeChatRef.current;
     if (!request) return;
+    // A contact he said yes to is already with Google. Stopping can't call it back, so say what happens instead.
+    if (request.sure) { setChatFeedback("That already went to Google. One moment while it answers."); return; }
+    if (request.contact) e2ContactHalt();
     activeChatRef.current = null;
     request.controller.abort();
     updateChat((items) => items.map((m) => m.id === request.assistantId ? { ...m, status: "stopped" } : m));
@@ -3632,6 +3657,7 @@ export default function BaxstarEmber() {
 
   function clearChat() {
     const request = activeChatRef.current;
+    e2ContactHalt();
     activeChatRef.current = null;
     request?.controller.abort();
     updateChat(() => []);
@@ -4236,7 +4262,7 @@ Look at the ${photos.length === 1 ? "photo" : "photos"} and write the caption. O
       const prompt = type === "vm"
         ? `Draft a reply text to ${item.from} on the ${item.line || "Fishing"} Quo line responding to: "${item.vm || "their missed call — apologize we missed them and ask how we can help"}". Premium-but-warm, BLUF, sign Brady @ Baxstar. Show me the draft — don't send yet.`
         : `Draft a reply to the email from ${item.from}: "${item.subject}". Match Baxstar voice. Show me the draft — don't send yet.`;
-      const answer = await sendCommand(prompt);
+      const answer = await sendCommand(prompt, { canned: true });
       if (answer) { setDraftEdit(answer); setLeverPending("draft"); }
     } finally {
       setLeverBusy(null);
@@ -4313,7 +4339,7 @@ Look at the ${photos.length === 1 ? "photo" : "photos"} and write the caption. O
     // From an Ember 2.0 room the answer opens in Ask; from the console, on the console.
     setView(e2IsNew(view) ? "ask" : "ops");
     setPromptRunning(id);
-    Promise.resolve(sendCommand(prompt)).finally(() => setPromptRunning(null));
+    Promise.resolve(sendCommand(prompt, { canned: true })).finally(() => setPromptRunning(null));
   }
 
   /* ---------- EMBER 2.0 HOST ----------

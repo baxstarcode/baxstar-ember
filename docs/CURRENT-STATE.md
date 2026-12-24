@@ -1,5 +1,17 @@
 # Ember — Current State
 
+**December 24, 2026 · Ember can add a contact.** Goes live with the merge that carries this note.
+
+- **What it does.** "Add a contact", typed or spoken, opens a card. Ember checks Google Contacts for a double, reads the
+  name, number and email out, saves only after his yes, then reads the contact back from Google before she says it is
+  saved. How it works and what stops a wrong write: [CONTACTS.md](CONTACTS.md).
+- **Its own Google sign-in**, apart from Gmail, Calendar and Drive. Chat stays read only and never holds that token.
+- **The page got lighter.** This put the page over its size ceiling, so the build now drops spacing from the compiled app
+  (`minifyWhitespace` in `build.mjs`): 1056 KB to read and 325 KB to download, from 1187 and 335.
+- **Scripts.** Running his Apps Scripts waits for him to pick the list. Nothing is built for it yet.
+
+**PROVISIONAL** until he has connected Google Contacts and saved a real contact. Every check so far used a stand-in Google.
+
 **December 23, 2026, evening · An eleventh look: The Silo.** Goes live with the merge that carries this note.
 
 - **The Silo.** A Cold War launch room. Two officers on camera answer in place of Ember, each in his own voice
@@ -914,14 +926,12 @@ Authenticated browser
   -> same-origin /api/* Pages Function
   -> EMBER_API service binding
   -> ember-claude-proxy Worker
-  -> Anthropic / neural TTS / approved read-only MCP connectors / Drive outbox
+  -> Anthropic / neural TTS / approved read-only MCP connectors / Drive outbox / Google Contacts (create only)
 ```
 
 - Pages builds `main` with `npm run build:pages` and publishes only `dist/`.
 - `functions/api/[[path]].js` accepts the exact production hostname, the exact paths
-  `/api/messages`, `/api/tts`, `/api/connectors/status`, `/api/outbox`,
-  `/api/voice/transcribe`, and `/api/voice/speak`, and only
-  POST/OPTIONS. Preview and lookalike hosts are denied.
+  in its `ALLOWED_PATHS` list, and only POST/OPTIONS. Preview and lookalike hosts are denied.
 - The Worker owns secrets, provider destinations, model/body limits, OAuth, TTS, the
   private Drive-outbox destination, and the server-controlled connector tool allowlist.
   Browser-supplied destinations, tokens, tools, and tool configuration are discarded.
@@ -930,7 +940,8 @@ Authenticated browser
   and fresh-consent secrets have not been provisioned by this session.
 - Ordinary chat can read the approved Quo, Gmail, and Calendar tools. The separate
   Drive librarian can search and read approved Drive data. Neither can send messages,
-  create external tasks, alter mail/calendar data, or write Drive files.
+  create external tasks, alter mail/calendar data, or write Drive files. `/api/contacts` is
+  separate from chat and can only create a contact he confirmed ([CONTACTS.md](CONTACTS.md)).
 - The deployed public `workers.dev` hostname accepts only the manual OAuth
   start/callback GET routes. Forged-Origin POSTs to all four `/api/*` routes returned
   404 on both ordinary and trailing-dot host forms; Google OAuth start still redirected
@@ -1026,7 +1037,8 @@ build from them.
 - Never put API keys, OAuth tokens, refresh tokens, or other secrets in client files
   or Git.
 - Keep drafts, replies, posts, and tasks reviewable before external action. General
-  chat is read-only even when a prompt asks it to act.
+  chat is read-only even when a prompt asks it to act. A contact is saved only by its own
+  route, after his own yes.
 - Preserve frozen IDs, storage keys, business contexts, connector names/routing, and
   persisted shapes unless Brady explicitly changes them and a migration is supplied.
 - Preserve the warm steampunk identity and fixed CSS brass dock — including the tile

@@ -139,16 +139,11 @@ Brady's authenticated browser
   -> Pages Function for exact /api/* routes
   -> EMBER_API service binding
   -> ember-claude-proxy Worker
-  -> Anthropic / neural TTS / read-only MCP providers / private Drive outbox
+  -> Anthropic / neural TTS / read-only MCP providers / private Drive outbox / Google Contacts (create only)
 ```
 
 The browser never receives a provider URL, API key, OAuth token, or Worker credential.
-It calls only:
-
-- `POST /api/messages`
-- `POST /api/tts`
-- `POST /api/connectors/status`
-- `POST /api/outbox`
+It calls only the `POST` paths in `ALLOWED_PATHS` in `functions/api/[[path]].js`.
 
 `functions/api/[[path]].js` accepts only those paths, POST/OPTIONS, and the exact
 hostname `ember.baxstarfishing.com`. Preview and lookalike hosts return 404. It forwards
@@ -624,6 +619,12 @@ Existing refresh grants created with the former broad scopes are not retroactive
 narrowed. Revoke and re-consent before describing the token itself as least-privilege.
 Until then, the Worker's read-only tool allowlist is the active write barrier.
 
+### Google Contacts
+
+A separate consent with its own durable owner, started only from Ember (More, Settings, Google Contacts), never from
+`/oauth/start?p=contacts`. No secret to store and no migration. It uses the same OAuth client and redirect, and the
+People API has to be on in that Google Cloud project. Details and how to take it back: [CONTACTS.md](CONTACTS.md).
+
 ### Quo
 
 Start `/oauth/start?p=quo`, approve Ember, and store the returned values as encrypted
@@ -643,8 +644,8 @@ capability fields.
 
 General chat cannot send messages, create external tasks, modify mail/calendar data,
 or write Drive files. Confirmed external actions require a separate API with narrow
-permissions, validated arguments, and explicit human review. No such general action
-path exists in this release.
+permissions, validated arguments, and explicit human review. The one that exists is
+`/api/contacts` ([CONTACTS.md](CONTACTS.md)). Chat can't call it.
 
 ## Desktop and iPhone voice release gates
 
@@ -675,6 +676,8 @@ Desktop results do not satisfy this separate gate.
 - Do not disable `workers.dev` while it remains the registered OAuth callback. Migrate
   `OAUTH_REDIRECT_URI`, Google authorized redirects, and Quo registration together
   before disabling it.
+- Rolling back past December 24, 2026 leaves the Google Contacts sign-in stored and unused. Contacts already saved stay
+  in Google.
 - Rollback does not authorize changing or exposing secrets.
 
 ## Production checklist

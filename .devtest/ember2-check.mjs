@@ -28,7 +28,7 @@ const MAIN = ["1440x900", "987x963", "390x844"];          // the sizes that get 
 const size = (name) => SIZES.find((s) => s.name === name) || SIZES[0];
 const NOW = new Date("2026-12-22T16:40:00Z"); // 10:40 AM Central
 const app = await createChatTestServer(), failures = []; let count = 0;
-const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--enable-webgl"] });
+const browser = await chromium.launch({ ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}), args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--enable-webgl"] });
 // A run that the job's own time limit cuts off keeps nothing, not even its log. So the checks stop themselves first and say where they were.
 const LIMIT = Number(process.env.EMBER_CHECK_MINUTES || 37), began = Date.now();
 setTimeout(() => { console.log(`FAIL the checks finish inside ${LIMIT} minutes :: stopped after ${count} checks; what was pictured so far is kept`); process.exit(1); }, LIMIT * 60000).unref();

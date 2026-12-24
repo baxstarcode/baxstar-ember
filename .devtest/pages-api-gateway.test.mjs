@@ -40,6 +40,7 @@ test("forwards only the nine exact API paths on the production hostname", async 
     "/api/board",
     "/api/connectors/status",
     "/api/connectors/reconnect",
+    "/api/contacts",
     "/api/outbox",
   ]) {
     await t.test(path, async () => {

@@ -40,6 +40,10 @@
  * ElevenLabs using the Worker's ELEVENLABS_API_KEY and ELEVENLABS_VOICE_ID.
  * Both providers use the same Access-protected Pages gateway and origin policy.
  *
+ * POST /api/contacts — adds one Google contact after Brady confirms it on screen or
+ * out loud. Its own Google sign-in, its own owner object, never a chat tool. See
+ * contacts.mjs.
+ *
  * POST /api/outbox — accepts Caption Studio's bounded publish payload and relays it
  * to the private Drive outbox URL held in OUTBOX_URL. OUTBOX_TOKEN is optional.
  * Neither value is ever accepted from, or returned to, the browser.
@@ -76,7 +80,12 @@ const CONNECTOR_PROVIDER = {
   calendar: "google",
   gdrive: "google",
   quo: "quo",
+  // Its own sign-in and its own owner, so the token that can write contacts is never the
+  // token chat's connectors carry. Not in MCP_SERVER_DEFINITIONS: chat cannot attach it.
+  contacts: "contacts",
 };
+const PROVIDER_LABEL = { google: "Google", quo: "Quo", contacts: "Google Contacts" };
+const onGoogle = (provider) => provider === "google" || provider === "contacts";
 
 // Only the name is selected by the browser. Destinations and tool permissions
 // belong to the Worker: never attach a secret to a client-owned URL.
@@ -109,7 +118,8 @@ function readOnlyToolset(name) {
 import { handleVoice, VOICE_AUDIO_BYTES } from "./voice.mjs";
 import { handleVoiceTrace, VOICE_TRACE_BYTES } from "./voice-trace.mjs";
 import { handleWeather } from "./weather.mjs";
-import { handleBoard, BOARD_BODY_BYTES } from "./board.mjs";
+import { boardKey, handleBoard, BOARD_BODY_BYTES } from "./board.mjs";
+import { ContactDesk, CONTACTS_BODY_BYTES, CONTACTS_SCOPE, handleContacts } from "./contacts.mjs";
 import { edgeGecV2 } from "./vendor/edge-gec-v2.mjs";
 
 const POST_ROUTES = new Map([
@@ -122,6 +132,7 @@ const POST_ROUTES = new Map([
   ["/api/board", "board"],
   ["/api/connectors/status", "connectors"],
   ["/api/connectors/reconnect", "reconnect"],
+  ["/api/contacts", "contacts"],
   ["/api/outbox", "outbox"],
 ]);
 
@@ -622,14 +633,17 @@ async function quoConfig(env, fetchImpl) {
 // receives a short-lived signed ticket for this Worker's public /oauth/start. Only
 // a sign-in that began with such a ticket is saved straight into the token owner;
 // the plain manual route still just shows the token for copy-paste.
-async function reconnectStart(body, env, cors, now) {
+async function reconnectStart(request, body, env, cors, now) {
   const provider = body?.provider;
-  if (provider !== "google" && provider !== "quo") return json({ error: "provider must be quo or google." }, 400, cors);
+  if (!Object.hasOwn(PROVIDER_LABEL, provider ?? "")) return json({ error: "provider must be quo, google or contacts." }, 400, cors);
+  // Whoever connects Google Contacts is the only one who may add to it.
+  const by = provider === "contacts" ? await boardKey(request) : undefined;
+  if (by === null) return json({ error: "not_signed_in" }, 401, cors);
   if (!env.EMBER_TOKEN_COORDINATOR || !env.OAUTH_STATE_SECRET || !env.OAUTH_REDIRECT_URI ||
-      !(provider === "google" ? env.GOOGLE_CLIENT_ID : env.QUO_CLIENT_ID)) {
+      !(onGoogle(provider) ? env.GOOGLE_CLIENT_ID : env.QUO_CLIENT_ID)) {
     return json({ error: "In-app reconnect is not configured on this Worker." }, 409, cors);
   }
-  const ticket = await sealState({ k: "reconnect-ticket", p: provider, exp: now + 10 * 60 * 1000 }, env.OAUTH_STATE_SECRET);
+  const ticket = await sealState({ k: "reconnect-ticket", p: provider, ...(by ? { u: by } : {}), exp: now + 10 * 60 * 1000 }, env.OAUTH_STATE_SECRET);
   const start = new URL("/oauth/start", env.OAUTH_REDIRECT_URI);
   start.searchParams.set("ticket", ticket);
   return json({ url: start.href }, 200, cors);
@@ -637,16 +651,18 @@ async function reconnectStart(body, env, cors, now) {
 
 async function oauthStart(request, env, url, fetchImpl, now = Date.now()) {
   let provider = url.searchParams.get("p");
-  let install = false;
+  let install = false, by;
   if (url.searchParams.has("ticket")) {
     const ticket = env.OAUTH_STATE_SECRET ? await openState(url.searchParams.get("ticket"), env.OAUTH_STATE_SECRET) : null;
     if (!ticket || ticket.k !== "reconnect-ticket" || !Number.isFinite(ticket.exp) || ticket.exp <= now) {
       return htmlPage("Ember OAuth", "<h1>Reconnect link expired</h1><p>Nothing was changed. Press Reconnect in Ember again.</p>", 400);
     }
     provider = ticket.p;
+    by = ticket.u;
     install = true;
   }
-  if (provider !== "google" && provider !== "quo") {
+  // Contacts only ever starts from signed-in Ember: the manual route shows its token.
+  if (provider !== "google" && provider !== "quo" && !(install && provider === "contacts")) {
     return htmlPage("Ember OAuth", "<h1>Unknown provider</h1><p>Use <code>?p=google</code> or <code>?p=quo</code>.</p>", 400);
   }
   if (!env.OAUTH_STATE_SECRET || !env.OAUTH_REDIRECT_URI) {
@@ -658,7 +674,7 @@ async function oauthStart(request, env, url, fetchImpl, now = Date.now()) {
   const state = randomB64url(16);
 
   let authorizeUrl, clientId, extra = {};
-  if (provider === "google") {
+  if (onGoogle(provider)) {
     if (!env.GOOGLE_CLIENT_ID) {
       return htmlPage("Ember OAuth", "<h1>Not configured</h1><p><code>GOOGLE_CLIENT_ID</code> is not set.</p>", 500);
     }
@@ -666,7 +682,7 @@ async function oauthStart(request, env, url, fetchImpl, now = Date.now()) {
     clientId = env.GOOGLE_CLIENT_ID;
     // Without both of these Google returns no refresh token on repeat consents,
     // which is the only thing this whole flow exists to obtain.
-    extra = { access_type: "offline", prompt: "consent", scope: GOOGLE_SCOPES };
+    extra = { access_type: "offline", prompt: "consent", scope: provider === "contacts" ? CONTACTS_SCOPE : GOOGLE_SCOPES };
   } else {
     let cfg;
     try {
@@ -689,7 +705,7 @@ async function oauthStart(request, env, url, fetchImpl, now = Date.now()) {
     ...extra,
   });
 
-  const sealed = await sealState({ v: verifier, s: state, p: provider, c: clientId, ...(install ? { m: "install", t: now } : {}) }, env.OAUTH_STATE_SECRET);
+  const sealed = await sealState({ v: verifier, s: state, p: provider, c: clientId, ...(install ? { m: "install", t: now } : {}), ...(by ? { u: by } : {}) }, env.OAUTH_STATE_SECRET);
   return new Response(null, {
     status: 302,
     headers: {
@@ -715,7 +731,7 @@ async function oauthCallback(request, env, url, fetchImpl, now = Date.now()) {
     return htmlPage("Ember OAuth", "<h1>State mismatch</h1><p>This callback does not match a handshake we started. Nothing was exchanged.</p>", 400);
   }
 
-  const isGoogle = saved.p === "google";
+  const isGoogle = onGoogle(saved.p);
   let tokenUrl = GOOGLE_TOKEN_URL;
   if (!isGoogle) {
     try {
@@ -755,7 +771,7 @@ async function oauthCallback(request, env, url, fetchImpl, now = Date.now()) {
     );
   }
 
-  if (saved.m === "install") return installAppGrant(isGoogle ? "google" : "quo", saved, data, env, now);
+  if (saved.m === "install") return installAppGrant(saved.p, saved, data, env, now);
 
   const names = usesTokenCoordinator(env)
     ? [isGoogle ? "MCP_COORDINATED_REFRESH_GOOGLE" : "MCP_COORDINATED_REFRESH_QUO"]
@@ -782,8 +798,8 @@ async function oauthCallback(request, env, url, fetchImpl, now = Date.now()) {
 // The fresh grant goes straight into the provider's app owner. The token is never
 // shown, and a failed save changes nothing.
 async function installAppGrant(provider, saved, data, env, now) {
-  const label = provider === "google" ? "Google" : "Quo";
-  const clientId = provider === "google" ? env.GOOGLE_CLIENT_ID : env.QUO_CLIENT_ID;
+  const label = PROVIDER_LABEL[provider];
+  const clientId = onGoogle(provider) ? env.GOOGLE_CLIENT_ID : env.QUO_CLIENT_ID;
   const done = (title, body, status) => {
     const page = htmlPage(title, body, status);
     page.headers.append("Set-Cookie", "ember_oauth=; HttpOnly; Secure; SameSite=Lax; Path=/oauth; Max-Age=0");
@@ -792,19 +808,24 @@ async function installAppGrant(provider, saved, data, env, now) {
   if (!Number.isFinite(saved.t) || now - saved.t > APP_INSTALL_WINDOW_MS || saved.c !== clientId) {
     return done("Ember OAuth", "<h1>Reconnect expired</h1><p>Nothing was saved. Press Reconnect in Ember again.</p>", 400);
   }
+  if (provider === "contacts" && !String(data.scope || "").split(" ").includes(CONTACTS_SCOPE)) {
+    return done("Ember OAuth", "<h1>Google Contacts was not allowed</h1><p>Google sent back a sign-in without the contacts permission, so nothing was saved. Press Connect in Ember to try again.</p>", 400);
+  }
   try {
-    const grant = await appCredentials(provider === "google" ? "gmail" : "quo", env);
+    const grant = await appCredentials(provider === "google" ? "gmail" : provider, env);
     const namespace = env.EMBER_TOKEN_COORDINATOR;
     if (!grant || !namespace) throw new Error("not configured");
     const owner = namespace.get(namespace.idFromName(grant.key));
     const res = await owner.fetch("https://ember-token.internal/app/install", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ connector: grant.connector, refresh: data.refresh_token, token: data.access_token, expiresIn: data.expires_in }),
+      body: JSON.stringify({ connector: grant.connector, refresh: data.refresh_token, token: data.access_token, expiresIn: data.expires_in, ...(provider === "contacts" ? { by: saved.u } : {}) }),
     });
     if (!res.ok) throw new Error("install refused");
   } catch {
     return done("Ember OAuth", `<h1>${label} was not saved</h1><p>Ember could not store the new sign-in, so nothing changed. Press Reconnect in Ember to try again.</p>`, 502);
   }
+  if (provider === "contacts") return done("Ember — connected",
+    "<h1>Google Contacts connected</h1><p>Close this tab and go back to Ember. She adds a person only after you say yes to the name, number and email.</p>", 200);
   return done("Ember — reconnected",
     `<h1>${label} reconnected</h1><p>Ember saved the new sign-in. Close this tab and press <strong>SYNC</strong> in Ember.</p>`, 200);
 }
@@ -1064,16 +1085,16 @@ async function coordinatedCredentials(connector, env) {
 // owner never adopts a seed secret: a seed that already rotated can never be
 // presented again. A newer in-app sign-in simply replaces the previous app grant.
 async function appGrantName(provider, env) {
-  const clientId = provider === "google" ? env.GOOGLE_CLIENT_ID : env.QUO_CLIENT_ID;
+  const clientId = onGoogle(provider) ? env.GOOGLE_CLIENT_ID : env.QUO_CLIENT_ID;
   return clientId ? sha256b64url(JSON.stringify(["app-grant-v1", provider, clientId])) : null;
 }
 
 async function appCredentials(connector, env) {
-  const provider = CONNECTOR_PROVIDER[connector];
-  if (provider !== "google" && provider !== "quo") return null;
+  const provider = Object.hasOwn(CONNECTOR_PROVIDER, connector ?? "") ? CONNECTOR_PROVIDER[connector] : null;
+  if (!provider) return null;
   const key = await appGrantName(provider, env);
   if (!key) return null;
-  const google = provider === "google";
+  const google = onGoogle(provider);
   return { mode: "app", connector, key, provider, clientId: google ? env.GOOGLE_CLIENT_ID : env.QUO_CLIENT_ID,
     clientSecret: google ? env.GOOGLE_CLIENT_SECRET : null };
 }
@@ -1132,6 +1153,7 @@ export class EmberTokenCoordinator {
     this.fetchImpl = deps.fetch || ((url, init) => fetch(url, init));
     this.now = deps.now || Date.now;
     this.log = deps.log || ((line) => console.log(line));
+    this.wait = deps.wait;
     this.unsaved = null;
     this.endpoint = null;
   }
@@ -1154,19 +1176,25 @@ export class EmberTokenCoordinator {
 
   async fetch(request) {
     const path = request.method === "POST" ? new URL(request.url).pathname : "";
-    const mode = path === "/access" ? "seed" : path === "/app/access" || path === "/app/install" ? "app" : null;
+    const contacts = ["/contacts/status", "/contacts/check", "/contacts/save"].includes(path);
+    const mode = path === "/access" ? "seed" : path === "/app/access" || path === "/app/install" || contacts ? "app" : null;
     if (!mode) return this.reply({ error: "not_found" }, 404);
     let body, grant;
     try {
       // Only the connector name and opaque grant identity travel over the binding,
       // plus the fresh tokens of an in-app install.
       const raw = await request.text();
-      if (raw.length > (path === "/app/install" ? 16384 : 1024)) return this.reply({ error: "invalid_request" }, 400);
+      if (raw.length > (path === "/app/install" ? 16384 : contacts ? 4096 : 1024)) return this.reply({ error: "invalid_request" }, 400);
       body = JSON.parse(raw);
       grant = await this.grantFor(mode, body);
-      if (!grant) return this.reply({ error: "invalid_grant_owner" }, 403);
+      // The contacts sign-in answers to its own paths and never hands its token out.
+      if (!grant || (grant.provider === "contacts" ? !contacts && path !== "/app/install" : contacts)) return this.reply({ error: "invalid_grant_owner" }, 403);
     } catch {
       return this.reply({ error: "invalid_request" }, 400);
+    }
+    if (contacts) {
+      try { return this.reply(await this.contacts(grant, path, body)); }
+      catch { return this.reply({ error: "temporarily_unavailable" }); }
     }
     // Storage input gates alone do not serialize the external OAuth fetch. Hold
     // this object through the bounded call and final durable write as well.
@@ -1174,6 +1202,25 @@ export class EmberTokenCoordinator {
       try { return path === "/app/install" ? await this.install(grant, body) : await this.access(grant, "request"); }
       catch { return this.reply({ error: "temporarily_unavailable" }, 503); }
     });
+  }
+
+  // The grant that may add a contact is used here and goes nowhere else: its token never
+  // leaves this object. The Google calls run outside blockConcurrencyWhile (the desk
+  // queues saves itself), so a slow save cannot reset the object halfway.
+  async contacts(grant, path, body) {
+    const token = async (renew) => {
+      const res = await this.ctx.blockConcurrencyWhile(() => this.access(grant, "request", { renew }));
+      const data = await res.json();
+      return data.token ? { token: data.token } : { reason: data.error };
+    };
+    this.desk ||= new ContactDesk({ storage: this.ctx.storage, fetchImpl: this.fetchImpl, now: this.now, log: this.log, wait: this.wait });
+    this.desk.token = token;
+    const auth = await token(false);
+    if (!auth.token) return { error: auth.reason };
+    if (!(await this.desk.mine(body.by))) return { error: "wrong_person" };
+    if (path === "/contacts/check") return this.desk.check(body.contact);
+    if (path === "/contacts/save") return this.desk.save({ id: body.id, contact: body.contact, expired: body.expired === true });
+    return {};
   }
 
   async keepAlive(at = this.now() + GRANT_KEEPALIVE_MS) {
@@ -1202,7 +1249,7 @@ export class EmberTokenCoordinator {
   }
 
   async tokenEndpoint(grant) {
-    if (grant.provider === "google") return GOOGLE_TOKEN_URL;
+    if (onGoogle(grant.provider)) return GOOGLE_TOKEN_URL;
     const now = this.now();
     if (this.endpoint && now - this.endpoint.at < GRANT_DISCOVERY_CACHE_MS) return this.endpoint.url;
     // Discovery is safe to retry and occurs BEFORE recording refresh intent.
@@ -1228,9 +1275,12 @@ export class EmberTokenCoordinator {
     const health = { source: "app", consentAt: now, renewals: 0, rotations: 0 };
     // A newer sign-in replaces the previous app grant outright; its old refresh
     // token is abandoned here, never presented again.
-    await this.ctx.storage.put("grant", {
-      version: 1, key: grant.key, mode: "app", connector: grant.connector, phase: "ready", refresh, ...access, health,
-    });
+    const record = { version: 1, key: grant.key, mode: "app", connector: grant.connector, phase: "ready", refresh, ...access, health };
+    if (grant.provider === "contacts") {
+      if (typeof body.by !== "string" || !body.by) return this.reply({ error: "invalid_request" }, 400);
+      // One write: the sign-in and whose it is can never be from two different people.
+      await this.ctx.storage.put({ grant: record, contacts: { v: 1, saves: {}, ...(await this.ctx.storage.get("contacts")), by: body.by } });
+    } else await this.ctx.storage.put("grant", record);
     this.unsaved = null;
     await this.keepAlive();
     this.record({ provider: grant.provider, mode: "app", trigger: "install", outcome: "installed" });
@@ -1396,6 +1446,25 @@ async function injectMcpTokens(servers, env, fetchImpl, now) {
     else missing.push(name);
   }
   return { authorized: out, missing };
+}
+
+// Hands contacts.mjs the durable owner and the ticket signer. Nothing from here is ever
+// attached to a model request.
+async function contactsRoute(request, body, env, cors, now) {
+  const namespace = env.EMBER_TOKEN_COORDINATOR, grant = env.OAUTH_STATE_SECRET ? await appCredentials("contacts", env) : null;
+  const desk = namespace && grant && (async (path, data) => {
+    try {
+      const res = await namespace.get(namespace.idFromName(grant.key)).fetch(`https://ember-token.internal${path}`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ connector: "contacts", ...data }),
+      });
+      const got = await res.json();
+      return isRecord(got) ? got : { error: "temporarily_unavailable" };
+    } catch { return { error: path === "/contacts/save" ? "no_answer" : "temporarily_unavailable" }; }
+  });
+  return handleContacts(request, body, {
+    now, desk, reply: (value, status = 200) => json(value, status, cors),
+    seal: (payload) => sealState(payload, env.OAUTH_STATE_SECRET), open: (ticket) => openState(ticket, env.OAUTH_STATE_SECRET),
+  });
 }
 
 // Privacy-safe connector check: refreshes credentials but never calls an MCP
@@ -1752,7 +1821,7 @@ export default {
     }
     let body;
     try { body = await readJsonBody(request, route === "connectors" || route === "weather",
-      route === "voice-transcribe" ? 3 * 1024 * 1024 : route === "board" ? BOARD_BODY_BYTES : route === "voice-speak" ? 16 * 1024 : route === "trace" ? VOICE_TRACE_BYTES : route === "weather" ? 1024 : MAX_BODY_BYTES); }
+      route === "voice-transcribe" ? 3 * 1024 * 1024 : route === "board" ? BOARD_BODY_BYTES : route === "contacts" ? CONTACTS_BODY_BYTES : route === "voice-speak" ? 16 * 1024 : route === "trace" ? VOICE_TRACE_BYTES : route === "weather" ? 1024 : MAX_BODY_BYTES); }
     catch (error) {
       return json({ error: error instanceof RequestInputError ? error.message : "Could not read request body." },
         error instanceof RequestInputError ? error.status : 400, cors);
@@ -1761,6 +1830,8 @@ export default {
     if (route === "trace") return handleVoiceTrace(body, cors);
     // Small steps, wins and notes shared between Brady's own devices. No provider call.
     if (route === "board") return handleBoard(request, body, env, cors);
+    // The one write outside Ember. Needs a signed ticket for the exact fields and confirm:true.
+    if (route === "contacts") return contactsRoute(request, body, env, cors, now);
     // Public forecast data, no key and no request parameters: the place is a server constant.
     if (route === "weather") return handleWeather(cors, fetchImpl, now);
     // The natural voice needs no Anthropic key — routed after the origin gate
@@ -1772,7 +1843,7 @@ export default {
       return connectorStatus(body, env, cors, fetchImpl, now);
     }
     if (route === "reconnect") {
-      return reconnectStart(body, env, cors, now);
+      return reconnectStart(request, body, env, cors, now);
     }
     if (route === "outbox") {
       return handleOutbox(body, env, cors, fetchImpl);
