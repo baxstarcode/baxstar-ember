@@ -12,4 +12,4 @@ build: wrote index.html — self-contained, no CDN
   compiled app       1007.2KB  (was 1014.7KB of JSX compiled in-browser)
   tailwind css       12.7KB
   total              1161.0KB
-stage-pages: wrote 242 public files to dist/
+stage-pages: wrote 248 public files to dist/
