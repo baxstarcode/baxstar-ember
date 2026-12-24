@@ -6,18 +6,19 @@ import { unpack, man, follow, followNow } from "../assets/ember/stage/places/sil
 
 const at = (f) => new URL(`../assets/ember/stage/places/silo/${f}`, import.meta.url), src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), "utf8");
 const data = JSON.parse(readFileSync(at("lips.json"), "utf8")), ear = unpack(data), men = ["cmd", "dep"].filter((id) => data[id]);
-/* Four seconds of the commander saying a line that no part of this was made from. Where he says an M, a B or a P was
-   marked beforehand, in seconds. */
-const wav = readFileSync(new URL("fixtures/commander-4s.wav", import.meta.url)), pcm = Float32Array.from(new Int16Array(wav.buffer.slice(wav.byteOffset + 44)), (v) => v / 32768), CLOSED = [0.78, 1.96, 2.14, 3.18, 3.79];
+/* Four seconds of each man saying a line that no picture of him was taken from. Where he says an M, a B or a P was marked
+   beforehand, in seconds. */
+const wav = (f) => { const b = readFileSync(new URL(`fixtures/${f}`, import.meta.url)); return Float32Array.from(new Int16Array(b.buffer.slice(b.byteOffset + 44, b.byteOffset + b.length)), (v) => v / 32768); };
+const LINE = { cmd: { pcm: wav("commander-4s.wav"), closed: [0.76, 1.93, 2.14, 3.17, 3.78] }, dep: { pcm: wav("deputy-4s.wav"), closed: [0.31, 0.88, 1.64, 2.05, 3.88] } };
 const gap = (who, i) => who.shape[i * 4], shutAt = (who) => who.want[ear.lips * 4], openAt = (who) => who.want[ear.sounds.indexOf("AA") * 4];
 
-test("his lips meet where he says M, B and P, and part between them", () => {
-  const who = man(data.cmd), run = followNow(pcm, ear, who), half = (shutAt(who) + openAt(who)) / 2, met = CLOSED.filter((t) => { const f = Math.round(t * 25); return [f - 2, f - 1, f, f + 1].some((k) => run[k] !== undefined && gap(who, run[k]) < half); });
-  assert.equal(run.length, 101); assert.ok(met.length >= 4, `${met.length} of ${CLOSED.length}: ${met}`);
+for (const id of men) test(`${id}: his lips meet where he says M, B and P, and part between them`, () => {
+  const who = man(data[id]), { pcm, closed } = LINE[id], run = followNow(pcm, ear, who), half = (shutAt(who) + openAt(who)) / 2, met = closed.filter((t) => { const f = Math.round(t * 25); return [f - 2, f - 1, f, f + 1].some((k) => run[k] !== undefined && gap(who, run[k]) < half / 2); });
+  assert.equal(run.length, 101); assert.ok(met.length >= 4, `${met.length} of ${closed.length}: ${met}`);
   assert.ok([...run].some((i) => gap(who, i) > half)); assert.ok(new Set(run).size > 25, `${new Set(run).size} different pictures`);
 });
 test("worked through in small bites it comes to the same mouths", () => {
-  const who = man(data.cmd), g = follow(pcm, ear, who); let bites = 0, s; while (!(s = g.next()).done) bites++;
+  const who = man(data.cmd), { pcm } = LINE.cmd, g = follow(pcm, ear, who); let bites = 0, s; while (!(s = g.next()).done) bites++;
   assert.deepEqual([...s.value], [...followNow(pcm, ear, who)]); assert.ok(bites > 20);
 });
 test("in silence his mouth is shut, and a very short clip is no trouble", () => {

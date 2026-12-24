@@ -64,20 +64,20 @@ export function* follow(pcm, ear, who) {
     if (i % 16 === 15) yield;
   }
   // the lips each picture should have: every sound near by pulls on them, some harder and longer than others
-  const F = Math.ceil((T * FPS) / 100), A = 4, goal = new Float32Array(F * A), pull = ear.pull.map(([a, before, after]) => Float32Array.from({ length: 29 }, (_, k) => { const t = (k - 14) / 100; return (a * Math.exp(-0.5 * (t / (t < 0 ? after : before)) ** 2)) / 5; }));
+  const F = Math.ceil((T * FPS) / 100), A = 4, goal = new Float32Array(F * A), must = new Float32Array(F), pull = ear.pull.map(([a, before, after]) => Float32Array.from({ length: 29 }, (_, k) => { const t = (k - 14) / 100; return (a * Math.exp(-0.5 * (t / (t < 0 ? after : before)) ** 2)) / 5; }));
   const shut = Float32Array.from({ length: 29 }, (_, k) => Math.exp(-0.5 * ((k - 14) / 1.8) ** 2) / 1.8);
   for (let f = 0; f < F; f++) {
     let sum = 1e-6, closed = 0; const c = Math.round((f / FPS + LEAD) * 100);
     for (let k = 0; k < 29; k++) { const i = Math.min(T - 1, Math.max(0, c + k - 14)) * S; closed += p[i + ear.lips] * shut[k]; for (let j = 0; j < S; j++) { const w = p[i + j] * pull[j][k]; sum += w; for (let a = 0; a < A; a++) goal[f * A + a] += w * who.want[j * A + a]; } }
     for (let a = 0; a < A; a++) goal[f * A + a] /= sum;
-    closed = Math.min(1, closed); goal[f * A] += (who.want[ear.lips * A] - goal[f * A]) * closed;      // M, B and P always meet
+    closed = Math.min(1, closed); must[f] = 1 + 3 * closed; goal[f * A] += (who.want[ear.lips * A] - goal[f * A]) * closed;      // M, B and P always meet
   }
   yield;
   // the best run of real pictures through those lips
   const n = who.n, back = new Int16Array(F * n); let cost = new Float32Array(n), then = new Float32Array(n);
   for (let f = 0; f < F; f++) {
     for (let b = 0; b < n; b++) {
-      let d = 0; for (let a = 0; a < A; a++) d += (goal[f * A + a] - who.shape[b * A + a]) ** 2;
+      let d = must[f] * (goal[f * A] - who.shape[b * A]) ** 2; for (let a = 1; a < A; a++) d += (goal[f * A + a] - who.shape[b * A + a]) ** 2;      // lips that must meet count for more than a smooth run
       if (f) { let best = 1e9, at = 0; for (let a = 0, r = b * n; a < n; a++) { const v = cost[a] + who.step[r + a]; if (v < best) { best = v; at = a; } } d += best; back[f * n + b] = at; }
       then[b] = d;
     }

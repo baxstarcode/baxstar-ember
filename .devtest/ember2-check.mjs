@@ -572,6 +572,8 @@ try {
           // a tap on a man gives him the floor and starts a conversation (a phone shows one window: the man who had the floor last)
           const called = sz.phone ? "deputy" : "commander";
           await page.locator(".silo-cam").first().click(); await page.waitForSelector('.e2-stage[data-talking="true"]'); await calm(page); await calm(page);
+          // a phone takes the small films and mouths, a computer the full ones
+          if (sz.phone && await page.waitForFunction(() => window.__emberLips, null, { timeout: 20000 }).then(() => true, () => false)) { const got = await page.evaluate(() => performance.getEntriesByType("resource").map((e) => e.name.split("/").pop().split("?")[0]).filter((f) => /-(face|lips)/.test(f))); check(`${place} ${name}: a phone takes the officers' small films and mouths`, got.length >= 6 && got.every((f) => /-s\.\w+$/.test(f)), got.join(" ")); }
           check(`${place} ${name}: a tap on a man's window starts a conversation`, await page.locator(".foreground-voice:not([hidden])").count() === 1 && await page.locator(".e2-orb.e2-ember").getAttribute("aria-label") !== says(place).talk);
           await forward(page, sz, "after a tap on him", called, !sz.phone, atRest);
           await paint(page, 1.5); await pic(page, `${place}-${name}-6-voice`);
@@ -587,24 +589,30 @@ try {
           check(`${place}: no video lies over the stage, its picture is on a canvas`, films.length === 2 && films.every((f) => !f.shown && f.glass), JSON.stringify(films));
           // The clips are H.264, which every browser he uses plays; the browser of this check may be built without it. Then the stills stand in, as on a phone that refuses to play.
           note(`${place} films in this browser`, films.every((f) => f.ready >= 2 && !f.paused) ? "both are playing" : `not playing here (${JSON.stringify(films)}); the stills are what the pictures show`);
-          /* His lips. Four seconds of the commander saying a line that no part of this was made from, played by the clock (this
-             browser makes no sound): on his own monitor his mouth has to go through many pictures, and be at rest after. */
+          /* Their lips. Four seconds of each man saying a line that no picture of him was taken from, played by the clock (this
+             browser makes no sound): on his own monitor his mouth has to go through many pictures, and be at rest after.
+             The deputy is called by name first, so that the floor is his. */
           check(`${place}: the page has the officers' lips`, await page.waitForFunction(() => window.__emberLips, null, { timeout: 30000 }).then(() => true, () => false));
-          await force(page, "speaking"); const mouth = page.locator(".silo-cam.l .silo-tube canvas[data-lips]"); await mouth.waitFor({ timeout: 8000 }).catch(() => {});
-          const spoken = await page.evaluate(async (b64) => {
-            const el = document.querySelector(".silo-cam.l canvas[data-lips]"); if (!el || !window.__emberLips) return null;
-            const blob = new Blob([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], { type: "audio/wav" }), rest = el.dataset.lips, seen = [], t0 = performance.now(), at = () => (performance.now() - t0) / 1000;
-            const area = () => { const c = document.createElement("canvas"); c.width = c.height = 16; const x = c.getContext("2d", { willReadFrequently: true }), w = el.width, h = el.height; x.drawImage(el, w * 0.36, h * 0.6, w * 0.28, h * 0.25, 0, 0, 16, 16); return x.getImageData(0, 0, 16, 16).data; };
-            const before = area(); let moved = 0; window.__emberLips.say(blob, () => (at() < 4 ? at() : null));
-            while (at() < 4) { await new Promise((r) => setTimeout(r, 40)); seen.push(el.dataset.lips); const a = area(); moved = Math.max(moved, a.reduce((n, v, i) => n + Math.abs(v - before[i]), 0) / a.length); }
-            await new Promise((r) => setTimeout(r, 400)); return { rest, after: el.dataset.lips, first: seen.findIndex((v) => v !== rest) * 40, pictures: new Set(seen).size, looks: seen.length, moved: Math.round(moved * 10) / 10, size: [el.width, el.height], films: document.querySelectorAll(".silo-cam.l video").length };
-          }, readFileSync(new URL("fixtures/commander-4s.wav", import.meta.url)).toString("base64"));
-          check(`${place}: the commander's mouth follows his words, and is at rest when he has said them`, Boolean(spoken) && spoken.pictures >= 8 && spoken.moved > 1.5 && spoken.after === spoken.rest && spoken.films === 0, JSON.stringify(spoken)); note(`${place} lips in this browser`, JSON.stringify(spoken));
-          if (SHOTS) for (const at of [0.35, 0.78, 1.5]) {      // three moments of the same line, close up: speaking, his lips on an M, B or P, speaking
-            await page.evaluate(async ([b64, t]) => { window.__emberLips.say(new Blob([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], { type: "audio/wav" }), () => t); }, [readFileSync(new URL("fixtures/commander-4s.wav", import.meta.url)).toString("base64"), at]);
-            await page.waitForTimeout(900); await page.locator(".silo-cam.l").screenshot({ path: `${SHOTS}/${place}-lips-${at}.png`, timeout: 45000 });
+          for (const [man, side] of [["commander", "l"], ["deputy", "r"]]) {
+            const line = readFileSync(new URL(`fixtures/${man}-4s.wav`, import.meta.url)).toString("base64"), cam = page.locator(`.silo-cam.${side}`);
+            if (man === "deputy") { await page.locator("#e2-box").fill("Deputy, is 8 inches enough for a side-by-side?"); await page.keyboard.press("Enter"); await page.locator(".e2-answer table").waitFor(); await calm(page); }
+            await force(page, "speaking"); await cam.locator("canvas[data-lips]").waitFor({ timeout: 8000 }).catch(() => {});
+            const spoken = await page.evaluate(async ([b64, at_]) => {
+              const el = document.querySelector(`.silo-cam.${at_} canvas[data-lips]`); if (!el || !window.__emberLips) return null;
+              const blob = new Blob([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], { type: "audio/wav" }), rest = el.dataset.lips, seen = [], t0 = performance.now(), at = () => (performance.now() - t0) / 1000;
+              const area = () => { const c = document.createElement("canvas"); c.width = c.height = 16; const x = c.getContext("2d", { willReadFrequently: true }), w = el.width, h = el.height; x.drawImage(el, w * 0.36, h * 0.6, w * 0.28, h * 0.25, 0, 0, 16, 16); return x.getImageData(0, 0, 16, 16).data; };
+              const before = area(); let moved = 0; window.__emberLips.say(blob, () => (at() < 4 ? at() : null));
+              while (at() < 4) { await new Promise((r) => setTimeout(r, 40)); seen.push(el.dataset.lips); const a = area(); moved = Math.max(moved, a.reduce((n, v, i) => n + Math.abs(v - before[i]), 0) / a.length); }
+              await new Promise((r) => setTimeout(r, 400)); return { rest, after: el.dataset.lips, first: seen.findIndex((v) => v !== rest) * 40, pictures: new Set(seen).size, looks: seen.length, moved: Math.round(moved * 10) / 10, size: [el.width, el.height], films: document.querySelectorAll(`.silo-cam.${at_} video`).length };
+            }, [line, side]);
+            check(`${place}: the ${man}'s mouth follows his words, and is at rest when he has said them`, Boolean(spoken) && spoken.pictures >= 8 && spoken.moved > 1.5 && spoken.after === spoken.rest && spoken.films === 0, JSON.stringify(spoken)); note(`${place} ${man}'s lips in this browser`, JSON.stringify(spoken));
+            if (SHOTS) for (const at of [0.35, 0.78, 1.5]) {      // three moments of the same line, close up
+              await page.evaluate(([b64, t]) => window.__emberLips.say(new Blob([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], { type: "audio/wav" }), () => t), [line, at]);
+              await page.waitForTimeout(900); await cam.screenshot({ path: `${SHOTS}/${place}-lips-${man}-${at}.png`, timeout: 45000 });
+            }
+            await force(page, null);
           }
-          await force(page, null);
+          await page.getByRole("button", { name: "New chat" }).click(); await calm(page);
           await page.locator(".e2-key.k-more").click(); await page.locator('.e2-drawer[data-tool="more"][data-stage-open="1"]').waitFor(); await calm(page);
           check(`${place}: a monitor under a drawer plays no film`, await page.locator(".silo-cam.r video").count() === 0 && await page.locator(".silo-cam.l video").count() === 1);
           await page.locator(".e2-drawer").getByRole("button", { name: /^Caption Studio/ }).click(); await page.waitForSelector(".e2-room .upzone");
