@@ -6,6 +6,8 @@
   name, number and email out, saves only after his yes, then reads the contact back from Google before she says it is
   saved. How it works and what stops a wrong write: [CONTACTS.md](CONTACTS.md).
 - **Its own Google sign-in**, apart from Gmail, Calendar and Drive. Chat stays read only and never holds that token.
+- **The page got lighter.** This put the page over its size ceiling, so the build now drops spacing from the compiled app
+  (`minifyWhitespace` in `build.mjs`): 1056 KB to read and 325 KB to download, from 1187 and 335.
 - **Scripts.** Running his Apps Scripts waits for him to pick the list. Nothing is built for it yet.
 
 **PROVISIONAL** until he has connected Google Contacts and saved a real contact. Every check so far used a stand-in Google.

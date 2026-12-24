@@ -27,7 +27,7 @@ function E2ContactCard() {
   return <form className="e2-contact" data-step={c.step} onSubmit={(e) => { e.preventDefault(); if (ready && !off) e2ContactTap(); }}>
     {off && <div className="e2-contact-off"><p>Ember needs your OK to add to Google Contacts. It is a one time sign-in on Google’s own page.</p>
       <div className="e2-acts"><E2Btn go icon="phone" onClick={e2ContactConnect}>Connect Google Contacts</E2Btn></div></div>}
-    {field("name", "Name", "First and last", { autoCapitalize: "words" })}{field("phone", "Number", "With the area code", { type: "tel", inputMode: "tel" })}{field("email", "Email", "", { type: "text", inputMode: "email", autoCapitalize: "none", spellCheck: false })}
+    {field("name", "Name", "First and last", { autoCapitalize: "words" })}<div className="e2-contact-pair">{field("phone", "Number", "With the area code", { type: "tel", inputMode: "tel" })}{field("email", "Email", "", { type: "text", inputMode: "email", autoCapitalize: "none", spellCheck: false })}</div>
     {c.matches.length > 0 && <div className="e2-contact-twin" role="alert"><strong>You may already have this person</strong>
       <ul>{c.matches.map((m, i) => <li key={i}><b>{m.name}</b><small>{[e2Cap(e2List(m.why)), m.phone, m.email].filter(Boolean).join(", ")}</small></li>)}</ul></div>}
     {c.step === "ready" && !c.complete && <p className="e2-fine">Google sent only part of your contacts, so I may have missed a double.</p>}

@@ -74,6 +74,8 @@ try {
     // React/ReactDOM are globals from the inlined UMD builds, not imports.
     jsx: "transform",
     legalComments: "none",
+    // Spacing only: names and code stay as written, and the page is about 160 KB less to read.
+    minifyWhitespace: true,
   }).code;
 } catch (e) {
   die("esbuild could not compile the source.\n  " + (e.message || String(e)));

@@ -1,7 +1,8 @@
 // Adding a contact on the real page, by typing, by tapping and by voice, against Ember's own
 // server code and a stand-in Google that keeps what it is given (contacts-harness.mjs).
 // The recognizer, the speech clips and Google are fixtures; every person is made up.
-//   node .devtest/contacts-check.mjs        EMBER_SHOTS=dir keeps pictures
+//   node .devtest/contacts-check.mjs                    the behavior
+//   EMBER_SHOTS=dir node .devtest/contacts-check.mjs    the card in several looks: pictures, and nothing cut off
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -55,18 +56,23 @@ async function open({ people = [], connected = true, size = "desk", skin } = {})
   return { g, e, context, page, card, box, last, type, step, shot, phase, asked, errors, reply, hear: (text, final = true) => page.evaluate(([t, f]) => hear(t, f), [text, final]), spoken: () => page.evaluate(() => tts), close: async () => { check("no runtime errors", !errors.length, errors.join()); await context.close(); } };
 }
 
-const RUNS = [
+// The double warning is the tallest the card gets. Its button has to be in view without a scroll.
+const whole = async (f, label) => { const pane = await f.page.locator(".e2-drawer-body").boundingBox(), btn = await f.card.getByRole("button", { name: "Add a second one" }).boundingBox(); check(`${label}: the warning and its button are both in view`, btn.y + btn.height <= pane.y + pane.height + 1, JSON.stringify([pane, btn])); };
+const PICTURES = ["engine", "icehouse", "silo", "footlights"].flatMap((skin) => ["desk", "phone"].map((size) => async () => {
+  const f = await open({ size, skin, people: [person("Patrick Example", "+1 218-555-0142")] }); await f.type("add a contact Pat Example 218-555-0142 pat@example.com"); await f.card.locator(".e2-contact-twin").waitFor(); await f.shot(`double-${skin}-${size}`); await whole(f, `${skin} ${size}`); await f.close();
+}));
+const RUNS = SHOTS ? PICTURES : [
   async () => { // first time: from asking, through Google's page, to saved
     const f = await open({ connected: false });
     check("not connected: she says so and saves nothing", /isn’t connected yet.*Nothing is saved/s.test(await f.type("add a contact Pat Example 218-555-0142 pat@example.com")) && f.g.creates === 0);
-    await f.step("connect"); await f.shot("connect-desk");
+    await f.step("connect");
     const [tab] = await Promise.all([f.context.waitForEvent("page"), f.card.getByRole("button", { name: "Connect Google Contacts" }).click()]);
     check("Google is asked for contacts alone", await tab.locator("#scope").innerText() === "https://www.googleapis.com/auth/contacts");
     await tab.locator("#allow").click(); await tab.getByText("Google Contacts connected").waitFor(); await tab.close();
     await f.page.evaluate(() => window.dispatchEvent(new Event("focus"))); await f.step("ready");
     check("back in Ember the card is still filled in, checked, and not saved", await f.card.getByLabel("Name").inputValue() === "Pat Example" && await f.card.getByLabel("Number").inputValue() === "(218) 555-0142" && f.g.creates === 0);
-    await f.shot("ready-desk"); await f.card.getByRole("button", { name: "Save contact" }).click(); await f.step("done");
-    check("his tap saves it, read back from Google", /^Saved\. I read it back from Google: Pat Example, \(218\) 555-0142, pat@example\.com\./.test(await f.card.innerText()) && f.g.people.length === 1); await f.shot("done-desk");
+    await f.card.getByRole("button", { name: "Save contact" }).click(); await f.step("done");
+    check("his tap saves it, read back from Google", /^Saved\. I read it back from Google: Pat Example, \(218\) 555-0142, pat@example\.com\./.test(await f.card.innerText()) && f.g.people.length === 1);
     check("no model was asked about any of it", f.asked.length === 0); await f.close();
   },
   async () => { // typed
@@ -76,8 +82,8 @@ const RUNS = [
     check("typed yes saves it", /Saved\. I read it back from Google/.test(await f.type("yes")) && f.g.creates === 1 && /Google Contacts/.test(await f.last.locator("footer").innerText()));
     await f.type("yes"); check("a second yes goes to the model, and nothing is saved twice", f.g.creates === 1 && f.asked.length === 1);
     check("a likely double is named", /You may already have this person: Patrick Example, same number and similar name\./.test(await f.type("add a contact Pat Example 218-555-0142")));
-    await f.card.locator(".e2-contact-twin").waitFor(); await f.shot("double-desk"); check("still nothing saved", f.g.creates === 1);
-    const pane = await f.page.locator(".e2-drawer-body").boundingBox(), btn = await f.card.getByRole("button", { name: "Add a second one" }).boundingBox(); check("the warning and its button are both in view", btn.y + btn.height <= pane.y + pane.height + 1, JSON.stringify([pane, btn]));
+    await f.card.locator(".e2-contact-twin").waitFor(); check("still nothing saved", f.g.creates === 1);
+    await whole(f, "typed");
     await f.type("no"); check("no leaves it unsaved", f.g.creates === 1); await f.close();
   },
   async () => { // mail and pages
@@ -101,16 +107,13 @@ const RUNS = [
     const f = await open({ size: "phone" }); await f.page.getByRole("button", { name: /^Talk to/ }).first().click(); await f.phase("listening");
     await f.hear("add a contact Lee Sample", false); await f.page.waitForTimeout(500); await f.hear("add a contact Lee Sample 701 555 0177"); await f.page.waitForFunction(() => tts.length > 0);
     check("voice: she says the name and the number and asks", (await f.spoken()).join(" ").includes("New contact: Lee Sample, (701) 555-0177. Is that right?"), (await f.spoken()).join(" | "));
-    await f.phase("listening"); await f.step("ready"); await f.shot("voice-phone");
+    await f.phase("listening"); await f.step("ready");
     await f.hear("yes", false); await f.page.waitForTimeout(700); check("NEVER EARLY: half a yes writes nothing", f.g.creates === 0);
     const said = (await f.spoken()).length; await f.hear("yes but what's the weather"); await f.page.waitForFunction((n) => tts.length > n, said); check("NEVER EARLY: the turn went on, and it was not a yes", f.g.creates === 0);
     await f.phase("listening"); await f.hear("save the contact"); await f.page.waitForFunction(() => tts.filter((t) => /Is that right/.test(t)).length > 1); await f.phase("listening"); check("coming back asks again", f.g.creates === 0);
     const before = f.asked.length; await f.hear("yes"); await f.page.waitForFunction(() => tts.some((t) => /^Saved/.test(t)));
     check("a spoken yes saves once and she says so", f.g.creates === 1 && f.asked.length === before && (await f.spoken()).some((t) => /read it back from Google/.test(t))); await f.step("done"); await f.close();
   },
-  ...(SHOTS ? ["icehouse", "silo", "footlights"] : []).flatMap((skin) => ["desk", "phone"].map((size) => async () => {
-    const f = await open({ size, skin, people: [person("Patrick Example", "+1 218-555-0142")] }); await f.type("add a contact Pat Example 218-555-0142 pat@example.com"); await f.card.locator(".e2-contact-twin").waitFor(); await f.shot(`double-${skin}-${size}`); await f.close();
-  })),
 ];
 // Separate pages, separate stand-ins: two at a time, so a small machine keeps up.
 try {
