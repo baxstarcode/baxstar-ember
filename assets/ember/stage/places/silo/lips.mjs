@@ -117,8 +117,8 @@ export async function open(base, ids, small) {
     try {
       const pcm = await pcmOf(blob), first = RATE * 1.6;
       if (now && now.blob === blob && pcm.length > first * 1.5) got.run = followNow(pcm.subarray(0, first), ear, m);      // he is talking already: the opening words first, then all of it
-      got.run = await gently(follow(pcm, ear, m));
-    } catch { m.deaf = true; }      // this browser cannot take the clip apart: the film loops stand in for him
+      got.run = await gently(follow(pcm, ear, m)); m.ok = true;
+    } catch { m.deaf = !m.ok; }      // if not even one clip can be taken apart here, the film loops stand in for him
   };
   const mouth = (id, m) => { const r = now && runs.get(now.blob); if (!r || !r.run || r.id !== id) return m.rest; const t = now.clock(); return t == null ? m.rest : r.run[Math.min(r.run.length - 1, Math.max(0, Math.round(t * FPS)))]; };
   const show = (id, canvas) => {
