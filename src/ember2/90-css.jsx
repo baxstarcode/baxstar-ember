@@ -37,6 +37,11 @@ html.e2-locked, html.e2-locked body { overflow:hidden; } html.e2-locked .e2-orb 
 .e2-wall-board ul { padding:0 4px; } .e2-wall-board li { display:flex; align-items:center; gap:10px; padding:6px 0; } .e2-wall-board li + li { border-top:1px solid var(--e-rule); } .e2-wall-board li > div { flex:1; min-width:0; display:grid; gap:1px; }
 .e2-wall-board li strong { font-size:17px; line-height:1.3; font-weight:600; } .e2-wall-board li span { font-size:15px; } .e2-wall-board li small { font-size:14px; line-height:1.4; color:var(--e-soft); } .e2-wall-acts { display:flex; flex:none; }
 .e2-wall-form { display:grid; gap:10px; }
+.e2-contact { display:grid; gap:8px; } .e2-contact > * { margin:0!important; } .e2-contact .e2-in { font-size:17px; min-height:42px; }
+.e2-contact .e2-field { display:grid; grid-template-columns:4.4em minmax(0,1fr); align-items:center; } .e2-contact .e2-field > span { margin:0!important; }
+.e2-contact-off { display:grid; gap:10px; padding-bottom:12px; border-bottom:1px solid var(--e-rule); } .e2-contact-off p { margin:0; } .e2-contact-said { font-size:18px; line-height:1.45; }
+.e2-contact-twin { display:grid; gap:3px; padding:8px 12px; background:var(--e-alert); color:var(--e-alert-ink); border-radius:var(--e-ir,10px); } .e2-contact-twin ul { display:grid; gap:8px; margin:0; padding:0; list-style:none; } .e2-contact-twin li { display:grid; gap:1px; }
+.e2-contact-twin :is(strong,b,small) { color:inherit!important; } .e2-contact-twin small { font-size:15px; line-height:1.35; overflow-wrap:anywhere; }
 /* a room from Ember 1.0, in a window over the one page. Its old frame (name, lights, dock, glass tanks) stays off: the page around it is the new one. */
 .e2-room { position:fixed; inset:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom)); z-index:60; overflow:auto; overscroll-behavior:contain; border-radius:14px; background:#0b0806; border:1px solid var(--e-line); box-shadow:0 0 0 5px #17100a,0 0 0 6px var(--e-line),0 30px 90px 30px rgba(0,0,0,.85),0 0 0 100vmax rgba(0,0,0,.62); color:var(--ink); }
 .e2-room > :is(.iron-bg,.tank-wrap,.atmo,.trace,.node,.fixed), .e2-room :is(.ember-header,.console-dock,.pipe-junction) { display:none!important; }

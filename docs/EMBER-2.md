@@ -37,6 +37,7 @@ name may be declared twice.
 | `05-logic` | Dates in plain English, sorting a brain dump, sun, ice, merging. No screen, no storage |
 | `10-board` | His board: storage, undo, focus timer, sync |
 | `15-intent` | Commands answered on the device, by voice or typing; what the model may read from and add to the board |
+| `17-contacts`, `66-contact-card` | Adding a contact: what he can say and what a yes is, then the card ([CONTACTS.md](CONTACTS.md)) |
 | `20-parts` | Buttons, faders, sheets, toast |
 | `30-stage` | The ten places and which are built, what Ember is doing, the window's shape, loading the stage engine, the picker |
 | `40-today` … `75-settings` | The blocks the drawers show, the text window (`70-ask`), kit and settings |
@@ -62,7 +63,8 @@ them. The voice panel holds the only `<audio>`, so its element is moved between 
   `.devtest/ember2-logic.test.mjs` lists the phrases that must never be taken.
 - The model may only add to the board (`@@add`, `@@block`, `@@step`, `@@note`), at most six
   lines, from the end of its own reply, and only when his message asked for something to be
-  kept. The same characters quoted higher up are just text. It cannot edit, delete or send.
+  kept. The same characters quoted higher up are just text. It cannot edit, delete or send,
+  and it cannot add a contact.
 - Ember cannot ring his phone and says so. "Add to Google" opens a filled-in event for him
   to save.
 - The steampunk design law in `CLAUDE.md` covers the console and every place. A place may justify

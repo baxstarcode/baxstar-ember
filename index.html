@@ -1419,10 +1419,16 @@ if ("serviceWorker" in navigator) {
     }]
   ];
   const e2Title = (s) => String(s).trim().replace(/\b[a-z]/g, (c) => c.toUpperCase());
-  function e2Intent(q, { dry = false } = {}) {
+  function e2Intent(q, { dry = false, his = true } = {}) {
     const heard = String(q || "").trim();
-    if (!heard || heard.length > 600) return null;
+    if (!heard || heard.length > 600) {
+      if (!dry) e2ContactHush();
+      return null;
+    }
     const text = heard.replace(/[’‘]/g, "'").replace(/^(?:hey |ok(?:ay)? |hi )?(?:(?:ember|commander|deputy)[, ]+)?(?:(?:can|could|would|will) you )?(?:please )?/i, "").replace(/(?:,? please| for me)?[.!?\s]*$/i, "");
+    const contact = his ? e2ContactIntent(text, dry) : null;
+    if (contact) return contact;
+    if (!dry) e2ContactHush();
     const low = text.toLowerCase();
     for (const [re, run] of E2_COMMANDS) {
       const m = re.exec(low);
@@ -1481,7 +1487,8 @@ Leave the last HH:MM out if there is no end time. At most 6 lines. These save on
 YOUR OWN APP: you are Ember, and you can change how you look. Your looks: ${E2_PLACES.filter((x) => x.built).map((x) => `${x.name} (${x.id})`).join(", ")}. You are in ${e2Place(e2Settings.get().skin).name}. When Brady asks to see your looks, change one, or find a setting, do it: answer in one short sentence, then add one last line in one of these forms:
 @@look: show (opens the pictures), @@look: next, or @@look: an id from the list
 @@open: settings (your voice, talking over you, the answering model and your looks)
-Never say you can't change your look or your voice, and never add these lines for anything else.`;
+Never say you can't change your look or your voice, and never add these lines for anything else.
+Google Contacts: you cannot add or change a contact in a reply, and you must never say one was saved. When Brady wants to add someone, tell him to say "add a contact" with the name and the number or email; Ember then shows it, asks him, and saves it.`;
   const E2_ACTIONS = {
     add: (v) => {
       const t = e2Clip(v, 160);
@@ -1539,6 +1546,322 @@ Never say you can't change your look or your voice, and never add these lines fo
       if (r) done.push(r);
     }
     return { text: text.slice(0, at).trim() || (done.length ? run && !app ? "Saved to your board." : done.join(". ") + "." : text.slice(0, at).trim()), done };
+  }
+  const E2_NOBODY = { name: "", phone: "", email: "", step: "edit", ticket: "", matches: [], complete: true, note: "", field: "", link: "", ask: "", askAt: 0 };
+  const e2Contact = /* @__PURE__ */ (() => {
+    let value = E2_NOBODY;
+    const subs = /* @__PURE__ */ new Set();
+    return { get: () => value, sub: (f) => {
+      subs.add(f);
+      return () => subs.delete(f);
+    }, set(p) {
+      value = { ...value, ...p };
+      subs.forEach((f) => f());
+      return value;
+    } };
+  })();
+  const E2_ASK_MS = 12e4;
+  const e2ContactAsk = (ask) => e2Contact.set({ ask, askAt: Date.now() });
+  function e2ContactHush() {
+    if (e2Contact.get().ask) e2Contact.set({ ask: "" });
+  }
+  const e2ContactSay = (c) => [c.name, c.phone, c.email].filter(Boolean).join(", ");
+  const E2_DIGIT = { zero: 0, oh: 0, o: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9 };
+  const E2_DIGIT_RUN = /\b(?:(?:zero|oh|o|one|two|three|four|five|six|seven|eight|nine|\d)[\s,-]+){6,}(?:zero|oh|o|one|two|three|four|five|six|seven|eight|nine|\d)\b/gi;
+  const E2_PHONE_IN = /\+?\(?\d[\d\s().-]*\d/g;
+  const E2_MAIL_DOMAIN = "([a-z0-9-]+(?:\\s+(?:dash|hyphen)\\s+[a-z0-9-]+)*(?:(?:\\s*\\.\\s*|\\s+dot\\s+)[a-z0-9-]+)*(?:\\s*\\.\\s*|\\s+dot\\s+)[a-z]{2,})\\b";
+  const E2_MAIL_JOIN = "(?:dot|point|underscore|dash|hyphen|plus)";
+  const E2_MAIL_NAMED = new RegExp(`\\be-?mail(?: address)?(?:'s| is|:)?\\s+((?:[a-z0-9._%+-]+\\s+){0,4}?[a-z0-9._%+-]+)\\s*(?:@|\\bat\\b)\\s*${E2_MAIL_DOMAIN}`, "i");
+  const E2_MAIL_IN = new RegExp(`([a-z0-9._%+-]+(?:\\s+${E2_MAIL_JOIN}\\s+[a-z0-9._%+-]+)*)\\s*(?:@|\\s+at\\s+)\\s*${E2_MAIL_DOMAIN}`, "i");
+  const e2Unspell = (s) => s.toLowerCase().replace(/\s+(?:dot|point)\s+/g, ".").replace(/\s+underscore\s+/g, "_").replace(/\s+(?:dash|hyphen)\s+/g, "-").replace(/\s+plus\s+/g, "+").replace(/\s+/g, "");
+  const E2_FILL = "(?:and|with|his|her|their|phone|cell|mobile|telephone|number|e-?mail|address|is|at|area code|it's|on|name|the (?=phone|cell|mobile|number|e-?mail|name|address))";
+  const E2_FILL_LEAD = new RegExp(`^(?:[\\s,.;:()\\-]+|${E2_FILL}(?![\\w'])|(?:named|called|for|as)\\b)+`, "i");
+  const E2_FILL_TAIL = new RegExp(`(?:[\\s,.;:()\\-]+|(?<![\\w'])(?:${E2_FILL}|home|work|as|for|the)(?![\\w']))+$`, "i");
+  function e2ContactParts(words) {
+    let text = ` ${words} `, email = "", phone = "";
+    const mail = E2_MAIL_NAMED.exec(text) || E2_MAIL_IN.exec(text);
+    if (mail) {
+      email = `${e2Unspell(mail[1])}@${e2Unspell(mail[2])}`;
+      text = text.replace(mail[0], " | ");
+    }
+    text = text.replace(E2_DIGIT_RUN, (run) => run.toLowerCase().split(/[\s,-]+/).map((w) => {
+      var _a;
+      return (_a = E2_DIGIT[w]) != null ? _a : w;
+    }).join(""));
+    const runs = (text.match(E2_PHONE_IN) || []).map((x) => x.trim()).filter((x) => x.replace(/\D/g, "").length >= 3).sort((a, b) => b.replace(/\D/g, "").length - a.replace(/\D/g, "").length);
+    if (runs[0]) {
+      phone = runs[0].replace(/[\s.]+$/, "");
+      text = text.replace(runs[0], " | ");
+    }
+    const cut = text.split("|"), name = cut.map((part, i) => {
+      const p = part.replace(E2_FILL_LEAD, "").replace(/[\s,.;:]+$/, "");
+      return (i < cut.length - 1 ? p.replace(E2_FILL_TAIL, "") : p).trim();
+    }).find((p) => /[a-z]/i.test(p)) || "";
+    return { name: name === name.toLowerCase() ? e2Title(name).replace(/'S\b/g, "'s") : name, phone, email };
+  }
+  const E2_NOT_NAME = /^(?:(?:the|a|an|my|our) (?:new |last |next |first )?(?:guy|person|man|woman|lady|one|people|customer|client|caller|sender|number|email|parent|student)s?|that|this|these|those|it|him|her|them|me|you|us|everyone|everybody|someone|somebody|whoever|who|all)\b|\b(?:who|whose|e-?mailed|called|texted|messaged|wrote)\b/i;
+  const E2_CONTACTS = "(?:(?:my|the|our) )?(?:google )?(?:contacts?(?: list)?|address book|phone ?book)";
+  const E2_CONTACT_LEAD = /^(?:i (?:want|need|would like|'?d like) (?:you )?to |i'd like (?:you )?to |let's |go ahead and |i want |i need )(?=(?:add|create|make|save|enter|start|put|store|an?|new)\b)/i;
+  const E2_CONTACT_NEW = /^(?:(?:add|create|make|save|enter|start)(?: me)?(?: an?| another| the)?(?: new)?|(?:a )?new)(?: google)? contact(?: card)?(?:$|[:,]? +(.+)$)/i;
+  const E2_CONTACT_TO = new RegExp(`^(?:add|save|put|store) (.+?) (?:to|in|into) ${E2_CONTACTS}(?:$|[:,.]? +(.+)$)`, "i");
+  const E2_CONTACT_NUMBER = /^(?:add|save|store) (.+?)'s (?:new )?(?:(?:phone|cell|mobile) )?number[:,]?(?: is| as|,)? (.*\d.*)$/i;
+  const E2_CONTACT_AS = /^(?:add|save|store) (?:(?:this|the) )?(?:(?:phone )?number )?(\+?\(?\d[\d\s().-]{5,}\d) (?:as|for|under) (.+)$/i;
+  const E2_CONTACT_JOB = /\b(?:about|regarding|before|after|tomorrow|today|tonight|next week|this week|(?:on|by|at) (?:mon|tues?|wed(?:nes)?|thu(?:rs)?|fri|sat(?:ur)?|sun|\d))/i;
+  const E2_CONTACT_THING = /^(?:to|from|form|page|section|info|information|details|button|us|link|sheet|list|card|numbers?|name|line)\b/i;
+  function e2ContactStart(said) {
+    const text = said.replace(E2_CONTACT_LEAD, "");
+    let m = E2_CONTACT_AS.exec(text);
+    if (m) return e2ContactParts(`${m[2]} ${m[1]}`);
+    if (m = E2_CONTACT_NUMBER.exec(text)) {
+      const got2 = e2ContactParts(`${m[1]} ${m[2]}`);
+      if (got2.phone && !E2_NOT_NAME.test(got2.name)) return got2;
+    }
+    if (m = E2_CONTACT_TO.exec(text)) {
+      const got2 = e2ContactParts(`${m[1]} ${m[2] || ""}`);
+      return !got2.name && !got2.phone && !got2.email || E2_NOT_NAME.test(got2.name) || got2.name.split(" ").length > 8 ? { vague: true } : got2;
+    }
+    if (!(m = E2_CONTACT_NEW.exec(text))) return null;
+    if (!m[1]) return { name: "", phone: "", email: "" };
+    const got = e2ContactParts(m[1]);
+    if (!got.phone && !got.email && (E2_CONTACT_JOB.test(m[1]) || E2_CONTACT_THING.test(m[1]))) return null;
+    return E2_NOT_NAME.test(got.name) || got.name.split(" ").length > 8 ? { vague: true } : got;
+  }
+  const E2_IT = "(?:it|them|him|her|that|the contact|this contact|that contact)";
+  const E2_YES = new RegExp(`^(?:ok(?:ay)?[, ]+)?(?:(?:yes|yeah|yep|yup|sure)(?:[, ]+(?:please|ember|go ahead|do it|(?:save|add) ${E2_IT}(?: anyway)?|(?:add|make) a second one))*|(?:go ahead|do it)(?: and (?:save|add) ${E2_IT})?|(?:save|add) ${E2_IT}(?: anyway)?|(?:save|add) anyway)$`, "i");
+  const E2_RIGHT = /^(?:(?:yes|yeah|yep|yup)[, ]+)?(?:correct|that'?s (?:right|correct|it)|(?:it |that )?looks (?:good|right|correct))$/i;
+  const E2_MAYBE = /^(?:ok(?:ay)?|right|al+ ?right|uh[- ]?huh|mm+[- ]?hm+|mhm+|fine|good|great|perfect|cool|got it|maybe|i think so|correct|that'?s (?:right|correct|it))$/i;
+  const E2_NO = /^(?:no|nope|nah|not yet|not now|wait|hold on)(?:[, ]+(?:thanks|thank you|wait|hold on|that'?s (?:wrong|not right)))*$|^that'?s (?:wrong|not right)$/i;
+  const E2_DROP = new RegExp(`^(?:no[, ]+)?(?:cancel(?: ${E2_IT})?|never ?mind|forget (?:it|that)|scratch that|stop|don'?t(?: (?:save|add)(?: ${E2_IT})?)?|(?:discard|delete|drop) ${E2_IT})$`, "i");
+  const E2_AGAIN = /^(?:(?:yes|yeah|yep)[, ]+)?(?:(?:look|check|try)(?: (?:it|that))? again|retry)$/i;
+  const E2_FIX = /^(?:(?:no|wait|actually|sorry)[, ]+)*(?:(?:change|make|set|correct|fix|update) )?(?:the |his |her |their |that )?(first name|last name|name|spelling|(?:phone|cell|mobile)(?: number| phone)?|number|e-?mail(?: address)?)(?:'s| is| to| should be|:)? +(.+)$/i;
+  const E2_BLANK = /^(?:no|remove|drop|take out|leave out|skip|delete)(?: the| his| her| their)? (number|phone(?: number)?|e-?mail(?: address)?)$/i;
+  const E2_ELSEWHERE = /^(?:what|when|where|why|how|who|which|is|are|am|do|does|did|can|could|would|should|tell|show|open|start|stop|play|read|check|add|remind|remember|set|switch|turn|give|call|text|log|undo|go|change|make|put|find|search|send|draft|write|help|note|thanks?|hey|hi|hello|ok(?:ay)?|yes|yeah|yep|sure|i|i'm|i'll|we|let|never)(?:'s|'re)?(?: |$)/i;
+  function e2ContactFix(text, c) {
+    let m = E2_BLANK.exec(text);
+    if (m) return { [/mail/i.test(m[1]) ? "email" : "phone"]: "" };
+    if (m = E2_FIX.exec(text)) {
+      const what = m[1].toLowerCase(), got2 = e2ContactParts(/mail/.test(what) ? `email ${m[2]}` : m[2]), words = c.name.split(" ");
+      if (/mail/.test(what)) return { email: got2.email || m[2].trim() };
+      if (/name|spelling/.test(what)) {
+        const to = m[2].trim().replace(/^(?:to|is) /i, ""), name = to === to.toLowerCase() ? e2Title(to) : to;
+        return { name: what === "first name" ? [name, ...words.slice(1)].join(" ") : what === "last name" ? [words[0], name].filter(Boolean).join(" ") : name };
+      }
+      return { phone: got2.phone || m[2].trim() };
+    }
+    const bare = text.replace(/^(?:(?:no|wait|actually|sorry|it'?s|it is|that'?s|should be|make it)[, ]+)*/i, ""), got = e2ContactParts(bare), fix = {};
+    if (got.phone) fix.phone = got.phone;
+    if (got.email) fix.email = got.email;
+    if (got.name && !c.name && !E2_ELSEWHERE.test(bare) && !E2_NOT_NAME.test(got.name) && got.name.split(" ").length <= (Object.keys(fix).length ? 8 : 4) && !/\?$/.test(text)) fix.name = got.name;
+    else if (got.name && got.name.toLowerCase() !== c.name.toLowerCase()) return null;
+    return Object.keys(fix).length ? fix : null;
+  }
+  function e2ContactIntent(text, dry) {
+    const c = e2Contact.get(), start = c.step === "ready" && E2_BACK_TO.test(text) ? null : e2ContactStart(text), wait = { reply: "ok", open: true };
+    if (start) return dry ? wait : e2ContactBegin(start);
+    const double = c.matches.length > 0, asking = c.ask && Date.now() - c.askAt <= E2_ASK_MS;
+    if (!asking) {
+      const back = c.step === "ready" && (E2_BACK_TO.test(text) || c.ask === "yes" && (E2_YES.test(text) || E2_RIGHT.test(text)));
+      if (!back) return null;
+      if (dry) return wait;
+      e2ContactShow();
+      e2ContactAsk("yes");
+      return { reply: e2ContactOffer(c) };
+    }
+    if (E2_DROP.test(text)) {
+      if (dry) return wait;
+      e2ContactDrop();
+      return { reply: "Okay, nothing saved." };
+    }
+    if (c.ask === "yes") {
+      if (E2_YES.test(text) || !double && E2_RIGHT.test(text)) return dry ? wait : { later: () => e2ContactSave(), hold: "Saving.", sure: true };
+      if (E2_MAYBE.test(text) || E2_RIGHT.test(text)) {
+        if (dry) return wait;
+        e2ContactAsk("yes");
+        return { reply: double ? "I need a clear answer. Should I add a second one?" : "I need a clear answer. Does this go in your contacts?" };
+      }
+    }
+    if (c.ask === "again" && (E2_AGAIN.test(text) || E2_YES.test(text))) return dry ? wait : { later: () => e2ContactSave(), hold: "Looking again.", sure: true };
+    if (E2_NO.test(text)) {
+      if (dry) return wait;
+      e2Contact.set({ step: "edit", ticket: "", matches: [], note: "" });
+      e2ContactAsk("fix");
+      return { reply: "Okay, not saved. Tell me what to change." };
+    }
+    const fix = c.ask !== "again" && e2ContactFix(text, c);
+    return !fix ? null : dry ? wait : e2ContactBegin({ name: c.name, phone: c.phone, email: c.email, ...fix });
+  }
+  const E2_BACK_TO = /^(?:save|add) (?:the|this|that) contact$/i;
+  function e2ContactOffer(c) {
+    const twin = c.matches[0], part = c.complete ? "" : " I could only check some of your contacts for a double.";
+    return twin ? `You may already have this person: ${twin.name}, ${e2List(twin.why)}. The new one is ${e2ContactSay(c)}. Should I add a second one?` : `New contact: ${e2ContactSay(c)}.${part} Is that right?`;
+  }
+  function e2ContactShow() {
+    var _a, _b, _c;
+    (_b = (_a = e2Live.host) == null ? void 0 : _a.setView) == null ? void 0 : _b.call(_a, "today");
+    (_c = e2Live.open) == null ? void 0 : _c.call(e2Live, "contact");
+  }
+  function e2ContactBegin({ vague, name = "", phone = "", email = "" }) {
+    e2ContactRun++;
+    e2Contact.set({ ...E2_NOBODY, name, phone, email });
+    e2ContactShow();
+    if (vague || !name) {
+      e2ContactAsk("fill");
+      return { reply: vague ? "I need it from you: the name, and a number or an email. I don\u2019t pull people out of your mail." : phone || email ? "Who is that for?" : "Who is it? Give me the name, and a number or an email." };
+    }
+    if (!phone && !email) {
+      e2ContactAsk("fill");
+      return { reply: `I have ${name}. What\u2019s the number or email?` };
+    }
+    return { later: () => e2ContactCheck(true), hold: "One moment, checking your contacts." };
+  }
+  function e2ContactDrop() {
+    var _a;
+    e2ContactRun++;
+    e2Contact.set(E2_NOBODY);
+    (_a = e2Live.close) == null ? void 0 : _a.call(e2Live, "contact");
+  }
+  let e2ContactRun = 0;
+  async function e2ContactCall(body) {
+    const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 45e3);
+    try {
+      const res = await fetch("/api/contacts", { method: "POST", credentials: "same-origin", redirect: "error", signal: stop.signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const got = await res.json();
+      return got && typeof got === "object" ? { http: res.status, ...got } : { error: "no_answer" };
+    } catch {
+      return { error: "no_answer" };
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  const E2_CONTACT_TROUBLE = {
+    not_connected: "Google Contacts isn\u2019t connected yet. Press Connect on the card.",
+    reconnect_required: "Google wants a new sign-in for Contacts. Press Connect on the card.",
+    wrong_person: "Google Contacts was connected by someone else\u2019s sign-in.",
+    api_off: "Google has its contacts service, the People API, switched off for Ember.",
+    busy: "Google is asking me to slow down. Try again in a minute.",
+    refused: "Google refused it.",
+    not_signed_in: "Sign in to Ember again first.",
+    not_configured: "Contacts isn\u2019t set up on Ember\u2019s server."
+  };
+  const e2ContactTrouble = (error) => E2_CONTACT_TROUBLE[error] || "I couldn\u2019t reach Google Contacts.";
+  const E2_CONTACT_SIGN_IN = ["not_connected", "reconnect_required"];
+  async function e2ContactCheck(asked) {
+    const run = ++e2ContactRun, { name, phone, email } = e2Contact.get();
+    e2Contact.set({ step: "checking", ticket: "", matches: [], note: "", field: "", link: "", ask: "" });
+    const got = await e2ContactCall({ op: "check", contact: { name, phone, email } });
+    if (run !== e2ContactRun) return "That card was changed, so I left it alone. Nothing saved.";
+    if (got.error || !got.ticket || !got.contact) {
+      const fix = got.error === "fix", note = fix ? got.problem : e2ContactTrouble(got.error);
+      e2Contact.set({ step: E2_CONTACT_SIGN_IN.includes(got.error) ? "connect" : "edit", note, field: fix ? got.field : "" });
+      if (asked) e2ContactAsk("fill");
+      return fix ? note : `I have ${e2ContactSay(e2Contact.get())}. ${note} Nothing is saved.`;
+    }
+    const c = e2Contact.set({ step: "ready", ...got.contact, ticket: got.ticket, matches: Array.isArray(got.matches) ? got.matches : [], complete: got.complete === true });
+    if (asked) e2ContactAsk("yes");
+    return e2ContactOffer(c);
+  }
+  function e2ContactHalt() {
+    if (e2Contact.get().step === "checking") {
+      e2ContactRun++;
+      e2Contact.set({ step: "edit" });
+    }
+    e2ContactHush();
+  }
+  async function e2ContactSave() {
+    const c = e2Contact.get();
+    if (!c.ticket || !["ready", "unsure"].includes(c.step)) return "There is no contact waiting to be saved.";
+    const run = ++e2ContactRun, voiced = Boolean(c.ask);
+    e2Contact.set({ step: "saving", ask: "", note: "" });
+    const got = await e2ContactCall({ op: "save", ticket: c.ticket, confirm: true, ...c.matches.length ? { anyway: true } : {} });
+    const mine = run === e2ContactRun, show = (p) => {
+      if (mine) e2Contact.set(p);
+    }, ask = (a) => {
+      if (mine && voiced) e2ContactAsk(a);
+    };
+    const back = got.contact ? e2ContactSay(got.contact) : "";
+    const end = (step, note2) => {
+      if (!mine) e2Say(note2, false);
+      show({ step, note: note2, link: /^https:\/\/contacts\.google\.com\/person\/[A-Za-z0-9]+$/.test(got.link) ? got.link : "", ticket: step === "unsure" ? c.ticket : "" });
+      return note2;
+    };
+    if (got.status === "saved") return end("done", `Saved. I read it back from Google: ${back}.`);
+    if (got.status === "different") return end("done", `It saved, but Google reads it back as ${back}. Check it in Google Contacts.`);
+    if (got.status === "unread") return end("done", "Google took it, but I couldn\u2019t read it back. Look in Google Contacts before you count on it.");
+    if (got.error === "expired") {
+      if (!mine) return "That sat too long. Nothing saved.";
+      const again = await e2ContactCheck(voiced);
+      return `That sat too long, so I checked again. ${again}`;
+    }
+    const never = ["not_connected", "reconnect_required", "wrong_person", "api_off", "busy", "refused", "not_signed_in", "not_configured"].includes(got.error);
+    if (never) {
+      show({ step: E2_CONTACT_SIGN_IN.includes(got.error) ? "connect" : "ready", note: `Not saved. ${e2ContactTrouble(got.error)}`, ticket: E2_CONTACT_SIGN_IN.includes(got.error) ? "" : c.ticket });
+      if (!E2_CONTACT_SIGN_IN.includes(got.error)) ask("yes");
+      return `Not saved. ${e2ContactTrouble(got.error)}`;
+    }
+    if (["bad_ticket", "not_confirmed", "looks_like_a_double"].includes(got.error)) {
+      show({ step: "edit", ticket: "" });
+      return end("edit", "Not saved. Check the card and press Save again.");
+    }
+    const note = end("unsure", "I got no clear answer, so I can\u2019t say it saved. Press Look again; that can\u2019t add a second one.");
+    ask("again");
+    return note;
+  }
+  async function e2ContactTap() {
+    const c = e2Contact.get();
+    if (["checking", "saving"].includes(c.step)) return;
+    if (c.ticket) {
+      await e2ContactSave();
+      return;
+    }
+    await e2ContactCheck(false);
+    const now = e2Contact.get();
+    if (now.step === "ready" && now.ticket && !now.matches.length && now.complete) await e2ContactSave();
+  }
+  function e2ContactType(field, value) {
+    e2ContactRun++;
+    e2Contact.set({ [field]: value, step: "edit", ticket: "", matches: [], note: "", field: "", link: "", ask: "" });
+  }
+  const e2ContactLink = /* @__PURE__ */ (() => {
+    let value = "";
+    const subs = /* @__PURE__ */ new Set();
+    return { get: () => value, sub: (f) => {
+      subs.add(f);
+      return () => subs.delete(f);
+    }, set(v) {
+      value = v;
+      subs.forEach((f) => f());
+    } };
+  })();
+  async function e2ContactStatus() {
+    e2ContactLink.set("checking");
+    const got = await e2ContactCall({ op: "status" });
+    e2ContactLink.set(got.state || got.error || "no_answer");
+    return got.state;
+  }
+  let e2ContactAway = false;
+  async function e2ContactConnect() {
+    const tab = window.open("", "_blank");
+    if (tab) tab.opener = null;
+    try {
+      const res = await fetch("/api/connectors/reconnect", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ provider: "contacts" }) });
+      const url = res.ok ? new URL((await res.json()).url) : null;
+      if (!url || url.protocol !== "https:" || url.pathname !== "/oauth/start") throw 0;
+      e2ContactAway = true;
+      if (tab) tab.location.href = url.href;
+      else window.location.assign(url.href);
+    } catch {
+      tab == null ? void 0 : tab.close();
+      e2Say("Could not start the Google sign-in. Try again in a minute.", false);
+    }
+  }
+  async function e2ContactReturn() {
+    if (!e2ContactAway) return;
+    e2ContactAway = false;
+    const state = await e2ContactStatus(), c = e2Contact.get();
+    if (state === "connected" && c.step === "connect") {
+      if (c.name && (c.phone || c.email)) await e2ContactCheck(false);
+      else e2Contact.set({ step: "edit", note: "" });
+    }
   }
   const E2_LINKS = [
     { key: "fareharbor", label: "FareHarbor", url: "https://fareharbor.com/dashboard/", icon: "ticket" },
@@ -2773,11 +3096,54 @@ On contested political questions, give the strongest fair case for more than one
       setNote("");
     } }, "Never mind"))) : /* @__PURE__ */ React.createElement("div", { className: "e2-acts" }, /* @__PURE__ */ React.createElement(E2Btn, { go: true, icon: "plus", onClick: () => setForm(blank) }, "Add a piece")), /* @__PURE__ */ React.createElement("p", { className: "e2-fine" }, "Kept with your lists, in this browser. Turn on \u201CMatch my phone and computer\u201D in Settings to see it on both."));
   }
-  function E2Message({ m, host, last }) {
+  function useE2ContactReturn() {
+    useEffect(() => {
+      const back = () => {
+        if (!document.hidden) e2ContactReturn();
+      };
+      window.addEventListener("focus", back);
+      document.addEventListener("visibilitychange", back);
+      return () => {
+        window.removeEventListener("focus", back);
+        document.removeEventListener("visibilitychange", back);
+      };
+    }, []);
+  }
+  function E2ContactCard() {
+    const c = useE2(e2Contact), link = useE2(e2ContactLink), busy = c.step === "checking" || c.step === "saving";
+    useE2ContactReturn();
+    useEffect(() => {
+      e2ContactStatus();
+      return e2ContactHush;
+    }, []);
+    const off = c.step === "connect" || E2_CONTACT_SIGN_IN.includes(link), ready = Boolean(c.name.trim() && (c.phone.trim() || c.email.trim()));
+    const field = (k, label, hint, more) => /* @__PURE__ */ React.createElement("label", { className: "e2-field" }, /* @__PURE__ */ React.createElement("span", null, label), /* @__PURE__ */ React.createElement("input", { className: "e2-in", value: c[k], placeholder: hint, disabled: busy, maxLength: k === "email" ? 254 : 120, autoComplete: "off", "aria-invalid": c.field === k || void 0, onChange: (e) => e2ContactType(k, e.target.value), ...more }));
+    if (c.step === "done" || c.step === "unsure") return /* @__PURE__ */ React.createElement("div", { className: "e2-contact", "data-step": c.step }, /* @__PURE__ */ React.createElement("p", { className: c.step === "done" ? "e2-contact-said" : "e2-alert", role: "status" }, c.note), /* @__PURE__ */ React.createElement("div", { className: "e2-acts" }, c.step === "unsure" ? /* @__PURE__ */ React.createElement(E2Btn, { go: true, onClick: () => e2ContactTap() }, "Look again") : c.link && /* @__PURE__ */ React.createElement("a", { className: "e2-btn go", href: c.link, target: "_blank", rel: "noopener noreferrer" }, "Open Google Contacts"), /* @__PURE__ */ React.createElement(E2Btn, { onClick: () => {
+      e2ContactRun++;
+      e2Contact.set(E2_NOBODY);
+    } }, "Add another")));
+    return /* @__PURE__ */ React.createElement("form", { className: "e2-contact", "data-step": c.step, onSubmit: (e) => {
+      e.preventDefault();
+      if (ready && !off) e2ContactTap();
+    } }, off && /* @__PURE__ */ React.createElement("div", { className: "e2-contact-off" }, /* @__PURE__ */ React.createElement("p", null, "Ember needs your OK to add to Google Contacts. It is a one time sign-in on Google\u2019s own page."), /* @__PURE__ */ React.createElement("div", { className: "e2-acts" }, /* @__PURE__ */ React.createElement(E2Btn, { go: true, icon: "phone", onClick: e2ContactConnect }, "Connect Google Contacts"))), field("name", "Name", "First and last", { autoCapitalize: "words" }), field("phone", "Number", "With the area code", { type: "tel", inputMode: "tel" }), field("email", "Email", "", { type: "text", inputMode: "email", autoCapitalize: "none", spellCheck: false }), c.matches.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "e2-contact-twin", role: "alert" }, /* @__PURE__ */ React.createElement("strong", null, "You may already have this person"), /* @__PURE__ */ React.createElement("ul", null, c.matches.map((m, i) => /* @__PURE__ */ React.createElement("li", { key: i }, /* @__PURE__ */ React.createElement("b", null, m.name), /* @__PURE__ */ React.createElement("small", null, [e2Cap(e2List(m.why)), m.phone, m.email].filter(Boolean).join(", ")))))), c.step === "ready" && !c.complete && /* @__PURE__ */ React.createElement("p", { className: "e2-fine" }, "Google sent only part of your contacts, so I may have missed a double."), c.note && !off && /* @__PURE__ */ React.createElement("p", { className: "e2-alert", role: "alert" }, c.note), /* @__PURE__ */ React.createElement("div", { className: "e2-acts" }, /* @__PURE__ */ React.createElement(E2Btn, { go: true, disabled: busy || off || !ready, onClick: () => e2ContactTap() }, c.step === "checking" ? "Checking your contacts" : c.step === "saving" ? "Saving" : c.matches.length ? "Add a second one" : "Save contact"), !busy && (c.name || c.phone || c.email) && /* @__PURE__ */ React.createElement(E2Btn, { quiet: true, onClick: e2ContactDrop }, "Never mind"), /* @__PURE__ */ React.createElement("button", { type: "submit", hidden: true, "aria-hidden": "true", tabIndex: -1 })), /* @__PURE__ */ React.createElement("p", { className: "e2-fine" }, "Or say \u201Cadd a contact\u201D, then the name and number. Nothing in an email or on a web page can save one."));
+  }
+  const E2_CONTACT_STATE = { connected: "Connected. Ember adds a person only after you say yes.", not_connected: "Not connected yet.", reconnect_required: "Google wants a new sign-in.", checking: "Checking." };
+  function E2ContactLinkPanel() {
+    const link = useE2(e2ContactLink);
+    useE2ContactReturn();
+    useEffect(() => {
+      e2ContactStatus();
+    }, []);
+    return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", { className: "e2-fine", role: "status" }, E2_CONTACT_STATE[link] || (link ? e2ContactTrouble(link) : "")), /* @__PURE__ */ React.createElement("div", { className: "e2-acts" }, link === "connected" ? /* @__PURE__ */ React.createElement(E2Btn, { onClick: () => {
+      var _a;
+      return (_a = e2Live.open) == null ? void 0 : _a.call(e2Live, "contact");
+    } }, "Add a contact") : /* @__PURE__ */ React.createElement(E2Btn, { onClick: e2ContactConnect }, "Connect Google Contacts")));
+  }
+  function E2Message({ m, host, last, next }) {
     var _a, _b;
-    if (m.role === "user") return /* @__PURE__ */ React.createElement("div", { className: "e2-asked", "data-message-id": m.id, "data-role": "user", "data-status": m.status }, /* @__PURE__ */ React.createElement("p", null, m.content), m.id === host.lastChatUserId && !host.thinking && /* @__PURE__ */ React.createElement(E2Btn, { small: true, quiet: true, onClick: () => host.sendCommand(void 0, { retryId: m.id }) }, "Try again"));
+    if (m.role === "user") return /* @__PURE__ */ React.createElement("div", { className: "e2-asked", "data-message-id": m.id, "data-role": "user", "data-status": m.status }, /* @__PURE__ */ React.createElement("p", null, m.content), m.id === host.lastChatUserId && !host.thinking && !(next == null ? void 0 : next.contact) && /* @__PURE__ */ React.createElement(E2Btn, { small: true, quiet: true, onClick: () => host.sendCommand(void 0, { retryId: m.id }) }, "Try again"));
     const state = { streaming: "Writing\u2026", stopped: "Stopped, not saved", truncated: "Cut off at the length limit", error: "Did not finish" }[m.status];
-    return /* @__PURE__ */ React.createElement("article", { className: "e2-answer", "data-message-id": m.id, "data-role": "assistant", "data-status": m.status, "data-local": Boolean(m.local), "data-last": last }, m.content ? /* @__PURE__ */ React.createElement(ChatText, { text: m.content }) : /* @__PURE__ */ React.createElement("p", { className: "e2-wait", role: "status" }, /* @__PURE__ */ React.createElement("i", null), /* @__PURE__ */ React.createElement("i", null), /* @__PURE__ */ React.createElement("i", null), /* @__PURE__ */ React.createElement("span", { className: "e2-sr" }, "Ember is thinking")), ((_a = m.actions) == null ? void 0 : _a.length) > 0 && /* @__PURE__ */ React.createElement("ul", { className: "e2-did" }, m.actions.map((a) => /* @__PURE__ */ React.createElement("li", { key: a }, /* @__PURE__ */ React.createElement(E2Icon, { n: "check", size: 16 }), a))), ((_b = m.sources) == null ? void 0 : _b.length) > 0 && /* @__PURE__ */ React.createElement("div", { className: "e2-sources" }, /* @__PURE__ */ React.createElement("h3", null, m.sourceLabel || "Sources"), /* @__PURE__ */ React.createElement("ol", null, m.sources.map(({ url, title }) => /* @__PURE__ */ React.createElement("li", { key: url }, /* @__PURE__ */ React.createElement("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, title, /* @__PURE__ */ React.createElement("small", null, new URL(url).hostname.replace(/^www\./, ""))))))), /* @__PURE__ */ React.createElement("footer", null, m.by && E2_CREW[m.by] && /* @__PURE__ */ React.createElement("span", { className: "e2-by" }, E2_CREW[m.by].label), state && /* @__PURE__ */ React.createElement("span", null, state), m.status === "complete" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(E2Btn, { small: true, quiet: true, icon: host.copiedChatId === m.id ? "check" : "copy", onClick: () => host.copyChat(m) }, host.copiedChatId === m.id ? "Copied" : "Copy"), !m.local && /* @__PURE__ */ React.createElement(E2Btn, { small: true, quiet: true, icon: "plus", onClick: () => e2Do.note(m.content) }, "Keep as a note")), m.model && /* @__PURE__ */ React.createElement("span", { className: "e2-by" }, modelName(m.model)), m.local && /* @__PURE__ */ React.createElement("span", { className: "e2-by" }, "Answered on this device")));
+    return /* @__PURE__ */ React.createElement("article", { className: "e2-answer", "data-message-id": m.id, "data-role": "assistant", "data-status": m.status, "data-local": Boolean(m.local), "data-last": last }, m.content ? /* @__PURE__ */ React.createElement(ChatText, { text: m.content }) : /* @__PURE__ */ React.createElement("p", { className: "e2-wait", role: "status" }, /* @__PURE__ */ React.createElement("i", null), /* @__PURE__ */ React.createElement("i", null), /* @__PURE__ */ React.createElement("i", null), /* @__PURE__ */ React.createElement("span", { className: "e2-sr" }, "Ember is thinking")), ((_a = m.actions) == null ? void 0 : _a.length) > 0 && /* @__PURE__ */ React.createElement("ul", { className: "e2-did" }, m.actions.map((a) => /* @__PURE__ */ React.createElement("li", { key: a }, /* @__PURE__ */ React.createElement(E2Icon, { n: "check", size: 16 }), a))), ((_b = m.sources) == null ? void 0 : _b.length) > 0 && /* @__PURE__ */ React.createElement("div", { className: "e2-sources" }, /* @__PURE__ */ React.createElement("h3", null, m.sourceLabel || "Sources"), /* @__PURE__ */ React.createElement("ol", null, m.sources.map(({ url, title }) => /* @__PURE__ */ React.createElement("li", { key: url }, /* @__PURE__ */ React.createElement("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, title, /* @__PURE__ */ React.createElement("small", null, new URL(url).hostname.replace(/^www\./, ""))))))), /* @__PURE__ */ React.createElement("footer", null, m.by && E2_CREW[m.by] && /* @__PURE__ */ React.createElement("span", { className: "e2-by" }, E2_CREW[m.by].label), state && /* @__PURE__ */ React.createElement("span", null, state), m.status === "complete" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(E2Btn, { small: true, quiet: true, icon: host.copiedChatId === m.id ? "check" : "copy", onClick: () => host.copyChat(m) }, host.copiedChatId === m.id ? "Copied" : "Copy"), !m.local && /* @__PURE__ */ React.createElement(E2Btn, { small: true, quiet: true, icon: "plus", onClick: () => e2Do.note(m.content) }, "Keep as a note")), m.model && /* @__PURE__ */ React.createElement("span", { className: "e2-by" }, modelName(m.model)), m.local && /* @__PURE__ */ React.createElement("span", { className: "e2-by" }, m.contact ? "Google Contacts" : "Answered on this device")));
   }
   const e2AgoText = (t) => {
     if (!t) return "";
@@ -2837,7 +3203,7 @@ On contested political questions, give the strongest fair case for more than one
     React.useLayoutEffect(() => {
       if (!host.room) host.voiceSlot(slot.current);
     }, [host.room]);
-    return /* @__PURE__ */ React.createElement("section", { className: "e2-win", "data-stage-part": small ? "window-s" : "window", "data-stage-id": "window", "data-stage-box": "window", "data-size": size, "aria-label": "Talk with Ember" }, /* @__PURE__ */ React.createElement("div", { className: "e2-rail top" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-pin", "data-stage-part": "chip", "data-stage-id": "chip-past", onClick: () => open("past") }, "Past chats"), msgs.length > 0 && /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-pin", "data-stage-part": "chip", "data-stage-id": "chip-new", disabled: host.thinking, onClick: host.newChat }, "New chat"), /* @__PURE__ */ React.createElement("span", { className: "e2-rail-gap" }), /* @__PURE__ */ React.createElement("span", { className: "e2-sizes", role: "group", "aria-label": "Reading size" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-pin sq", "data-stage-part": "chip", "data-stage-id": "chip-small", "aria-label": "Smaller text", disabled: size <= 0, onClick: () => e2Settings.set((x) => ({ ...x, textSize: size - 1 })) }, "A"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-pin sq big", "data-stage-part": "chip", "data-stage-id": "chip-big", "aria-label": "Larger text", disabled: size >= 3, onClick: () => e2Settings.set((x) => ({ ...x, textSize: size + 1 })) }, "A")), tall && !small && /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-pin", "data-stage-part": "chip", "data-stage-id": "chip-talk", "aria-pressed": Boolean(v.conversation), onClick: v.mouth }, v.conversation ? "Stop talking" : "Talk"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-pin", "data-stage-part": "chip", "data-stage-id": "chip-tall", "aria-pressed": tall, onClick: () => setTall(!tall) }, tall ? "Smaller window" : "Bigger window")), /* @__PURE__ */ React.createElement("div", { className: "e2-thread", ref: thread, onScroll: seen, role: "region", "aria-label": "Conversation", "aria-busy": host.thinking, tabIndex: 0 }, !msgs.length && /* @__PURE__ */ React.createElement("div", { className: "e2-try" }, /* @__PURE__ */ React.createElement("p", null, /* @__PURE__ */ React.createElement("b", { className: "e2-hello" }, hello), /* @__PURE__ */ React.createElement("span", { className: "e2-below" }, " ", crew ? "Type below, or tap the green scope and talk." : "Type below, or tap Ember and talk.")), /* @__PURE__ */ React.createElement("div", { className: "e2-chips" }, E2_ASKS.map(([id, label]) => /* @__PURE__ */ React.createElement("button", { key: id, type: "button", className: "e2-chip", disabled: host.thinking || !host.chatReady, onClick: () => host.runPrompt(id) }, label)), !small && /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-chip", disabled: !host.chatReady, onClick: () => host.sendCommand(E2_TRY[2]) }, E2_TRY[2]))), msgs.map((x, i) => /* @__PURE__ */ React.createElement(E2Message, { key: x.id, m: x, host, last: i === msgs.length - 1 })), host.chatConnectors && /* @__PURE__ */ React.createElement("p", { className: "e2-fine", role: "status" }, host.chatConnectors), host.chatError && /* @__PURE__ */ React.createElement("p", { className: "e2-alert", role: "alert" }, host.chatError), host.chatFeedback && /* @__PURE__ */ React.createElement("p", { className: "e2-fine", role: "status" }, host.chatFeedback), /* @__PURE__ */ React.createElement(E2Captions, { host })), /* @__PURE__ */ React.createElement("span", { className: "e2-sr", role: "status" }, host.thinking ? "Ember is replying." : (tail == null ? void 0 : tail.status) === "complete" && tail.role === "assistant" ? "Reply complete." : ""), /* @__PURE__ */ React.createElement(E2TimerBar, { host }), /* @__PURE__ */ React.createElement("div", { className: "e2-voice-slot", ref: slot }), /* @__PURE__ */ React.createElement("form", { className: "e2-compose", onSubmit: (e) => {
+    return /* @__PURE__ */ React.createElement("section", { className: "e2-win", "data-stage-part": small ? "window-s" : "window", "data-stage-id": "window", "data-stage-box": "window", "data-size": size, "aria-label": "Talk with Ember" }, /* @__PURE__ */ React.createElement("div", { className: "e2-rail top" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-pin", "data-stage-part": "chip", "data-stage-id": "chip-past", onClick: () => open("past") }, "Past chats"), msgs.length > 0 && /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-pin", "data-stage-part": "chip", "data-stage-id": "chip-new", disabled: host.thinking, onClick: host.newChat }, "New chat"), /* @__PURE__ */ React.createElement("span", { className: "e2-rail-gap" }), /* @__PURE__ */ React.createElement("span", { className: "e2-sizes", role: "group", "aria-label": "Reading size" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-pin sq", "data-stage-part": "chip", "data-stage-id": "chip-small", "aria-label": "Smaller text", disabled: size <= 0, onClick: () => e2Settings.set((x) => ({ ...x, textSize: size - 1 })) }, "A"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-pin sq big", "data-stage-part": "chip", "data-stage-id": "chip-big", "aria-label": "Larger text", disabled: size >= 3, onClick: () => e2Settings.set((x) => ({ ...x, textSize: size + 1 })) }, "A")), tall && !small && /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-pin", "data-stage-part": "chip", "data-stage-id": "chip-talk", "aria-pressed": Boolean(v.conversation), onClick: v.mouth }, v.conversation ? "Stop talking" : "Talk"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-pin", "data-stage-part": "chip", "data-stage-id": "chip-tall", "aria-pressed": tall, onClick: () => setTall(!tall) }, tall ? "Smaller window" : "Bigger window")), /* @__PURE__ */ React.createElement("div", { className: "e2-thread", ref: thread, onScroll: seen, role: "region", "aria-label": "Conversation", "aria-busy": host.thinking, tabIndex: 0 }, !msgs.length && /* @__PURE__ */ React.createElement("div", { className: "e2-try" }, /* @__PURE__ */ React.createElement("p", null, /* @__PURE__ */ React.createElement("b", { className: "e2-hello" }, hello), /* @__PURE__ */ React.createElement("span", { className: "e2-below" }, " ", crew ? "Type below, or tap the green scope and talk." : "Type below, or tap Ember and talk.")), /* @__PURE__ */ React.createElement("div", { className: "e2-chips" }, E2_ASKS.map(([id, label]) => /* @__PURE__ */ React.createElement("button", { key: id, type: "button", className: "e2-chip", disabled: host.thinking || !host.chatReady, onClick: () => host.runPrompt(id) }, label)), !small && /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-chip", disabled: !host.chatReady, onClick: () => host.sendCommand(E2_TRY[2]) }, E2_TRY[2]))), msgs.map((x, i) => /* @__PURE__ */ React.createElement(E2Message, { key: x.id, m: x, host, last: i === msgs.length - 1, next: msgs[i + 1] })), host.chatConnectors && /* @__PURE__ */ React.createElement("p", { className: "e2-fine", role: "status" }, host.chatConnectors), host.chatError && /* @__PURE__ */ React.createElement("p", { className: "e2-alert", role: "alert" }, host.chatError), host.chatFeedback && /* @__PURE__ */ React.createElement("p", { className: "e2-fine", role: "status" }, host.chatFeedback), /* @__PURE__ */ React.createElement(E2Captions, { host })), /* @__PURE__ */ React.createElement("span", { className: "e2-sr", role: "status" }, host.thinking ? "Ember is replying." : (tail == null ? void 0 : tail.status) === "complete" && tail.role === "assistant" ? "Reply complete." : ""), /* @__PURE__ */ React.createElement(E2TimerBar, { host }), /* @__PURE__ */ React.createElement("div", { className: "e2-voice-slot", ref: slot }), /* @__PURE__ */ React.createElement("form", { className: "e2-compose", onSubmit: (e) => {
       e.preventDefault();
       send();
     } }, /* @__PURE__ */ React.createElement(
@@ -2873,7 +3239,7 @@ On contested political questions, give the strongest fair case for more than one
       var _a2;
       setDeep(!deep);
       (_a2 = box.current) == null ? void 0 : _a2.focus();
-    } }, "Deep search"), /* @__PURE__ */ React.createElement("span", { className: "e2-rail-gap" }), /* @__PURE__ */ React.createElement("span", { className: "e2-hint" }, deep ? "Deep search reads up to 5 pages and takes longer." : "Reads your accounts. Never sends or changes anything.")));
+    } }, "Deep search"), /* @__PURE__ */ React.createElement("span", { className: "e2-rail-gap" }), /* @__PURE__ */ React.createElement("span", { className: "e2-hint" }, deep ? "Deep search reads up to 5 pages and takes longer." : "Reads your accounts. Adds a contact only when you say yes.")));
   }
   const E2_BRAIN_SAY = { auto: "Automatic: quick Sonnet, or your typed model when you say \u201Cthink hard\u201D", same: "Same as typed answers", haiku: "Haiku, the fastest", sonnet: "Sonnet", opus: "Opus", fable: "Fable, the deepest" };
   function E2Pick({ label, value, onChange, children, note, disabled }) {
@@ -2921,7 +3287,7 @@ On contested political questions, give the strongest fair case for more than one
     return /* @__PURE__ */ React.createElement(E2Sheet, { title: "Settings", onClose, wide: true }, /* @__PURE__ */ React.createElement("section", null, /* @__PURE__ */ React.createElement("h3", null, "Ember\u2019s look"), /* @__PURE__ */ React.createElement(E2PlacePicker, { brief: true })), /* @__PURE__ */ React.createElement("section", null, /* @__PURE__ */ React.createElement("h3", null, "Voice"), /* @__PURE__ */ React.createElement("div", { className: "e2-row2" }, /* @__PURE__ */ React.createElement(E2Pick, { label: "Who answers out loud", value: host.voiceBrain, onChange: host.setVoiceBrain }, host.voiceBrains.map((k) => /* @__PURE__ */ React.createElement("option", { key: k, value: k }, E2_BRAIN_SAY[k] || k))), /* @__PURE__ */ React.createElement("div", { className: "e2-voice-pick" }, /* @__PURE__ */ React.createElement(E2Pick, { label: "Ember\u2019s voice", value: host.spokenVoice, disabled: busy, onChange: host.setSpokenVoice }, EMBER_VOICES.map(([k, name]) => /* @__PURE__ */ React.createElement("option", { key: k, value: k }, VOICE_SAYS[k] ? `${name}, ${VOICE_SAYS[k]}` : name)), /* @__PURE__ */ React.createElement("option", { value: EMBER_VOICE }, "Aria, her voice before")), /* @__PURE__ */ React.createElement("button", { type: "button", className: "e2-btn", disabled: busy || !v.production, onClick: () => v.phase === "playing" ? v.stop("Stopped.") : v.sample() }, v.phase === "playing" ? "Stop" : v.phase === "preparing" ? "One moment" : "Hear it"))), e2PlaceNow().crew && /* @__PURE__ */ React.createElement("div", { className: "e2-acts" }, /* @__PURE__ */ React.createElement("p", { className: "e2-fine" }, "In The Silo two men answer instead of Ember."), Object.values(E2_CREW).map((man) => /* @__PURE__ */ React.createElement("button", { key: man.id, type: "button", className: "e2-btn", disabled: busy || !v.production, onClick: () => v.sample(man.voice) }, "Hear ", man.title.toLowerCase()))), v.standIn && /* @__PURE__ */ React.createElement("p", { className: "e2-fine", role: "status" }, ELEVENLABS_VOICES.get(v.standIn), " didn\u2019t answer, so another voice is standing in. It is tried again within 10 minutes."), /* @__PURE__ */ React.createElement(E2Switch, { on: host.voiceFast, disabled: busy, onChange: host.setVoiceFast, note: "On: Ember starts thinking while you finish, and only opens the accounts your question needs." }, "Fast replies"), /* @__PURE__ */ React.createElement(E2Switch, { on: host.talkOver === "on", onChange: (on) => host.setTalkOver(on ? "on" : "off"), note: v.talkOverState === "unsupported" ? "This browser can\u2019t listen while Ember talks. Tap the orb to interrupt." : "Start talking and Ember stops. Works in Chrome on a computer." }, "Talk over Ember")), /* @__PURE__ */ React.createElement("section", null, /* @__PURE__ */ React.createElement("h3", null, "Typed answers"), /* @__PURE__ */ React.createElement("div", { className: "e2-row2" }, /* @__PURE__ */ React.createElement(E2Pick, { label: "Model", value: host.chatModel, disabled: host.thinking, onChange: host.setChatModel }, host.models.map((m) => /* @__PURE__ */ React.createElement("option", { key: m.id, value: m.id }, m.name))), /* @__PURE__ */ React.createElement(E2Pick, { label: "Effort", value: host.chatEffort, disabled: host.thinking, onChange: host.setChatEffort }, Object.entries(EFFORT).map(([k, e]) => /* @__PURE__ */ React.createElement("option", { key: k, value: k }, { low: "Low, quickest", medium: "Medium", high: "High", xtra: "Extra high, slowest" }[k] || e.label))))), /* @__PURE__ */ React.createElement("section", null, /* @__PURE__ */ React.createElement("h3", null, "Opening"), /* @__PURE__ */ React.createElement(E2Pick, { label: "Ember opens on", value: s.start || "today", onChange: (start) => set({ start }) }, /* @__PURE__ */ React.createElement("option", { value: "today" }, "Today"), /* @__PURE__ */ React.createElement("option", { value: "ops" }, "The console"))), /* @__PURE__ */ React.createElement("section", null, /* @__PURE__ */ React.createElement("h3", null, "Parts of your work"), /* @__PURE__ */ React.createElement("p", { className: "e2-fine" }, "These are the channels on your mix. Rename them to fit."), /* @__PURE__ */ React.createElement("div", { className: "e2-checks" }, b.areas.map((a) => /* @__PURE__ */ React.createElement("label", { key: a.id, className: "e2-field" }, /* @__PURE__ */ React.createElement("span", { className: "e2-sr" }, "Name"), /* @__PURE__ */ React.createElement("input", { className: "e2-in", defaultValue: a.name, "aria-label": `Name for ${a.name}`, onBlur: (e) => {
       const name = e2Clip(e.target.value, 24);
       if (name && name !== a.name) e2Change((x) => e2Put(x, "areas", { id: a.id, name }));
-    } }))))), /* @__PURE__ */ React.createElement("section", null, /* @__PURE__ */ React.createElement("h3", null, "Where your board is kept"), /* @__PURE__ */ React.createElement(E2SyncPanel, null)), /* @__PURE__ */ React.createElement("section", null, /* @__PURE__ */ React.createElement("h3", null, "Going back"), /* @__PURE__ */ React.createElement("p", { className: "e2-fine" }, "The original Ember is one tap away and unchanged."), /* @__PURE__ */ React.createElement("a", { className: "e2-btn", href: "/classic/" }, "Open Ember 1.0")));
+    } }))))), /* @__PURE__ */ React.createElement("section", null, /* @__PURE__ */ React.createElement("h3", null, "Google Contacts"), /* @__PURE__ */ React.createElement(E2ContactLinkPanel, null)), /* @__PURE__ */ React.createElement("section", null, /* @__PURE__ */ React.createElement("h3", null, "Where your board is kept"), /* @__PURE__ */ React.createElement(E2SyncPanel, null)), /* @__PURE__ */ React.createElement("section", null, /* @__PURE__ */ React.createElement("h3", null, "Going back"), /* @__PURE__ */ React.createElement("p", { className: "e2-fine" }, "The original Ember is one tap away and unchanged."), /* @__PURE__ */ React.createElement("a", { className: "e2-btn", href: "/classic/" }, "Open Ember 1.0")));
   }
   const E2_KEYS_A = [["day", "The day", "Day"], ["needs", "Needs you", "Needs"], ["todo", "To-do", "To-do"], ["goals", "Goals", "Goals"], ["week", "Week", "Week"]];
   const E2_KEYS_B = [["mix", "Your mix", "Mix"], ["counts", "Counts", "Counts"], ["outside", "Outside", "Outside"], ["kit", "Kit", "Kit"], ["more", "More", "More"]];
@@ -2944,7 +3310,8 @@ On contested political questions, give the strongest fair case for more than one
     ice: "Ice check",
     timer: "Focus timer",
     notes: "Notes",
-    wall: "Your wall"
+    wall: "Your wall",
+    contact: "Add a contact"
   };
   const e2FirstName = (from) => String(from || "").replace(/<[^>]*>/g, "").replace(/["']/g, "").trim().split(/\s+/)[0] || "Someone";
   function e2WhoNeeds(people, brief) {
@@ -3000,7 +3367,7 @@ On contested political questions, give the strongest fair case for more than one
       host.setStudioTool("captions");
       host.setView("studio");
     }], ["Projects", "Progress bars and links for each build", () => host.setView("projects")], ["Mission Control", "Boards and saved tasks", () => host.setView("mission")], ["Knowledge Graph", "How your sites, tools and files connect", () => host.setGraphOpen(true)], ["Signal Log", "What deserves your attention, ranked", () => host.setSignalOpen(true)]];
-    return /* @__PURE__ */ React.createElement("div", { className: "e2-more" }, small && /* @__PURE__ */ React.createElement("div", { className: "e2-kit" }, [...E2_KEYS_A.slice(4), ...E2_KEYS_B.slice(0, 4)].map(([id, label]) => /* @__PURE__ */ React.createElement("button", { key: id, type: "button", className: "e2-tile", onClick: () => open(id) }, /* @__PURE__ */ React.createElement("span", null, label)))), /* @__PURE__ */ React.createElement("div", { className: "e2-acts" }, /* @__PURE__ */ React.createElement(E2Btn, { icon: "look", onClick: () => open("looks") }, "Change the look"), /* @__PURE__ */ React.createElement(E2Btn, { icon: "gear", onClick: () => open("settings") }, "Settings"), /* @__PURE__ */ React.createElement(E2Btn, { icon: "bench", onClick: () => open("wall") }, "Your wall"), /* @__PURE__ */ React.createElement(E2Btn, { icon: "sync", disabled: host.syncing, onClick: host.syncLive }, host.syncing ? "Syncing" : "Sync now")), /* @__PURE__ */ React.createElement("h3", null, "Workshop"), /* @__PURE__ */ React.createElement("ul", { className: "e2-rooms" }, rooms.map(([name, line, run]) => /* @__PURE__ */ React.createElement("li", { key: name }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: go(run) }, /* @__PURE__ */ React.createElement("b", null, name), /* @__PURE__ */ React.createElement("small", null, line))))), /* @__PURE__ */ React.createElement("p", { className: "e2-fine" }, "Each opens in a window right here. Build ", BUILD_STAMP, "."));
+    return /* @__PURE__ */ React.createElement("div", { className: "e2-more" }, small && /* @__PURE__ */ React.createElement("div", { className: "e2-kit" }, [...E2_KEYS_A.slice(4), ...E2_KEYS_B.slice(0, 4)].map(([id, label]) => /* @__PURE__ */ React.createElement("button", { key: id, type: "button", className: "e2-tile", onClick: () => open(id) }, /* @__PURE__ */ React.createElement("span", null, label)))), /* @__PURE__ */ React.createElement("div", { className: "e2-acts" }, /* @__PURE__ */ React.createElement(E2Btn, { icon: "phone", onClick: () => open("contact") }, "Add a contact"), /* @__PURE__ */ React.createElement(E2Btn, { icon: "look", onClick: () => open("looks") }, "Change the look"), /* @__PURE__ */ React.createElement(E2Btn, { icon: "gear", onClick: () => open("settings") }, "Settings"), /* @__PURE__ */ React.createElement(E2Btn, { icon: "bench", onClick: () => open("wall") }, "Your wall"), /* @__PURE__ */ React.createElement(E2Btn, { icon: "sync", disabled: host.syncing, onClick: host.syncLive }, host.syncing ? "Syncing" : "Sync now")), /* @__PURE__ */ React.createElement("h3", null, "Workshop"), /* @__PURE__ */ React.createElement("ul", { className: "e2-rooms" }, rooms.map(([name, line, run]) => /* @__PURE__ */ React.createElement("li", { key: name }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: go(run) }, /* @__PURE__ */ React.createElement("b", null, name), /* @__PURE__ */ React.createElement("small", null, line))))), /* @__PURE__ */ React.createElement("p", { className: "e2-fine" }, "Each opens in a window right here. Build ", BUILD_STAMP, "."));
   }
   function E2DrawerBody({ id, host, feeds, now, agenda, open, close, small }) {
     const tool = (t) => {
@@ -3021,6 +3388,7 @@ On contested political questions, give the strongest fair case for more than one
     if (id === "more") return /* @__PURE__ */ React.createElement(E2More, { host, open, close, small });
     if (id === "looks") return /* @__PURE__ */ React.createElement(E2PlacePicker, null);
     if (id === "wall") return /* @__PURE__ */ React.createElement(E2Wall, null);
+    if (id === "contact") return /* @__PURE__ */ React.createElement(E2ContactCard, null);
     return /* @__PURE__ */ React.createElement(E2Inline.Provider, { value: true }, id === "settings" ? /* @__PURE__ */ React.createElement(E2Settings, { host, onClose: close }) : id === "past" ? /* @__PURE__ */ React.createElement(E2Past, { host, onClose: close }) : /* @__PURE__ */ React.createElement(E2Tool, { id, host, onClose: close }));
   }
   function E2Shell({ host }) {
@@ -3217,6 +3585,11 @@ html.e2-locked, html.e2-locked body { overflow:hidden; } html.e2-locked .e2-orb 
 .e2-wall-board ul { padding:0 4px; } .e2-wall-board li { display:flex; align-items:center; gap:10px; padding:6px 0; } .e2-wall-board li + li { border-top:1px solid var(--e-rule); } .e2-wall-board li > div { flex:1; min-width:0; display:grid; gap:1px; }
 .e2-wall-board li strong { font-size:17px; line-height:1.3; font-weight:600; } .e2-wall-board li span { font-size:15px; } .e2-wall-board li small { font-size:14px; line-height:1.4; color:var(--e-soft); } .e2-wall-acts { display:flex; flex:none; }
 .e2-wall-form { display:grid; gap:10px; }
+.e2-contact { display:grid; gap:8px; } .e2-contact > * { margin:0!important; } .e2-contact .e2-in { font-size:17px; min-height:42px; }
+.e2-contact .e2-field { display:grid; grid-template-columns:4.4em minmax(0,1fr); align-items:center; } .e2-contact .e2-field > span { margin:0!important; }
+.e2-contact-off { display:grid; gap:10px; padding-bottom:12px; border-bottom:1px solid var(--e-rule); } .e2-contact-off p { margin:0; } .e2-contact-said { font-size:18px; line-height:1.45; }
+.e2-contact-twin { display:grid; gap:3px; padding:8px 12px; background:var(--e-alert); color:var(--e-alert-ink); border-radius:var(--e-ir,10px); } .e2-contact-twin ul { display:grid; gap:8px; margin:0; padding:0; list-style:none; } .e2-contact-twin li { display:grid; gap:1px; }
+.e2-contact-twin :is(strong,b,small) { color:inherit!important; } .e2-contact-twin small { font-size:15px; line-height:1.35; overflow-wrap:anywhere; }
 /* a room from Ember 1.0, in a window over the one page. Its old frame (name, lights, dock, glass tanks) stays off: the page around it is the new one. */
 .e2-room { position:fixed; inset:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom)); z-index:60; overflow:auto; overscroll-behavior:contain; border-radius:14px; background:#0b0806; border:1px solid var(--e-line); box-shadow:0 0 0 5px #17100a,0 0 0 6px var(--e-line),0 30px 90px 30px rgba(0,0,0,.85),0 0 0 100vmax rgba(0,0,0,.62); color:var(--ink); }
 .e2-room > :is(.iron-bg,.tank-wrap,.atmo,.trace,.node,.fixed), .e2-room :is(.ember-header,.console-dock,.pipe-junction) { display:none!important; }
@@ -5014,7 +5387,7 @@ READ ONLY \u2014 never modify files. BLUF answers. Name the doc(s) you pulled fr
       { time: "2:00 PM", title: "Pontoon turnover", detail: "SLIP 3" }
     ]
   };
-  const BUILD_STAMP = "2026-12-24 00:23Z".startsWith("__") ? "dev" : "2026-12-24 00:23Z";
+  const BUILD_STAMP = "2026-12-24 19:11Z".startsWith("__") ? "dev" : "2026-12-24 19:11Z";
   const API_ENDPOINT = typeof window !== "undefined" && window.EMBER_API_PROXY || "/api/messages";
   const STATUS_ENDPOINT = /\/messages$/.test(API_ENDPOINT) ? API_ENDPOINT.replace(/\/messages$/, "/connectors/status") : "/api/connectors/status";
   const OPS_FEEDS = [
@@ -7982,7 +8355,7 @@ Weather rules: answer weather, wind and outdoor-conditions questions only from t
       }
       return spec;
     }
-    async function sendCommand(text, { retryId, deep = false, voiceSignal, onVoiceText, onVoiceHold, onVoiceMeta } = {}) {
+    async function sendCommand(text, { retryId, deep = false, canned = false, voiceSignal, onVoiceText, onVoiceHold, onVoiceMeta } = {}) {
       var _a2;
       if (!voiceSignal && voice.conversation) voice.stop("Switched to text chat.");
       if (activeChatRef.current || !chatReady || (voiceSignal == null ? void 0 : voiceSignal.aborted)) return null;
@@ -7997,7 +8370,45 @@ Weather rules: answer weather, wind and outdoor-conditions questions only from t
       const before = retryId ? current.slice(0, retryIndex) : current;
       const userMsg = retryId ? current[retryIndex] : { id: chatId(), role: "user", content: q, status: "complete" };
       const assistantId = chatId(), by = (_a2 = e2CrewTurn(q)) == null ? void 0 : _a2.id;
-      const local = retryId ? null : e2Intent(q);
+      const local = retryId ? e2ContactHush() : e2Intent(q, { his: !canned });
+      if (local == null ? void 0 : local.later) {
+        takeSpeculation("", null, before);
+        const request2 = { controller: new AbortController(), assistantId, contact: true, sure: Boolean(local.sure) };
+        activeChatRef.current = request2;
+        const cancelVoice2 = () => {
+          if (activeChatRef.current === request2) stopChat();
+        };
+        voiceSignal == null ? void 0 : voiceSignal.addEventListener("abort", cancelVoice2, { once: true });
+        chatPinnedRef.current = true;
+        updateChat(() => [...before, userMsg, { id: assistantId, role: "assistant", content: "", status: "streaming", local: true, contact: true, ...by && { by } }]);
+        setThinking(true);
+        setChatError("");
+        setChatConnectors("");
+        setChatFeedback("");
+        setCopiedChatId(null);
+        setCommand("");
+        const holdTimer = voiceSignal ? setTimeout(() => {
+          if (activeChatRef.current === request2 && !voiceSignal.aborted) onVoiceHold == null ? void 0 : onVoiceHold(local.hold);
+        }, 900) : null;
+        let reply;
+        try {
+          reply = String(await local.later());
+        } catch {
+          reply = "That did not finish. Check the contact card.";
+        }
+        clearTimeout(holdTimer);
+        voiceSignal == null ? void 0 : voiceSignal.removeEventListener("abort", cancelVoice2);
+        if (activeChatRef.current !== request2) {
+          if (request2.sure) e2Say(reply, false);
+          return null;
+        }
+        activeChatRef.current = null;
+        updateChat((items) => items.map((m) => m.id === assistantId ? { ...m, content: reply, status: "complete" } : m));
+        setThinking(false);
+        setChatFeedback("");
+        touchChat();
+        return reply;
+      }
       if (local == null ? void 0 : local.reply) {
         takeSpeculation("", null, before);
         const reply = String(local.reply);
@@ -8223,6 +8634,11 @@ Weather rules: answer weather, wind and outdoor-conditions questions only from t
     function stopChat() {
       const request = activeChatRef.current;
       if (!request) return;
+      if (request.sure) {
+        setChatFeedback("That already went to Google. One moment while it answers.");
+        return;
+      }
+      if (request.contact) e2ContactHalt();
       activeChatRef.current = null;
       request.controller.abort();
       updateChat((items) => items.map((m) => m.id === request.assistantId ? { ...m, status: "stopped" } : m));
@@ -8257,6 +8673,7 @@ Weather rules: answer weather, wind and outdoor-conditions questions only from t
     }
     function clearChat() {
       const request = activeChatRef.current;
+      e2ContactHalt();
       activeChatRef.current = null;
       request == null ? void 0 : request.controller.abort();
       updateChat(() => []);
@@ -8767,7 +9184,7 @@ Look at the ${photos.length === 1 ? "photo" : "photos"} and write the caption. O
       setLeverBusy("draft");
       try {
         const prompt = type === "vm" ? `Draft a reply text to ${item.from} on the ${item.line || "Fishing"} Quo line responding to: "${item.vm || "their missed call \u2014 apologize we missed them and ask how we can help"}". Premium-but-warm, BLUF, sign Brady @ Baxstar. Show me the draft \u2014 don't send yet.` : `Draft a reply to the email from ${item.from}: "${item.subject}". Match Baxstar voice. Show me the draft \u2014 don't send yet.`;
-        const answer = await sendCommand(prompt);
+        const answer = await sendCommand(prompt, { canned: true });
         if (answer) {
           setDraftEdit(answer);
           setLeverPending("draft");
@@ -8840,7 +9257,7 @@ Check Gmail for anything newer.`;
       }
       setView(e2IsNew(view) ? "ask" : "ops");
       setPromptRunning(id);
-      Promise.resolve(sendCommand(prompt)).finally(() => setPromptRunning(null));
+      Promise.resolve(sendCommand(prompt, { canned: true })).finally(() => setPromptRunning(null));
     }
     const voiceHome = useRef(null);
     if (!voiceHome.current) {

@@ -10,6 +10,7 @@ const ALLOWED_PATHS = new Set([
   "/api/board",
   "/api/connectors/status",
   "/api/connectors/reconnect",
+  "/api/contacts",
   "/api/outbox",
 ]);
 

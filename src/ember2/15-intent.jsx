@@ -224,11 +224,15 @@ const E2_COMMANDS = [
 ];
 const e2Title = (s) => String(s).trim().replace(/\b[a-z]/g, (c) => c.toUpperCase());
 
-function e2Intent(q, { dry = false } = {}) {
+// his: these are Brady's own words. A prompt Ember wrote for him, which can quote an email, is not.
+function e2Intent(q, { dry = false, his = true } = {}) {
   const heard = String(q || "").trim();
-  if (!heard || heard.length > 600) return null;
+  if (!heard || heard.length > 600) { if (!dry) e2ContactHush(); return null; }
   // A question about the world or a request to write something is never a command.
   const text = heard.replace(/[’‘]/g, "'").replace(/^(?:hey |ok(?:ay)? |hi )?(?:(?:ember|commander|deputy)[, ]+)?(?:(?:can|could|would|will) you )?(?:please )?/i, "").replace(/(?:,? please| for me)?[.!?\s]*$/i, "");
+  const contact = his ? e2ContactIntent(text, dry) : null;
+  if (contact) return contact;
+  if (!dry) e2ContactHush();
   const low = text.toLowerCase();
   for (const [re, run] of E2_COMMANDS) {
     const m = re.exec(low);
@@ -276,7 +280,8 @@ Leave the last HH:MM out if there is no end time. At most 6 lines. These save on
 const e2SelfRules = () => `\n\nYOUR OWN APP: you are Ember, and you can change how you look. Your looks: ${E2_PLACES.filter((x) => x.built).map((x) => `${x.name} (${x.id})`).join(", ")}. You are in ${e2Place(e2Settings.get().skin).name}. When Brady asks to see your looks, change one, or find a setting, do it: answer in one short sentence, then add one last line in one of these forms:
 @@look: show (opens the pictures), @@look: next, or @@look: an id from the list
 @@open: settings (your voice, talking over you, the answering model and your looks)
-Never say you can't change your look or your voice, and never add these lines for anything else.`;
+Never say you can't change your look or your voice, and never add these lines for anything else.
+Google Contacts: you cannot add or change a contact in a reply, and you must never say one was saved. When Brady wants to add someone, tell him to say "add a contact" with the name and the number or email; Ember then shows it, asks him, and saves it.`;
 
 const E2_ACTIONS = {
   add: (v) => { const t = e2Clip(v, 160); if (!t) return null; e2Change((b) => e2Put(b, "items", { id: e2Uid(), text: e2Cap(t), area: e2AreaOf(t), day: e2DayKey(), top: false, t: Date.now() }), `Added: ${e2Cap(t)}`); return `Added “${e2Cap(t)}”`; },

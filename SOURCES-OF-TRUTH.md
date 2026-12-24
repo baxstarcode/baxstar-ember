@@ -1,5 +1,9 @@
 # Ember — Sources of Truth & Build Provenance
 
+**December 24, 2026 · Contacts.** `proxy/contacts.mjs` owns every write to Google Contacts,
+`src/ember2/17-contacts.jsx` owns what counts as his yes, and [CONTACTS.md](docs/CONTACTS.md)
+owns the rules. Chat, its connectors and its read-only tool list did not change.
+
 **December 22, 2026 · Ember 2.0.** The app opens on Today. `src/ember2/*.jsx` own the new
 rooms (Today, Week, Goals, Ask), the kit, the five looks and the board;
 `src/baxstar-ember.jsx` still owns the console, voice and chat. The build joins them. The

@@ -3,8 +3,8 @@
    The same conversation as the console and the voice, set for reading.
    ============================================================ */
 
-function E2Message({ m, host, last }) {
-  if (m.role === "user") return <div className="e2-asked" data-message-id={m.id} data-role="user" data-status={m.status}><p>{m.content}</p>{m.id === host.lastChatUserId && !host.thinking && <E2Btn small quiet onClick={() => host.sendCommand(undefined, { retryId: m.id })}>Try again</E2Btn>}</div>;
+function E2Message({ m, host, last, next }) {
+  if (m.role === "user") return <div className="e2-asked" data-message-id={m.id} data-role="user" data-status={m.status}><p>{m.content}</p>{m.id === host.lastChatUserId && !host.thinking && !next?.contact && <E2Btn small quiet onClick={() => host.sendCommand(undefined, { retryId: m.id })}>Try again</E2Btn>}</div>;
   const state = { streaming: "Writing…", stopped: "Stopped, not saved", truncated: "Cut off at the length limit", error: "Did not finish" }[m.status];
   return <article className="e2-answer" data-message-id={m.id} data-role="assistant" data-status={m.status} data-local={Boolean(m.local)} data-last={last}>
     {m.content ? <ChatText text={m.content} /> : <p className="e2-wait" role="status"><i /><i /><i /><span className="e2-sr">Ember is thinking</span></p>}
@@ -12,7 +12,7 @@ function E2Message({ m, host, last }) {
     {m.sources?.length > 0 && <div className="e2-sources"><h3>{m.sourceLabel || "Sources"}</h3><ol>{m.sources.map(({ url, title }) => <li key={url}><a href={url} target="_blank" rel="noopener noreferrer">{title}<small>{new URL(url).hostname.replace(/^www\./, "")}</small></a></li>)}</ol></div>}
     <footer>{m.by && E2_CREW[m.by] && <span className="e2-by">{E2_CREW[m.by].label}</span>}{state && <span>{state}</span>}{m.status === "complete" && <><E2Btn small quiet icon={host.copiedChatId === m.id ? "check" : "copy"} onClick={() => host.copyChat(m)}>{host.copiedChatId === m.id ? "Copied" : "Copy"}</E2Btn>
       {!m.local && <E2Btn small quiet icon="plus" onClick={() => e2Do.note(m.content)}>Keep as a note</E2Btn>}</>}
-      {m.model && <span className="e2-by">{modelName(m.model)}</span>}{m.local && <span className="e2-by">Answered on this device</span>}</footer>
+      {m.model && <span className="e2-by">{modelName(m.model)}</span>}{m.local && <span className="e2-by">{m.contact ? "Google Contacts" : "Answered on this device"}</span>}</footer>
   </article>;
 }
 const e2AgoText = (t) => { if (!t) return ""; const d = e2DayDiff(e2DayKey(t), e2DayKey()); return d === 0 ? `today, ${e2Clock(e2MinutesNow(t))}` : d === 1 ? "yesterday" : e2DayLabel(e2DayKey(t)); };
@@ -76,7 +76,7 @@ function E2Window({ host, shape, tall, setTall, open }) {
       {!msgs.length && <div className="e2-try"><p><b className="e2-hello">{hello}</b><span className="e2-below"> {crew ? "Type below, or tap the green scope and talk." : "Type below, or tap Ember and talk."}</span></p>
         <div className="e2-chips">{E2_ASKS.map(([id, label]) => <button key={id} type="button" className="e2-chip" disabled={host.thinking || !host.chatReady} onClick={() => host.runPrompt(id)}>{label}</button>)}
           {!small && <button type="button" className="e2-chip" disabled={!host.chatReady} onClick={() => host.sendCommand(E2_TRY[2])}>{E2_TRY[2]}</button>}</div></div>}
-      {msgs.map((x, i) => <E2Message key={x.id} m={x} host={host} last={i === msgs.length - 1} />)}
+      {msgs.map((x, i) => <E2Message key={x.id} m={x} host={host} last={i === msgs.length - 1} next={msgs[i + 1]} />)}
       {host.chatConnectors && <p className="e2-fine" role="status">{host.chatConnectors}</p>}
       {host.chatError && <p className="e2-alert" role="alert">{host.chatError}</p>}
       {host.chatFeedback && <p className="e2-fine" role="status">{host.chatFeedback}</p>}
@@ -97,7 +97,7 @@ function E2Window({ host, shape, tall, setTall, open }) {
       <label className="e2-pin pick" data-stage-part="chip" data-stage-id="chip-effort"><span>Effort</span><select value={host.chatEffort} disabled={host.thinking} aria-label="Effort" onChange={(e) => host.setChatEffort(e.target.value)}>{Object.entries(EFFORT).map(([k, x]) => <option key={k} value={k}>{E2_EFFORT_SAY[k] || x.label}</option>)}</select></label>
       <button type="button" className="e2-pin" data-stage-part="chip" data-stage-id="chip-deep" aria-pressed={deep} title="Reads up to 5 pages and takes longer" onClick={() => { setDeep(!deep); box.current?.focus(); }}>Deep search</button>
       <span className="e2-rail-gap" />
-      <span className="e2-hint">{deep ? "Deep search reads up to 5 pages and takes longer." : "Reads your accounts. Never sends or changes anything."}</span>
+      <span className="e2-hint">{deep ? "Deep search reads up to 5 pages and takes longer." : "Reads your accounts. Adds a contact only when you say yes."}</span>
     </div>
   </section>;
 }
