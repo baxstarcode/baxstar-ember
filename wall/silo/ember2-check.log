@@ -1,10 +1,10 @@
 build: wrote index.html — self-contained, no CDN
   react + react-dom  139.2KB  (inlined, was fetched from unpkg)
-  compiled app       1005.5KB  (was 1012.9KB of JSX compiled in-browser)
+  compiled app       1007.2KB  (was 1014.7KB of JSX compiled in-browser)
   tailwind css       12.7KB
-  total              1159.3KB
+  total              1161.0KB
 PASS silo 987x963: the stage draws
-NOTE silo 987x963 speed here: the stage was ready 1327 ms after the page was asked for, a frame took 533 and 23 ms, 3 s into the run
+NOTE silo 987x963 speed here: the stage was ready 2428 ms after the page was asked for, a frame took 41 and 46 ms, 3 s into the run
 PASS silo 987x963: no shader or draw errors
 PASS silo 987x963: the page does not scroll
 PASS silo 987x963: the text box, send, the three readings and the frame controls are all on screen
@@ -19,9 +19,9 @@ NOTE silo 987x963 Ember: her picture 836x385 px, her face 243x243 px (25% of the
 PASS silo 987x963: words are 4.5:1 or better against what is behind them
 PASS silo 987x963: no page errors
 PASS silo 987x963: each state of hers looks different from every other
-NOTE silo 987x963 state differences (mean of 255): idle/listening 37.8, idle/thinking 47.7, idle/speaking 46.5, idle/error 31.0, listening/thinking 27.0, listening/speaking 29.4, listening/error 34.4, thinking/speaking 19.2, thinking/error 48.0, speaking/error 45.7
+NOTE silo 987x963 state differences (mean of 255): idle/listening 38.6, idle/thinking 47.8, idle/speaking 47.1, idle/error 31.1, listening/thinking 27.8, listening/speaking 29.7, listening/error 35.4, thinking/speaking 20.1, thinking/error 48.0, speaking/error 46.7
 PASS silo 987x963: the view turns when the pointer crosses the screen
-NOTE silo 987x963 pointer left against right, mean difference over her box (of 255): 23.9
+NOTE silo 987x963 pointer left against right, mean difference over her box (of 255): 24.0
 PASS silo 987x963: a typed answer lands with its first line in view
 PASS silo 987x963: the answer is readable where it lands
 PASS silo 987x963: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
@@ -86,7 +86,7 @@ PASS silo 987x963: Escape closes More
 PASS silo 987x963: the picker shows a real picture of each place that exists, and the original Ember
 PASS silo 987x963: places that are not built stay out of the picker
 PASS silo 1440x900: the stage draws
-NOTE silo 1440x900 speed here: the stage was ready 1459 ms after the page was asked for, a frame took 18 and 39 ms, 45 s into the run
+NOTE silo 1440x900 speed here: the stage was ready 2567 ms after the page was asked for, a frame took 53 and 47 ms, 76 s into the run
 PASS silo 1440x900: no shader or draw errors
 PASS silo 1440x900: the page does not scroll
 PASS silo 1440x900: the text box, send, the three readings and the frame controls are all on screen
@@ -101,7 +101,7 @@ NOTE silo 1440x900 Ember: her picture 980x452 px, her face 285x285 px (32% of th
 PASS silo 1440x900: words are 4.5:1 or better against what is behind them
 PASS silo 1440x900: no page errors
 PASS silo 1440x900: each state of hers looks different from every other
-NOTE silo 1440x900 state differences (mean of 255): idle/listening 21.7, idle/thinking 30.2, idle/speaking 30.9, idle/error 31.0, listening/thinking 27.1, listening/speaking 28.6, listening/error 27.0, thinking/speaking 16.6, thinking/error 42.1, speaking/error 39.0
+NOTE silo 1440x900 state differences (mean of 255): idle/listening 22.2, idle/thinking 30.2, idle/speaking 31.6, idle/error 31.0, listening/thinking 28.2, listening/speaking 29.1, listening/error 28.0, thinking/speaking 17.4, thinking/error 42.1, speaking/error 40.0
 PASS silo 1440x900: the view turns when the pointer crosses the screen
 NOTE silo 1440x900 pointer left against right, mean difference over her box (of 255): 21.5
 PASS silo 1440x900: a typed answer lands with its first line in view
@@ -168,7 +168,7 @@ PASS silo 1440x900: Escape closes More
 PASS silo 1440x900: the picker shows a real picture of each place that exists, and the original Ember
 PASS silo 1440x900: places that are not built stay out of the picker
 PASS silo 1728x990: the stage draws
-NOTE silo 1728x990 speed here: the stage was ready 1916 ms after the page was asked for, a frame took 30 and 41 ms, 92 s into the run
+NOTE silo 1728x990 speed here: the stage was ready 4453 ms after the page was asked for, a frame took 29 and 62 ms, 161 s into the run
 PASS silo 1728x990: no shader or draw errors
 PASS silo 1728x990: the page does not scroll
 PASS silo 1728x990: the text box, send, the three readings and the frame controls are all on screen
@@ -183,7 +183,7 @@ NOTE silo 1728x990 Ember: her picture 1086x501 px, her face 316x316 px (32% of t
 PASS silo 1728x990: words are 4.5:1 or better against what is behind them
 PASS silo 1728x990: no page errors
 PASS silo 1722x963: the stage draws
-NOTE silo 1722x963 speed here: the stage was ready 1580 ms after the page was asked for, a frame took 95 and 21 ms, 101 s into the run
+NOTE silo 1722x963 speed here: the stage was ready 3835 ms after the page was asked for, a frame took 40 and 45 ms, 177 s into the run
 PASS silo 1722x963: no shader or draw errors
 PASS silo 1722x963: the page does not scroll
 PASS silo 1722x963: the text box, send, the three readings and the frame controls are all on screen
@@ -198,7 +198,7 @@ NOTE silo 1722x963 Ember: her picture 1055x486 px, her face 306x306 px (32% of t
 PASS silo 1722x963: words are 4.5:1 or better against what is behind them
 PASS silo 1722x963: no page errors
 PASS silo 1920x1080: the stage draws
-NOTE silo 1920x1080 speed here: the stage was ready 2379 ms after the page was asked for, a frame took 41 and 50 ms, 110 s into the run
+NOTE silo 1920x1080 speed here: the stage was ready 4374 ms after the page was asked for, a frame took 304 and 52 ms, 194 s into the run
 PASS silo 1920x1080: no shader or draw errors
 PASS silo 1920x1080: the page does not scroll
 PASS silo 1920x1080: the text box, send, the three readings and the frame controls are all on screen
@@ -213,7 +213,7 @@ NOTE silo 1920x1080 Ember: her picture 1206x556 px, her face 350x350 px (32% of 
 PASS silo 1920x1080: words are 4.5:1 or better against what is behind them
 PASS silo 1920x1080: no page errors
 PASS silo 1280x720: the stage draws
-NOTE silo 1280x720 speed here: the stage was ready 830 ms after the page was asked for, a frame took 16 and 51 ms, 119 s into the run
+NOTE silo 1280x720 speed here: the stage was ready 1050 ms after the page was asked for, a frame took 41 and 51 ms, 210 s into the run
 PASS silo 1280x720: no shader or draw errors
 PASS silo 1280x720: the page does not scroll
 PASS silo 1280x720: the text box, send, the three readings and the frame controls are all on screen
@@ -228,7 +228,7 @@ NOTE silo 1280x720 Ember: her picture 676x311 px, her face 196x196 px (27% of th
 PASS silo 1280x720: words are 4.5:1 or better against what is behind them
 PASS silo 1280x720: no page errors
 PASS silo 1512x796: the stage draws
-NOTE silo 1512x796 speed here: the stage was ready 1588 ms after the page was asked for, a frame took 23 and 48 ms, 126 s into the run
+NOTE silo 1512x796 speed here: the stage was ready 2481 ms after the page was asked for, a frame took 35 and 47 ms, 220 s into the run
 PASS silo 1512x796: no shader or draw errors
 PASS silo 1512x796: the page does not scroll
 PASS silo 1512x796: the text box, send, the three readings and the frame controls are all on screen
@@ -243,7 +243,7 @@ NOTE silo 1512x796 Ember: her picture 818x377 px, her face 237x237 px (30% of th
 PASS silo 1512x796: words are 4.5:1 or better against what is behind them
 PASS silo 1512x796: no page errors
 PASS silo 390x844: the stage draws
-NOTE silo 390x844 speed here: the stage was ready 502 ms after the page was asked for, a frame took 170 and 16 ms, 133 s into the run
+NOTE silo 390x844 speed here: the stage was ready 829 ms after the page was asked for, a frame took 68 and 24 ms, 232 s into the run
 PASS silo 390x844: no shader or draw errors
 PASS silo 390x844: the page does not scroll
 PASS silo 390x844: the text box, send, the three readings and the frame controls are all on screen
@@ -259,7 +259,7 @@ NOTE silo 390x844 Ember: her picture 596x275 px, her face 173x173 px (21% of the
 PASS silo 390x844: words are 4.5:1 or better against what is behind them
 PASS silo 390x844: no page errors
 PASS silo 390x844: each state of hers looks different from every other
-NOTE silo 390x844 state differences (mean of 255): idle/listening 14.7, idle/thinking 25.7, idle/speaking 27.6, idle/error 30.5, listening/thinking 27.6, listening/speaking 29.9, listening/error 25.5, thinking/speaking 17.7, thinking/error 41.7, speaking/error 38.2
+NOTE silo 390x844 state differences (mean of 255): idle/listening 14.5, idle/thinking 26.0, idle/speaking 28.0, idle/error 30.6, listening/thinking 27.7, listening/speaking 30.1, listening/error 25.7, thinking/speaking 17.9, thinking/error 41.7, speaking/error 38.6
 PASS silo 390x844: a typed answer lands with its first line in view
 PASS silo 390x844: the answer is readable where it lands
 PASS silo 390x844: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
@@ -292,7 +292,7 @@ PASS silo 390x844: Escape closes More
 PASS silo 390x844: the picker shows a real picture of each place that exists, and the original Ember
 PASS silo 390x844: places that are not built stay out of the picker
 PASS silo 430x932: the stage draws
-NOTE silo 430x932 speed here: the stage was ready 433 ms after the page was asked for, a frame took 44 and 44 ms, 166 s into the run
+NOTE silo 430x932 speed here: the stage was ready 863 ms after the page was asked for, a frame took 24 and 44 ms, 293 s into the run
 PASS silo 430x932: no shader or draw errors
 PASS silo 430x932: the page does not scroll
 PASS silo 430x932: the text box, send, the three readings and the frame controls are all on screen
@@ -308,7 +308,7 @@ NOTE silo 430x932 Ember: her picture 659x303 px, her face 191x191 px (21% of the
 PASS silo 430x932: words are 4.5:1 or better against what is behind them
 PASS silo 430x932: no page errors
 PASS silo 844x390: the stage draws
-NOTE silo 844x390 speed here: the stage was ready 484 ms after the page was asked for, a frame took 40 and 45 ms, 172 s into the run
+NOTE silo 844x390 speed here: the stage was ready 740 ms after the page was asked for, a frame took 42 and 49 ms, 305 s into the run
 PASS silo 844x390: no shader or draw errors
 PASS silo 844x390: the page does not scroll
 PASS silo 844x390: the text box, send, the three readings and the frame controls are all on screen
@@ -387,7 +387,7 @@ PASS silo 1722x963: while he speaks, the commander's window is the one that come
 PASS silo 1722x963: while he speaks, his window lies over no words, no key and not over the tube, and is whole on the screen
 PASS silo 1722x963: while he speaks, it has grown to about twice its size or more
 PASS silo 1722x963: a turn that goes to work puts a disk in the drive
-PASS silo 1722x963: the hand brings the disk, pushes it home and thumbs the bar, and the lamp comes on
+FAIL silo 1722x963: the hand brings the disk, pushes it home and thumbs the bar, and the lamp comes on :: [{"phase":"in","t":0.55,"label":"weather","led":0},{"phase":"loaded","t":0.333,"label":"weather","led":1},{"phase":"loaded","t":1.333,"label":"weather","led":1}]
 PASS silo 1722x963: the hand is gone and the drive works for as long as the thinking lasts
 PASS silo 1722x963: when the answer is whole the drive lets the disk out
 PASS silo 1722x963: while the commander answers, the commander's window is the one that comes forward
@@ -425,7 +425,7 @@ PASS silo 1440x900: while he speaks, the commander's window is the one that come
 PASS silo 1440x900: while he speaks, his window lies over no words, no key and not over the tube, and is whole on the screen
 PASS silo 1440x900: while he speaks, it has grown to about twice its size or more
 PASS silo 1440x900: a turn that goes to work puts a disk in the drive
-PASS silo 1440x900: the hand brings the disk, pushes it home and thumbs the bar, and the lamp comes on
+FAIL silo 1440x900: the hand brings the disk, pushes it home and thumbs the bar, and the lamp comes on :: [{"phase":"in","t":0.55,"label":"weather","led":0},{"phase":"in","t":0.95,"label":"weather","led":0},{"phase":"loaded","t":0.733,"label":"weather","led":0.55}]
 PASS silo 1440x900: the hand is gone and the drive works for as long as the thinking lasts
 PASS silo 1440x900: when the answer is whole the drive lets the disk out
 PASS silo 1440x900: while the commander answers, the commander's window is the one that comes forward
@@ -450,6 +450,9 @@ PASS silo 1440x900: after a tap on him, it has grown to about twice its size or 
 PASS silo: both men are on film, from clips fetched whole and kept, silent, looping and in the page
 PASS silo: no video lies over the stage, its picture is on a canvas
 NOTE silo films in this browser: not playing here ([{"blob":true,"muted":true,"loop":true,"inline":true,"paused":true,"ready":0,"error":4,"at":0,"shown":false,"glass":true},{"blob":true,"muted":true,"loop":true,"inline":true,"paused":true,"ready":0,"error":4,"at":0,"shown":false,"glass":true}]); the stills are what the pictures show
+PASS silo: the page has the officers' lips
+PASS silo: the commander's mouth follows his words, and is at rest when he has said them
+NOTE silo lips in this browser: {"rest":"65","after":"65","first":40,"pictures":57,"looks":100,"moved":11,"size":[800,600],"films":0}
 PASS silo: a monitor under a drawer plays no film
 PASS silo: no film plays while a room covers the page
 PASS silo 1440x900: no page errors with the crew at work
@@ -488,7 +491,7 @@ PASS silo 390x844: the status board says what it shows, and its 3 is the lit one
 PASS silo 390x844: while he speaks, the commander's window is the one that comes forward
 PASS silo 390x844: while he speaks, his window lies over no words, no key and not over the tube, and is whole on the screen
 PASS silo 390x844: a turn that goes to work puts a disk in the drive
-PASS silo 390x844: the hand brings the disk, pushes it home and thumbs the bar, and the lamp comes on
+FAIL silo 390x844: the hand brings the disk, pushes it home and thumbs the bar, and the lamp comes on :: [{"phase":"in","t":0.55,"label":"weather","led":0},{"phase":"in","t":0.95,"label":"weather","led":0},{"phase":"loaded","t":0.733,"label":"weather","led":0.55}]
 PASS silo 390x844: the hand is gone and the drive works for as long as the thinking lasts
 PASS silo 390x844: when the answer is whole the drive lets the disk out
 PASS silo 390x844: while the commander answers, the commander's window is the one that comes forward
@@ -513,8 +516,8 @@ PASS silo: where nothing may move there are stills in place of the films
 PASS silo: no page errors where nothing may move
 PASS silo: in a voice turn the stage draws at most 30 frames a second
 PASS silo: in a voice turn the page's own work for one frame stays under 50 ms
-PASS silo: in a voice turn no main-thread task runs over 50 ms
-NOTE silo pacing on the software renderer: at rest 2.3 frames a second, 1.44 ms of page work a frame (peak 3), long tasks none; in a voice turn 2.0 frames a second, 1.38 ms a frame (peak 1.9), long tasks none
+FAIL silo: in a voice turn no main-thread task runs over 50 ms :: 1 long tasks, longest 3566 ms
+NOTE silo pacing on the software renderer: at rest 1.0 frames a second, 2.45 ms of page work a frame (peak 6), long tasks none; in a voice turn 0.8 frames a second, 2.52 ms a frame (peak 7.7), long tasks 3566 ms
 PASS silo 1440x900: long titles are cut at a whole line
 PASS silo 1440x900: the Next title is smaller than the others
 PASS silo 1440x900: no suggestion is cut by the talk window
@@ -561,39 +564,44 @@ PASS a place can be changed by asking, and the new one draws
 PASS the place survives a reload
 PASS no errors changing places
 PASS the page is 340 KB at most to download, and 1190 KB to read
-NOTE index.html bytes: 1187233
+NOTE index.html bytes: 1188971
 PASS engine: a computer loads at most 3.5 MB for this place
 PASS engine: a phone loads at most 1.8 MB for this place
-NOTE engine bytes: {"code":147726,"firstPaint":134004,"stylesheetAndFilms":0,"computer":928382,"phone":333380}
+NOTE engine bytes: {"code":147726,"firstPaint":134004,"ownFiles":0,"ownFilesPhone":0,"computer":928382,"phone":333380}
 PASS throne: a computer loads at most 3.5 MB for this place
 PASS throne: a phone loads at most 1.8 MB for this place
-NOTE throne bytes: {"code":120108,"firstPaint":104060,"stylesheetAndFilms":0,"computer":1161568,"phone":378010}
+NOTE throne bytes: {"code":120108,"firstPaint":104060,"ownFiles":0,"ownFilesPhone":0,"computer":1161568,"phone":378010}
 PASS icehouse: a computer loads at most 3.5 MB for this place
 PASS icehouse: a phone loads at most 1.8 MB for this place
-NOTE icehouse bytes: {"code":127369,"firstPaint":142846,"stylesheetAndFilms":0,"computer":990884,"phone":337546}
+NOTE icehouse bytes: {"code":127369,"firstPaint":142846,"ownFiles":0,"ownFilesPhone":0,"computer":990884,"phone":337546}
 PASS valves: a computer loads at most 3.5 MB for this place
 PASS valves: a phone loads at most 1.8 MB for this place
-NOTE valves bytes: {"code":144028,"firstPaint":132440,"stylesheetAndFilms":0,"computer":1278332,"phone":377226}
+NOTE valves bytes: {"code":144028,"firstPaint":132440,"ownFiles":0,"ownFilesPhone":0,"computer":1278332,"phone":377226}
 PASS train: a computer loads at most 3.5 MB for this place
 PASS train: a phone loads at most 1.8 MB for this place
-NOTE train bytes: {"code":159284,"firstPaint":162802,"stylesheetAndFilms":0,"computer":977906,"phone":420268}
+NOTE train bytes: {"code":159284,"firstPaint":162802,"ownFiles":0,"ownFilesPhone":0,"computer":977906,"phone":420268}
 PASS clock: a computer loads at most 3.5 MB for this place
 PASS clock: a phone loads at most 1.8 MB for this place
-NOTE clock bytes: {"code":143762,"firstPaint":141776,"stylesheetAndFilms":0,"computer":829506,"phone":359944}
+NOTE clock bytes: {"code":143762,"firstPaint":141776,"ownFiles":0,"ownFilesPhone":0,"computer":829506,"phone":359944}
 PASS maps: a computer loads at most 3.5 MB for this place
 PASS maps: a phone loads at most 1.8 MB for this place
-NOTE maps bytes: {"code":146645,"firstPaint":117146,"stylesheetAndFilms":0,"computer":689260,"phone":236878}
+NOTE maps bytes: {"code":146645,"firstPaint":117146,"ownFiles":0,"ownFilesPhone":0,"computer":689260,"phone":236878}
 PASS deep: a computer loads at most 3.5 MB for this place
 PASS deep: a phone loads at most 1.8 MB for this place
-NOTE deep bytes: {"code":151429,"firstPaint":178726,"stylesheetAndFilms":0,"computer":1441996,"phone":491848}
+NOTE deep bytes: {"code":151429,"firstPaint":178726,"ownFiles":0,"ownFilesPhone":0,"computer":1441996,"phone":491848}
 PASS cipher: a computer loads at most 3.5 MB for this place
 PASS cipher: a phone loads at most 1.8 MB for this place
-NOTE cipher bytes: {"code":137144,"firstPaint":209178,"stylesheetAndFilms":0,"computer":872810,"phone":309232}
+NOTE cipher bytes: {"code":137144,"firstPaint":209178,"ownFiles":0,"ownFilesPhone":0,"computer":872810,"phone":309232}
 PASS footlights: a computer loads at most 3.5 MB for this place
 PASS footlights: a phone loads at most 1.8 MB for this place
-NOTE footlights bytes: {"code":142980,"firstPaint":141382,"stylesheetAndFilms":0,"computer":1142190,"phone":359590}
+NOTE footlights bytes: {"code":142980,"firstPaint":141382,"ownFiles":0,"ownFilesPhone":0,"computer":1142190,"phone":359590}
 PASS silo: a computer loads at most 3.5 MB for this place
 PASS silo: a phone loads at most 1.8 MB for this place
-NOTE silo bytes: {"code":130869,"firstPaint":131190,"stylesheetAndFilms":273692,"computer":577136,"phone":301496}
+NOTE silo bytes: {"code":130869,"firstPaint":131190,"ownFiles":1391211,"ownFilesPhone":718780,"computer":577136,"phone":301496}
 
-553 of 553 passed.
+551 of 555 passed.
+Failed:
+- silo 1722x963: the hand brings the disk, pushes it home and thumbs the bar, and the lamp comes on
+- silo 1440x900: the hand brings the disk, pushes it home and thumbs the bar, and the lamp comes on
+- silo 390x844: the hand brings the disk, pushes it home and thumbs the bar, and the lamp comes on
+- silo: in a voice turn no main-thread task runs over 50 ms
