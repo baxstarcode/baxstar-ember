@@ -4,7 +4,7 @@ build: wrote index.html — self-contained, no CDN
   tailwind css       12.7KB
   total              1158.3KB
 PASS silo 987x963: the stage draws
-NOTE silo 987x963 speed here: the stage was ready 1636 ms after the page was asked for, a frame took 461 and 24 ms, 4 s into the run
+NOTE silo 987x963 speed here: the stage was ready 2199 ms after the page was asked for, a frame took 42 and 33 ms, 3 s into the run
 PASS silo 987x963: no shader or draw errors
 PASS silo 987x963: the page does not scroll
 PASS silo 987x963: the text box, send, the three readings and the frame controls are all on screen
@@ -19,7 +19,7 @@ NOTE silo 987x963 Ember: her picture 836x385 px, her face 243x243 px (25% of the
 PASS silo 987x963: words are 4.5:1 or better against what is behind them
 PASS silo 987x963: no page errors
 PASS silo 987x963: each state of hers looks different from every other
-NOTE silo 987x963 state differences (mean of 255): idle/listening 37.5, idle/thinking 47.4, idle/speaking 46.3, idle/error 30.6, listening/thinking 27.0, listening/speaking 29.4, listening/error 34.3, thinking/speaking 19.2, thinking/error 47.9, speaking/error 45.6
+NOTE silo 987x963 state differences (mean of 255): idle/listening 37.7, idle/thinking 47.3, idle/speaking 46.2, idle/error 30.6, listening/thinking 27.0, listening/speaking 29.2, listening/error 34.3, thinking/speaking 19.3, thinking/error 48.0, speaking/error 45.5
 PASS silo 987x963: the view turns when the pointer crosses the screen
 NOTE silo 987x963 pointer left against right, mean difference over her box (of 255): 23.5
 PASS silo 987x963: a typed answer lands with its first line in view
@@ -86,7 +86,7 @@ PASS silo 987x963: Escape closes More
 PASS silo 987x963: the picker shows a real picture of each place that exists, and the original Ember
 PASS silo 987x963: places that are not built stay out of the picker
 PASS silo 1440x900: the stage draws
-NOTE silo 1440x900 speed here: the stage was ready 1832 ms after the page was asked for, a frame took 26 and 48 ms, 51 s into the run
+NOTE silo 1440x900 speed here: the stage was ready 1877 ms after the page was asked for, a frame took 39 and 44 ms, 64 s into the run
 PASS silo 1440x900: no shader or draw errors
 PASS silo 1440x900: the page does not scroll
 PASS silo 1440x900: the text box, send, the three readings and the frame controls are all on screen
@@ -101,7 +101,7 @@ NOTE silo 1440x900 Ember: her picture 980x452 px, her face 285x285 px (32% of th
 PASS silo 1440x900: words are 4.5:1 or better against what is behind them
 PASS silo 1440x900: no page errors
 PASS silo 1440x900: each state of hers looks different from every other
-NOTE silo 1440x900 state differences (mean of 255): idle/listening 21.3, idle/thinking 29.8, idle/speaking 30.7, idle/error 30.8, listening/thinking 27.1, listening/speaking 28.6, listening/error 26.9, thinking/speaking 16.5, thinking/error 42.1, speaking/error 38.9
+NOTE silo 1440x900 state differences (mean of 255): idle/listening 21.4, idle/thinking 29.9, idle/speaking 30.8, idle/error 30.7, listening/thinking 27.2, listening/speaking 28.6, listening/error 27.0, thinking/speaking 16.6, thinking/error 42.2, speaking/error 38.9
 PASS silo 1440x900: the view turns when the pointer crosses the screen
 NOTE silo 1440x900 pointer left against right, mean difference over her box (of 255): 21.2
 PASS silo 1440x900: a typed answer lands with its first line in view
@@ -168,7 +168,7 @@ PASS silo 1440x900: Escape closes More
 PASS silo 1440x900: the picker shows a real picture of each place that exists, and the original Ember
 PASS silo 1440x900: places that are not built stay out of the picker
 PASS silo 1728x990: the stage draws
-NOTE silo 1728x990 speed here: the stage was ready 1995 ms after the page was asked for, a frame took 27 and 54 ms, 106 s into the run
+NOTE silo 1728x990 speed here: the stage was ready 2588 ms after the page was asked for, a frame took 42 and 43 ms, 134 s into the run
 PASS silo 1728x990: no shader or draw errors
 PASS silo 1728x990: the page does not scroll
 PASS silo 1728x990: the text box, send, the three readings and the frame controls are all on screen
@@ -183,7 +183,7 @@ NOTE silo 1728x990 Ember: her picture 1086x501 px, her face 316x316 px (32% of t
 PASS silo 1728x990: words are 4.5:1 or better against what is behind them
 PASS silo 1728x990: no page errors
 PASS silo 1722x963: the stage draws
-NOTE silo 1722x963 speed here: the stage was ready 2158 ms after the page was asked for, a frame took 335 and 24 ms, 117 s into the run
+NOTE silo 1722x963 speed here: the stage was ready 2820 ms after the page was asked for, a frame took 29 and 49 ms, 147 s into the run
 PASS silo 1722x963: no shader or draw errors
 PASS silo 1722x963: the page does not scroll
 PASS silo 1722x963: the text box, send, the three readings and the frame controls are all on screen
@@ -198,7 +198,7 @@ NOTE silo 1722x963 Ember: her picture 1055x486 px, her face 306x306 px (32% of t
 PASS silo 1722x963: words are 4.5:1 or better against what is behind them
 PASS silo 1722x963: no page errors
 PASS silo 1920x1080: the stage draws
-NOTE silo 1920x1080 speed here: the stage was ready 1894 ms after the page was asked for, a frame took 43 and 52 ms, 126 s into the run
+NOTE silo 1920x1080 speed here: the stage was ready 3079 ms after the page was asked for, a frame took 47 and 44 ms, 160 s into the run
 PASS silo 1920x1080: no shader or draw errors
 PASS silo 1920x1080: the page does not scroll
 PASS silo 1920x1080: the text box, send, the three readings and the frame controls are all on screen
@@ -213,7 +213,7 @@ NOTE silo 1920x1080 Ember: her picture 1206x556 px, her face 350x350 px (32% of 
 PASS silo 1920x1080: words are 4.5:1 or better against what is behind them
 PASS silo 1920x1080: no page errors
 PASS silo 1280x720: the stage draws
-NOTE silo 1280x720 speed here: the stage was ready 782 ms after the page was asked for, a frame took 17 and 57 ms, 136 s into the run
+NOTE silo 1280x720 speed here: the stage was ready 898 ms after the page was asked for, a frame took 54 and 37 ms, 173 s into the run
 PASS silo 1280x720: no shader or draw errors
 PASS silo 1280x720: the page does not scroll
 PASS silo 1280x720: the text box, send, the three readings and the frame controls are all on screen
@@ -228,7 +228,7 @@ NOTE silo 1280x720 Ember: her picture 676x311 px, her face 196x196 px (27% of th
 PASS silo 1280x720: words are 4.5:1 or better against what is behind them
 PASS silo 1280x720: no page errors
 PASS silo 1512x796: the stage draws
-NOTE silo 1512x796 speed here: the stage was ready 1186 ms after the page was asked for, a frame took 19 and 37 ms, 143 s into the run
+NOTE silo 1512x796 speed here: the stage was ready 1627 ms after the page was asked for, a frame took 42 and 46 ms, 182 s into the run
 PASS silo 1512x796: no shader or draw errors
 PASS silo 1512x796: the page does not scroll
 PASS silo 1512x796: the text box, send, the three readings and the frame controls are all on screen
@@ -243,7 +243,7 @@ NOTE silo 1512x796 Ember: her picture 818x377 px, her face 237x237 px (30% of th
 PASS silo 1512x796: words are 4.5:1 or better against what is behind them
 PASS silo 1512x796: no page errors
 PASS silo 390x844: the stage draws
-NOTE silo 390x844 speed here: the stage was ready 609 ms after the page was asked for, a frame took 20 and 51 ms, 151 s into the run
+NOTE silo 390x844 speed here: the stage was ready 641 ms after the page was asked for, a frame took 62 and 26 ms, 191 s into the run
 PASS silo 390x844: no shader or draw errors
 PASS silo 390x844: the page does not scroll
 PASS silo 390x844: the text box, send, the three readings and the frame controls are all on screen
@@ -259,7 +259,7 @@ NOTE silo 390x844 Ember: her picture 596x275 px, her face 173x173 px (21% of the
 PASS silo 390x844: words are 4.5:1 or better against what is behind them
 PASS silo 390x844: no page errors
 PASS silo 390x844: each state of hers looks different from every other
-NOTE silo 390x844 state differences (mean of 255): idle/listening 16.3, idle/thinking 21.2, idle/speaking 25.2, idle/error 31.5, listening/thinking 22.4, listening/speaking 28.8, listening/error 26.0, thinking/speaking 17.7, thinking/error 36.1, speaking/error 36.2
+NOTE silo 390x844 state differences (mean of 255): idle/listening 13.4, idle/thinking 25.4, idle/speaking 27.5, idle/error 30.0, listening/thinking 27.5, listening/speaking 29.8, listening/error 25.3, thinking/speaking 17.7, thinking/error 41.9, speaking/error 38.6
 PASS silo 390x844: a typed answer lands with its first line in view
 PASS silo 390x844: the answer is readable where it lands
 PASS silo 390x844: with an answer showing, Ember's face, the readings and the box are still on screen and nothing scrolls the page
@@ -292,7 +292,7 @@ PASS silo 390x844: Escape closes More
 PASS silo 390x844: the picker shows a real picture of each place that exists, and the original Ember
 PASS silo 390x844: places that are not built stay out of the picker
 PASS silo 430x932: the stage draws
-NOTE silo 430x932 speed here: the stage was ready 469 ms after the page was asked for, a frame took 44 and 61 ms, 192 s into the run
+NOTE silo 430x932 speed here: the stage was ready 526 ms after the page was asked for, a frame took 105 and 18 ms, 244 s into the run
 PASS silo 430x932: no shader or draw errors
 PASS silo 430x932: the page does not scroll
 PASS silo 430x932: the text box, send, the three readings and the frame controls are all on screen
@@ -308,7 +308,7 @@ NOTE silo 430x932 Ember: her picture 659x303 px, her face 191x191 px (21% of the
 PASS silo 430x932: words are 4.5:1 or better against what is behind them
 PASS silo 430x932: no page errors
 PASS silo 844x390: the stage draws
-NOTE silo 844x390 speed here: the stage was ready 601 ms after the page was asked for, a frame took 29 and 77 ms, 200 s into the run
+NOTE silo 844x390 speed here: the stage was ready 505 ms after the page was asked for, a frame took 45 and 105 ms, 254 s into the run
 PASS silo 844x390: no shader or draw errors
 PASS silo 844x390: the page does not scroll
 PASS silo 844x390: the text box, send, the three readings and the frame controls are all on screen
@@ -387,7 +387,7 @@ PASS silo 1722x963: while he speaks, the commander's window is the one that come
 PASS silo 1722x963: while he speaks, his window lies over no words, no key and not over the tube, and is whole on the screen
 PASS silo 1722x963: while he speaks, it has grown to about twice its size or more
 PASS silo 1722x963: a turn that goes to work puts a disk in the drive
-PASS silo 1722x963: the hand brings the disk, pushes it home and thumbs the bar, and the lamp comes on
+FAIL silo 1722x963: the hand brings the disk, pushes it home and thumbs the bar, and the lamp comes on :: [{"phase":"in","t":0.55,"label":"weather","led":0},{"phase":"in","t":0.95,"label":"weather","led":0},{"phase":"loaded","t":0.733,"label":"weather","led":0.55}]
 PASS silo 1722x963: the hand is gone and the drive works for as long as the thinking lasts
 PASS silo 1722x963: when the answer is whole the drive lets the disk out
 PASS silo 1722x963: while the commander answers, the commander's window is the one that comes forward
@@ -396,11 +396,11 @@ PASS silo 1722x963: while the commander answers, it has grown to about twice its
 PASS silo 1722x963: what he is saying shows on the tube, readable, with the state under it
 PASS silo 1722x963: called by name, while the deputy works, the deputy's window is the one that comes forward
 PASS silo 1722x963: called by name, while the deputy works, his window lies over no words, no key and not over the tube, and is whole on the screen
-FAIL silo 1722x963: called by name, while the deputy works, it has grown to about twice its size or more :: 389 against 224
+PASS silo 1722x963: called by name, while the deputy works, it has grown to about twice its size or more
 PASS silo 1722x963: the answer carries the name of the man who gave it
 PASS silo 1722x963: with his answer in the window, the deputy's window is the one that comes forward
 PASS silo 1722x963: with his answer in the window, his window lies over no words, no key and not over the tube, and is whole on the screen
-FAIL silo 1722x963: with his answer in the window, it has grown to about twice its size or more :: 389 against 224
+PASS silo 1722x963: with his answer in the window, it has grown to about twice its size or more
 PASS silo 1722x963: with a drawer open, the deputy's window is the one that comes forward
 PASS silo 1722x963: with a drawer open, his window lies over no words, no key and not over the tube, and is whole on the screen
 PASS silo 1722x963: with a drawer open, it has grown to about twice its size or more
@@ -408,7 +408,7 @@ PASS silo 1722x963: with a drawer open nothing shows through it, and the monitor
 PASS silo 1722x963: a tap on a man's window starts a conversation
 PASS silo 1722x963: after a tap on him, the commander's window is the one that comes forward
 PASS silo 1722x963: after a tap on him, his window lies over no words, no key and not over the tube, and is whole on the screen
-FAIL silo 1722x963: after a tap on him, it has grown to about twice its size or more :: 389 against 224
+PASS silo 1722x963: after a tap on him, it has grown to about twice its size or more
 PASS silo 1722x963: no page errors with the crew at work
 PASS silo 1728x990: each man's window is a button with his name, in sight and within reach
 PASS silo 1728x990: the camera tags and the status board are 4.5:1 or better (its lit window blinks between dark on yellow and yellow on dark, 13:1 both ways)
@@ -513,7 +513,7 @@ PASS silo: no page errors where nothing may move
 PASS silo: in a voice turn the stage draws at most 30 frames a second
 PASS silo: in a voice turn the page's own work for one frame stays under 50 ms
 PASS silo: in a voice turn no main-thread task runs over 50 ms
-NOTE silo pacing on the software renderer: at rest 1.7 frames a second, 1.64 ms of page work a frame (peak 2), long tasks none; in a voice turn 0.7 frames a second, 1.41 ms a frame (peak 1.1), long tasks none
+NOTE silo pacing on the software renderer: at rest 1.0 frames a second, 1.98 ms of page work a frame (peak 1.5), long tasks none; in a voice turn 0.7 frames a second, 2.29 ms a frame (peak 5.8), long tasks none
 PASS silo 1440x900: long titles are cut at a whole line
 PASS silo 1440x900: the Next title is smaller than the others
 PASS silo 1440x900: no suggestion is cut by the talk window
@@ -593,10 +593,8 @@ PASS footlights: a phone loads at most 1.8 MB for this place
 NOTE footlights bytes: {"code":142980,"firstPaint":141382,"stylesheetAndFilms":0,"computer":1142190,"phone":359590}
 PASS silo: a computer loads at most 3.5 MB for this place
 PASS silo: a phone loads at most 1.8 MB for this place
-NOTE silo bytes: {"code":130869,"firstPaint":131190,"stylesheetAndFilms":272128,"computer":577136,"phone":301496}
+NOTE silo bytes: {"code":130869,"firstPaint":131190,"stylesheetAndFilms":272198,"computer":577136,"phone":301496}
 
-549 of 552 passed.
+551 of 552 passed.
 Failed:
-- silo 1722x963: called by name, while the deputy works, it has grown to about twice its size or more
-- silo 1722x963: with his answer in the window, it has grown to about twice its size or more
-- silo 1722x963: after a tap on him, it has grown to about twice its size or more
+- silo 1722x963: the hand brings the disk, pushes it home and thumbs the bar, and the lamp comes on
