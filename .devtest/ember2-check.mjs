@@ -581,8 +581,10 @@ try {
           // the films: fetched whole and kept, playing where they are seen, never where a drawer or a room covers them
           await page.waitForFunction(() => [...document.querySelectorAll(".silo-cam")].every((c) => c.querySelector("video")), null, { timeout: 30000 }).catch(() => {});
           await page.waitForTimeout(800);
-          const films = await page.evaluate(() => [...document.querySelectorAll(".silo-tube video")].map((v) => ({ blob: /^blob:/.test(v.src), muted: v.muted, loop: v.loop, inline: v.playsInline, paused: v.paused, ready: v.readyState, error: v.error?.code || 0, at: Math.round(v.currentTime * 100) / 100 })));
+          const films = await page.evaluate(() => [...document.querySelectorAll(".silo-tube video")].map((v) => ({ blob: /^blob:/.test(v.src), muted: v.muted, loop: v.loop, inline: v.playsInline, paused: v.paused, ready: v.readyState, error: v.error?.code || 0, at: Math.round(v.currentTime * 100) / 100, shown: getComputedStyle(v).display !== "none", glass: Boolean(v.nextElementSibling?.matches("canvas")) })));
           check(`${place}: both men are on film, from clips fetched whole and kept, silent, looping and in the page`, films.length === 2 && films.every((f) => f.blob && f.muted && f.loop && f.inline), JSON.stringify(films));
+          // a video laid over the stage took his Mac from 120 frames a second to 20: a small canvas shows it instead
+          check(`${place}: no video lies over the stage, its picture is on a canvas`, films.length === 2 && films.every((f) => !f.shown && f.glass), JSON.stringify(films));
           // The clips are H.264, which every browser he uses plays; the browser of this check may be built without it. Then the stills stand in, as on a phone that refuses to play.
           note(`${place} films in this browser`, films.every((f) => f.ready >= 2 && !f.paused) ? "both are playing" : `not playing here (${JSON.stringify(films)}); the stills are what the pictures show`);
           await page.locator(".e2-key.k-more").click(); await page.locator('.e2-drawer[data-tool="more"][data-stage-open="1"]').waitFor(); await calm(page);
