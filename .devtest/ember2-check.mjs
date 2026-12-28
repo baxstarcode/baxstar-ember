@@ -118,8 +118,8 @@ const fonts = (page) => page.evaluate(() => document.fonts.ready.then(() => Prom
 const live = async (page) => { await page.waitForFunction(() => window.__emberStage || window.__emberStageError || document.querySelector('.e2-stage[data-stage="none"]'), null, { timeout: 60000 }); return page.evaluate(() => (window.__emberStage ? "live" : window.__emberStageError || "none")); };
 const paint = (page, settle = 1.5) => page.evaluate((s) => (window.__emberStage ? window.__emberStage.renderOnce({ settle: s }) : null), settle);
 const calm = (page) => page.waitForTimeout(220);
-// Fades run on the page's own frames, and a busy runner draws few: wait for them to end, up to 4 seconds, before judging what is left.
-const faded = (page) => page.waitForFunction(() => !document.getAnimations().some((a) => a.transitionProperty && a.playState === "running"), null, { timeout: 4000 }).catch(() => {});
+// Fades run on the page's own frames, and a busy runner draws few: wait for them to end, up to 20 seconds, before judging what is left (4 was too few on December 28, 2026: a fade still running read as words showing through).
+const faded = (page) => page.waitForFunction(() => !document.getAnimations().some((a) => a.transitionProperty && a.playState === "running"), null, { timeout: 20000 }).catch(() => {});
 const shot = async (page, name, settle = 1.5) => { if (!SHOTS) return; mkdirSync(SHOTS, { recursive: true }); await fonts(page); await calm(page); await paint(page, settle); await page.screenshot({ path: `${SHOTS}/${name}.jpg`, type: "jpeg", quality: 84, timeout: 45000 }); };
 const force = async (page, phase, phrase) => { await page.evaluate(([p, words]) => { window.__emberPhase?.(p); if (words) window.__emberStage?.signal("phrase", words); }, [phase, phrase || ""]); await calm(page); };
 

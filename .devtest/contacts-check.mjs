@@ -11,7 +11,9 @@ import { ORIGIN, OWNER, google, ember, person } from "./contacts-harness.mjs";
 
 const root = path.resolve(new URL("..", import.meta.url).pathname), SHOTS = process.env.EMBER_SHOTS || "", PRE = "/opt/pw-browsers/chromium";
 const executablePath = process.env.CHROME_PATH || (fs.existsSync(PRE) ? PRE : undefined);
-const GL = SHOTS ? { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--enable-webgl"] } : {};
+// The behavior runs on the still scene. A runner draws the 3D stage in software, and that took so much of the
+// machine that a key press waited 30 seconds (December 28, 2026). ember2-check.mjs is what checks the stage.
+const GL = SHOTS ? { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--enable-webgl"] } : { args: ["--disable-3d-apis"] };
 const browser = await chromium.launch({ ...GL, ...(executablePath ? { executablePath } : {}) });
 let checks = 0; const check = (label, ok, extra = "") => { assert.ok(ok, `${label} :: ${extra}`); checks++; console.log("PASS " + label); };
 const SIZES = { desk: { viewport: { width: 1440, height: 900 } }, phone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } };
@@ -105,7 +107,7 @@ const RUNS = SHOTS ? PICTURES : [
   },
   async () => { // voice
     const f = await open({ size: "phone" }); await f.page.getByRole("button", { name: /^Talk to/ }).first().click(); await f.phase("listening");
-    await f.hear("add a contact Lee Sample", false); await f.page.waitForTimeout(500); await f.hear("add a contact Lee Sample 701 555 0177"); await f.page.waitForFunction(() => tts.length > 0);
+    await f.hear("add a contact Lee Sample", false); await f.page.waitForTimeout(500); await f.hear("add a contact Lee Sample 701 555 0177"); await f.page.waitForFunction(() => tts.some((t) => /Is that right/.test(t)));      // a slow lookup says "One moment" first
     check("voice: she says the name and the number and asks", (await f.spoken()).join(" ").includes("New contact: Lee Sample, (701) 555-0177. Is that right?"), (await f.spoken()).join(" | "));
     await f.phase("listening"); await f.step("ready");
     await f.hear("yes", false); await f.page.waitForTimeout(700); check("NEVER EARLY: half a yes writes nothing", f.g.creates === 0);

@@ -1137,14 +1137,75 @@ function sameWord(a, b) {
   }
   return row[b.length] <= allowed;
 }
+// ONE SPELLING FOR BOTH SIDES (2026-12-28). A reply is written "14°, 12 mph, 3:30 PM"; the
+// microphone hears "fourteen degrees, twelve miles an hour, three thirty". Compared as
+// written, his own forecast looked like a stranger talking, and he stopped himself. Both
+// sides are now turned into the same short words first. `end` is how many of the original
+// words are used up by then, so what is left over can still be taken from the original.
+const TENS = { twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
+const TEENS = { ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19 };
+const ORDINALS = { first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6, seventh: 7, eighth: 8, ninth: 9, tenth: 10, eleventh: 11, twelfth: 12, twentieth: 20, thirtieth: 30 };
+const SHORT_FORMS = { oclock: "", mph: "miles per hour", ft: "feet", lb: "pounds", lbs: "pounds", hr: "hour", hrs: "hours", min: "minutes", mins: "minutes", vs: "versus", nw: "northwest", ne: "northeast", sw: "southwest", se: "southeast",
+  mon: "monday", tue: "tuesday", tues: "tuesday", wed: "wednesday", thu: "thursday", thurs: "thursday", fri: "friday", jan: "january", feb: "february", mar: "march", apr: "april", aug: "august", sept: "september", oct: "october", nov: "november", dec: "december" };
+function sayWords(text) {
+  const out = [];
+  String(text || "").trim().split(/\s+/).forEach((raw, i) => {
+    const plain = raw.toLowerCase().replace(/^[^\p{L}\p{N}]*[-−](?=\d)/u, "minus ")
+      .replace(/(\d),(?=\d{3})/g, "$1").replace(/(\d{1,2}):00/g, "$1").replace(/(\d):(?=\d\d)/g, "$1")
+      .replace(/\$(\d[\d.]*)/g, "$1 dollars").replace(/(\d)\.(?=\d)/g, "$1 point ")
+      .replace(/(^|\D)(\d{1,3})\s?[-–—]\s?(?=\d{1,3}(?![\d-]))/g, "$1$2 to ")
+      .replace(/°\s?[fc]?\b|°/g, " degrees ").replace(/%/g, " percent ").replace(/&/g, " and ").replace(/(\d)(st|nd|rd|th)\b/g, "$1")
+      .replace(/(\d)(?=[a-z])/g, "$1 ").replace(/([ap])\.m\b\.?/g, "$1m").replace(/([a-z])[-–—/](?=[a-z])/g, "$1 ");
+    for (const piece of plain.split(/\s+/)) {
+      const word = piece.replace(/[^\p{L}\p{N}]/gu, "");
+      if (word) for (const w of (Object.hasOwn(SHORT_FORMS, word) ? SHORT_FORMS[word] : word).split(" ")) if (w) out.push({ w, end: i + 1 });
+    }
+  });
+  // "Twenty two", "one hundred and five" and "three thirty" are one number each.
+  const at = (n) => out[n]?.w ?? "", pick = (map, w) => Object.hasOwn(map, w) ? Number(map[w]) : null;
+  const small = (w) => pick(NUMBER_WORDS, w) ?? pick(TEENS, w), digit = (w) => { const v = small(w); return v > 0 && v < 10 ? v : 0; };
+  // The number under a hundred that starts at word n, and how many words it takes.
+  const under100 = (n) => {
+    const tens = pick(TENS, at(n));
+    if (tens === null) return [small(at(n)), 1];
+    const unit = digit(at(n + 1)) || (pick(ORDINALS, at(n + 1)) < 10 && pick(ORDINALS, at(n + 1))) || 0;
+    return [tens + unit, unit ? 2 : 1];
+  };
+  const under1000 = (n) => {
+    let [value, used] = /^an?$/.test(at(n)) && at(n + 1) === "hundred" ? [1, 1] : under100(n);
+    if (!value || at(n + used) !== "hundred") return [value, used];
+    value *= 100; used++;
+    const and = at(n + used) === "and" ? 1 : 0, [rest, more] = under100(n + used + and);
+    return rest ? [value + rest, used + and + more] : [value, used];
+  };
+  const joined = [];
+  for (let i = 0; i < out.length; i++) {
+    let [value, used] = under1000(i);
+    if (value && at(i + used) === "thousand") {
+      const [rest, more] = under1000(i + used + 1);
+      value = value * 1000 + (rest || 0); used += 1 + (rest ? more : 0);
+    } else if (value > 0 && value <= 12 && used === 1) {
+      // A time of day, as it is said: "three thirty", "ten fifteen", "six forty five".
+      const [minutes, more] = under100(i + 1);
+      if (minutes >= 10) { value = value * 100 + minutes; used += more; }
+    }
+    if (value === null && at(i) !== "second") value = pick(ORDINALS, at(i));
+    joined.push(value === null ? out[i] : { w: String(value), end: out[i + used - 1].end });
+    if (value !== null) i += used - 1;
+  }
+  return joined;
+}
+// How a sentence of his is likely to open. A garbled first word is forgiven as an echo,
+// but never one of these.
+const HIS_START = /^(?:what|whats|who|whos|when|whens|where|wheres|why|how|hows|which|is|are|am|do|does|did|can|could|will|would|should|have|has|no|nope|but|actually|so|and|yeah|yes|yep|hey|ok|okay|tell|show|stop|wait|ember|hold|hang|never|i|im|we|lets|please|thanks|thank)$/;
 // The part of `heard` that is his: everything after the longest opening stretch that
 // matches what she is saying. Letters are compared without spaces, because recognizers
 // split and join words ("turnover", "turn over"), and the stretch must sit in one place
 // in her sentence: "the", "on" and "about" turn up somewhere in any long reply.
 function ownWords(heard, spoken) {
-  const said = String(spoken || "").split(/\s+/).map(plainWord).filter(Boolean), letters = said.join("");
-  const words = String(heard || "").trim().split(/\s+/).filter((w) => plainWord(w));
-  const plain = words.map(plainWord);
+  const said = sayWords(spoken).map((t) => t.w), letters = said.join("");
+  const raw = String(heard || "").trim().split(/\s+/), tokens = sayWords(heard), plain = tokens.map((t) => t.w);
+  if (!plain.length) return "";
   // "Wait", when she did not say it, is where his words begin, even if he goes on to
   // repeat hers ("wait, the pontoon in slip 3?").
   const command = plain.findIndex((w, i) => (/^(?:stop|wait|ember)$/.test(w) || (/^(?:hold|hang)$/.test(w) && plain[i + 1] === "on")) && !said.includes(w));
@@ -1152,37 +1213,52 @@ function ownWords(heard, spoken) {
   let echo = 0;
   // One or two words: whole words, side by side. In front of a longer sentence they are
   // chance, not an echo.
-  if (limit >= 1 && plain.length <= 2 && said.some((w) => sameWord(w, plain[0]))) echo = 1;
-  if (limit >= 2 && plain.length <= 4 && said.some((w, i) => sameWord(w, plain[0]) && sameWord(said[i + 1] || "", plain[1]))) echo = 2;
+  if (limit >= 1 && limit <= 2 && said.some((w) => sameWord(w, plain[0]))) echo = 1;
+  if (limit >= 2 && limit <= 4 && said.some((w, i) => sameWord(w, plain[0]) && sameWord(said[i + 1] || "", plain[1]))) echo = 2;
   // Longer: the fewest letter changes that turn the opening words into some stretch of
   // hers, kept per word. Two words in a row that do not fit mean he has started.
-  let row = new Array(letters.length + 1).fill(0), cost = 0, count = 0, misfits = 0;
-  for (let n = 1; n <= limit && misfits < 2; n++) {
-    for (const letter of plain[n - 1]) {
-      const next = [++count];
-      for (let j = 1; j <= letters.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (letter === letters[j - 1] ? 0 : 1));
-      row = next;
+  const stretch = (from) => {
+    let row = new Array(letters.length + 1).fill(0), cost = 0, count = 0, misfits = 0, matched = 0;
+    for (let n = 1; from + n <= limit && misfits < 2; n++) {
+      const word = plain[from + n - 1];
+      for (const letter of word) {
+        const next = [++count];
+        for (let j = 1; j <= letters.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (letter === letters[j - 1] ? 0 : 1));
+        row = next;
+      }
+      const total = Math.min(...row), fits = total - cost <= word.length * 0.4;
+      cost = total; misfits = fits ? 0 : misfits + 1;
+      if (n >= 3 && fits && total <= count * 0.3) matched = n;
     }
-    const total = Math.min(...row), fits = total - cost <= plain[n - 1].length * 0.4;
-    cost = total; misfits = fits ? 0 : misfits + 1;
-    if (n >= 3 && fits && total <= count * 0.3) echo = n;
+    return matched;
+  };
+  echo = Math.max(echo, stretch(0));
+  // The browser needs a moment to learn her sound, so the first word or two can come
+  // through garbled. With a longer stretch of hers right behind them they are hers too.
+  for (let skip = 1; !echo && skip <= 2 && !HIS_START.test(plain[skip - 1]); skip++) {
+    const matched = stretch(skip);
+    if (matched >= skip + 2) echo = skip + matched;
   }
-  return words.slice(echo).join(" ");
+  return raw.slice(echo ? tokens[echo - 1].end : 0).join(" ").trim();
 }
 const cutInWord = (text) => CUT_IN.test(text.split(/\s+/).map(plainWord).join(" ").trim());
 // True when nothing in `heard` is clearly his. One leftover word after a stretch of her
 // own is a misheard echo, unless it is a word like "stop".
 function isEcho(heard, spoken) {
   const own = ownWords(heard, spoken);
-  if (!own) return true;
+  if (!plainWord(own)) return true;
   const count = own.split(/\s+/).length, all = String(heard).trim().split(/\s+/).length;
   return count === 1 && all > 1 && !cutInWord(own);
 }
-// Enough of his own words to stop her: two, or one of the short commands.
-function cutsIn(heard, spoken) {
+// Enough of his own words to stop her: two, or one of the short commands. In the first
+// seconds of a reply (`early`) echo cancellation is still settling, so it takes three, or a
+// command; a lone "no" is too easily a scrap of her own voice to count that soon.
+const EAR_SETTLE_MS = 3000;
+function cutsIn(heard, spoken, early = false) {
   if (isEcho(heard, spoken)) return "";
   const own = ownWords(heard, spoken);
-  return own.split(/\s+/).length >= 2 || cutInWord(own) ? own : "";
+  if (cutInWord(own) && !(early && plainWord(own) === "no")) return own;
+  return own.split(/\s+/).length >= (early ? 3 : 2) ? own : "";
 }
 /* VOICE 2.0 TEXT RULES — END */
 // A model request that may start before anyone is listening to it. Everything it
@@ -1955,7 +2031,7 @@ function useEmberVoice({ onSend, onSpeculate, saves, onDraft, blocked, enabled, 
     if (status === 503 && ELEVENLABS_VOICES.has(voiceNow())) throw new Error("ElevenLabs is unavailable. Choose Aria to read your reply.");
     throw new Error(`${voiceName()}’s speech service returned HTTP ${status}. Your reply is saved; retry speech when ready.`);
   }
-  const control = useRef({ live: true, conversation: false, partial: false, epoch: 0, audioEpoch: 0, rec: null, mic: "off", phase: "idle", draft: "", answer: "", interrupted: false, request: null, timers: {}, url: "", blob: null, active: false, wake: null, wakeEpoch: 0, phrases: [], phraseIndex: -1, phraseKey: 0, stream: null, voiceRest: {}, ctx: null, web: null, out: null, trace: null, turns: 0, replyEndedAt: 0, spec: "", specDropped: 0, ear: null, micStream: null, saying: [] });
+  const control = useRef({ live: true, conversation: false, partial: false, epoch: 0, audioEpoch: 0, rec: null, mic: "off", phase: "idle", draft: "", answer: "", interrupted: false, request: null, timers: {}, url: "", blob: null, active: false, wake: null, wakeEpoch: 0, phrases: [], phraseIndex: -1, phraseKey: 0, stream: null, voiceRest: {}, ctx: null, web: null, out: null, trace: null, turns: 0, replyEndedAt: 0, spec: "", specDropped: 0, ear: null, micStream: null, saying: [], soundAt: 0, soundEpoch: -1 });
   const c = control.current;
   const canRecord = location.hostname === "ember.baxstarfishing.com" && !!(navigator.mediaDevices?.getUserMedia && window.MediaRecorder && (window.AudioContext || window.webkitAudioContext));
   const capable = window.isSecureContext && !!(window.SpeechRecognition || window.webkitSpeechRecognition || canRecord);
@@ -1978,7 +2054,7 @@ function useEmberVoice({ onSend, onSpeculate, saves, onDraft, blocked, enabled, 
     const t = c.trace; if (!t) return; c.trace = null;
     const m = t.marks, words = m["last-result"];
     const body = { v: 1, ua: voiceUaFamily(), engine: webkit ? "webkit" : "other", n: t.n, trigger: t.trigger, outcome, out: t.out || null,
-      sinceReplyEndMs: t.sinceReplyEndMs, session: t.session || null, error: t.error || null, reply: t.reply || null, pauseMs: t.pauseMs ?? null, marks: m,
+      sinceReplyEndMs: t.sinceReplyEndMs, session: t.session || null, error: t.error || null, reply: t.reply || null, pauseMs: t.pauseMs ?? null, cut: t.cut || null, marks: m,
       lastWordsToSoundMs: Number.isFinite(words) && Number.isFinite(m["first-sound"]) ? m["first-sound"] - words : null };
     try { (window.emberVoiceTraces ||= []).push(body); if (window.emberVoiceTraces.length > 20) window.emberVoiceTraces.shift(); } catch {}
     if (!production) return;
@@ -2422,7 +2498,10 @@ function useEmberVoice({ onSend, onSpeculate, saves, onDraft, blocked, enabled, 
         if (c.ear !== ear || ear.rec !== rec || c.phase !== "playing") return;
         const from = Number.isInteger(event.resultIndex) ? event.resultIndex : 0;
         const heard = Array.from(event.results).slice(from).map((r) => r[0]?.transcript || "").join(" ").trim();
-        const own = heard && cutsIn(heard, c.saying.join(" "));
+        const early = !c.soundAt || performance.now() - c.soundAt < EAR_SETTLE_MS;
+        const own = heard && cutsIn(heard, c.saying.join(" "), early);
+        // Counts only, never words: enough to tell a real interruption from an echo later.
+        if (own && c.trace) c.trace.cut = { ms: c.soundAt ? Math.round(performance.now() - c.soundAt) : null, heard: heard.split(/\s+/).length, own: own.split(/\s+/).length };
         if (own) takeOver({ rec, stream: ear.stream, from, skip: heard.split(/\s+/).length - own.split(/\s+/).length, event });
       };
       // Silence is normal here. Anything else means this browser cannot do it.
@@ -2673,7 +2752,8 @@ function useEmberVoice({ onSend, onSpeculate, saves, onDraft, blocked, enabled, 
     const clip = s.clips[index];
     s.playing = index;
     // The recognizer runs a little behind, so the clip before this one still counts.
-    c.saying = [...c.saying, clip.text].slice(-2);
+    // The whole reply so far: what the microphone hears as one breath can run across three clips.
+    c.saying = [...c.saying, clip.text].slice(-8);
     c.phrases = emberPhrases(clip.text); c.phraseIndex = -1;
     if (webReady()) {
       const epoch = c.epoch, audioEpoch = c.audioEpoch; keepAwake();
@@ -2787,6 +2867,7 @@ function useEmberVoice({ onSend, onSpeculate, saves, onDraft, blocked, enabled, 
   function playing() {
     if (c.rec || document.hidden || !options.current.enabled || (!c.url && !c.web)) { audioRef.current?.pause(); stopWeb(); return; }
     mark("first-sound");
+    if (c.soundEpoch !== c.epoch) { c.soundEpoch = c.epoch; c.soundAt = performance.now(); }
     // Sending from the phone's controls can leave the mouth above the viewport.
     // Bring the speaking face back once; later scrolling stays under user control.
     if (c.phase !== "playing") showVoiceFace();

@@ -40,6 +40,34 @@ test("her own voice is not him", () => {
   }
 });
 
+test("his own numbers, times and temperatures are not Brady", () => {
+  // December 28, 2026: "He still cuts out almost right away". A reply is written with digits
+  // and signs; the microphone hears words. Each of these used to stop him mid-sentence.
+  const weather = "You've got a clear morning. It's 14° in Detroit Lakes with wind out of the northwest at 12 mph, and nothing on the calendar until 3:30 PM.";
+  const cold = "It's -4° now, 22% chance of snow, and $1,250 came in on Dec 27th.";
+  const cases = { [weather]: ["fourteen degrees", "it's fourteen degrees", "fourteen degrees in Detroit Lakes", "it's 14 degrees in Detroit Lakes", "twelve miles per hour", "northwest at twelve miles an hour", "until three thirty", "three thirty p.m.", "until 3:30 p.m."],
+    [cold]: ["minus four degrees", "it's minus four degrees now", "twenty two percent", "twenty-two percent chance of snow", "one thousand two hundred fifty dollars", "december twenty seventh"] };
+  for (const [spoken, lines] of Object.entries(cases)) for (const heard of lines) for (const early of [false, true]) assert.equal(pure.cutsIn(heard, spoken, early), "", `${heard} (early: ${early})`);
+  // Real words after an echo with numbers in it are still his, whole.
+  assert.equal(pure.cutsIn("it's fourteen degrees in Detroit Lakes what about Fargo", weather), "what about Fargo");
+  assert.equal(pure.cutsIn("fourteen degrees wait what about Fargo", weather), "wait what about Fargo");
+  assert.equal(pure.cutsIn("how about nine thirty", weather), "how about nine thirty");
+});
+
+test("a garbled first word in front of her own sentence is still her", () => {
+  const spoken = "You've got a clear morning, Brady. It's 14° in Detroit Lakes.";
+  assert.equal(pure.cutsIn("glad it's fourteen degrees in Detroit", spoken), "");
+  assert.equal(pure.cutsIn("moving greatly it's fourteen degrees in Detroit Lakes", spoken), "");
+  // A question that repeats her is his.
+  assert.equal(pure.cutsIn("why is it 14 degrees in Detroit Lakes", spoken).startsWith("why"), true);
+});
+
+test("the first seconds of a reply take clearer proof than the rest", () => {
+  const spoken = "The pontoon in slip 3 is booked from 10 to 4.";
+  for (const heard of ["what about", "no"]) { assert.equal(pure.cutsIn(heard, spoken, true), "", heard); assert.equal(pure.cutsIn(heard, spoken), heard); }
+  for (const heard of ["stop", "wait", "hold on", "Ember", "what about Sunday"]) assert.equal(pure.cutsIn(heard, spoken, true), heard);
+});
+
 test("he is heard, even when he repeats her words", () => {
   const spoken = "The pontoon in slip 3 is booked from 10 to 4, and the turnover is set for 2.";
   const cases = {
@@ -398,6 +426,23 @@ test("he talks over her: she stops, and his words are the next turn", async () =
   await f.phase("listening", 10000);
   assert.ok(f.log.tracks.every((t) => t.readyState === "ended"), "no track stays open after she finishes");
   assert.ok(f.traces().some((t) => t.trigger === "talk-over" && t.outcome === "spoke"));
+  await f.close();
+});
+
+test("one breath of hers across three clips never stops her, and the trace counts a real cut without its words", async () => {
+  const first = "It's 14° in Detroit Lakes this morning.", more = "The wind stays out of the northwest at 12 mph through noon and then swings around to the south for the rest of the afternoon, so the west side of Pelican stays calm. After that it picks up to 20 mph and the snow starts around 3:30 PM, with two inches by dark and a low of -4° before it clears out on Saturday morning.";
+  const f = await chatty({ secondsPerChar: 0.012, provider: async ({ n }) => ({ events: [[5, text(n === 1 ? `${first} ${more}` : "Sunday is open.")]] }) });
+  await f.ask("Tell me something useful"); await f.phase("playing");
+  const second = await ear(f);
+  second.hear("it's fourteen degrees in Detroit Lakes this morning", false); await wait(20); assert.equal(f.voice.phase, "playing");
+  await f.until(() => f.log.plays.length >= 3, 9000, "the third clip"); assert.equal(f.voice.phase, "playing");
+  const breath = "it's fourteen degrees in Detroit Lakes this morning the wind stays out of the northwest at twelve miles an hour through noon and then swings around to the south";
+  second.hear(breath, false); await wait(20);
+  assert.equal(f.voice.phase, "playing", "her opening words are still hers when a later clip plays");
+  second.hear(`${breath} for the rest of the afternoon wait what about Sunday`, false); await wait(20);
+  assert.equal(f.voice.phase, "listening"); assert.equal(f.voice.draft, "wait what about Sunday");
+  const cut = f.traces().find((t) => t.outcome === "interrupted").cut;
+  assert.equal(cut.own, 4); assert.ok(cut.heard > 30 && cut.ms > 0); assert.deepEqual(Object.keys(cut).sort(), ["heard", "ms", "own"]);
   await f.close();
 });
 

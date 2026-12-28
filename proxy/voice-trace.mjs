@@ -34,6 +34,13 @@ export function sanitizeVoiceTrace(body) {
   const since = ms(body.sinceReplyEndMs); if (since !== undefined) out.sinceReplyEndMs = since;
   const pause = ms(body.pauseMs); if (pause !== undefined) out.pauseMs = pause;
   const gap = signedMs(body.lastWordsToSoundMs); if (gap !== undefined) out.lastWordsToSoundMs = gap;
+  // How a talk-over cut a reply short: ms into her sound, words heard, words taken as his. Counts only.
+  const cut = body.cut;
+  if (cut && typeof cut === "object" && !Array.isArray(cut)) {
+    const kept = {};
+    for (const key of ["ms", "heard", "own"]) if (ms(cut[key]) !== undefined) kept[key] = cut[key];
+    if (Object.keys(kept).length) out.cut = kept;
+  }
   const marks = {};
   if (body.marks && typeof body.marks === "object" && !Array.isArray(body.marks)) {
     for (const [name, value] of Object.entries(body.marks)) if (MARKS.has(name) && ms(value) !== undefined) marks[name] = value;
