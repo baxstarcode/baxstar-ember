@@ -149,6 +149,40 @@ try {
     check("the whole question is asked once and answered once", s.calls.length === 2 && s.calls[1].q === "How far is a marathon in kilometers" && !s.thread.includes("How far is a marathon\n"), JSON.stringify(s.calls)); await f.context.close();
   }
   {
+    const f = await open({ userAgent: MAC_CHROME, clipSeconds: 1.5 });
+    await f.tap(); await f.hear("Tell me something useful"); await f.phase("playing");
+    await f.page.waitForFunction(() => recs.length === 2 && recs[1].active);
+    await f.hear("Tomorrow looks good for the morning trip on Pelican");
+    await f.phase("listening", 7000);
+    let s = await f.state();
+    check("natural finish retains the live track with no extra mic start", s.recs.length === 2 && s.recs[1].active && s.tracks[0].state === "live");
+    await f.hear("What about Sunday");
+    await f.phase("playing");
+    s = await f.state();
+    check("first follow-up keeps its first words and excludes playback", s.calls.length === 2 && s.calls[1].q === "What about Sunday" && s.tracks[0].state === "ended", JSON.stringify(s.calls));
+    await f.context.close();
+  }
+  {
+    const f = await open({ prefs: { talkOver: "off" } });
+    await f.tap(); await f.hear("Tell me something useful"); await f.phase("playing"); await f.phase("listening");
+    await f.page.evaluate(() => recs.at(-1).stop());
+    await f.page.waitForFunction(() => recs.length === 3 && recs.at(-1).active);
+    await f.phase("listening");
+    await f.hear("What about Monday"); await f.phase("playing");
+    check("an empty recognition end after playback recovers without a tap", (await f.state()).calls[1].q === "What about Monday");
+    await f.context.close();
+  }
+  {
+    const f=await open({prefs:{talkOver:"off"}});
+    await f.page.setViewportSize({width:390,height:844});
+    await f.tap();await f.hear("Tell me something useful");await f.phase("playing");await f.phase("listening");
+    await f.page.evaluate(()=>recs.at(-1).onerror({error:"no-speech"}));
+    await f.page.waitForFunction(()=>recs.length===3 && recs.at(-1).active);
+    await f.phase("listening");await f.hear("Stop.");await f.page.waitForTimeout(1000);
+    check("phone: recover no-speech and honor stop",await f.page.evaluate(()=>recs.length===3&&recs.every(r=>!r.active)));
+    await f.context.close();
+  }
+  {
     const f = await open({ userAgent: MAC_CHROME, scenario: "talk", clipSeconds: 6 }); await f.tap(); await f.hear("Tell me something useful"); await f.phase("playing");
     await f.page.waitForFunction(() => recs.length === 2 && recs[1].active);
     let s = await f.state();
