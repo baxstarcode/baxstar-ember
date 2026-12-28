@@ -7,8 +7,8 @@ name = "ember-claude-proxy"
 main = "cloudflare-worker.js"
 compatibility_date = "2026-09-20"
 
-# Keep workers.dev enabled only for the registered OAuth start/callback URLs.
-# Worker code refuses every non-OAuth request on that hostname. Production API
+# workers.dev accepts registered OAuth navigation and a signed Skipper guide service.
+# Worker code refuses all Ember API requests on that hostname. Production API
 # traffic is relayed by the Access-gated Pages Function service binding because
 # the custom hostname's DNS zone is outside this Worker account.
 workers_dev = true

@@ -1,5 +1,10 @@
 # Deploying Ember
 
+## Skipper guide matching
+
+Only the exact production Worker path POST /services/skipper-guide/v1 accepts signed Skipper service calls. The private signing key lives only in Skipper Sites. The Worker verifies a short-lived signature with a public key. It uses the existing Anthropic billing account to select reviewed fishing titles and returns only their IDs on success. No Ember tools, chat history or user accounts enter the request. Direct /api routes remain blocked. Skipper enforces request quotas before signing. Set SKIPPER_AI_ENABLED=false at Skipper and redeploy to suspend paid use. To retire the connection revert the dedicated Worker change after disabling Skipper. For rotation replace the public verifier and Skipper secret as a pair. Never export the Anthropic key.
+
+
 ## Public web research · December 13, 2026
 
 Use the existing Git-connected Workers Builds and Pages main deployments.
@@ -156,8 +161,7 @@ read-only tool allowlist; all new provider tools default off. Caption Studio can
 only a validated review draft through `/api/outbox`; the browser cannot choose the
 destination or supply its token.
 
-The deployed Worker's public `workers.dev` hostname accepts only manual OAuth GET
-start/callback routes. Forged-Origin POSTs to all four `/api/*` routes returned 404 on
+The deployed Worker's public `workers.dev` hostname accepts manual OAuth GET start/callback routes and a separate signed Skipper service. Forged-Origin POSTs to all four `/api/*` routes returned 404 on
 both ordinary and trailing-dot host forms. `Origin` is retained for browser CORS, not
 treated as authentication.
 
@@ -201,8 +205,7 @@ intentionally denied by the Function's exact-host rule even though the binding e
 ### Worker
 
 - Worker: `ember-claude-proxy`
-- `workers_dev = true` only because the currently registered OAuth callback uses that
-  hostname
+- `workers_dev = true` serves the registered OAuth callback and signed guide matching
 - `preview_urls = false`
 - Production API traffic arrives through the Pages service binding
 - `ALLOWED_ORIGINS` remains an exact comma-separated CORS list; it is not an identity

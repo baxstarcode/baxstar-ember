@@ -115,6 +115,7 @@ function readOnlyToolset(name) {
   };
 }
 
+import { matchGuide } from "./skipper-guide.mjs";
 import { handleVoice, VOICE_AUDIO_BYTES } from "./voice.mjs";
 import { handleVoiceTrace, VOICE_TRACE_BYTES } from "./voice-trace.mjs";
 import { handleWeather } from "./weather.mjs";
@@ -1787,11 +1788,12 @@ export default {
     const origin = request.headers.get("Origin");
     const { headers: cors, ok: originOk } = corsHeaders(origin, env);
 
-    // workers.dev remains enabled only for the manual OAuth GET callbacks above.
-    // Production API traffic arrives through the Access-gated Pages service
-    // binding and retains Ember's custom hostname in request.url. Refusing every
-    // non-OAuth workers.dev request closes the old public direct-call bypass;
-    // browser Origin checks alone are not authentication.
+    // This exact service URL only verifies signed Skipper requests. It never
+    // enters Ember's private route table, even if verification fails.
+    if (url.href === "https://ember-claude-proxy.brady-9d1.workers.dev/services/skipper-guide/v1") {
+      return matchGuide(request, env.ANTHROPIC_API_KEY, fetchImpl, now);
+    }
+    // All Ember application traffic still requires the Access-gated binding.
     const requestHostname = url.hostname.replace(/\.+$/, "").toLowerCase();
     if (requestHostname.endsWith(".workers.dev")) {
       return json({ error: "Not found." }, 404, cors);
