@@ -66,3 +66,25 @@ test('search needs a result cited by the final answer, with no invented price or
   assert.equal((await run(ticket())).status,422);
  }
 });
+test('speech requires a consumed Caddy ticket, uses Will and allows a single fixed greeting',async()=>{
+ const path=url.replace('caddy-answer','caddy-speech');
+ const dbEnv={ELEVENLABS_API_KEY:'fixture',CADDY_USAGE:{prepare:sql=>({
+   first:()=>db.prepare(sql).get(),bind:(...v)=>({first:()=>db.prepare(sql).get(...v)})})}};
+ const calls=[];
+ const speak=init=>worker.fetch(new Request(path,init),dbEnv,{},{
+  now:()=>now,fetch:async(u,o)=>{
+   assert.match(u,/^https:\/\/api.elevenlabs.io\/v1\/text-to-speech\/bIHbv24MWmeRgasZH58o\?/);
+   assert.equal(o.headers['xi-api-key'],'fixture');
+   calls.push(JSON.parse(o.body).text);
+   return new Response('fixture',{headers:{'content-type':'audio/mpeg'}});
+  }});
+ const render={method:'POST',headers:{'x-caddy-render':'welcome-will-v1'}};
+ assert.equal((await speak({...render,body:'arbitrary'})).status,404);
+ assert.equal((await speak(render)).status,200);
+ assert.equal((await speak(render)).status,404);
+ assert.equal((await speak(ticket())).status,404);
+ const init=ticket(undefined,30000,{kind:'speech',text:'Practice your putting.'});
+ assert.equal((await speak(init)).status,200);
+ assert.equal((await speak(init)).status,404);
+ assert.deepEqual(calls,['Hi, I’m Caddy. What can I help you with?','Practice your putting.']);
+});

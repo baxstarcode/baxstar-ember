@@ -11,7 +11,7 @@ const system=[
  "When search is available, use it for changing, uncertain or unfamiliar facts and when asked. Prefer primary sources such as USGA, R&A, PGA Tour and the National Weather Service. Cite with native web citations only. Never invent an answer or imply you checked something without evidence. Return NONE if unsure."
 ].join("\n");
 
-async function consume(request,db,now) {
+export async function consume(request,db,now) {
   const nonce=request.headers.get("x-caddy-ticket")||"";
   if(!db?.prepare||request.method!=="POST"||request.headers.has("origin")||request.headers.has("cookie")||
     request.headers.get("content-type")!=="application/json"||!request.body||

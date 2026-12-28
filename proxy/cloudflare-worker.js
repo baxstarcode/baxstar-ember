@@ -117,6 +117,7 @@ function readOnlyToolset(name) {
 
 import { matchGuide } from "./skipper-guide.mjs";
 import { answerCaddy } from "./caddy-answer.mjs";
+import { caddySpeech } from "./caddy-speech.mjs";
 import { handleVoice, VOICE_AUDIO_BYTES } from "./voice.mjs";
 import { handleVoiceTrace, VOICE_TRACE_BYTES } from "./voice-trace.mjs";
 import { handleWeather } from "./weather.mjs";
@@ -1789,6 +1790,9 @@ export default {
     const origin = request.headers.get("Origin");
     const { headers: cors, ok: originOk } = corsHeaders(origin, env);
 
+    if (url.href === "https://ember-claude-proxy.brady-9d1.workers.dev/services/caddy-speech/v1") {
+      return caddySpeech(request, env.CADDY_USAGE, env.ELEVENLABS_API_KEY, fetchImpl, now);
+    }
     if (url.href === "https://ember-claude-proxy.brady-9d1.workers.dev/services/caddy-answer/v1") {
       return answerCaddy(request, env.CADDY_USAGE, env.ANTHROPIC_API_KEY, fetchImpl, now);
     }
