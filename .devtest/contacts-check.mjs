@@ -105,7 +105,7 @@ const RUNS = SHOTS ? PICTURES : [
   },
   async () => { // voice
     const f = await open({ size: "phone" }); await f.page.getByRole("button", { name: /^Talk to/ }).first().click(); await f.phase("listening");
-    await f.hear("add a contact Lee Sample", false); await f.page.waitForTimeout(500); await f.hear("add a contact Lee Sample 701 555 0177"); await f.page.waitForFunction(() => tts.length > 0);
+    await f.hear("add a contact Lee Sample", false); await f.page.waitForTimeout(500); await f.hear("add a contact Lee Sample 701 555 0177"); await f.page.waitForFunction(() => tts.some((t) => /Is that right/.test(t)));      // a slow lookup says "One moment" first
     check("voice: she says the name and the number and asks", (await f.spoken()).join(" ").includes("New contact: Lee Sample, (701) 555-0177. Is that right?"), (await f.spoken()).join(" | "));
     await f.phase("listening"); await f.step("ready");
     await f.hear("yes", false); await f.page.waitForTimeout(700); check("NEVER EARLY: half a yes writes nothing", f.g.creates === 0);
