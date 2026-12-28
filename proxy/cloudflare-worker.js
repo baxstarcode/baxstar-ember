@@ -1799,7 +1799,7 @@ export default {
     // This exact service URL only verifies signed Skipper requests. It never
     // enters Ember's private route table, even if verification fails.
     if (url.href === "https://ember-claude-proxy.brady-9d1.workers.dev/services/skipper-guide/v1") {
-      return matchGuide(request, env.ANTHROPIC_API_KEY, fetchImpl, now);
+      return matchGuide(request, env.ANTHROPIC_API_KEY, fetchImpl, now, undefined, env.ELEVENLABS_API_KEY);
     }
     // All Ember application traffic still requires the Access-gated binding.
     const requestHostname = url.hostname.replace(/\.+$/, "").toLowerCase();

@@ -111,3 +111,20 @@ test("Opener dates require a government citation, even with a matching third-par
  assert.equal(body.tools[0].blocked_domains,undefined);
  assert.equal((await turn(input,[evidence,cited])).status,200);
 });
+
+test("Skipper voice accepts only signed speech and pins Will",async()=>{
+ const item={mode:'speech',text:'Hi, I’m Skipper. How can I help?'};
+ let count=0;
+ const run=req=>matchGuide(req,null,async(u,o)=>{
+  count++;
+  assert.ok(u.includes('elevenlabs.io/v1/text-to-speech/bIHbv24MWmeRgasZH58o?'));
+  assert.equal(o.headers['xi-api-key'],'speech-fixture');
+  assert.equal(JSON.parse(o.body).text,item.text);
+  assert.equal(o.redirect,'manual');
+  return new Response('audio',{headers:{'Content-Type':'audio/mpeg'}});
+ },now,verifier,'speech-fixture');
+ assert.equal((await run(await signed(item,{...item,text:'tampered'}))).status,404);
+ assert.equal((await run(await signed({...item,voice:'arbitrary'}))).status,400);
+ assert.equal((await run(await signed(item))).status,200);
+ assert.equal(count,1);
+});
