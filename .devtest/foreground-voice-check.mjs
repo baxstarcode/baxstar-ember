@@ -25,6 +25,7 @@ async function fixture({width=1440,height,prefs,preview=false,recognition=true,w
    abort(){this.stop()}
   }
   window.SpeechRecognition=recognition?Rec:undefined;window.webkitSpeechRecognition=undefined;
+  if(!recognition)window.MediaRecorder=undefined;
   window.say=(text,final=true)=>{const r=recs.at(-1),v=[{transcript:text}];v.isFinal=final;r.onresult?.({results:[v],resultIndex:0})};
   Object.defineProperty(navigator,'wakeLock',{value:{request:async()=>{if(wakeMode==='deny')throw Error('denied');if(wakeMode==='pending')await new Promise(r=>window.resolveWake=r);const lock=new EventTarget();lock.released=false;lock.release=async()=>{lock.released=true;lock.dispatchEvent(new Event('release'))};wakes.push(lock);return lock}}});
   Object.defineProperty(navigator,'audioSession',{value:Object.assign(new EventTarget(),{type:'auto',state:'active'})});
