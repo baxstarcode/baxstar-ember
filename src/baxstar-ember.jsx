@@ -2728,7 +2728,7 @@ function useEmberVoice({ onSend, onSpeculate, saves, onDraft, blocked, enabled, 
       ear.stream?.getAudioTracks()[0]?.readyState === "live" && c.conversation &&
       c.out && !document.hidden && options.current.enabled;
     if (handoff) { c.ear = null; clearTimeout(ear.again); setEar("ready"); }
-    else closeEar();
+    else { closeEar(); releaseWake(); }
     session("auto");
     mark("reply-ended"); c.replyEndedAt = performance.now();
     const played = Boolean(c.out);
