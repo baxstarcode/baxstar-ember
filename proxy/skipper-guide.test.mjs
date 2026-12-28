@@ -58,7 +58,46 @@ test("A streamed signed request needs no Content-Length and redirects never expo
  const result=await matchGuide(req,"fixture",()=>Response.redirect("https://other.test"),now,verifier);
  assert.equal(result.status,502);
  assert.deepEqual(await result.json(),{status:302});
- const long=await signed({...query,question:"a".repeat(4096)});
+ const long=await signed({...query,question:"a".repeat(13000)});
  long.headers.delete("Content-Length");
  assert.equal((await matchGuide(long,"fixture",()=>{throw Error()},now,verifier)).status,404);
+});
+
+const chat={...query,mode:"answer",notes:["Fishing electronics help show depth."],context:"",research:false};
+const dnr="https://www.dnr.state.mn.us/fishing/index.html";
+const evidence={type:"web_search_tool_result",content:[{type:"web_search_result",url:dnr}]};
+const cited={type:"text",text:"Check the lake's listing.",citations:[{type:"web_search_result_location",url:dnr}]};
+async function turn(input,content,inspect=()=>{},stop_reason="end_turn"){
+ return matchGuide(await signed(input),"fixture",async (url,o)=>{
+  inspect(JSON.parse(o.body));
+  return Response.json({content,stop_reason});
+ },now,verifier);
+}
+test("Skipper composes original replies with bounded search and no private connectors",async()=>{
+ let sent;
+ const text="Read the top of the arch for the fish’s shallowest point.";
+ const r=await turn(chat,[{type:"text",text}],body=>{sent=body});
+ assert.deepEqual(await r.json(),{answer:text,links:[]});
+ assert.deepEqual(sent.tools.map(t=>t.name),["web_search"]);
+ assert.equal(sent.tools[0].max_uses,2);
+ assert.equal(sent.mcp_servers,undefined);
+ assert.ok(sent.messages[0].content.includes(chat.notes[0]));
+ assert.equal((await turn({...chat,question:"What is your cancellation policy?"},[])).status,400);
+ assert.equal((await turn({...chat,context:"My name is Test"},[])).status,400);
+ assert.equal((await turn({...chat,tools:[]},[])).status,400);
+});
+test("Require native, matching sources for searches. No raw tool blocks or fake citations",async()=>{
+ const input={...chat,research:true,question:"What are current walleye regulations?"};
+ const r=await turn(input,[{type:"text",text:"Searching..."},evidence,cited]);
+ assert.deepEqual(await r.json(),{answer:cited.text,links:[dnr]});
+ for(const blocks of [[cited],[evidence,{type:"text",text:"Guess."}],[{type:"web_search_tool_result",content:{error_code:"unavailable"}},cited],
+  [evidence,{...cited,citations:[{type:"web_search_result_location",url:"https://example.org"}]}]]){
+  assert.equal((await turn(input,blocks)).status,424);
+ }
+ for(const url of ["javascript:eval()","https://localhost","https://user:pwd@example.org","https://example.org/"]){
+  const blocks=JSON.parse(JSON.stringify([evidence,cited]).replaceAll(dnr,url));
+  assert.equal((await turn(input,blocks)).status,424);
+ }
+ assert.equal((await turn(chat,[cited],undefined,"pause_turn")).status,502);
+ assert.equal((await turn(chat,[{type:"text",text:"Visit https://example.org"}])).status,502);
 });
