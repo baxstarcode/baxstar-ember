@@ -86,10 +86,21 @@ export async function matchGuide(request,apiKey,send,now,publicKey=verifier) {
   const stamp=request.headers.get("X-Skipper-Time") || "";
   const size=Number(request.headers.get("Content-Length"));
   if(!/^\d{13}$/.test(stamp)||Math.abs(now-Number(stamp))>20000||!/^[a-zA-Z0-9+/]{86}==$/.test(signature)||
-    !Number.isInteger(size)||size<1||size>3072)return response(404);
+    !Number.isInteger(size)||size<0||size>3072||!request.body)return response(404);
   let query;
   try {
-    const body=await request.text();
+    // HTTP/2 and Worker subrequests can omit Content-Length.
+    const reader=request.body.getReader();
+    const buffer=new Uint8Array(3072);
+    let length=0;
+    for(;;){
+      const {done,value}=await reader.read();
+      if(done)break;
+      if(value.length>buffer.length-length){await reader.cancel();return response(404);}
+      buffer.set(value,length);
+      length+=value.length;
+    }
+    const body=new TextDecoder("utf-8",{fatal:true}).decode(buffer.subarray(0,length));
     const key=await crypto.subtle.importKey("spki",bytes(publicKey),algo,false,["verify"]);
     const signed=new TextEncoder().encode("skipper-guide-v1\n"+stamp+"\n"+body);
     if(!await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},key,bytes(signature),signed))return response(404);
@@ -107,7 +118,7 @@ export async function matchGuide(request,apiKey,send,now,publicKey=verifier) {
   const model=complex?"claude-opus-5-6":"claude-sonnet-5-6";
   try {
     const upstream=await send("https://api.anthropic.com/v1/messages",{
-      method:"POST",redirect:"error",signal:AbortSignal.timeout(6500),
+      method:"POST",redirect:"manual",signal:AbortSignal.timeout(6500),
       headers:{"content-type":"application/json","anthropic-version":"2023-06-01","x-api-key":apiKey},
       body:JSON.stringify({model,max_tokens:384,output_config:{effort:"medium"},system:instructions,
         messages:[{role:"user",content:JSON.stringify({question,product,prior})}]})

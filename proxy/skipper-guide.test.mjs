@@ -40,7 +40,7 @@ test("Only guide IDs leave the dedicated service, never provider output",async()
    sent={url,...options};return Response.json({content:[{type:"text",text:"[0]"}],extra:"private"});
   },now,verifier);
   assert.deepEqual(await res.json(),{ids:["about-baxstar"]});
-  assert.equal(sent.url,"https://api.anthropic.com/v1/messages");
+  assert.equal(sent.redirect,"manual");assert.equal(sent.url,"https://api.anthropic.com/v1/messages");
   const data=JSON.parse(sent.body);
   assert.equal(sent.headers["x-api-key"],"fixture");assert.ok(data.model.includes(model));
   assert.equal(data.output_config.effort,"medium");assert.equal(data.tools,undefined);
@@ -50,4 +50,15 @@ test("Only guide IDs leave the dedicated service, never provider output",async()
   const res=await matchGuide(await signed(),"fixture",()=>Response.json({content:[{type:"text",text}]}),now,verifier);
   assert.ok(!res.ok);assert.deepEqual(await res.json(),{});
  }
+});
+
+test("A streamed signed request needs no Content-Length and redirects never expose content",async()=>{
+ const req=await signed();
+ req.headers.delete("Content-Length");
+ const result=await matchGuide(req,"fixture",()=>Response.redirect("https://other.test"),now,verifier);
+ assert.equal(result.status,502);
+ assert.deepEqual(await result.json(),{status:302});
+ const long=await signed({...query,question:"a".repeat(4096)});
+ long.headers.delete("Content-Length");
+ assert.equal((await matchGuide(long,"fixture",()=>{throw Error()},now,verifier)).status,404);
 });
