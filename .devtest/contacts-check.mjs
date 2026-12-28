@@ -11,7 +11,9 @@ import { ORIGIN, OWNER, google, ember, person } from "./contacts-harness.mjs";
 
 const root = path.resolve(new URL("..", import.meta.url).pathname), SHOTS = process.env.EMBER_SHOTS || "", PRE = "/opt/pw-browsers/chromium";
 const executablePath = process.env.CHROME_PATH || (fs.existsSync(PRE) ? PRE : undefined);
-const GL = SHOTS ? { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--enable-webgl"] } : {};
+// The behavior runs on the still scene. A runner draws the 3D stage in software, and that took so much of the
+// machine that a key press waited 30 seconds (December 28, 2026). ember2-check.mjs is what checks the stage.
+const GL = SHOTS ? { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--enable-webgl"] } : { args: ["--disable-3d-apis"] };
 const browser = await chromium.launch({ ...GL, ...(executablePath ? { executablePath } : {}) });
 let checks = 0; const check = (label, ok, extra = "") => { assert.ok(ok, `${label} :: ${extra}`); checks++; console.log("PASS " + label); };
 const SIZES = { desk: { viewport: { width: 1440, height: 900 } }, phone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } };
