@@ -102,6 +102,9 @@ test("voice trace keeps the Ember 2.0 fields and nothing beside them", () => {
   const out = sanitizeVoiceTrace({ ...goodTrace, trigger: "talk-over", pauseMs: 800, reply: { ...goodTrace.reply, early: true, lookup: true, words: "call Mike" } });
   assert.equal(out.trigger, "talk-over"); assert.equal(out.pauseMs, 800);
   assert.deepEqual(out.reply, { live: "calendar", guard: "retried", tools: 1, tool: true, early: true, lookup: true });
+  // A cut is three counts. Words, or anything else sent with them, are dropped.
+  assert.deepEqual(sanitizeVoiceTrace({ ...goodTrace, cut: { ms: 2400, heard: 5, own: 3, words: "call Mike" } }).cut, { ms: 2400, heard: 5, own: 3 });
+  for (const cut of ["call Mike", ["call Mike"], { ms: "2400", own: "call Mike" }]) assert.equal(sanitizeVoiceTrace({ ...goodTrace, cut }).cut, undefined);
   const bad = sanitizeVoiceTrace({ ...goodTrace, trigger: "talk", pauseMs: "800", reply: { early: "yes", lookup: 1 } });
   assert.deepEqual([bad.trigger, bad.pauseMs, bad.reply], [undefined, undefined, undefined]);
 });

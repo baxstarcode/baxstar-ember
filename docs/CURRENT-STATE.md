@@ -1,5 +1,18 @@
 # Ember — Current State
 
+**December 28, 2026 · Ember no longer stops himself.** Goes live with the merge that carries this note.
+
+- **What was wrong.** With Talk over Ember on, the second microphone hears some of his own voice, and what does not match
+  his script counts as Brady cutting in. Two things never matched: numbers (the script says "14°, 12 mph, 3:30 PM", the
+  microphone hears words) and a long breath that began before the last two clips. Either one stopped him mid-sentence.
+- **What changed** (the voice text rules in `src/baxstar-ember.jsx`). `sayWords` turns both sides into the same words
+  first. He is compared with his whole reply. A garbled word or two in front of a longer stretch of his own is forgiven.
+  In the first 3 seconds, while echo cancellation settles, it takes three words or a command (stop, wait, hold on, Ember).
+- **How to tell next time.** A cut now logs three counts in the voice trace, `cut: {ms, heard, own}`, never words.
+
+**PROVISIONAL** until Brady hears full replies on his Mac speakers. The tests feed the recognizer's words in by hand; a real
+speaker and microphone were not part of them.
+
 **December 24, 2026 · Ember can add a contact.** Goes live with the merge that carries this note.
 
 - **What it does.** "Add a contact", typed or spoken, opens a card. Ember checks Google Contacts for a double, reads the
