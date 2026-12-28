@@ -424,10 +424,7 @@ test("he talks over her: she stops, and his words are the next turn", async () =
   assert.equal(f.log.tracks[0].readyState, "ended", "the first track is released once his turn is sent");
   assert.ok(f.traces().some((t) => t.outcome === "interrupted"));
   await f.phase("listening", 10000);
-  assert.equal(f.log.tracks.filter(t => t.readyState === "live").length, 1, "only the active follow-up track stays open");
-  assert.equal(f.mic().track, f.log.tracks.at(-1));
-  f.mic().hear("Stop.");
-  await f.until(() => f.log.tracks.every(t => t.readyState === "ended"), 2000, "Stop releases the handed-off track");
+  assert.ok(f.log.tracks.every((t) => t.readyState === "ended"), "no track stays open after she finishes");
   assert.ok(f.traces().some((t) => t.trigger === "talk-over" && t.outcome === "spoke"));
   await f.close();
 });

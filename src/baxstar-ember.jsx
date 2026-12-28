@@ -2033,7 +2033,8 @@ function useEmberVoice({ onSend, onSpeculate, saves, onDraft, blocked, enabled, 
   }
   const control = useRef({ live: true, conversation: false, partial: false, epoch: 0, audioEpoch: 0, rec: null, mic: "off", phase: "idle", draft: "", answer: "", interrupted: false, request: null, timers: {}, url: "", blob: null, active: false, wake: null, wakeEpoch: 0, phrases: [], phraseIndex: -1, phraseKey: 0, stream: null, voiceRest: {}, ctx: null, web: null, out: null, trace: null, turns: 0, replyEndedAt: 0, spec: "", specDropped: 0, ear: null, micStream: null, saying: [], soundAt: 0, soundEpoch: -1 });
   const c = control.current;
-  const capable = window.isSecureContext && !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+  const canRecord = location.hostname === "ember.baxstarfishing.com" && !!(navigator.mediaDevices?.getUserMedia && window.MediaRecorder && (window.AudioContext || window.webkitAudioContext));
+  const capable = window.isSecureContext && !!(window.SpeechRecognition || window.webkitSpeechRecognition || canRecord);
   const production = location.hostname === "ember.baxstarfishing.com";
   const webkit = voiceWebKit();
   function patch(values) { if (values.phase) c.phase = values.phase; if (c.live) setState(s => ({ ...s, ...values })); }
@@ -2215,8 +2216,103 @@ function useEmberVoice({ onSend, onSpeculate, saves, onDraft, blocked, enabled, 
     const rec = c.rec;
     if (!rec || !["starting", "listening"].includes(c.mic)) return;
     mark("finish"); clearTimers(); c.mic = "stopping"; patch({ phase: "stopping", note: "Finishing your words…" });
-    timer("finish", () => { if (c.rec === rec) abortMic(); }, 3000);
+    timer("finish", () => { if (c.rec === rec) abortMic(); }, rec.backup ? 18000 : 3000);
     try { rec.stop(); } catch { abortMic(); }
+  }
+  // Browser speech can fail even with a working microphone. Keep the user's
+  // active Talk session, record a single utterance and use Ember's existing
+  // authenticated transcription route. Stop/hidden cancels capture and fetch.
+  function backupMic() {
+    let stream, ctx, recorder, poll, deadline, ended = false, finishing = false;
+    let voiced = 0, last = 0;
+    const controller = new AbortController(), chunks = [];
+    const closeInput = () => {
+      clearInterval(poll);
+      stopTracks(stream);
+      ctx?.close().catch(() => {});
+      ctx = null;
+    };
+    const end = () => {
+      if (ended) return;
+      ended = true;
+      clearTimeout(deadline);
+      controller.abort();
+      if (recorder?.state === "recording") recorder.stop();
+      closeInput();
+      queueMicrotask(() => rec.onend?.());
+    };
+    function fail(error) {
+      if (ended) return;
+      rec.onerror?.({ error });
+      end();
+    }
+    async function transcribe() {
+      if (ended || !finishing) return end();
+      const blob = new Blob(chunks, { type: recorder.mimeType });
+      if (!blob.size || blob.size > 2 * 1024 * 1024) return fail("recording");
+      deadline = setTimeout(() => fail("transcription"), 16000);
+      try {
+        const bytes = new Uint8Array(await blob.arrayBuffer());
+        let binary = "";
+        for (let i = 0; i < bytes.length; i += 8192) binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
+        if (ended) return;
+        const response = await fetch("/api/voice/transcribe", {
+          method: "POST", redirect: "error", credentials: "same-origin", signal: controller.signal,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ mime: blob.type, audio: btoa(binary) })
+        });
+        if (!response.ok) return fail(response.status === 422 ? "no-speech" : "transcription");
+        const text = (await response.json()).text?.trim();
+        if (ended) return;
+        if (!text) return fail("no-speech");
+        const result = [{ transcript: text }];
+        result.isFinal = true;
+        rec.onresult?.({ resultIndex: 0, results: [result] });
+        end();
+      } catch { fail("transcription"); }
+    }
+    const rec = {
+      backup: true, abort: end,
+      stop() {
+        if (ended || finishing) return;
+        if (!recorder || voiced < 3) return end();
+        finishing = true;
+        patch({ phase: "stopping", note: "Transcribing…" });
+        recorder.stop();
+        closeInput();
+      },
+      async start() {
+        try {
+          ctx = new (window.AudioContext || window.webkitAudioContext)();
+          ctx.resume().catch(() => {});
+          stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+          if (ended) return stopTracks(stream);
+          if (ctx.state !== "running") return fail("recording");
+          const meter = ctx.createAnalyser();
+          meter.fftSize = 2048;
+          const samples = new Float32Array(meter.fftSize);
+          const source = ctx.createMediaStreamSource(stream);
+          source.connect(meter);
+          recorder = new MediaRecorder(stream, { audioBitsPerSecond: 64000 });
+          recorder.ondataavailable = e => { if (!ended && e.data.size) chunks.push(e.data); };
+          recorder.onstop = transcribe;
+          recorder.onerror = () => fail("recording");
+          recorder.start();
+          rec.onstart?.(); rec.onaudiostart?.();
+          patch({ note: "Listening. Ember will transcribe your voice." });
+          poll = setInterval(() => {
+            meter.getFloatTimeDomainData(samples);
+            let sum = 0;
+            for (const sample of samples) sum += sample * sample;
+            if (Math.sqrt(sum / samples.length) > 0.012) {
+              last = performance.now();
+              voiced++;
+            } else if (voiced >= 3 && performance.now() - last > 1050) finish();
+          }, 50);
+        } catch (e) { fail(e.name === "NotAllowedError" ? "not-allowed" : "recording"); }
+      }
+    };
+    return rec;
   }
   // `adopted` is the second microphone, already hearing him, after he talked over her.
   function start(continuing = false, adopted = null) {
@@ -2229,7 +2325,7 @@ function useEmberVoice({ onSend, onSpeculate, saves, onDraft, blocked, enabled, 
     if (!rearm) c.rest = "";
     const trigger = rearm ? c.nextTrigger || "auto" : "tap";
     c.nextTrigger = null;
-    if (!rearm) { c.emptyRetry = false; c.retried = false; c.deafRetried = false; }
+    if (!rearm) { c.backup = false; c.retried = false; c.deafRetried = false; }
     stop(); c.conversation = true; c.partial = false; patch({ conversation: true }); c.releaseNote = ""; c.blob = null; c.answer = "";
     c.spec = ""; c.specDropped = 0; c.cutIn = Boolean(adopted);
     // Inside the tap: open (or wake) Jenny's Web Audio player before any await.
@@ -2239,7 +2335,8 @@ function useEmberVoice({ onSend, onSpeculate, saves, onDraft, blocked, enabled, 
     c.draft = prefix; patch({ draft: prefix, answer: "", partial: false });
     const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     let rec;
-    try { rec = adopted ? adopted.rec : new Recognition(); } catch { pauseConversation(); patch({ note: "The browser could not start speech recognition. Try again when ready." }); return; }
+    try { rec = adopted ? adopted.rec : canRecord && (c.backup || !Recognition) ? backupMic() : new Recognition(); } catch { pauseConversation(); patch({ note: "The browser could not start speech recognition. Try again when ready." }); return; }
+    if (rec.backup) c.backup = true;
     c.rec = rec; c.mic = "starting"; keepAwake(); session("auto");
     c.micStream = adopted ? adopted.stream : null;
     rec.lang = "en-US"; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1;
@@ -2251,7 +2348,7 @@ function useEmberVoice({ onSend, onSpeculate, saves, onDraft, blocked, enabled, 
       if (c.trace) c.trace.session = navigator.audioSession ? `${navigator.audioSession.type}/${navigator.audioSession.state}` : null;
       clearTimers(); c.mic = "listening"; patch({ phase: "listening", note: rearm ? "Your turn. Say “stop” to finish." : "Listening. Pause for an answer; say “stop” to finish." });
       timer("turn", finish, 30000);
-      if (rearm) {
+      if (rearm && !rec.backup) {
         // Chrome sends audiostart when capture really begins, so a browser that sent
         // it before is held to it. WebKit sends it whether or not sound will ever
         // arrive (see DEAF SECOND TURN above), so on WebKit only words count.
@@ -2270,18 +2367,6 @@ function useEmberVoice({ onSend, onSpeculate, saves, onDraft, blocked, enabled, 
     rec.onspeechstart = () => { if (c.rec === rec) { mark("speechstart"); clearTimeout(c.timers.grace); clearTimeout(c.timers.spec); } };
     rec.onresult = event => {
       if (c.rec !== rec || !["starting", "listening", "stopping"].includes(c.mic)) return;
-      // A live handoff keeps the browser's cumulative results. Skip the old
-      // clips and any trailing echo, including an interim revised in place.
-      if (adopted?.handoff && !wordsSeen) {
-        const from = event.resultIndex || 0;
-        const heard = Array.from(event.results).slice(from).map(r => r[0]?.transcript || "").join(" ").trim();
-        if (!heard) return;
-        const own = ownWords(heard, adopted.spoken);
-        if (!own && !VOICE_STOP.test(heard)) return;
-        adopted.from = from;
-        adopted.skip = own ? heard.split(/\s+/).length - own.split(/\s+/).length : 0;
-      }
-      c.emptyRetry = false;
       clearTimeout(c.timers.grace); clearTimeout(c.timers.spec); wordsSeen = true; c.deafRetried = false;
       mark("first-result"); mark("last-result", true);
       // After he talked over her, the results from before that moment are her voice, and
@@ -2317,16 +2402,12 @@ function useEmberVoice({ onSend, onSpeculate, saves, onDraft, blocked, enabled, 
         if (options.current.fast && !c.spec) timer("spec", speculate, SPEC_DELAY_MS);
       }
     };
-    // Some browsers close the recognizer immediately after speaker use.
-    // Retry one empty turn only, never a denial, deliberate Stop or partial draft.
-    function retryEmpty(reason) {
-      if (!c.conversation || document.hidden || wordsSeen || c.draft.trim() || c.emptyRetry ||
-          !["starting", "listening"].includes(c.mic) ||
-          !["no-speech", "aborted", "audio-capture", "end"].includes(reason)) return false;
-      c.emptyRetry = true;
-      c.retryMic = true;
-      c.nextTrigger = "retry";
-      c.retryDelay = webkit ? 800 : 300;
+    function useBackup(reason) {
+      if (!canRecord || rec.backup || c.backup || !c.conversation || document.hidden ||
+          wordsSeen || c.draft.trim() || !["starting", "listening"].includes(c.mic) ||
+          !["audio-capture", "network", "aborted", "no-speech", "empty-end"].includes(reason)) return false;
+      c.backup = true; c.retryMic = true; c.nextTrigger = "retry"; c.retryDelay = 180;
+      c.retryNote = "Opening Ember’s microphone…";
       traceEnd("no-words-retry");
       return true;
     }
@@ -2334,26 +2415,29 @@ function useEmberVoice({ onSend, onSpeculate, saves, onDraft, blocked, enabled, 
       if (c.rec !== rec) return;
       if (c.trace) c.trace.error = String(event.error || "unknown").slice(0, 24);
       mark("error");
-      if (retryEmpty(event.error)) { clearTimers(); abortMic(); return; }
+      if (useBackup(event.error)) { clearTimers(); abortMic(); return; }
       c.interrupted = Boolean(c.draft); clearTimers(); abortMic(); releaseWake();
-      const notes = { "not-allowed": "Microphone permission was denied. Allow it in browser and device settings, then retry.", "audio-capture": "The microphone is unavailable. Finish any other recording or call, then retry.", "no-speech": "No speech was detected. Tap the mouth to retry.", "network": "Speech recognition lost its connection. Your received words are still here.", "service-not-allowed": "The browser’s speech service is unavailable. Check Safari/Siri settings or use typed chat." };
+      const notes = { "recording": "Could not open the microphone. Check your audio input and try again.", "transcription": "Ember could not transcribe that. Please try again.", "not-allowed": "Microphone permission was denied. Allow it in browser and device settings, then retry.", "audio-capture": "The microphone is unavailable. Finish any other recording or call, then retry.", "no-speech": "No speech was detected. Tap the mouth to retry.", "network": "Speech recognition lost its connection. Your received words are still here.", "service-not-allowed": "The browser’s speech service is unavailable. Check Safari/Siri settings or use typed chat." };
       c.releaseNote = notes[event.error] || "Speech recognition was interrupted. Your received words are still here.";
       patch({ note: c.releaseNote });
     };
     rec.onend = () => {
       if (c.rec !== rec) return;
-      retryEmpty("end");
+      useBackup("empty-end");
       released(rec);
     };
     if (adopted) {
       // It is running already, so there is no start to wait for: go straight to his words.
       rec.onstart(); patch({ note: "Go ahead. I’m listening." });
-      if (adopted.event) rec.onresult(adopted.event);
+      rec.onresult(adopted.event);
       return;
     }
     patch({ phase: "starting", note: "Allow the microphone if prompted. Waiting for the browser…" });
     timer("start", () => { if (c.rec === rec) { abortMic(); releaseWake(); patch({ note: "Microphone start timed out. Check permissions before retrying." }); } }, 15000);
-    try { rec.start(); } catch { pauseConversation(); released(rec); releaseWake(); patch({ note: "The microphone could not start. Try again when ready." }); }
+    try { rec.start(); } catch (error) {
+      if (!["NotAllowedError", "SecurityError"].includes(error.name) && useBackup("audio-capture")) { released(rec); return; }
+      pauseConversation(); released(rec); releaseWake(); patch({ note: "The microphone could not start. Try again when ready." });
+    }
   }
   // INTERRUPT (2026-11-11, Brady: "I tried to respond to her in the middle of her
   // talking, and she cannot hear me, and she just keeps kind of rambling on").
@@ -2390,7 +2474,7 @@ function useEmberVoice({ onSend, onSpeculate, saves, onDraft, blocked, enabled, 
   }
   function setEar(value) { c.earState = value; patch({ ear: value }); }
   async function openEar() {
-    if (c.ear || c.earState === "unsupported" || !options.current.talkOver || !c.conversation || c.rec || c.phase !== "playing" || document.hidden) return;
+    if (c.backup || c.ear || c.earState === "unsupported" || !options.current.talkOver || !c.conversation || c.rec || c.phase !== "playing" || document.hidden) return;
     if (!talkOverCapable()) { setEar("unsupported"); return; }
     const ear = c.ear = { stream: null, rec: null, restarts: 0, again: 0 };
     const failed = () => { if (c.ear !== ear) return; closeEar(); setEar("unsupported"); };
@@ -2409,7 +2493,7 @@ function useEmberVoice({ onSend, onSpeculate, saves, onDraft, blocked, enabled, 
       try { rec = new Recognition(); } catch { failed(); return; }
       ear.rec = rec;
       rec.lang = "en-US"; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1;
-      rec.onstart = () => { if (c.ear === ear) { ear.started = rec; setEar("listening"); } };
+      rec.onstart = () => { if (c.ear === ear) setEar("listening"); };
       rec.onresult = (event) => {
         if (c.ear !== ear || ear.rec !== rec || c.phase !== "playing") return;
         const from = Number.isInteger(event.resultIndex) ? event.resultIndex : 0;
@@ -2801,15 +2885,7 @@ function useEmberVoice({ onSend, onSpeculate, saves, onDraft, blocked, enabled, 
     finishTurn();
   }
   function finishTurn() {
-    c.stream = null;
-    // Keep the live, echo-cancelled mic instead of shutting it down at the
-    // exact moment the user starts answering. No extra mic on unsupported devices.
-    const ear = c.ear;
-    const handoff = ear?.rec && ear.started === ear.rec && options.current.talkOver &&
-      ear.stream?.getAudioTracks()[0]?.readyState === "live" && c.conversation &&
-      c.out && !document.hidden && options.current.enabled;
-    if (handoff) { c.ear = null; clearTimeout(ear.again); setEar("ready"); }
-    else { closeEar(); releaseWake(); }
+    c.stream = null; closeEar();
     session("auto");
     mark("reply-ended"); c.replyEndedAt = performance.now();
     const played = Boolean(c.out);
@@ -2819,14 +2895,8 @@ function useEmberVoice({ onSend, onSpeculate, saves, onDraft, blocked, enabled, 
     // Release Jenny's clip, player and Now Playing entry before the mic restart.
     // The Web Audio context itself stays running: that is the point (see above).
     clearAudio();
-    patch({ phase: "ready", phrase: "", note: "Opening microphone…" });
+    patch({ phase: "ready", phrase: "", note: "Your turn…" });
     c.nextTrigger = "auto";
-    if (handoff) {
-      c.interrupted = false; c.draft = "";
-      start(true, { rec: ear.rec, stream: ear.stream, handoff: true, spoken: c.saying.join(" ") });
-      if (c.rec === ear.rec) return;
-      detach(ear.rec); try { ear.rec.abort(); } catch {} stopTracks(ear.stream);
-    }
     timer("next", () => { if (c.live && c.conversation && c.epoch === epoch && !document.hidden) start(true); }, webkit || navigator.audioSession ? REARM_HANDOFF_WEBKIT_MS : REARM_HANDOFF_MS);
   }
   useEffect(() => {
@@ -2858,7 +2928,7 @@ function useEmberVoice({ onSend, onSpeculate, saves, onDraft, blocked, enabled, 
     mouth: () => c.phase === "playing" ? interrupt() : c.conversation || c.rec || c.request ? (c.rest = "", stop("Conversation stopped. Tap the mouth to start again.")) : start(),
     close: () => { c.rest = ""; stop(); closeContext(); patch({ open: false }); document.querySelector(VOICE_FACE)?.focus(); },
     confirmReleased: () => { if (c.mic === "unconfirmed" && c.rec) released(c.rec); },
-    paused: () => { if (audioRef.current?.ended || !audioRef.current?.paused || c.web) return; if (c.phase === "playing") { closeEar(); session("auto"); releaseWake(); patch({ phase: "ready", phrase: "", note: "Playback paused. Press Play to continue." }); } },
+    paused: () => { if (audioRef.current?.ended && c.stream?.epoch === c.epoch) return; if (c.phase === "playing") { closeEar(); session("auto"); releaseWake(); patch({ phase: "ready", phrase: "", note: "Playback paused. Press Play to continue." }); } },
     audioError: () => { closeEar(); pauseConversation(); session("auto"); releaseWake(); patch({ phase: "ready", phrase: "", note: "Audio could not play. Your reply is saved; try Read reply." }); }
   };
 }
