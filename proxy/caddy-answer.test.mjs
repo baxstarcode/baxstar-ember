@@ -80,8 +80,8 @@ test('speech requires a consumed Caddy ticket, uses Will and allows a single fix
   }});
  const render={method:'POST',headers:{'x-caddy-render':'welcome-will-v1'}};
  assert.equal((await speak({...render,body:'arbitrary'})).status,404);
- assert.equal((await speak(render)).status,200);
- assert.equal((await speak(render)).status,404);
+ assert.equal((await speak({...render,body:''})).status,200);
+ assert.equal((await speak(render)).status,409);
  assert.equal((await speak(ticket())).status,404);
  const init=ticket(undefined,30000,{kind:'speech',text:'Practice your putting.'});
  assert.equal((await speak(init)).status,200);

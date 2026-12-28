@@ -5,13 +5,16 @@ const greeting='Hi, I’m Caddy. What can I help you with?';
 const fail=status=>new Response(null,{status,headers:{'cache-control':'no-store'}});
 
 export async function caddySpeech(request,db,key,send,now){
-  if(!key||!db||request.method!=='POST'||request.headers.has('origin')||request.headers.has('cookie'))return fail(404);
+  if(!key||!db)return fail(503);
+  if(request.method!=='POST'||request.headers.has('origin')||request.headers.has('cookie'))return fail(404);
   try{
     let text;
     // Render the bundled welcome once for this release. No user input.
-    if(request.headers.get('x-caddy-render')==='welcome-will-v1'&&!request.body){
+    if(request.headers.get('x-caddy-render')==='welcome-will-v1'){
+      // workerd may expose a stream even on a zero-length POST.
+      if(request.body && !(await request.body.getReader().read()).done)return fail(404);
       const row=await db.prepare("INSERT OR IGNORE INTO daily_usage(kind,day,used) VALUES ('welcome-will','v1',1) RETURNING used").first();
-      if(!row)return fail(404);
+      if(!row)return fail(409);
       text=greeting;
     }else{
       const data=await consume(request,db,now);
