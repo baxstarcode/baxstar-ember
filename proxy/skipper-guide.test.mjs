@@ -101,3 +101,13 @@ test("Require native, matching sources for searches. No raw tool blocks or fake 
  assert.equal((await turn(chat,[cited],undefined,"pause_turn")).status,502);
  assert.equal((await turn(chat,[{type:"text",text:"Visit https://example.org"}])).status,502);
 });
+
+test("Opener dates require a government citation, even with a matching third-party result",async()=>{
+ const input={...chat,research:true,question:"When is the Minnesota walleye opener?"};
+ const blocks=JSON.parse(JSON.stringify([evidence,cited]).replaceAll(dnr,"https://www.somefishingblog.com/dates"));
+ let body;
+ assert.equal((await turn(input,blocks,b=>{body=b})).status,424);
+ assert.ok(body.tools[0].allowed_domains.includes("dnr.state.mn.us"));
+ assert.equal(body.tools[0].blocked_domains,undefined);
+ assert.equal((await turn(input,[evidence,cited])).status,200);
+});
