@@ -116,6 +116,7 @@ function readOnlyToolset(name) {
 }
 
 import { matchGuide } from "./skipper-guide.mjs";
+import { answerCaddy } from "./caddy-answer.mjs";
 import { handleVoice, VOICE_AUDIO_BYTES } from "./voice.mjs";
 import { handleVoiceTrace, VOICE_TRACE_BYTES } from "./voice-trace.mjs";
 import { handleWeather } from "./weather.mjs";
@@ -1788,6 +1789,9 @@ export default {
     const origin = request.headers.get("Origin");
     const { headers: cors, ok: originOk } = corsHeaders(origin, env);
 
+    if (url.href === "https://ember-claude-proxy.brady-9d1.workers.dev/services/caddy-answer/v1") {
+      return answerCaddy(request, env.CADDY_USAGE, env.ANTHROPIC_API_KEY, fetchImpl, now);
+    }
     // This exact service URL only verifies signed Skipper requests. It never
     // enters Ember's private route table, even if verification fails.
     if (url.href === "https://ember-claude-proxy.brady-9d1.workers.dev/services/skipper-guide/v1") {

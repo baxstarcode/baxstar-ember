@@ -20,7 +20,7 @@ function source(raw) {
     return u.href;
   } catch {return null;}
 }
-function citedLinks(blocks) {
+export function citedLinks(blocks) {
   const results=new Set();
   for(const block of blocks) {
     if(block.type!=="web_search_tool_result"||!Array.isArray(block.content))continue;

@@ -7,7 +7,7 @@ name = "ember-claude-proxy"
 main = "cloudflare-worker.js"
 compatibility_date = "2026-09-20"
 
-# workers.dev accepts registered OAuth navigation and a signed Skipper guide service.
+# workers.dev accepts registered OAuth navigation and authenticated Skipper and Caddy services.
 # Worker code refuses all Ember API requests on that hostname. Production API
 # traffic is relayed by the Access-gated Pages Function service binding because
 # the custom hostname's DNS zone is outside this Worker account.
@@ -73,3 +73,9 @@ class_name = "EmberTokenCoordinator"
 [[migrations]]
 tag = "ember-token-coordinator-v1"
 new_sqlite_classes = ["EmberTokenCoordinator"]
+
+# Existing Caddy counters database. Consume short-lived, single-use digests only.
+[[d1_databases]]
+binding = "CADDY_USAGE"
+database_name = "lgs-caddy-usage"
+database_id = "38397083-bca1-4662-a280-c8cb36081eff"
