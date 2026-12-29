@@ -1,5 +1,30 @@
 # Ember — Current State
 
+**December 28, 2026, night · The talk-over microphone opens before he speaks, not during.** Goes live with the merge that
+carries this note.
+
+- **What Brady hears.** "Ember still cuts out": the sound drops partway through a reply while the screen goes on as if he
+  were talking. He listens through monitor or USB speakers. The page logged that reply as played to the end, so the page
+  cannot see the drop.
+- **The suspect, not proven.** With Talk over Ember on, a second microphone opened a fraction of a second into every
+  reply. Opening an echo-cancelled microphone can make Chrome rebuild the sound output it is playing through, and speakers
+  that take a moment to lock on again would play that as silence. Nothing in the logs or in a public Chrome report
+  confirms this for his setup; it was never tried with the setting off.
+- **What changed.** That microphone now opens when his words are sent, while Ember is still thinking, so no microphone
+  opens while a reply is audible. The recognizer still starts with the sound, and nothing is listened to before then. A
+  reply that fails or is stopped lets the microphone go (`primeEar`, `openEar` in `src/baxstar-ember.jsx`).
+- **How to tell next time.** Each spoken turn now logs `ear: {lead, rate, aec}` (ms the microphone had been open at his
+  first sound, its sample rate, whether echo cancelling was on) and `dev: {in, out}` (the kind of microphone and speaker:
+  built-in, bluetooth, display, usb, virtual, other). One fixed word each, never a device name. No `ear` means no
+  talk-over microphone was open for that reply.
+- **The morning's entry below was aimed at the wrong thing.** A week of traces shows that nearly every time a reply was
+  cut by voice, several seconds of real speech followed. Those were Brady talking over him, not Ember hearing himself.
+  The stricter matching stays; it is not what was cutting him out.
+
+**PROVISIONAL** until Brady hears full replies on those speakers with Talk over Ember on. If the sound still drops with
+`ear.lead` above zero, the cause is the microphone being open or something else, and the next step is to try with the
+setting off.
+
 **December 28, 2026 · Ember no longer stops himself.** Goes live with the merge that carries this note.
 
 - **What was wrong.** With Talk over Ember on, the second microphone hears some of his own voice, and what does not match

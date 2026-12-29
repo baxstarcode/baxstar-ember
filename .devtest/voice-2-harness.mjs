@@ -28,7 +28,7 @@ const COMPONENT = [
 
 export const pure = new Function(slice("const MODELS = [", "// Background presets")
   + slice("/* VOICE 2.0 TEXT RULES — START", "/* VOICE 2.0 TEXT RULES — END */")
-  + "; return { MODELS, MODEL_SUCCESSOR, MODEL_PREVIOUS, EFFORT_MODELS, voicePause, isEcho, ownWords, cutsIn, visibleReply, lookupNeed, voiceModel, HOLD_ONLY, VOICE_BRAINS };")();
+  + "; return { MODELS, MODEL_SUCCESSOR, MODEL_PREVIOUS, EFFORT_MODELS, voicePause, isEcho, ownWords, cutsIn, deviceKind, visibleReply, lookupNeed, voiceModel, HOLD_ONLY, VOICE_BRAINS };")();
 // The first-clip rule lives inside the hook beside the spoken cap it must agree with.
 export const { clipEnd } = new Function(slice("  const TURN_SENTENCES", "  function feedSpeech(") + "; return { clipEnd };")();
 
@@ -48,7 +48,7 @@ export const tool = (server, id = "t1") => [
   { type: "content_block_start", index: 2, content_block: { type: "mcp_tool_result", tool_use_id: id, is_error: false, content: [] } },
 ];
 
-export async function mount({ userAgent = LINUX_CHROME, provider, ttsMs = 5, speech, secondsPerChar = 0.002, prefs = {}, getUserMedia, intent, dryRun = false, trackThrows = false, crew } = {}) {
+export async function mount({ userAgent = LINUX_CHROME, provider, ttsMs = 5, speech, secondsPerChar = 0.002, prefs = {}, getUserMedia, devices, intent, dryRun = false, trackThrows = false, crew } = {}) {
   const log = { shown: [], calls: [], tts: [], ttsRefused: [], traces: [], recs: [], tracks: [], plays: [], micOpenDuringPlay: 0, playEnds: 0 };
   class Recognition {
     start(track) {
@@ -66,14 +66,14 @@ export async function mount({ userAgent = LINUX_CHROME, provider, ttsMs = 5, spe
     }
   }
   const media = getUserMedia || (async () => {
-    const track = { kind: "audio", readyState: "live", stop() { this.readyState = "ended"; } };
+    const track = { kind: "audio", readyState: "live", at: performance.now(), stop() { this.readyState = "ended"; }, getSettings: () => ({ sampleRate: 48000, echoCancellation: true }) };
     log.tracks.push(track);
     return { getTracks: () => [track], getAudioTracks: () => [track] };
   });
   const target = () => { const t = new EventTarget(); return { addEventListener: t.addEventListener.bind(t), removeEventListener: t.removeEventListener.bind(t), dispatchEvent: t.dispatchEvent.bind(t) }; };
   const win = { ...target(), isSecureContext: true, SpeechRecognition: Recognition };
   const doc = { ...target(), hidden: false, querySelector: () => null };
-  const nav = { userAgent, maxTouchPoints: 0, mediaDevices: { getUserMedia: media }, sendBeacon: () => true };
+  const nav = { userAgent, maxTouchPoints: 0, mediaDevices: { getUserMedia: media, ...(devices ? { enumerateDevices: async () => devices } : {}) }, sendBeacon: () => true };
   const fakeFetch = async (url, init = {}) => {
     const body = JSON.parse(init.body || "{}"), signal = init.signal;
     const stopped = () => new DOMException("aborted", "AbortError");

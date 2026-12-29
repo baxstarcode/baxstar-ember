@@ -104,6 +104,11 @@ test("voice trace keeps the Ember 2.0 fields and nothing beside them", () => {
   assert.deepEqual(out.reply, { live: "calendar", guard: "retried", tools: 1, tool: true, early: true, lookup: true });
   // A cut is three counts. Words, or anything else sent with them, are dropped.
   assert.deepEqual(sanitizeVoiceTrace({ ...goodTrace, cut: { ms: 2400, heard: 5, own: 3, words: "call Mike" } }).cut, { ms: 2400, heard: 5, own: 3 });
+  // The talk-over microphone and the kind of device: numbers and one fixed word, never a name.
+  const heardOn = sanitizeVoiceTrace({ ...goodTrace, ear: { lead: 1450, rate: 48000, aec: true, label: "Brady's AirPods" }, dev: { in: "built-in", out: "display", name: "LG UltraFine" } });
+  assert.deepEqual(heardOn.ear, { lead: 1450, rate: 48000, aec: true }); assert.deepEqual(heardOn.dev, { in: "built-in", out: "display" });
+  assert.deepEqual(sanitizeVoiceTrace({ ...goodTrace, ear: { lead: -240, rate: 5, aec: "yes" } }).ear, { lead: -240 });
+  assert.equal(sanitizeVoiceTrace({ ...goodTrace, dev: { in: "Brady's AirPods", out: "LG UltraFine Display Audio" } }).dev, undefined);
   for (const cut of ["call Mike", ["call Mike"], { ms: "2400", own: "call Mike" }]) assert.equal(sanitizeVoiceTrace({ ...goodTrace, cut }).cut, undefined);
   const bad = sanitizeVoiceTrace({ ...goodTrace, trigger: "talk", pauseMs: "800", reply: { early: "yes", lookup: 1 } });
   assert.deepEqual([bad.trigger, bad.pauseMs, bad.reply], [undefined, undefined, undefined]);

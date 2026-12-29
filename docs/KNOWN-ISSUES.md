@@ -1,5 +1,12 @@
 # Ember — Known Issues and Deliberate Limits
 
+**December 28, 2026 · His voice drops out on monitor or USB speakers; cause not proven.** Brady hears the sound drop
+partway through a reply while the page reports it played to the end. The talk-over microphone no longer opens during a
+reply (see [CURRENT-STATE.md](CURRENT-STATE.md)), which removes the one thing Ember did to the sound system mid-sentence.
+Not proven to be the cause: no test here has his speakers, and it was never tried with Talk over Ember off. The voice
+trace now carries `ear` and `dev` so the next drop can be read against them. Also open: Chrome's speech service answered
+"network" 7 times on December 28 (2:23 and 3:11 AM CT); the backup microphone covers it, the cause is unknown.
+
 **December 24, 2026 · Adding a contact is not proven on the real account yet.** Every check used a stand-in Google. Not
 seen: Google's own consent page, the People API switched on in the Cloud project, a real create and read-back, and a yes
 spoken on the iPhone. Google's contacts permission also covers editing and deleting; Ember's code is what limits it to

@@ -1253,6 +1253,18 @@ function isEcho(heard, spoken) {
 // Enough of his own words to stop her: two, or one of the short commands. In the first
 // seconds of a reply (`early`) echo cancellation is still settling, so it takes three, or a
 // command; a lone "no" is too easily a scrap of her own voice to count that soon.
+// What kind of microphone or speaker is in use, for the voice trace. Only this one word
+// is ever logged, never the device's name.
+function deviceKind(label) {
+  const s = String(label || "").toLowerCase();
+  if (!s) return "unnamed";
+  if (/bluetooth|airpods|beats|headset|buds/.test(s)) return "bluetooth";
+  if (/built-in|macbook|imac|internal/.test(s)) return "built-in";
+  if (/displayport|hdmi|display|monitor|thunderbolt/.test(s)) return "display";
+  if (/virtual|blackhole|loopback|soundflower|aggregate|multi-output|zoom|teams/.test(s)) return "virtual";
+  if (/usb|\([0-9a-f]{4}:[0-9a-f]{4}\)/.test(s)) return "usb";
+  return "other";
+}
 const EAR_SETTLE_MS = 3000;
 function cutsIn(heard, spoken, early = false) {
   if (isEcho(heard, spoken)) return "";
@@ -2054,7 +2066,7 @@ function useEmberVoice({ onSend, onSpeculate, saves, onDraft, blocked, enabled, 
     const t = c.trace; if (!t) return; c.trace = null;
     const m = t.marks, words = m["last-result"];
     const body = { v: 1, ua: voiceUaFamily(), engine: webkit ? "webkit" : "other", n: t.n, trigger: t.trigger, outcome, out: t.out || null,
-      sinceReplyEndMs: t.sinceReplyEndMs, session: t.session || null, error: t.error || null, reply: t.reply || null, pauseMs: t.pauseMs ?? null, cut: t.cut || null, marks: m,
+      sinceReplyEndMs: t.sinceReplyEndMs, session: t.session || null, error: t.error || null, reply: t.reply || null, pauseMs: t.pauseMs ?? null, cut: t.cut || null, ear: t.ear || null, dev: c.devices || null, marks: m,
       lastWordsToSoundMs: Number.isFinite(words) && Number.isFinite(m["first-sound"]) ? m["first-sound"] - words : null };
     try { (window.emberVoiceTraces ||= []).push(body); if (window.emberVoiceTraces.length > 20) window.emberVoiceTraces.shift(); } catch {}
     if (!production) return;
@@ -2473,19 +2485,51 @@ function useEmberVoice({ onSend, onSpeculate, saves, onDraft, blocked, enabled, 
     if (c.earState === "listening") setEar("ready");
   }
   function setEar(value) { c.earState = value; patch({ ear: value }); }
-  async function openEar() {
-    if (c.backup || c.ear || c.earState === "unsupported" || !options.current.talkOver || !c.conversation || c.rec || c.phase !== "playing" || document.hidden) return;
+  // BEFORE HIS FIRST SOUND, NEVER DURING (2026-12-28, Brady: "Ember still cuts out"; the
+  // sound dropped while the screen went on as if he were talking, on monitor or USB
+  // speakers). This microphone used to open a fraction of a second into each reply. Opening
+  // an echo-cancelled microphone makes Chrome rebuild the sound output it is playing
+  // through, and speakers that take a moment to lock on again play that as silence. So it
+  // opens when his words are sent, while Ember is still thinking, and only the recognizer
+  // starts when the sound does. Nothing is listened to until then.
+  function primeEar() {
+    if (c.backup || c.ear || c.earState === "unsupported" || !options.current.talkOver || !c.conversation || c.rec || document.hidden) return;
     if (!talkOverCapable()) { setEar("unsupported"); return; }
-    const ear = c.ear = { stream: null, rec: null, restarts: 0, again: 0 };
+    const ear = c.ear = { stream: null, rec: null, restarts: 0, again: 0, openedAt: 0, started: false, ready: null };
+    ear.ready = (async () => navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }))().then((stream) => {
+      // The reply may have ended, failed or been stopped while the microphone was opening.
+      if (c.ear !== ear) { stopTracks(stream); return false; }
+      ear.stream = stream; ear.openedAt = performance.now(); return true;
+    }, () => { if (c.ear === ear) { closeEar(); setEar("unsupported"); } return false; });
+  }
+  // The kind of microphone and speaker in use, one word each, for the trace.
+  async function noteDevices() {
+    try {
+      const list = await navigator.mediaDevices?.enumerateDevices?.();
+      if (!Array.isArray(list)) return;
+      const kind = (wanted) => { const all = list.filter((d) => d.kind === wanted), d = all.find((x) => x.deviceId === "default") || all[0]; return d ? deviceKind(d.label) : null; };
+      c.devices = { in: kind("audioinput"), out: kind("audiooutput") };
+    } catch {}
+  }
+  async function openEar() {
+    if (c.backup || c.earState === "unsupported" || !options.current.talkOver || !c.conversation || c.rec || c.phase !== "playing" || document.hidden) return;
+    // A reply that did not come through send(): Play pressed by hand, or the setting turned on mid-reply.
+    if (!c.ear) primeEar();
+    const ear = c.ear;
+    if (!ear || ear.started) return;
+    ear.started = true;
     const failed = () => { if (c.ear !== ear) return; closeEar(); setEar("unsupported"); };
-    let stream;
-    try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
-    catch { failed(); return; }
+    if (!(await ear.ready) || c.ear !== ear) return;
     // She may have finished, or he may have tapped, while the microphone was opening.
-    if (c.ear !== ear || c.phase !== "playing") { stopTracks(stream); if (c.ear === ear) c.ear = null; return; }
-    ear.stream = stream;
-    const track = stream.getAudioTracks()[0];
+    if (c.phase !== "playing") { closeEar(); return; }
+    const track = ear.stream.getAudioTracks()[0];
     if (!track) { failed(); return; }
+    // How long the microphone had been open when his first sound came (negative: it opened
+    // after), and what the browser gave it. Numbers only.
+    if (c.trace && !c.trace.ear) {
+      let got = {}; try { got = track.getSettings?.() || {}; } catch {}
+      c.trace.ear = { lead: Math.round((c.soundAt || performance.now()) - ear.openedAt), rate: Number.isFinite(got.sampleRate) ? got.sampleRate : null, aec: typeof got.echoCancellation === "boolean" ? got.echoCancellation : null };
+    }
     const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     const listen = () => {
       if (c.ear !== ear || c.phase !== "playing") return;
@@ -2537,7 +2581,7 @@ function useEmberVoice({ onSend, onSpeculate, saves, onDraft, blocked, enabled, 
       await Promise.race([audioRef.current.play(), deadline]);
     } catch {
       if (c.live && c.epoch === epoch && c.audioEpoch === audioEpoch) {
-        session("auto"); releaseWake(); if (pauseOnFail) pauseConversation();
+        closeEar(); session("auto"); releaseWake(); if (pauseOnFail) pauseConversation();
         patch({ phase: "ready", note: `Audio is ready. Tap Play on the player below to hear ${voiceName()}.` });
       }
     } finally { clearTimeout(timeout); if (c.timers.play === timeout) delete c.timers.play; }
@@ -2742,7 +2786,7 @@ function useEmberVoice({ onSend, onSpeculate, saves, onDraft, blocked, enabled, 
       .catch((error) => {
         if (c.stream !== s || !c.live) return;
         traceEnd("speech-failed");
-        endStream(); pauseConversation(); clearAudio(); releaseWake();
+        closeEar(); endStream(); pauseConversation(); clearAudio(); releaseWake();
         patch({ phase: "ready", note: error.name === "AbortError" ? "Speech timed out. Your reply is saved; retry speech when ready." : error.message });
       })
       .finally(() => clearTimeout(timeout));
@@ -2811,7 +2855,7 @@ function useEmberVoice({ onSend, onSpeculate, saves, onDraft, blocked, enabled, 
       c.blob = blob; c.blobVoice = voiceNow(); c.request = null; mark("first-clip-ready");
       await playReply(epoch);
       if (!whole && c.blob === blob) c.blob = null;
-    } catch (error) { if (c.live && epoch === c.epoch) { traceEnd("speech-failed"); pauseConversation(); releaseWake(); patch({ phase: "ready", note: error.name === "AbortError" ? "Speech timed out. Your reply is saved; retry speech when ready." : error.message }); } }
+    } catch (error) { if (c.live && epoch === c.epoch) { traceEnd("speech-failed"); closeEar(); pauseConversation(); releaseWake(); patch({ phase: "ready", note: error.name === "AbortError" ? "Speech timed out. Your reply is saved; retry speech when ready." : error.message }); } }
     finally { clearTimeout(timeout); if (c.request === controller) c.request = null; }
   }
   async function send() {
@@ -2820,7 +2864,7 @@ function useEmberVoice({ onSend, onSpeculate, saves, onDraft, blocked, enabled, 
     c.spec = ""; c.saying = [];
     // "Keep going" after a shortened spoken reply: the next part, with no new request.
     if (c.rest && MORE_Q.test(c.draft.trim())) {
-      const rest = c.rest; c.rest = ""; mark("send"); endStream(); clearAudio();
+      const rest = c.rest; c.rest = ""; mark("send"); endStream(); clearAudio(); primeEar();
       await speak(true, rest);
       return;
     }
@@ -2830,6 +2874,8 @@ function useEmberVoice({ onSend, onSpeculate, saves, onDraft, blocked, enabled, 
     c.stream = { epoch, said: 0, spoken: 0, clips: [], playing: -1, waiting: true, done: false, capped: false, controller: new AbortController() };
     patch({ phase: "thinking", answer: "", note: "Ember is thinking. Your words are in the conversation below." });
     mark("send");
+    // His turn is over and no sound is playing: the moment to open the talk-over microphone.
+    primeEar(); noteDevices();
     let heard = { text: "", base: 0 };
     const timeout = setTimeout(() => controller.abort(), 60000);
     try {
@@ -2848,7 +2894,7 @@ function useEmberVoice({ onSend, onSpeculate, saves, onDraft, blocked, enabled, 
       });
       if (!c.live || epoch !== c.epoch) return;
       c.request = null;
-      if (!result) { traceEnd("reply-failed"); endStream(); pauseConversation(); clearAudio(); releaseWake(); patch({ phase: "ready", note: "The reply did not finish. Check the chat below before retrying." }); return; }
+      if (!result) { traceEnd("reply-failed"); closeEar(); endStream(); pauseConversation(); clearAudio(); releaseWake(); patch({ phase: "ready", note: "The reply did not finish. Check the chat below before retrying." }); return; }
       mark("reply-complete");
       c.answer = result; patch({ answer: result });
       // Streamed sentences are already playing or queued; a reply that arrived in one
@@ -2861,7 +2907,7 @@ function useEmberVoice({ onSend, onSpeculate, saves, onDraft, blocked, enabled, 
         feedSpeech(epoch, c.stream.streamed ? heard.text : body, true, c.stream.streamed ? heard.base : 0, caveat);
       }
       if (c.spokeEpoch !== epoch) { c.stream = null; await speak(true); }
-    } catch { if (c.live && epoch === c.epoch) { traceEnd("reply-failed"); endStream(); pauseConversation(); clearAudio(); releaseWake(); patch({ phase: "ready", note: "The conversation could not finish. Your words remain available." }); } }
+    } catch { if (c.live && epoch === c.epoch) { traceEnd("reply-failed"); closeEar(); endStream(); pauseConversation(); clearAudio(); releaseWake(); patch({ phase: "ready", note: "The conversation could not finish. Your words remain available." }); } }
     finally { clearTimeout(timeout); if (c.request === controller) c.request = null; }
   }
   function playing() {
