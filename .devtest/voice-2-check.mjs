@@ -43,7 +43,7 @@ async function open({ delays = QUICK, prefs, userAgent, scenario = "plain", clip
     window.SpeechRecognition = Rec; window.webkitSpeechRecognition = undefined;
     window.hear = (text, final = true) => { window.spokeAt = performance.now(); recs[recs.length - 1].hear(text, final); };
     Object.defineProperty(navigator, "mediaDevices", { value: { getUserMedia: async (wanted) => {
-      const track = { kind: "audio", readyState: "live", wanted, stop() { this.readyState = "ended"; } };
+      const track = { kind: "audio", readyState: "live", wanted, at: performance.now(), stop() { this.readyState = "ended"; } };
       tracks.push(track); return { getTracks: () => [track], getAudioTracks: () => [track] };
     } } });
     Object.defineProperty(navigator, "wakeLock", { value: { request: async () => Object.assign(new EventTarget(), { release: async () => {} }) } });
@@ -110,7 +110,7 @@ async function open({ delays = QUICK, prefs, userAgent, scenario = "plain", clip
   await page.goto(origin);
   const phase = (name, timeout = 20000) => page.locator(`[data-voice-phase="${name}"]`).waitFor({ timeout });
   const tap = async () => { await page.getByRole("button", { name: "Talk to Ember", exact: true }).click(); await phase("listening"); };
-  const state = () => page.evaluate(() => ({ calls, tts, plays, spokeAt: window.spokeAt, recs: recs.map((r) => ({ active: r.active, track: Boolean(r.track) })), tracks: tracks.map((t) => ({ state: t.readyState, wanted: t.wanted })), shown, thread: document.querySelector(".home-thread")?.innerText || "" }));
+  const state = () => page.evaluate(() => ({ calls, tts, plays, spokeAt: window.spokeAt, recs: recs.map((r) => ({ active: r.active, track: Boolean(r.track) })), tracks: tracks.map((t) => ({ state: t.readyState, wanted: t.wanted, at: t.at })), shown, thread: document.querySelector(".home-thread")?.innerText || "" }));
   return { context, page, errors, phase, tap, state, hear: (text, final = true) => page.evaluate(([t, f]) => hear(t, f), [text, final]) };
 }
 
@@ -153,6 +153,8 @@ try {
     await f.page.waitForFunction(() => recs.length === 2 && recs[1].active);
     let s = await f.state();
     check("Mac Chrome opens one echo-cancelled track while she speaks", s.recs[1].track && s.tracks.length === 1 && s.tracks[0].wanted.audio.echoCancellation === true);
+    // Opening it once the sound has started is what cut him out on monitor and USB speakers.
+    check("that microphone was open before her first sound, not during it", s.plays.length >= 1 && s.tracks[0].at < s.plays[0].at, `${Math.round(s.plays[0]?.at - s.tracks[0]?.at)} ms before`);
     await f.hear("the pontoon in slip three is booked", false); await f.page.waitForTimeout(200);
     check("her own voice does not stop her", await f.page.locator('[data-voice-phase="playing"]').count() === 1);
     await f.hear("the pontoon in slip three is booked wait what about", false); await f.phase("listening", 3000);

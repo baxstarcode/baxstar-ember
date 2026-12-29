@@ -495,6 +495,45 @@ test("her last word closes the second microphone even if it was still opening", 
   await f.close();
 });
 
+test("the second microphone opens while she is still thinking, never once her sound has started", async () => {
+  const devices = [{ kind: "audioinput", deviceId: "default", label: "Default - MacBook Pro Microphone (Built-in)" }, { kind: "audiooutput", deviceId: "default", label: "Default - LG UltraFine Display Audio (043e:9a40)" }, { kind: "audiooutput", deviceId: "b", label: "MacBook Pro Speakers (Built-in)" }];
+  const f = await chatty({ devices });
+  await f.ask("Tell me something useful"); await f.phase("thinking");
+  assert.equal(f.log.tracks.length, 1, "it opens when his words are sent"); assert.equal(f.log.recs.filter((r) => r.active).length, 0, "and nothing listens yet");
+  await f.phase("playing");
+  assert.ok(f.log.tracks[0].at < f.log.plays[0].at, "open before the first clip played");
+  const second = await ear(f); assert.equal(second.track, f.log.tracks[0], "the recognizer takes the microphone that was already open");
+  await f.until(() => f.log.plays.length >= 2, 9000, "the second clip"); await wait(20);
+  assert.equal(f.log.tracks.length, 1, "a later clip opens no new microphone");
+  await f.phase("listening", 10000);
+  const trace = f.traces().find((t) => t.outcome === "spoke");
+  assert.ok(trace.ear.lead > 0, `open ${trace.ear.lead} ms before her first sound`); assert.equal(trace.ear.rate, 48000); assert.equal(trace.ear.aec, true);
+  assert.deepEqual(trace.dev, { in: "built-in", out: "display" }, "the kind of device, never its name");
+  assert.ok(!JSON.stringify(trace).includes("UltraFine"));
+  await f.close();
+});
+
+test("a reply that never plays lets go of the microphone it opened", async () => {
+  const quiet = (f) => f.log.tracks.length === 1 && f.log.tracks[0].readyState === "ended" && f.log.recs.every((r) => !r.active) && f.voice.talkOverState !== "listening";
+  // Stopped while she was still thinking.
+  let f = await chatty({ provider: async () => ({ headersMs: 400, events: [[5, text(talk)]] }) });
+  await f.ask("Tell me something useful"); await f.phase("thinking"); assert.equal(f.log.tracks[0].readyState, "live");
+  f.voice.stop(); await wait(30); assert.ok(quiet(f), "Stop"); await f.close();
+  // Every voice refused.
+  f = await chatty({ prefs: { spokenVoice: "elevenlabs-lauren" }, speech: () => ({ status: 503 }) });
+  await f.ask("Tell me something useful"); await f.until(() => f.voice.phase === "ready" && !f.voice.conversation, 8000, "speech to fail"); await wait(20);
+  assert.ok(quiet(f), "speech failed"); await f.close();
+  // The answer itself failed.
+  f = await chatty({ provider: async () => ({ status: 500, json: { type: "error", error: { type: "api_error", message: "down" } } }) });
+  await f.ask("Tell me something useful"); await f.until(() => f.voice.phase === "ready" && !f.voice.conversation, 20000, "the reply to fail"); await wait(20);
+  assert.ok(quiet(f), "reply failed"); await f.close();
+});
+
+test("a device is logged as a kind, never by its name", () => {
+  const kinds = { "Default - MacBook Pro Speakers (Built-in)": "built-in", "AirPods Pro (Bluetooth)": "bluetooth", "LG UltraFine Display Audio (043e:9a40)": "display", "DELL U2723QE (DisplayPort)": "display", "USB Audio Device (0d8c:0014)": "usb", "BlackHole 2ch (Virtual)": "virtual", "Scarlett 2i2": "other", "": "unnamed" };
+  for (const [label, kind] of Object.entries(kinds)) assert.equal(pure.deviceKind(label), kind, label);
+});
+
 /* ---------- simulated timing ---------- */
 
 test("simulated timing: the levers together, one provider with fixed delays", async () => {

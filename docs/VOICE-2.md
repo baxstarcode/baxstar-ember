@@ -46,8 +46,10 @@ read-only, so it can have changed nothing.
 
 ## Talking over her
 
-`talkOver` is `"on"` or `"off"`. While she speaks in a conversation, Ember opens one
-microphone track with echo cancellation and gives it to a second recognizer. What it hears
+`talkOver` is `"on"` or `"off"`. When his words are sent, while she is still thinking, Ember
+opens one microphone track with echo cancellation (never once her sound has started: on
+monitor or USB speakers that was suspected of cutting her voice out, 2026-12-28). When her
+sound starts it gives that track to a second recognizer. What it hears
 is compared with the clip she is speaking (`isEcho`, `cutsIn`). Two words that are his, or
 "stop", "wait", "hold on", "Ember" or "no", silence her at once. That same recognizer then
 becomes his next turn, so his words are not lost to a restart. "Stop" ends the

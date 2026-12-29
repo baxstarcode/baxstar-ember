@@ -20,6 +20,7 @@ const ENUMS = {
 };
 const LIVE = /^(calendar|email|calls and texts|files|messages)$/;
 const GUARD = /^(ok|retried|refused|caveat)$/;
+const DEVICE = /^(built-in|bluetooth|display|usb|virtual|other|unnamed)$/;
 const ms = (v) => Number.isInteger(v) && v >= 0 && v <= 600000 ? v : undefined;
 const signedMs = (v) => Number.isInteger(v) && Math.abs(v) <= 600000 ? v : undefined;
 
@@ -40,6 +41,23 @@ export function sanitizeVoiceTrace(body) {
     const kept = {};
     for (const key of ["ms", "heard", "own"]) if (ms(cut[key]) !== undefined) kept[key] = cut[key];
     if (Object.keys(kept).length) out.cut = kept;
+  }
+  // The talk-over microphone: ms it had been open at his first sound (negative: it opened
+  // after), its sample rate and whether echo cancelling was really on. Numbers only.
+  const ear = body.ear;
+  if (ear && typeof ear === "object" && !Array.isArray(ear)) {
+    const kept = {};
+    if (signedMs(ear.lead) !== undefined) kept.lead = ear.lead;
+    if (Number.isInteger(ear.rate) && ear.rate >= 8000 && ear.rate <= 192000) kept.rate = ear.rate;
+    if (typeof ear.aec === "boolean") kept.aec = ear.aec;
+    if (Object.keys(kept).length) out.ear = kept;
+  }
+  // The kind of microphone and speaker, one word each. Never a device name.
+  const dev = body.dev;
+  if (dev && typeof dev === "object" && !Array.isArray(dev)) {
+    const kept = {};
+    for (const key of ["in", "out"]) if (typeof dev[key] === "string" && DEVICE.test(dev[key])) kept[key] = dev[key];
+    if (Object.keys(kept).length) out.dev = kept;
   }
   const marks = {};
   if (body.marks && typeof body.marks === "object" && !Array.isArray(body.marks)) {
