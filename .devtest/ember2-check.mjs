@@ -202,7 +202,10 @@ async function measure(page, sz, selectors) {
   const style = await page.addStyleTag({ content: "*,*::placeholder,*::before,*::after{color:transparent!important;text-shadow:none!important;caret-color:transparent!important;-webkit-text-fill-color:transparent!important}.e2-canvas,.e2-still,.e2-hero-still{transition:none!important}" });
   await paint(page, 0);
   await page.waitForFunction(() => { const st = document.querySelector(".e2-stage"); if (!st || st.dataset.live == null) return true; const c = st.querySelector(".e2-canvas"), k = st.querySelector(".e2-still"); return c && getComputedStyle(c).opacity === "1" && (!k || getComputedStyle(k).opacity === "0"); }, null, { timeout: 5000 }).catch(() => {});
-  await paint(page, 0); await load(await page.screenshot({ type: "png", timeout: 45000 })); await style.evaluate((n) => n.remove());
+  // With a Silo film playing, the runner's software renderer draws a frame every few seconds, and a picture needs several. Over 9 runs
+  // this one picture took 25 to 40 s, in step with the speed of the machine, and on December 29, 2026 a slower machine passed 45 twice.
+  // So it may take 2 minutes. What is measured, and the 4.5:1 it must meet, are the same.
+  await paint(page, 0); await load(await page.screenshot({ type: "png", timeout: 120000 })); await style.evaluate((n) => n.remove());
   const k = sz.phone ? 2 : 1, under = await lum(words.map((w) => w.rect), k), lin = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
   return words.map((w, i) => {
     const u = under[i], mid = Math.sqrt(u.mid) * 255, mix = (c) => c * w.alpha + mid * (1 - w.alpha), L = 0.2126 * lin(mix(w.color[0])) + 0.7152 * lin(mix(w.color[1])) + 0.0722 * lin(mix(w.color[2]));
@@ -509,7 +512,8 @@ try {
       };
       for (const name of ["1722x963", "1728x990", "1440x900", "987x963", "390x844"]) {
         const sz = size(name); if (sz.name !== name) continue;      // a run that names its sizes leaves the others out
-        const { page, context, errors, hold } = await open(sz, { place, board: "full" }); page.setDefaultTimeout(20000);
+        // 60 s, not 20: a click waits for two frames that agree, and with a film playing a frame can take seconds (December 24, 2026: 20 was too few).
+        const { page, context, errors, hold } = await open(sz, { place, board: "full" }); page.setDefaultTimeout(60000);
         await live(page); await page.locator(".r-needs").filter({ hasText: "Sam" }).waitFor(); await fonts(page); await paint(page, 2); await calm(page);
         const wide = (await page.locator(".e2-stage").getAttribute("data-shape")) === "wide", brief = name === "1728x990";      // 1728 by 990 is 1722 by 963 again, a little taller: one picture of it is enough
         let g = await geo(page); const atRest = g.cams[0]?.w || 0;
